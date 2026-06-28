@@ -6,7 +6,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 
 ## Chapter 1 — From dense compute to conditional compute
 - [x] 1.1 The dense FFN bottleneck — tex ✓ · md ✓ · code ✓ · tests 11/11 · validator ✓ · commit `55150d4` (2026-06-27)
-- [x] 1.2 Conditional compute as the central idea — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch01 25/25) · validator ✓ · commit `pending` (2026-06-27)
+- [x] 1.2 Conditional compute as the central idea — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch01 25/25) · validator ✓ · commit `f9f3955` (2026-06-27)
 - [ ] 1.3 A tiny routing story
 - [ ] 1.4 What from scratch means for this book
 - [ ] 1.5 The MiniDeepSeekMoE build ladder
