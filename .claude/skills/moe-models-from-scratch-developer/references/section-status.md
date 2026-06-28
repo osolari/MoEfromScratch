@@ -9,7 +9,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 - [x] 1.2 Conditional compute as the central idea — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch01 25/25) · validator ✓ · commit `f9f3955` (2026-06-27)
 - [x] 1.3 A tiny routing story — tex ✓ · md ✓ · code ✓ · tests 10/10 (ch01 35/35) · validator ✓ · commit `265e448` (2026-06-27)
 - [x] 1.4 What from scratch means for this book — tex ✓ · md ✓ · code ✓ · tests 21/21 (ch01 56/56) · validator ✓ · commit `8c8c95f` (2026-06-28)
-- [x] 1.5 The MiniDeepSeekMoE build ladder — tex ✓ · md ✓ · code ✓ · tests 22/22 (ch01 78/78) · validator ✓ · commit `pending` (2026-06-28)
+- [x] 1.5 The MiniDeepSeekMoE build ladder — tex ✓ · md ✓ · code ✓ · tests 22/22 (ch01 78/78) · validator ✓ · commit `7043398` (2026-06-28)
 - [ ] 1.6 Chapter summary and handoff
 
 ## Chapter 2 — A dense Transformer baseline from scratch
