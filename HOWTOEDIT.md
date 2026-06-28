@@ -9,6 +9,7 @@ one section brief
 → companion code updated (src/moe_from_scratch/chXX/, examples/chXX/, tests/chXX/)
 → validator passes
 → pytest tests/chXX/ passes
+→ section_status.md updated (both mirrors)
 → commit
 → next section
 ```
@@ -323,6 +324,7 @@ Before committing a section, check:
 - every figure/table/listing/equation is referenced in both prose files;
 - the diagnostic is concrete and falsifiable;
 - the example in `examples/chXX/` produces the diagnostic and tests in `tests/chXX/` pass;
+- the section status tracker (`book/section_data/section_status.md` and the mirror under `.claude/skills/`) is updated with the new status line and totals;
 - all tensor shapes are defined before use;
 - router-bias behavior is correct;
 - the Git diff is small enough to review.

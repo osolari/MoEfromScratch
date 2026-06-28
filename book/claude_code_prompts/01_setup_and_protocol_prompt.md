@@ -13,9 +13,11 @@ Inspect the project structure and read these files:
 - HOWTOEDIT.md
 - book/latex_book_skeleton/main.tex
 - book/planning_guides/latex_artifact_contract.md
+- book/planning_guides/markdown_companion_contract.md
 - book/planning_guides/visual_theme_contract.md
 - book/planning_guides/proofread_checklist.md
 - book/section_data/section_brief_index.csv
+- book/section_data/section_status.md
 - .claude/skills/moe-models-from-scratch-developer/SKILL.md
 
 Then report:

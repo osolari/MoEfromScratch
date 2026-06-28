@@ -9,14 +9,16 @@ Use this skill to develop *MoE Models from Scratch* as a LaTeX-first book with a
 
 ## Start here
 
-1. Identify the target section by chapter and section number.
-2. Load the corresponding file under `references/section-skills/chXX/`.
-3. Draft BOTH the target section's `.tex` file and a co-located `.md` companion:
+1. Read `references/section-status.md` to see what is done and pick the next unfinished section.
+2. Identify the target section by chapter and section number.
+3. Load the corresponding file under `references/section-skills/chXX/`.
+4. Draft BOTH the target section's `.tex` file and a co-located `.md` companion:
    - `book/latex_book_skeleton/chapters/chXX/sections/NN-section.tex`
    - `book/latex_book_skeleton/chapters/chXX/sections/NN-section.md`
-4. Update only the section's planned LaTeX artifact wrappers (figure/table/listing/equation).
-5. Run the section's diagnostic or smoke test via the runnable package code. Do NOT attempt to compile LaTeX — the build host has no TeX toolchain.
-6. Proofread against `references/proofread-checklist.md` and `references/markdown-companion-contract.md`.
+5. Update only the section's planned LaTeX artifact wrappers (figure/table/listing/equation).
+6. Run the section's diagnostic or smoke test via the runnable package code. Do NOT attempt to compile LaTeX — the build host has no TeX toolchain.
+7. Proofread against `references/proofread-checklist.md` and `references/markdown-companion-contract.md`.
+8. Update `references/section-status.md` AND `book/section_data/section_status.md` (they are mirrors) with the section's new status line: tick the checkbox, append `tex ✓ · md ✓ · code ✓ · tests N/M · validator ✓ · commit <short-sha> (YYYY-MM-DD)`, and bump the totals at the bottom.
 
 ## Non-negotiable development rules
 
@@ -70,6 +72,7 @@ The router bias vector can affect expert selection. It must not be used to compu
 - `references/separate-session-workflow.md`
 - `references/reference-model-spec.md`
 - `references/section-skill-index.csv`
+- `references/section-status.md` — per-section progress tracker; read before starting a section to find the next unfinished one, and UPDATE at the end of every section task with `.tex` ✓ / `.md` ✓ / code ✓ / tests N/M / validator ✓ / commit short-sha (YYYY-MM-DD). Mirrored at `book/section_data/section_status.md` — update both.
 
 ### Chapter guides
 
@@ -163,6 +166,6 @@ The router bias vector can affect expert selection. It must not be used to compu
 
 ## Output expectations
 
-For a section-development task, return BOTH the updated `.tex` section file AND the co-located `.md` companion, along with any changed wrapper or runnable code files. The `.tex` prose must keep artifact environments out of the prose file and include artifacts only by `\input`. The `.md` must inline equations, tables, and listings, and use callouts for figures.
+For a section-development task, return BOTH the updated `.tex` section file AND the co-located `.md` companion, along with any changed wrapper or runnable code files, AND the updated `references/section-status.md` + `book/section_data/section_status.md`. The `.tex` prose must keep artifact environments out of the prose file and include artifacts only by `\input`. The `.md` must inline equations, tables, and listings, and use callouts for figures.
 
 For a proofreading task, report concrete fixes against the checklist, especially missing shape definitions, misplaced figures, weak diagnostics, incorrect router-bias behavior, raw artifact environments in prose, or `.md`/`.tex` drift.

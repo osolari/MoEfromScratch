@@ -35,7 +35,8 @@ Instructions:
 10. Run the section validator for section <SECTION_NUMBER>.
 11. Run `pytest tests/<chapter>/ -q`.
 12. Do NOT run latexmk or pdflatex; the host has no TeX toolchain.
-13. Report changed files and paste the validator + pytest evidence.
+13. Update BOTH `.claude/skills/moe-models-from-scratch-developer/references/section-status.md` and `book/section_data/section_status.md` (they are mirrors): tick the checkbox for this section, append `tex ✓ · md ✓ · code ✓ · tests N/M · validator ✓ · commit <short-sha> (YYYY-MM-DD)`, and bump the totals table at the bottom.
+14. Report changed files and paste the validator + pytest evidence.
 
 Do not edit any other section.
 ```
@@ -73,7 +74,8 @@ Instructions:
 10. Run section validator for 3.2.
 11. Run `pytest tests/ch03/ -q`.
 12. No latexmk / pdflatex.
-13. Report changes and evidence.
+13. Update both section_status.md mirrors with the new status line for 3.2.
+14. Report changes and evidence.
 
 Do not edit any other section.
 ```

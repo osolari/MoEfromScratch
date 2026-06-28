@@ -12,6 +12,7 @@ Use these files as the canonical planning artifacts:
 - `book/planning_guides/visual_theme_contract.md`
 - `book/planning_guides/proofread_checklist.md`
 - `book/section_data/section_brief_index.csv`
+- `book/section_data/section_status.md` (mirrors `.claude/skills/moe-models-from-scratch-developer/references/section-status.md`)
 - `book/section_development_briefs/`
 - `.claude/skills/moe-models-from-scratch-developer/SKILL.md`
 
@@ -51,7 +52,11 @@ LaTeX is NOT compiled here. The `.md` companion is how we read the section local
 
 At the end of each task, report:
 
-- files changed (must include the section `.tex`, the co-located `.md`, the artifact wrappers, and the companion code under `src/moe_from_scratch/`, `examples/`, `tests/`)
+- files changed (must include the section `.tex`, the co-located `.md`, the artifact wrappers, the companion code under `src/moe_from_scratch/`, `examples/`, `tests/`, and the updated `section_status.md` mirrors)
 - validator result
 - pytest result
 - unresolved issues, if any
+
+## Commit conventions
+
+When committing, write only a subject line and body. Do NOT include a `Co-Authored-By: Claude ...` trailer.
