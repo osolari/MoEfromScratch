@@ -7,7 +7,36 @@ book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.tex   # producti
 book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.md    # readable companion
 ```
 
+Every chapter also has a wrapper pair:
+
+```text
+book/latex_book_skeleton/chapters/chXX/chapter.tex   # \chapter title + \ChapterCovers + \input lines
+book/latex_book_skeleton/chapters/chXX/chapter.md    # H1 title + chapter-covers list + chapter intro + links to each section .md
+```
+
 The `.tex` is the production source; the `.md` is the readable companion so the book is reviewable without a TeX toolchain.
+
+## chapter.md structure
+
+```markdown
+# Chapter <N> — <Chapter title>
+
+**This chapter covers**
+
+- <bullet from \ChapterCovers item 1>
+- <bullet from \ChapterCovers item 2>
+- <bullet from \ChapterCovers item 3>
+
+<Chapter intro line — the one prose line between \ChapterCovers and the first \input.>
+
+## Sections
+
+- [<N>.1 <Section title>](sections/01-...md)
+- [<N>.2 <Section title>](sections/02-...md)
+- ...
+```
+
+Regenerate with `python tools/gen_chapter_md.py` whenever a chapter.tex title, ChapterCovers list, or intro changes.
 
 ## What the `.md` must contain
 

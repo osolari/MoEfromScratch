@@ -1,11 +1,12 @@
 """Per-section completeness checklist (Section 1.4 diagnostic).
 
 The from-scratch contract says every section ships:
-  1. a `.tex` and a `.md` for prose,
-  2. four standalone artifact wrappers (figure, table, listing, equation),
-  3. companion code under `src/moe_from_scratch/chXX/`,
-  4. at least one runnable example under `examples/chXX/`,
-  5. at least one pytest file under `tests/chXX/`.
+  1. a section `.tex` and a co-located `.md` for prose,
+  2. the chapter wrapper `.tex` and its co-located `chapter.md` (one per chapter),
+  3. four standalone artifact wrappers (figure, table, listing, equation),
+  4. companion code under `src/moe_from_scratch/chXX/`,
+  5. at least one runnable example under `examples/chXX/`,
+  6. at least one pytest file under `tests/chXX/`.
 
 This module reads `book/section_data/section_brief_index.csv` (the same
 index the validator script uses) and reports which of those items exist
@@ -30,6 +31,8 @@ class SectionChecklist:
     chapter: str          # "ch01"
     section_tex: Path     # book/.../sections/01-...tex
     section_md: Path      # co-located .md
+    chapter_tex: Path     # book/.../chapter.tex (wrapper)
+    chapter_md: Path      # co-located chapter.md
     figure: Path
     table: Path
     listing: Path
@@ -40,15 +43,17 @@ class SectionChecklist:
 
     def items(self) -> Mapping[str, bool]:
         return {
-            "tex":      self.section_tex.is_file(),
-            "md":       self.section_md.is_file(),
-            "figure":   self.figure.is_file(),
-            "table":    self.table.is_file(),
-            "listing":  self.listing.is_file(),
-            "equation": self.equation.is_file(),
-            "code":     _has_real_python(self.code_dir),
-            "example":  _has_real_python(self.example_dir),
-            "test":     _has_real_python(self.test_dir),
+            "tex":         self.section_tex.is_file(),
+            "md":          self.section_md.is_file(),
+            "chapter_tex": self.chapter_tex.is_file(),
+            "chapter_md":  self.chapter_md.is_file(),
+            "figure":      self.figure.is_file(),
+            "table":       self.table.is_file(),
+            "listing":     self.listing.is_file(),
+            "equation":    self.equation.is_file(),
+            "code":        _has_real_python(self.code_dir),
+            "example":     _has_real_python(self.example_dir),
+            "test":        _has_real_python(self.test_dir),
         }
 
     def missing(self) -> list[str]:
@@ -94,11 +99,15 @@ def checklist_from_index(
     chapter = row["chapter"]                       # ch01
     section_tex = book_path(row["section_tex"])
     section_md = section_tex.with_suffix(".md")
+    chapter_tex = section_tex.parent.parent / "chapter.tex"   # .../chXX/chapter.tex
+    chapter_md = chapter_tex.with_suffix(".md")
     return SectionChecklist(
         section=section,
         chapter=chapter,
         section_tex=section_tex,
         section_md=section_md,
+        chapter_tex=chapter_tex,
+        chapter_md=chapter_md,
         figure=book_path(row["figure"]),
         table=book_path(row["table"]),
         listing=book_path(row["listing"]),

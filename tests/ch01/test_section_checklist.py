@@ -45,9 +45,17 @@ def test_unknown_section_raises():
 def test_items_keys_are_exhaustive():
     """The diagnostic claim: shapes, code path, verification artifact."""
     cl = checklist_from_index(REPO_ROOT, INDEX, "1.1")
-    expected = {"tex", "md", "figure", "table", "listing", "equation",
+    expected = {"tex", "md", "chapter_tex", "chapter_md",
+                "figure", "table", "listing", "equation",
                 "code", "example", "test"}
     assert set(cl.items().keys()) == expected
+
+
+def test_chapter_md_required_for_completeness():
+    """If chapter.md goes missing, the section's checklist must flag it."""
+    cl = checklist_from_index(REPO_ROOT, INDEX, "1.1")
+    assert cl.items()["chapter_md"] is True
+    assert cl.chapter_md.is_file()
 
 
 def test_missing_is_consistent_with_items():

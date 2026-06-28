@@ -22,9 +22,10 @@ Use this skill to develop *MoE Models from Scratch* as a LaTeX-first book with a
 
 ## Non-negotiable development rules
 
-- LaTeX (`.tex`) is the production book; Markdown (`.md`) is the readable companion. Every section produces both.
+- LaTeX (`.tex`) is the production book; Markdown (`.md`) is the readable companion. Every section produces both, and every chapter has a `chapter.tex` + co-located `chapter.md` wrapper pair.
 - Keep section LaTeX prose in `book/latex_book_skeleton/chapters/chXX/sections/NN-*.tex`.
 - Keep section Markdown in the co-located `book/latex_book_skeleton/chapters/chXX/sections/NN-*.md`, with artifacts inlined (see Markdown companion rules below).
+- Whenever `chapter.tex`'s title, `\ChapterCovers` list, or intro line changes, regenerate `chapter.md` with `python tools/gen_chapter_md.py --overwrite`.
 - Do not inline `figure`, `table`, `lstlisting`, or `equation` environments in `.tex` section prose; include each through `\input{...}` to a standalone wrapper.
 - Default figure/table wrappers use `[H]`; `placeins`/`\FloatBarrier` keep artifacts inside their section.
 - Use TikZ for mechanism schematics. Use generated PDF assets only for plots, dashboards, and diagnostics; include them through figure wrappers.

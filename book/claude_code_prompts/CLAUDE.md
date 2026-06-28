@@ -19,7 +19,7 @@ Use these files as the canonical planning artifacts:
 ## Non-negotiable rules
 
 - Work one section at a time unless explicitly asked to do a chapter-level integration pass.
-- Every section produces BOTH a `.tex` (production) and a co-located `.md` (readable companion) in `book/latex_book_skeleton/chapters/chXX/sections/`. They must stay in sync.
+- Every section produces BOTH a `.tex` (production) and a co-located `.md` (readable companion) in `book/latex_book_skeleton/chapters/chXX/sections/`. They must stay in sync. Every chapter also has a `chapter.tex` + co-located `chapter.md` wrapper; regenerate the latter with `python tools/gen_chapter_md.py --overwrite` after any change to the chapter title, `\ChapterCovers` list, or intro line.
 - Do NOT run `latexmk` or `pdflatex`. The build host has no TeX toolchain; the book is not compiled in this loop.
 - In the `.tex`: do not inline `figure`, `table`, `lstlisting`, or equation environments. Every artifact is included through `\input{...}` (LaTeX-relative to `book/latex_book_skeleton/`). Figure, table, listing, and equation wrappers are standalone `.tex` files.
 - In the `.md`: inline everything. Equations as `$$...$$`, tables as Markdown tables, listings as fenced code blocks (with language tag matching `src/moe_from_scratch/`), figures as short callouts ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
