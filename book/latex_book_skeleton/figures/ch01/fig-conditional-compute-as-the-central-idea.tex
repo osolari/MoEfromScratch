@@ -1,20 +1,58 @@
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=8mm]
-  \node[moe token] (tok1) at (0,0.45) {};
-  \node[moe token] (tok2) at (0,-0.45) {};
-  \node[moe router, right=14mm of tok1, yshift=-4.5mm, minimum width=22mm] (router) {Router\\or mechanism};
-  \node[moe expert, right=17mm of router, yshift=7mm, minimum width=22mm] (e1) {Expert\\path A};
-  \node[moe active expert, right=17mm of router, yshift=-7mm, minimum width=22mm] (e2) {Selected\\path B};
-  \node[moe output, right=18mm of router, xshift=29mm, minimum width=22mm] (out) {Output\\check};
-  \draw[moe route] (tok1) -- (router);
-  \draw[moe route] (tok2) -- (router);
-  \draw[moe faint arrow] (router) -- (e1);
-  \draw[moe active route] (router) -- (e2);
-  \draw[moe arrow] (e1) -- (out);
-  \draw[moe arrow] (e2) -- (out);
-  \node[align=center, text=BookDeepBlue] at (4.8,-2.0) {Ch. 1.2: Conditional compute as the central idea};
+  % --- Four tokens entering ---
+  \foreach \i/\y in {1/1.65, 2/0.55, 3/-0.55, 4/-1.65}{
+    \node[moe token, label={left:\footnotesize $t_{\i}$}] (tok\i) at (0,\y) {};
+  }
+  \node[align=center, text=BookDeepBlue, font=\footnotesize] at (0,-2.35)
+        {$N{=}4$ tokens\\$(B,T,D)$};
+
+  % --- Router in the middle ---
+  \node[moe router, right=18mm of tok2, yshift=-5.5mm, minimum width=24mm, minimum height=22mm]
+        (router) {Router\\\footnotesize scores $(N,E)$};
+
+  % --- Bank of E = 4 experts; selected ones in green, others muted ---
+  % We mark which experts each token activates so the figure tells the K=2 story.
+  % Selected: t1 -> {e1, e2}; t2 -> {e2, e4}; t3 -> {e1, e3}; t4 -> {e3, e4}.
+  % Each expert is active for at least one token, so all four glow green.
+  \foreach \i/\y/\style in {1/1.95/moe active expert, 2/0.65/moe active expert,
+                            3/-0.65/moe active expert, 4/-1.95/moe active expert}{
+    \node[\style, right=22mm of router, yshift=\y cm - 5.5mm, minimum width=24mm]
+          (e\i) {Expert $\i$};
+  }
+  \node[align=center, text=MoEExpertPurple!55!black, font=\footnotesize,
+        right=22mm of router, yshift=-2.75 cm - 5.5mm]
+        {bank of $E{=}4$ experts};
+
+  % --- Combine and output ---
+  \node[moe output, right=22mm of e2, yshift=-10mm, minimum width=22mm, minimum height=18mm]
+        (out) {Output\\\footnotesize $(B,T,D)$};
+
+  % --- Tokens into router ---
+  \foreach \i in {1,...,4}{
+    \draw[moe arrow] (tok\i.east) -- (tok\i.east -| router.west);
+  }
+
+  % --- Router -> selected experts (active green); two per token ---
+  % t1 -> e1, e2
+  \draw[moe active route] (router.east) -- (e1.west);
+  \draw[moe active route] (router.east) -- (e2.west);
+  % t2 -> e2, e4
+  \draw[moe active route] (router.east) -- (e4.west);
+  % t3 -> e3
+  \draw[moe active route] (router.east) -- (e3.west);
+
+  % --- Experts to output combine ---
+  \foreach \i in {1,...,4}{
+    \draw[moe arrow] (e\i.east) -- (e\i.east -| out.west);
+  }
+
+  % --- K=2 callout ---
+  \node[moe capacity, below=8mm of router, minimum width=42mm, font=\footnotesize, align=center]
+        (cap) {top-$K{=}2$ per token \\ active fraction $\alpha = K/E = 0{.}5$};
+  \draw[moe faint arrow] (router.south) -- (cap.north);
 \end{tikzpicture}
-\caption{Tokens split through a router into a sparse subset of experts, then recombine.}
+\caption{Conditional compute schematic. Four tokens flow through a router that emits a score vector of length $E$; only the top-$K$ experts per token (drawn as solid green routes) run their FFN. The expert bank grows with $E$, but every token still pays only for $K$ experts.}
 \label{fig:ch01-conditional-compute-as-the-central-idea}
 \end{figure}

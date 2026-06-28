@@ -1,9 +1,21 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for conditional compute as the central idea.},label={lst:ch01-conditional-compute-as-the-central-idea}]
-def conditional_compute_as_the_central_idea_placeholder(x, config):
-    """Chapter 1.2 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Conditional-compute accounting and a minimal top-$k$ expert chooser. Mirrors \texttt{src/moe\_from\_scratch/ch01/conditional\_compute.py}; raising $E$ shrinks \texttt{active\_fraction} but leaves \texttt{active\_mads} alone.},label={lst:ch01-conditional-compute-as-the-central-idea}]
+def expert_bank_cost(n_tokens, d_model, hidden, n_experts, top_k):
+    expert_params           = 2 * d_model * hidden        # one dense FFN
+    bank_params             = n_experts * expert_params   # E experts in the bank
+    active_params_per_token = top_k * expert_params       # only K run per token
+    active_fraction         = top_k / n_experts           # K / E
+    active_mads             = n_tokens * top_k * expert_params
+    return bank_params, active_params_per_token, active_fraction, active_mads
 
-    Planned purpose: Pseudocode that chooses expert IDs for tokens and reports active expert count.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+# Smallest possible "router output": top-k expert IDs per token.
+def topk_expert_ids(scores, top_k):
+    # scores: (N, E) real numbers; one row per token, one column per expert.
+    _, indices = torch.topk(scores, k=top_k, dim=-1)
+    return indices                                         # (N, K) long
+
+# Mini-example: E = 4, K = 2 vs. E = 16, K = 2, with N = 4, D = 8, H = 32.
+small = expert_bank_cost(4, 8, 32, n_experts=4,  top_k=2)
+big   = expert_bank_cost(4, 8, 32, n_experts=16, top_k=2)
+assert small[2] == 0.5   and small[3] == 4096   # K/E = 1/2, 4096 active MADs
+assert big[2]   == 0.125 and big[3]   == 4096   # K/E = 1/8, same active MADs
 \end{lstlisting}

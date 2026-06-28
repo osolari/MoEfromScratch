@@ -1,4 +1,8 @@
 \begin{equation}
 \label{eq:ch01-conditional-compute-as-the-central-idea}
-\text{Activated-parameter view: total expert bank versus top-k expert use per token.}
+\underbrace{P_{\text{bank}} = E \cdot (2 D H)}_{\text{total expert parameters}}
+\qquad
+\underbrace{P_{\text{active}}^{\text{token}} = K \cdot (2 D H)}_{\text{activated per token}}
+\qquad
+\underbrace{\alpha = \frac{K}{E}}_{\text{active fraction}} .
 \end{equation}
