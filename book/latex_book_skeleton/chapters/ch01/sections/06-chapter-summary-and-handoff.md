@@ -1,6 +1,6 @@
 # 1.6 Chapter summary and handoff
 
-Chapter 1 introduced fifteen symbols, four skeleton classes, two configurations, a twelve-rung build ladder, and one decoder-interface invariant. The risk now is that any of that drifts as the implementation gets bigger. This section closes the chapter by writing the vocabulary down in one place, locking the skeleton constructors with a runtime signature check, and answering the question that determines whether the build ladder is well-posed at all: *which part of the dense decoder block are we actually replacing?*
+Section 1.5 named the destination — **MiniDeepSeekMoE-16x2** — and the twelve-rung path to it. Before climbing, take stock: Chapter 1 introduced fifteen symbols, four skeleton classes, two configurations, a twelve-rung build ladder, and one decoder-interface invariant. The risk now is that any of that drifts as the implementation gets bigger. This section closes the chapter by writing the vocabulary down in one place, locking the skeleton constructors with a runtime signature check, and answering the question that determines whether the build ladder is well-posed at all: *which part of the dense decoder block are we actually replacing?*
 
 > **Figure 1.6** — Concept map for Chapter 1. Every node carries the symbol and shape that the rest of the book will use. The grey panel lists what stays the same when MoE moves in; the green panel names the single sub-layer that is replaced. Rendered via TikZ in the PDF version.
 
@@ -28,7 +28,7 @@ Chapter 1 introduced fifteen symbols, four skeleton classes, two configurations,
                                                 └──────────────────────────────────┘
 ```
 
-The four-token example from Section 1.3 carries every symbol the rest of the book needs. With $N = 4$ tokens, $E = 4$ experts, and $K = 2$, that example produced a score tensor $s$ of shape $(N, E) = (4, 4)$, an index set $\mathcal{T}_t$ of shape $(N, K) = (4, 2)$, a gate tensor $g$ of shape $(N, K) = (4, 2)$ with rows summing to one, and an output tensor of shape $(N, D) = (4, 4)$ that — because the experts were one-hot — literally read out the gate matrix. Chapters 2–10 will replace each of those tensors with a real computation, but the symbols and shapes will not move.
+Figure 1.6 is the chapter on one page: tokens enter on the left, the router–top-$K$–softmax pipeline lives in the middle, the output exits on the right, and a side panel names what stays the same (residual, attention, $(B,T,D)$ interface) and what gets replaced (the dense FFN, and only that). The four-token example from Section 1.3 carries every symbol the rest of the book needs. With $N = 4$ tokens, $E = 4$ experts, and $K = 2$, that example produced a score tensor $s$ of shape $(N, E) = (4, 4)$, an index set $\mathcal{T}_t$ of shape $(N, K) = (4, 2)$, a gate tensor $g$ of shape $(N, K) = (4, 2)$ with rows summing to one, and an output tensor of shape $(N, D) = (4, 4)$ that — because the experts were one-hot — literally read out the gate matrix. Chapters 2–10 will replace each of those tensors with a real computation, but the symbols and shapes will not move.
 
 **Table 1.6 — Chapter-1 first-use glossary.** Every symbol below appears unchanged in the rest of the book; the *Intro* column points back to the section where it was defined.
 

@@ -2,7 +2,7 @@
 
 A dense decoder layer has a sub-layer that almost every paper draws as a small unmarked box: the feed-forward network. It is a two-matrix block that lifts each token from width $D$ to a wider hidden space $H$ and projects it back. Once you count what that block actually does, it is the most expensive part of the layer, and it is the part that has nothing to do with the token's identity. Self-attention reuses information across positions. The dense FFN, by contrast, runs the same heavy computation for every token independently. That is the cost we want to make visible before we propose any sparsity.
 
-> **Figure 1.1** — Dense decoder block with the FFN path highlighted as the always-on compute region. Self-attention mixes context (muted); the dense FFN multiplies every token by both $W_1$ and $W_2$, so every token pays for every hidden unit. Rendered via TikZ in the PDF version.
+> **Figure 1.1** — Dense decoder block with the FFN path highlighted as the always-on compute region. Self-attention is drawn in muted gray and the FFN in saturated purple precisely because that is where the always-on compute lives. Rendered via TikZ in the PDF version.
 
 ```text
 tokens (B,T,D) ──► self-attention ──► [ Dense FFN: W1 (D×H), W2 (H×D) ] ──► output (B,T,D)
