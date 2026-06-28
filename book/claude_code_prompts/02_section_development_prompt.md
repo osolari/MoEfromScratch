@@ -1,6 +1,8 @@
 # Prompt 02 — Develop one section
 
-Replace `<SECTION_NUMBER>`, `<brief path>`, `<target section file>`, and `<chapter>` (e.g. `ch03`) before pasting into Claude Code.
+Each section produces TWO co-located files: a `.tex` (production) and a `.md` (readable companion). LaTeX is NOT compiled here.
+
+Replace `<SECTION_NUMBER>`, `<brief path>`, `<target tex>`, `<target md>`, and `<chapter>` (e.g. `ch03`) before pasting into Claude Code.
 
 ```text
 /moe-models-from-scratch-developer
@@ -10,8 +12,9 @@ Develop Section <SECTION_NUMBER> only.
 Target brief:
 <brief path>
 
-Target section file:
-<target section file>
+Target section files (BOTH must be produced and kept in sync):
+<target tex>     (production LaTeX)
+<target md>      (readable Markdown companion)
 
 Companion code paths:
 src/moe_from_scratch/<chapter>/   (library modules)
@@ -21,17 +24,18 @@ tests/<chapter>/                   (shape, gradient, equivalence tests)
 Instructions:
 
 1. Read the section brief completely.
-2. Read the relevant chapter packet under reference/chapter_packets/<chapter>.md if needed.
-3. Edit only the target section file, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/<chapter>/, examples/<chapter>/, and tests/<chapter>/.
-4. Keep figure/table/listing/equation environments out of the section prose.
-5. Include artifacts only with the planned `\input{...}` lines.
-6. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts.
-7. Preserve the visual theme and color map from the planning guide.
-8. The companion code must match the listing wrapper; the example script must produce the section's diagnostic; tests must cover shape/gradient/equivalence as applicable.
-9. Run the section validator for section <SECTION_NUMBER>.
-10. Compile the LaTeX book.
-11. Run `pytest tests/<chapter>/` to confirm the section's tests pass.
-12. Report changed files and paste the validation/compile/test evidence.
+2. Read book/planning_guides/markdown_companion_contract.md before writing the `.md`.
+3. Read the relevant chapter packet under reference/chapter_packets/<chapter>.md if needed.
+4. Edit ONLY: the target `.tex`, the target `.md`, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/<chapter>/, examples/<chapter>/, tests/<chapter>/.
+5. In the `.tex`: keep figure/table/listing/equation environments out of section prose; include artifacts only via `\input{...}`.
+6. In the `.md`: inline equations as `$$...$$`, tables as Markdown tables, listings as fenced code blocks (with language tag); use short callouts for figures ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
+7. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts in the `.tex` wrappers.
+8. Preserve the visual theme and color map from the planning guide.
+9. The companion code must match the listing wrapper; the example script must produce the section's diagnostic; tests must cover shape/gradient/equivalence as applicable.
+10. Run the section validator for section <SECTION_NUMBER>.
+11. Run `pytest tests/<chapter>/ -q`.
+12. Do NOT run latexmk or pdflatex; the host has no TeX toolchain.
+13. Report changed files and paste the validator + pytest evidence.
 
 Do not edit any other section.
 ```
@@ -46,8 +50,9 @@ Develop Section 3.2 only.
 Target brief:
 book/section_development_briefs/ch03/02-router-scores-and-tensor-shapes.md
 
-Target section file:
+Target section files:
 book/latex_book_skeleton/chapters/ch03/sections/02-router-scores-and-tensor-shapes.tex
+book/latex_book_skeleton/chapters/ch03/sections/02-router-scores-and-tensor-shapes.md
 
 Companion code paths:
 src/moe_from_scratch/ch03/
@@ -57,17 +62,18 @@ tests/ch03/
 Instructions:
 
 1. Read the section brief completely.
-2. Read the relevant chapter packet under reference/chapter_packets/ch03.md if needed.
-3. Edit only the target section file, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/ch03/, examples/ch03/, and tests/ch03/.
-4. Keep figure/table/listing/equation environments out of the section prose.
-5. Include artifacts only with the planned `\input{...}` lines.
-6. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts.
-7. Preserve the visual theme and color map from the planning guide.
-8. The companion code must match the listing wrapper; the example script must produce the section's diagnostic; tests must cover shape/gradient/equivalence as applicable.
-9. Run the section validator for section 3.2.
-10. Compile the LaTeX book.
-11. Run `pytest tests/ch03/` to confirm the section's tests pass.
-12. Report changed files and paste the validation/compile/test evidence.
+2. Read book/planning_guides/markdown_companion_contract.md.
+3. Read reference/chapter_packets/ch03.md.
+4. Edit ONLY the `.tex`, the `.md`, the planned wrappers, and code under src/moe_from_scratch/ch03/, examples/ch03/, tests/ch03/.
+5. In the `.tex`: artifacts via `\input{...}` only.
+6. In the `.md`: inline equations, tables, listings; figure callouts only.
+7. Implement the TikZ figure / table / equation / listing wrappers.
+8. Preserve theme.
+9. Code matches listings; example produces diagnostic; tests cover shapes.
+10. Run section validator for 3.2.
+11. Run `pytest tests/ch03/ -q`.
+12. No latexmk / pdflatex.
+13. Report changes and evidence.
 
 Do not edit any other section.
 ```

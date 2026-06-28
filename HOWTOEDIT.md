@@ -1,14 +1,14 @@
 # HOWTOEDIT.md — Editing *MoE Models from Scratch* with Claude Code
 
-This file explains the section-by-section production workflow. Claude Code is used as a LaTeX production agent, one section at a time:
+This file explains the section-by-section production workflow. Claude Code is used as a book-production agent, one section at a time. Each section is delivered as a `.tex` (production) AND a co-located `.md` (readable companion). LaTeX is NOT compiled here — the build host has no TeX toolchain. The `.md` is how you read the book locally; the `.tex` is for eventual publishing.
 
 ```text
 one section brief
-→ one section draft (book/latex_book_skeleton/.../NN.tex)
+→ section draft: NN-section.tex + NN-section.md (co-located, in sync)
 → artifact wrappers completed (figure/table/listing/equation .tex)
 → companion code updated (src/moe_from_scratch/chXX/, examples/chXX/, tests/chXX/)
 → validator passes
-→ LaTeX compiles
+→ pytest tests/chXX/ passes
 → commit
 → next section
 ```
@@ -86,12 +86,15 @@ Claude Code should:
 
 - read the relevant section brief before editing;
 - edit only the target section, its planned wrappers, and the section's code path;
-- keep `figure`, `table`, `lstlisting`, and equation environments out of section prose;
-- include artifacts only with `\input{...}`;
+- produce BOTH the section `.tex` and a co-located `.md` companion that stay in sync;
+- keep `figure`, `table`, `lstlisting`, and equation environments out of `.tex` section prose;
+- include artifacts only with `\input{...}` in the `.tex`;
+- inline equations (`$$...$$`), tables, and listings in the `.md`; use short callouts for figures;
 - keep wrappers standalone;
 - preserve `[H]` float placement for planned teaching figures/tables;
-- use TikZ for mechanism diagrams;
+- use TikZ for mechanism diagrams in `.tex` only;
 - use generated PDF assets only for plots, dashboards, and diagnostics;
+- NEVER attempt to run `latexmk` or `pdflatex`;
 - preserve the MiniDeepSeekMoE invariant:
 
 ```text
@@ -111,8 +114,10 @@ Do not edit files yet.
 Inspect the project structure and read these files:
 
 - README.md
+- HOWTOEDIT.md
 - book/latex_book_skeleton/main.tex
 - book/planning_guides/latex_artifact_contract.md
+- book/planning_guides/markdown_companion_contract.md
 - book/planning_guides/visual_theme_contract.md
 - book/planning_guides/proofread_checklist.md
 - book/section_data/section_brief_index.csv
@@ -142,8 +147,9 @@ Develop Section <SECTION_NUMBER> only.
 Target brief:
 book/section_development_briefs/chXX/NN-section-slug.md
 
-Target section file:
-book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.tex
+Target section files (BOTH must be produced and kept in sync):
+book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.tex   (production)
+book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.md    (readable companion)
 
 Companion code paths:
 src/moe_from_scratch/chXX/   (library modules)
@@ -152,17 +158,18 @@ tests/chXX/                   (shape, gradient, equivalence tests)
 
 Instructions:
 
-1. Read the section brief completely.
+1. Read the section brief completely. Read book/planning_guides/markdown_companion_contract.md before writing the `.md`.
 2. Read the relevant chapter packet under reference/chapter_packets/ if needed.
-3. Edit only the target section file, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/chXX/, examples/chXX/, and tests/chXX/.
-4. Keep figure/table/listing/equation environments out of the section prose.
-5. Include artifacts only with the planned `\input{...}` lines.
-6. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts.
+3. Edit ONLY: the target `.tex`, the co-located `.md`, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/chXX/, examples/chXX/, tests/chXX/.
+4. In the `.tex`: keep figure/table/listing/equation environments out of section prose; include artifacts only with `\input{...}` lines.
+5. In the `.md`: inline equations (`$$...$$`), tables (GitHub markdown), and listings (fenced code blocks). Use short callouts for figures ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
+6. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts in the `.tex` wrappers.
 7. Preserve the visual theme and color map from the planning guide.
-8. The companion code must match the listing wrapper; the example script in examples/chXX/ must produce the section's diagnostic; tests/chXX/ must cover shape/gradient/equivalence as applicable.
+8. The companion code must match the listing wrapper; the example in examples/chXX/ must produce the section's diagnostic; tests/chXX/ must cover shape/gradient/equivalence as applicable.
 9. Run the section validator for section <SECTION_NUMBER>.
-10. Compile the LaTeX book.
-11. Report changed files and paste the validation/compile evidence.
+10. Run `pytest tests/chXX/ -q`.
+11. Do NOT run latexmk or pdflatex.
+12. Report changed files and paste the validator + pytest evidence.
 
 Do not edit any other section.
 ```
@@ -226,13 +233,13 @@ Check for:
 4. broken MiniDeepSeekMoE invariants,
 5. artifact/prose mismatch,
 6. weak or unfalsifiable diagnostics,
-7. LaTeX compilation risks,
+7. `.md` and `.tex` drift within the same section,
 8. places where prose drifts into survey mode instead of from-scratch build mode,
 9. companion code under src/moe_from_scratch/chXX/, examples/chXX/, or tests/chXX/ that does not match the section's listing or diagnostic.
 
 Return a concrete issue list with file paths and recommended fixes.
 
-After I approve the fixes, apply them and compile.
+After I approve the fixes, apply them and re-run validator + pytest.
 ```
 
 Saved as `book/claude_code_prompts/04_chapter_review_prompt.md`.
@@ -266,18 +273,19 @@ tests/
 
 Tasks:
 
-1. Compile the full book.
-2. Check all section files for raw figure/table/listing/equation environments.
-3. Check that all planned artifact wrappers exist.
-4. Check that every wrapper has a caption and label where appropriate.
+1. Run the section validator over every section.
+2. Check all `.tex` section files for raw figure/table/listing/equation environments.
+3. Check that every section has BOTH a `.tex` and a co-located `.md`, and they are in sync.
+4. Check that all planned artifact wrappers exist and have a caption and label where appropriate.
 5. Check that TikZ figures follow the visual theme.
 6. Check that all MiniDeepSeekMoE invariants are preserved.
 7. Check that Chapter 9 never uses router bias to compute final combine weights.
-8. Check notation consistency across chapters.
-9. Check code listing consistency with src/moe_from_scratch/ and examples/.
-10. Produce a final punch list before making edits.
+8. Check notation consistency across chapters (both `.tex` and `.md`).
+9. Check code listing consistency between book listings, `src/moe_from_scratch/`, and `examples/`.
+10. Run the full test suite (`pytest -q`).
+11. Produce a final punch list before making edits.
 
-Do not make broad rewrites unless they address a concrete issue.
+Do not run latexmk/pdflatex. Do not make broad rewrites unless they address a concrete issue.
 ```
 
 Saved as `book/claude_code_prompts/05_final_whole_book_audit_prompt.md`.
@@ -286,7 +294,7 @@ Saved as `book/claude_code_prompts/05_final_whole_book_audit_prompt.md`.
 
 Run from the repo root.
 
-Section validator:
+Section validator (structural check, no LaTeX compile):
 
 ```bash
 python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section_package.py \
@@ -295,34 +303,28 @@ python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section
   --section <SECTION_NUMBER>
 ```
 
-LaTeX compile:
+Section tests:
 
 ```bash
-cd book/latex_book_skeleton
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+pytest tests/chXX/ -q
 ```
 
-Fallback if `latexmk` is unavailable:
-
-```bash
-cd book/latex_book_skeleton
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
-pdflatex -interaction=nonstopmode -halt-on-error main.tex
-```
+We do NOT compile LaTeX here. The `.md` companion is the local reading format; another machine will compile the `.tex` when publishing.
 
 ## 12. Acceptance checklist before committing
 
 Before committing a section, check:
 
 - the section did not edit unrelated chapters;
-- section prose contains only prose plus planned `\input{...}` lines;
-- artifact wrappers are standalone and compile;
-- every figure/table/listing/equation is referenced in prose;
+- BOTH `.tex` and `.md` exist for the section and are in sync;
+- `.tex` section prose contains only prose plus planned `\input{...}` lines;
+- `.md` companion inlines equations / tables / listings and uses callouts for figures;
+- artifact wrappers are standalone (their structure is preserved, even though they are not compiled here);
+- every figure/table/listing/equation is referenced in both prose files;
 - the diagnostic is concrete and falsifiable;
 - the example in `examples/chXX/` produces the diagnostic and tests in `tests/chXX/` pass;
 - all tensor shapes are defined before use;
 - router-bias behavior is correct;
-- the full LaTeX book compiles;
 - the Git diff is small enough to review.
 
 ## 13. Suggested section order

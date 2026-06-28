@@ -1,6 +1,6 @@
 # MoE Models from Scratch
 
-A LaTeX-first technical book on Mixture-of-Experts models, developed section by section with Claude Code as a production agent. The companion `moe_from_scratch` Python package holds the runnable PyTorch implementation.
+A LaTeX-first technical book on Mixture-of-Experts models, developed section by section with Claude Code as a production agent. Every section is delivered as a `.tex` (production) and a co-located `.md` (readable companion); LaTeX is compiled only at publish time, not during the dev loop. The companion `moe_from_scratch` Python package holds the runnable PyTorch implementation.
 
 ## Repository layout
 
@@ -40,9 +40,13 @@ final combine weights are computed from unbiased selected scores.
 ## Validation
 
 ```bash
+# structural check over all 72 section packages
 python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section_package.py \
   --book-root book \
   --section-index book/section_data/section_brief_index.csv
+
+# section tests
+pytest tests/ -q
 ```
 
-All 72 section packages must pass before a release build.
+LaTeX is NOT compiled in this loop. The `.md` companion is the local reading format.

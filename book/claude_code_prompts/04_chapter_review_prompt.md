@@ -17,11 +17,11 @@ Check for:
 4. broken MiniDeepSeekMoE invariants,
 5. artifact/prose mismatch,
 6. weak or unfalsifiable diagnostics,
-7. LaTeX compilation risks,
+7. `.md` and `.tex` drift within the same section,
 8. places where prose drifts into survey mode instead of from-scratch build mode,
 9. companion code under src/moe_from_scratch/chXX/, examples/chXX/, or tests/chXX/ that does not match the section's listing or diagnostic.
 
 Return a concrete issue list with file paths and recommended fixes.
 
-After I approve the fixes, apply them and compile.
+After I approve the fixes, apply them and re-run the validator + pytest. Do NOT compile LaTeX.
 ```

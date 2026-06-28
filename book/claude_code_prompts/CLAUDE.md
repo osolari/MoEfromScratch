@@ -8,6 +8,7 @@ Use these files as the canonical planning artifacts:
 
 - `book/latex_book_skeleton/main.tex`
 - `book/planning_guides/latex_artifact_contract.md`
+- `book/planning_guides/markdown_companion_contract.md`
 - `book/planning_guides/visual_theme_contract.md`
 - `book/planning_guides/proofread_checklist.md`
 - `book/section_data/section_brief_index.csv`
@@ -17,12 +18,12 @@ Use these files as the canonical planning artifacts:
 ## Non-negotiable rules
 
 - Work one section at a time unless explicitly asked to do a chapter-level integration pass.
-- Keep section prose in `book/latex_book_skeleton/chapters/chXX/sections/*.tex`.
-- Do not inline `figure`, `table`, `lstlisting`, or equation environments inside section prose.
-- Every artifact must be included through `\input{...}` (paths are LaTeX-relative to `book/latex_book_skeleton/`).
-- Figure, table, listing, and equation wrappers must remain standalone `.tex` files.
-- TikZ is used for mechanism diagrams.
-- Generated PDF assets are used only for plots, diagnostics, or dashboards.
+- Every section produces BOTH a `.tex` (production) and a co-located `.md` (readable companion) in `book/latex_book_skeleton/chapters/chXX/sections/`. They must stay in sync.
+- Do NOT run `latexmk` or `pdflatex`. The build host has no TeX toolchain; the book is not compiled in this loop.
+- In the `.tex`: do not inline `figure`, `table`, `lstlisting`, or equation environments. Every artifact is included through `\input{...}` (LaTeX-relative to `book/latex_book_skeleton/`). Figure, table, listing, and equation wrappers are standalone `.tex` files.
+- In the `.md`: inline everything. Equations as `$$...$$`, tables as Markdown tables, listings as fenced code blocks (with language tag matching `src/moe_from_scratch/`), figures as short callouts ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
+- TikZ is used for mechanism diagrams in the `.tex` only.
+- Generated PDF assets are used only for plots, diagnostics, or dashboards (in the `.tex`).
 - Preserve the MiniDeepSeekMoE invariant: router bias affects expert selection only; final combine weights use unbiased selected scores.
 - Follow the teaching flow: problem opening -> visual anchor -> tensor/math mechanics -> implementation listing -> diagnostic -> bridge.
 - Companion code lives in the `moe_from_scratch` package at `src/moe_from_scratch/chXX/`; runnable demos in `examples/chXX/`; tests in `tests/chXX/`. Promote shared utilities to `src/moe_from_scratch/common/` only after at least two chapters reuse them.
@@ -38,20 +39,19 @@ python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section
   --section <SECTION_NUMBER>
 ```
 
-Then compile the book:
+Then run the section's tests:
 
 ```bash
-cd book/latex_book_skeleton
-latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+pytest tests/chXX/ -q
 ```
 
-If `latexmk` is unavailable, use `pdflatex` twice.
+LaTeX is NOT compiled here. The `.md` companion is how we read the section locally.
 
 ## Reporting
 
 At the end of each task, report:
 
-- files changed
-- validation command and result
-- LaTeX compile command and result
+- files changed (must include the section `.tex`, the co-located `.md`, the artifact wrappers, and the companion code under `src/moe_from_scratch/`, `examples/`, `tests/`)
+- validator result
+- pytest result
 - unresolved issues, if any

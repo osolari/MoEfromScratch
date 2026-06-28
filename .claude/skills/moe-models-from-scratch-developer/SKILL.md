@@ -5,28 +5,45 @@ description: use when planning, drafting, editing, or proofreading the latex-fir
 
 # MoE Models from Scratch Developer
 
-Use this skill to develop *MoE Models from Scratch* in LaTeX. The skill coordinates the overall book structure and points to section-specific development briefs that should be loaded only for the section currently being written.
+Use this skill to develop *MoE Models from Scratch* as a LaTeX-first book with a parallel Markdown companion. The skill coordinates the overall book structure and points to section-specific development briefs that should be loaded only for the section currently being written.
 
 ## Start here
 
 1. Identify the target section by chapter and section number.
 2. Load the corresponding file under `references/section-skills/chXX/`.
-3. Draft only the target section's `.tex` prose and update only its planned artifact wrappers.
-4. Compile the LaTeX project and run the section's diagnostic or smoke test.
-5. Proofread against `references/proofread-checklist.md`.
+3. Draft BOTH the target section's `.tex` file and a co-located `.md` companion:
+   - `book/latex_book_skeleton/chapters/chXX/sections/NN-section.tex`
+   - `book/latex_book_skeleton/chapters/chXX/sections/NN-section.md`
+4. Update only the section's planned LaTeX artifact wrappers (figure/table/listing/equation).
+5. Run the section's diagnostic or smoke test via the runnable package code. Do NOT attempt to compile LaTeX — the build host has no TeX toolchain.
+6. Proofread against `references/proofread-checklist.md` and `references/markdown-companion-contract.md`.
 
 ## Non-negotiable development rules
 
-- Develop the production book in LaTeX.
-- Keep section prose in the planned `latex_book_skeleton/chapters/chXX/sections/*.tex` file.
-- Do not inline `figure`, `table`, `lstlisting`, or `equation` environments in section prose.
-- Include every planned artifact through a standalone `.tex` wrapper and `\input{...}`.
-- Do not allow figures or tables to float into later sections; default figure/table wrappers use `[H]`, with `placeins`/`\FloatBarrier` active in the compiled LaTeX project.
-- Use TikZ for mechanism schematics.
-- Use generated PDF assets only for plots, dashboards, and diagnostics; include them through figure wrappers.
+- LaTeX (`.tex`) is the production book; Markdown (`.md`) is the readable companion. Every section produces both.
+- Keep section LaTeX prose in `book/latex_book_skeleton/chapters/chXX/sections/NN-*.tex`.
+- Keep section Markdown in the co-located `book/latex_book_skeleton/chapters/chXX/sections/NN-*.md`, with artifacts inlined (see Markdown companion rules below).
+- Do not inline `figure`, `table`, `lstlisting`, or `equation` environments in `.tex` section prose; include each through `\input{...}` to a standalone wrapper.
+- Default figure/table wrappers use `[H]`; `placeins`/`\FloatBarrier` keep artifacts inside their section.
+- Use TikZ for mechanism schematics. Use generated PDF assets only for plots, dashboards, and diagnostics; include them through figure wrappers.
+- Do NOT run `latexmk` or `pdflatex`. The book is not compiled in this loop.
 - Preserve the MiniDeepSeekMoE invariant wherever router bias appears: router bias affects selection only; final combine weights are computed from unbiased selected scores.
 - Follow the teaching flow: problem opening -> visual anchor -> tensor/math mechanics -> implementation listing -> diagnostic -> bridge.
 - Avoid broad surveys inside local sections; make every section falsifiable with its diagnostic.
+
+## Markdown companion rules
+
+Inline everything in the section's `.md` file so it is self-contained and readable on GitHub:
+
+- Title: `# <chapter>.<section> <Section title>` (e.g., `# 1.1 The dense FFN bottleneck`).
+- Equations: use `$...$` for inline math and `$$...$$` for displayed math. Mirror the equation from the `.tex` wrapper.
+- Tables: use standard GitHub-flavored Markdown tables. Mirror the table from the `.tex` wrapper.
+- Listings: use fenced code blocks with the language hint (e.g., ```` ```python ````). Mirror the listing wrapper; keep the same identifiers as the package code under `src/moe_from_scratch/chXX/`.
+- Figures: do NOT embed TikZ. Use a short callout describing the figure, e.g. `> **Figure 3.2** — Router scores tensor over (B, T, E). Rendered via TikZ in the PDF version.` Optionally include an ASCII or Mermaid sketch when the structure is simple.
+- Diagnostic: state it as a quoted callout, mirroring the `.tex` `checkpointbox`.
+- Bridge: the final paragraph should match the `.tex` bridge sentence.
+
+The `.md` and `.tex` must stay in sync after every edit. If they drift, the section is not done.
 
 
 ## Reference model invariant
@@ -47,6 +64,7 @@ The router bias vector can affect expert selection. It must not be used to compu
 
 - `references/overall-structure.md`
 - `references/theme-and-artifact-contract.md`
+- `references/markdown-companion-contract.md`
 - `references/proofread-checklist.md`
 - `references/codebase-development-contract.md`
 - `references/separate-session-workflow.md`
@@ -145,6 +163,6 @@ The router bias vector can affect expert selection. It must not be used to compu
 
 ## Output expectations
 
-For a section-development task, return the updated LaTeX prose and any changed wrapper or code files. The section prose must keep artifact environments out of the prose file and include artifacts only by `\input`.
+For a section-development task, return BOTH the updated `.tex` section file AND the co-located `.md` companion, along with any changed wrapper or runnable code files. The `.tex` prose must keep artifact environments out of the prose file and include artifacts only by `\input`. The `.md` must inline equations, tables, and listings, and use callouts for figures.
 
-For a proofreading task, report concrete fixes against the checklist, especially missing shape definitions, misplaced figures, weak diagnostics, incorrect router-bias behavior, or raw artifact environments in prose.
+For a proofreading task, report concrete fixes against the checklist, especially missing shape definitions, misplaced figures, weak diagnostics, incorrect router-bias behavior, raw artifact environments in prose, or `.md`/`.tex` drift.
