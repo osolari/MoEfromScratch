@@ -9,12 +9,15 @@ Perform a Chapter <CHAPTER_NUMBER> integration pass.
 
 Scope:
 
-- latex_book_skeleton/chapters/chXX/chapter.tex
-- latex_book_skeleton/chapters/chXX/sections/*.tex
-- latex_book_skeleton/figures/chXX/*.tex
-- latex_book_skeleton/tables/chXX/*.tex
-- latex_book_skeleton/listings/chXX/*.tex
-- latex_book_skeleton/equations/chXX/*.tex
+- book/latex_book_skeleton/chapters/chXX/chapter.tex
+- book/latex_book_skeleton/chapters/chXX/sections/*.tex
+- book/latex_book_skeleton/figures/chXX/*.tex
+- book/latex_book_skeleton/tables/chXX/*.tex
+- book/latex_book_skeleton/listings/chXX/*.tex
+- book/latex_book_skeleton/equations/chXX/*.tex
+- src/moe_from_scratch/chXX/
+- examples/chXX/
+- tests/chXX/
 
 Tasks:
 
@@ -23,7 +26,7 @@ Tasks:
 3. Remove repeated explanations.
 4. Check that notation is introduced before use.
 5. Check that every figure/table/listing/equation is referenced in prose.
-6. Check that diagnostics are falsifiable.
+6. Check that diagnostics are falsifiable and example scripts in examples/chXX/ produce them; tests/chXX/ pass.
 7. Preserve every `\input{...}` artifact pattern.
 8. Compile the book.
 9. Report changed files and remaining issues.

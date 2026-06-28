@@ -9,12 +9,13 @@ Do not edit files yet.
 
 Inspect the project structure and read these files:
 
-- README_START_HERE.md if present
-- latex_book_skeleton/main.tex
-- planning_guides/latex_artifact_contract.md
-- planning_guides/visual_theme_contract.md
-- planning_guides/proofread_checklist.md
-- section_data/section_brief_index.csv
+- README.md
+- HOWTOEDIT.md
+- book/latex_book_skeleton/main.tex
+- book/planning_guides/latex_artifact_contract.md
+- book/planning_guides/visual_theme_contract.md
+- book/planning_guides/proofread_checklist.md
+- book/section_data/section_brief_index.csv
 - .claude/skills/moe-models-from-scratch-developer/SKILL.md
 
 Then report:

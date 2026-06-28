@@ -1,0 +1,48 @@
+# MoE Models from Scratch
+
+A LaTeX-first technical book on Mixture-of-Experts models, developed section by section with Claude Code as a production agent. The companion `moe_from_scratch` Python package holds the runnable PyTorch implementation.
+
+## Repository layout
+
+```text
+book/             Active book: LaTeX skeleton, section briefs, planning guides,
+                  section index, session starters, and Claude Code prompts.
+src/              Python package moe_from_scratch (chapter-first subpackages).
+examples/         Runnable per-chapter demos and diagnostic scripts.
+tests/            Per-chapter test suite (shape, gradient, equivalence checks).
+reference/        Background planning material: chapter packets, plans, model
+                  selection, style extraction, Phase 1 source extracts.
+.claude/skills/   Installed Claude Code skill (moe-models-from-scratch-developer).
+_archive/         Phase-7 scaffolding, validation logs, zips (gitignored).
+pyproject.toml    Package metadata; install with `pip install -e .`.
+HOWTOEDIT.md      Section-by-section development workflow.
+CLAUDE.md         Claude Code memory for this repo.
+```
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"                                         # one-time
+claude                                                          # from repo root
+```
+
+Then follow `HOWTOEDIT.md` for the section-by-section loop. Begin with `book/claude_code_prompts/01_setup_and_protocol_prompt.md`.
+
+## What the book builds
+
+The book develops `MiniDeepSeekMoE-16x2` from scratch over 12 chapters. The MoE invariant preserved throughout:
+
+```text
+router bias affects expert selection only;
+final combine weights are computed from unbiased selected scores.
+```
+
+## Validation
+
+```bash
+python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section_package.py \
+  --book-root book \
+  --section-index book/section_data/section_brief_index.csv
+```
+
+All 72 section packages must pass before a release build.

@@ -19,13 +19,16 @@ This worktree is for Chapter <CHAPTER_NUMBER> only.
 
 Before editing, inspect:
 
-- chapter_packets/chXX.md
-- section_development_briefs/chXX/
-- latex_book_skeleton/chapters/chXX/
-- latex_book_skeleton/figures/chXX/
-- latex_book_skeleton/tables/chXX/
-- latex_book_skeleton/listings/chXX/
-- latex_book_skeleton/equations/chXX/
+- reference/chapter_packets/chXX.md
+- book/section_development_briefs/chXX/
+- book/latex_book_skeleton/chapters/chXX/
+- book/latex_book_skeleton/figures/chXX/
+- book/latex_book_skeleton/tables/chXX/
+- book/latex_book_skeleton/listings/chXX/
+- book/latex_book_skeleton/equations/chXX/
+- src/moe_from_scratch/chXX/
+- examples/chXX/
+- tests/chXX/
 
 Do not edit other chapters, shared style files, main.tex, or global planning files unless I explicitly ask.
 

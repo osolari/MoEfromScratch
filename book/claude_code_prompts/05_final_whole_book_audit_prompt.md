@@ -8,7 +8,10 @@ Use after all chapters are drafted and merged.
 Perform the final whole-book production audit.
 
 Scope:
-latex_book_skeleton/
+book/latex_book_skeleton/
+src/moe_from_scratch/
+examples/
+tests/
 
 Tasks:
 
@@ -20,7 +23,7 @@ Tasks:
 6. Check that all MiniDeepSeekMoE invariants are preserved.
 7. Check that Chapter 9 never uses router bias to compute final combine weights.
 8. Check notation consistency across chapters.
-9. Check code listing consistency with the codebase.
+9. Check code listing consistency with src/moe_from_scratch/ and examples/.
 10. Produce a final punch list before making edits.
 
 Do not make broad rewrites unless they address a concrete issue.

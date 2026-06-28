@@ -1,67 +1,59 @@
 # HOWTOEDIT.md — Editing *MoE Models from Scratch* with Claude Code
 
-This file explains what **you** should do, what to ask **Claude Code** to do, and which prompts to use while completing the book from the audited artifacts.
-
-The safest workflow is **not** “ask Claude Code to write the whole book.” Use Claude Code as a section-by-section LaTeX production agent:
+This file explains the section-by-section production workflow. Claude Code is used as a LaTeX production agent, one section at a time:
 
 ```text
 one section brief
-→ one section draft
-→ artifact wrappers completed
-→ diagnostics/code updated
+→ one section draft (book/latex_book_skeleton/.../NN.tex)
+→ artifact wrappers completed (figure/table/listing/equation .tex)
+→ companion code updated (src/moe_from_scratch/chXX/, examples/chXX/, tests/chXX/)
 → validator passes
 → LaTeX compiles
 → commit
 → next section
 ```
 
-## 1. Your one-time setup
+## 1. Repository layout
 
-Start from the Phase 7 final package.
-
-```bash
-unzip moe_from_scratch_phase7.zip
-cd moe_from_scratch_phase7_final/final_audited_artifacts
-
-git init
-git add .
-git commit -m "Initialize audited MoE Models from Scratch book skeleton"
+```text
+book/             LaTeX skeleton, section briefs, planning guides, section
+                  index, session starters, Claude Code prompts.
+src/              Python package moe_from_scratch (chapter-first subpackages).
+examples/         Runnable per-chapter demos and diagnostic scripts.
+tests/            Per-chapter test suite.
+reference/        Background planning: chapter packets, chapter plans, overall
+                  plan, model selection, style extraction, phase1 source.
+.claude/skills/   Installed Claude Code skill.
+_archive/         Phase-7 scaffolding, validation logs (gitignored).
+pyproject.toml    Package metadata; install with `pip install -e .`.
+CLAUDE.md         Claude Code memory.
+HOWTOEDIT.md      This file.
+README.md         Top-level entry point.
 ```
 
-Install the Claude Code skill from the extracted skill source, not from the top-level `skill.zip`:
+Install the companion code package once:
 
 ```bash
-mkdir -p .claude/skills
-cp -R skill_framework/installable_skill_source/moe-models-from-scratch-developer \
-  .claude/skills/
+pip install -e ".[dev]"
 ```
 
-Copy the included Claude memory file into the repo root:
-
-```bash
-cp claude_code_prompts/CLAUDE.md ./CLAUDE.md
-git add CLAUDE.md .claude/skills claude_code_prompts HOWTOEDIT.md
-git commit -m "Add Claude Code editing workflow"
-```
-
-Then start Claude Code from the repo root:
+The skill is already installed at `.claude/skills/moe-models-from-scratch-developer/` and `CLAUDE.md` is at the repo root. Start Claude Code from the repo root:
 
 ```bash
 claude
 ```
 
-## 2. Your normal editing loop
+## 2. The editing loop
 
-Use this order for every section:
+For every section:
 
-1. Pick one section from `section_data/section_brief_index.csv`.
-2. Open a fresh Claude Code session or continue the current chapter session.
-3. Paste the section-development prompt from `claude_code_prompts/02_section_development_prompt.md`.
-4. Replace the section number, brief path, and target section file.
-5. Let Claude Code edit only the target section and its planned artifact wrappers.
-6. Require it to run the validator and compile the book.
-7. Review the diff yourself.
-8. Commit only when the section compiles and the prose/artifacts are acceptable.
+1. Pick one section from `book/section_data/section_brief_index.csv`.
+2. Open a fresh Claude Code session (or continue the current chapter session).
+3. Paste the section-development prompt from `book/claude_code_prompts/02_section_development_prompt.md`, substituting the section number and brief path.
+4. Let Claude Code edit only the target section file and its planned artifact wrappers, plus the companion code under `src/moe_from_scratch/chXX/`, `examples/chXX/`, and `tests/chXX/`.
+5. Require it to run the validator and compile the book.
+6. Review the diff yourself.
+7. Commit only when the section compiles and the prose/artifacts are acceptable.
 
 Recommended commit pattern:
 
@@ -69,8 +61,7 @@ Recommended commit pattern:
 git status
 git diff --stat
 git diff
-# read the PDF preview if needed
-git add latex_book_skeleton codebase_or_scripts_if_added
+git add book/latex_book_skeleton src/moe_from_scratch/chXX examples/chXX tests/chXX
 git commit -m "Draft section 03.02 router scores and tensor shapes"
 ```
 
@@ -94,7 +85,7 @@ Those prompts are too broad. They encourage drift, repeated explanations, broken
 Claude Code should:
 
 - read the relevant section brief before editing;
-- edit only the target section and planned wrappers;
+- edit only the target section, its planned wrappers, and the section's code path;
 - keep `figure`, `table`, `lstlisting`, and equation environments out of section prose;
 - include artifacts only with `\input{...}`;
 - keep wrappers standalone;
@@ -108,7 +99,7 @@ router bias affects expert selection only;
 final combine weights are computed from unbiased selected scores.
 ```
 
-## 5. First Claude Code prompt
+## 5. First Claude Code prompt (protocol read-through)
 
 Use this first, before any edits:
 
@@ -119,12 +110,12 @@ Do not edit files yet.
 
 Inspect the project structure and read these files:
 
-- README_START_HERE.md if present
-- latex_book_skeleton/main.tex
-- planning_guides/latex_artifact_contract.md
-- planning_guides/visual_theme_contract.md
-- planning_guides/proofread_checklist.md
-- section_data/section_brief_index.csv
+- README.md
+- book/latex_book_skeleton/main.tex
+- book/planning_guides/latex_artifact_contract.md
+- book/planning_guides/visual_theme_contract.md
+- book/planning_guides/proofread_checklist.md
+- book/section_data/section_brief_index.csv
 - .claude/skills/moe-models-from-scratch-developer/SKILL.md
 
 Then report:
@@ -137,11 +128,7 @@ Then report:
 Do not make changes until I approve the protocol.
 ```
 
-This same prompt is saved as:
-
-```text
-claude_code_prompts/01_setup_and_protocol_prompt.md
-```
+Same prompt is saved at `book/claude_code_prompts/01_setup_and_protocol_prompt.md`.
 
 ## 6. Section-development prompt
 
@@ -153,21 +140,26 @@ Use this template for each section:
 Develop Section <SECTION_NUMBER> only.
 
 Target brief:
-<section_development_briefs/chXX/NN-section-slug.md>
+book/section_development_briefs/chXX/NN-section-slug.md
 
 Target section file:
-latex_book_skeleton/chapters/chXX/sections/NN-section-slug.tex
+book/latex_book_skeleton/chapters/chXX/sections/NN-section-slug.tex
+
+Companion code paths:
+src/moe_from_scratch/chXX/   (library modules)
+examples/chXX/                (runnable demo / diagnostic script)
+tests/chXX/                   (shape, gradient, equivalence tests)
 
 Instructions:
 
 1. Read the section brief completely.
-2. Read the relevant chapter packet if needed.
-3. Edit only the target section file and the planned artifact wrappers named in the brief.
+2. Read the relevant chapter packet under reference/chapter_packets/ if needed.
+3. Edit only the target section file, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/chXX/, examples/chXX/, and tests/chXX/.
 4. Keep figure/table/listing/equation environments out of the section prose.
 5. Include artifacts only with the planned `\input{...}` lines.
 6. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts.
 7. Preserve the visual theme and color map from the planning guide.
-8. Add or update code only if the section brief requires it.
+8. The companion code must match the listing wrapper; the example script in examples/chXX/ must produce the section's diagnostic; tests/chXX/ must cover shape/gradient/equivalence as applicable.
 9. Run the section validator for section <SECTION_NUMBER>.
 10. Compile the LaTeX book.
 11. Report changed files and paste the validation/compile evidence.
@@ -175,15 +167,11 @@ Instructions:
 Do not edit any other section.
 ```
 
-Saved as:
-
-```text
-claude_code_prompts/02_section_development_prompt.md
-```
+Saved as `book/claude_code_prompts/02_section_development_prompt.md`.
 
 ## 7. Chapter integration pass
 
-After all six sections of a chapter are drafted and committed, use:
+After all six sections of a chapter are drafted and committed:
 
 ```text
 /moe-models-from-scratch-developer
@@ -192,12 +180,15 @@ Perform a Chapter <CHAPTER_NUMBER> integration pass.
 
 Scope:
 
-- latex_book_skeleton/chapters/chXX/chapter.tex
-- latex_book_skeleton/chapters/chXX/sections/*.tex
-- latex_book_skeleton/figures/chXX/*.tex
-- latex_book_skeleton/tables/chXX/*.tex
-- latex_book_skeleton/listings/chXX/*.tex
-- latex_book_skeleton/equations/chXX/*.tex
+- book/latex_book_skeleton/chapters/chXX/chapter.tex
+- book/latex_book_skeleton/chapters/chXX/sections/*.tex
+- book/latex_book_skeleton/figures/chXX/*.tex
+- book/latex_book_skeleton/tables/chXX/*.tex
+- book/latex_book_skeleton/listings/chXX/*.tex
+- book/latex_book_skeleton/equations/chXX/*.tex
+- src/moe_from_scratch/chXX/
+- examples/chXX/
+- tests/chXX/
 
 Tasks:
 
@@ -206,7 +197,7 @@ Tasks:
 3. Remove repeated explanations.
 4. Check that notation is introduced before use.
 5. Check that every figure/table/listing/equation is referenced in prose.
-6. Check that diagnostics are falsifiable.
+6. Check that diagnostics are falsifiable and example scripts in examples/chXX/ produce them.
 7. Preserve every `\input{...}` artifact pattern.
 8. Compile the book.
 9. Report changed files and remaining issues.
@@ -214,11 +205,7 @@ Tasks:
 Do not rewrite the chapter from scratch.
 ```
 
-Saved as:
-
-```text
-claude_code_prompts/03_chapter_integration_prompt.md
-```
+Saved as `book/claude_code_prompts/03_chapter_integration_prompt.md`.
 
 ## 8. Technical review pass
 
@@ -240,24 +227,19 @@ Check for:
 5. artifact/prose mismatch,
 6. weak or unfalsifiable diagnostics,
 7. LaTeX compilation risks,
-8. places where prose drifts into survey mode instead of from-scratch build mode.
+8. places where prose drifts into survey mode instead of from-scratch build mode,
+9. companion code under src/moe_from_scratch/chXX/, examples/chXX/, or tests/chXX/ that does not match the section's listing or diagnostic.
 
 Return a concrete issue list with file paths and recommended fixes.
 
 After I approve the fixes, apply them and compile.
 ```
 
-Saved as:
-
-```text
-claude_code_prompts/04_chapter_review_prompt.md
-```
+Saved as `book/claude_code_prompts/04_chapter_review_prompt.md`.
 
 ## 9. Safe parallel work
 
 Parallelize by chapter, not by section inside the same chapter and not by shared files.
-
-Example:
 
 ```bash
 git worktree add ../moe-ch03 ch03-draft
@@ -277,7 +259,10 @@ After all chapter branches are merged:
 Perform the final whole-book production audit.
 
 Scope:
-latex_book_skeleton/
+book/latex_book_skeleton/
+src/moe_from_scratch/
+examples/
+tests/
 
 Tasks:
 
@@ -289,47 +274,43 @@ Tasks:
 6. Check that all MiniDeepSeekMoE invariants are preserved.
 7. Check that Chapter 9 never uses router bias to compute final combine weights.
 8. Check notation consistency across chapters.
-9. Check code listing consistency with the codebase.
+9. Check code listing consistency with src/moe_from_scratch/ and examples/.
 10. Produce a final punch list before making edits.
 
 Do not make broad rewrites unless they address a concrete issue.
 ```
 
-Saved as:
-
-```text
-claude_code_prompts/05_final_whole_book_audit_prompt.md
-```
+Saved as `book/claude_code_prompts/05_final_whole_book_audit_prompt.md`.
 
 ## 11. Required validation commands
 
-Ask Claude Code to use these commands after each section edit.
+Run from the repo root.
 
 Section validator:
 
 ```bash
 python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section_package.py \
-  --book-root . \
-  --section-index section_data/section_brief_index.csv \
+  --book-root book \
+  --section-index book/section_data/section_brief_index.csv \
   --section <SECTION_NUMBER>
 ```
 
 LaTeX compile:
 
 ```bash
-cd latex_book_skeleton
+cd book/latex_book_skeleton
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 Fallback if `latexmk` is unavailable:
 
 ```bash
-cd latex_book_skeleton
+cd book/latex_book_skeleton
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-## 12. Your acceptance checklist before committing
+## 12. Acceptance checklist before committing
 
 Before committing a section, check:
 
@@ -338,6 +319,7 @@ Before committing a section, check:
 - artifact wrappers are standalone and compile;
 - every figure/table/listing/equation is referenced in prose;
 - the diagnostic is concrete and falsifiable;
+- the example in `examples/chXX/` produces the diagnostic and tests in `tests/chXX/` pass;
 - all tensor shapes are defined before use;
 - router-bias behavior is correct;
 - the full LaTeX book compiles;
