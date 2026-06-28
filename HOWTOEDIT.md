@@ -119,6 +119,7 @@ Inspect the project structure and read these files:
 - book/latex_book_skeleton/main.tex
 - book/planning_guides/latex_artifact_contract.md
 - book/planning_guides/markdown_companion_contract.md
+- book/planning_guides/cohesion_rules.md
 - book/planning_guides/visual_theme_contract.md
 - book/planning_guides/proofread_checklist.md
 - book/section_data/section_brief_index.csv

@@ -20,6 +20,23 @@ Use this skill to develop *MoE Models from Scratch* as a LaTeX-first book with a
 7. Proofread against `references/proofread-checklist.md` and `references/markdown-companion-contract.md`.
 8. Update `references/section-status.md` AND `book/section_data/section_status.md` (they are mirrors) with the section's new status line: tick the checkbox, append `tex ✓ · md ✓ · code ✓ · tests N/M · validator ✓ · commit <short-sha> (YYYY-MM-DD)`, and bump the totals at the bottom.
 
+## Cohesion rules (Chapter 1 retrospective)
+
+These are general cross-section / cross-chapter rules distilled from drafting Chapter 1. Read `references/cohesion-rules.md` before drafting OR reviewing a section. The 15 rules cover:
+
+- back-referencing the previous section in the opening,
+- pairing every figure / table insert with prose that names a visible feature,
+- listings teaching ONE new function with the bare exported identifier,
+- specific-number diagnostics with a cumulative test count,
+- example scripts that exit non-zero when the diagnostic breaks,
+- notation inheritance (never redefine), stable symbols across the chapter,
+- mini-example continuity (same numerical anchor across the chapter),
+- bridge / opening symmetry when bridges jump to the next chapter,
+- forward references that explain WHY a topic is not yet built,
+- frozen constructor signatures for the Chapter 1 skeletons,
+- a new-symbol glossary in every chapter-summary section,
+- chapter integration pass landing before the next chapter starts.
+
 ## Non-negotiable development rules
 
 - LaTeX (`.tex`) is the production book; Markdown (`.md`) is the readable companion. Every section produces both, and every chapter has a `chapter.tex` + co-located `chapter.md` wrapper pair.
@@ -68,6 +85,7 @@ The router bias vector can affect expert selection. It must not be used to compu
 - `references/overall-structure.md`
 - `references/theme-and-artifact-contract.md`
 - `references/markdown-companion-contract.md`
+- `references/cohesion-rules.md` — distilled from drafting Chapter 1. Cross-section and cross-chapter cohesion rules (back-refs, notation inheritance, mini-example continuity, frozen skeleton signatures, chapter glossary). Apply on every section, not just integration passes.
 - `references/proofread-checklist.md`
 - `references/codebase-development-contract.md`
 - `references/separate-session-workflow.md`

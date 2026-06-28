@@ -25,18 +25,19 @@ Instructions:
 
 1. Read the section brief completely.
 2. Read book/planning_guides/markdown_companion_contract.md before writing the `.md`.
-3. Read the relevant chapter packet under reference/chapter_packets/<chapter>.md if needed.
-4. Edit ONLY: the target `.tex`, the target `.md`, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/<chapter>/, examples/<chapter>/, tests/<chapter>/.
-5. In the `.tex`: keep figure/table/listing/equation environments out of section prose; include artifacts only via `\input{...}`.
-6. In the `.md`: inline equations as `$$...$$`, tables as Markdown tables, listings as fenced code blocks (with language tag); use short callouts for figures ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
-7. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts in the `.tex` wrappers.
-8. Preserve the visual theme and color map from the planning guide.
-9. The companion code must match the listing wrapper; the example script must produce the section's diagnostic; tests must cover shape/gradient/equivalence as applicable.
-10. Run the section validator for section <SECTION_NUMBER>.
-11. Run `pytest tests/<chapter>/ -q`.
-12. Do NOT run latexmk or pdflatex; the host has no TeX toolchain.
-13. Update BOTH `.claude/skills/moe-models-from-scratch-developer/references/section-status.md` and `book/section_data/section_status.md` (they are mirrors): tick the checkbox for this section, append `tex ✓ · md ✓ · code ✓ · tests N/M · validator ✓ · commit <short-sha> (YYYY-MM-DD)`, and bump the totals table at the bottom.
-14. Report changed files and paste the validator + pytest evidence.
+3. Read book/planning_guides/cohesion_rules.md and apply rules C1-C15 (back-reference in opening, figure/table prose pairing, notation inheritance, mini-example continuity, specific-number diagnostic, etc.).
+4. Read the relevant chapter packet under reference/chapter_packets/<chapter>.md if needed.
+5. Edit ONLY: the target `.tex`, the target `.md`, the planned artifact wrappers named in the brief, and the companion code under src/moe_from_scratch/<chapter>/, examples/<chapter>/, tests/<chapter>/.
+6. In the `.tex`: keep figure/table/listing/equation environments out of section prose; include artifacts only via `\input{...}`.
+7. In the `.md`: inline equations as `$$...$$`, tables as Markdown tables, listings as fenced code blocks (with language tag); use short callouts for figures ("Figure X.Y — ... Rendered via TikZ in the PDF version.").
+8. Implement the planned TikZ figure/table/equation/listing placeholders as real teaching artifacts in the `.tex` wrappers.
+9. Preserve the visual theme and color map from the planning guide.
+10. The companion code must match the listing wrapper; the example script must produce the section's diagnostic; tests must cover shape/gradient/equivalence as applicable.
+11. Run the section validator for section <SECTION_NUMBER>.
+12. Run `pytest tests/<chapter>/ -q`.
+13. Do NOT run latexmk or pdflatex; the host has no TeX toolchain.
+14. Update BOTH `.claude/skills/moe-models-from-scratch-developer/references/section-status.md` and `book/section_data/section_status.md` (they are mirrors): tick the checkbox for this section, append `tex ✓ · md ✓ · code ✓ · tests N/M · validator ✓ · commit <short-sha> (YYYY-MM-DD)`, and bump the totals table at the bottom.
+15. Report changed files and paste the validator + pytest evidence.
 
 Do not edit any other section.
 ```

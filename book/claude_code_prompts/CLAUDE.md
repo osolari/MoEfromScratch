@@ -9,6 +9,7 @@ Use these files as the canonical planning artifacts:
 - `book/latex_book_skeleton/main.tex`
 - `book/planning_guides/latex_artifact_contract.md`
 - `book/planning_guides/markdown_companion_contract.md`
+- `book/planning_guides/cohesion_rules.md` (cross-section / cross-chapter rules distilled from Chapter 1)
 - `book/planning_guides/visual_theme_contract.md`
 - `book/planning_guides/proofread_checklist.md`
 - `book/section_data/section_brief_index.csv`
@@ -27,6 +28,7 @@ Use these files as the canonical planning artifacts:
 - Generated PDF assets are used only for plots, diagnostics, or dashboards (in the `.tex`).
 - Preserve the MiniDeepSeekMoE invariant: router bias affects expert selection only; final combine weights use unbiased selected scores.
 - Follow the teaching flow: problem opening -> visual anchor -> tensor/math mechanics -> implementation listing -> diagnostic -> bridge.
+- Apply the cohesion rules in `book/planning_guides/cohesion_rules.md` on every section: back-reference the previous section in the opening, pair every figure/table insert with prose that names a visible feature, inherit notation rather than redefine it, carry the chapter's mini-example anchor across sections, and use specific-number diagnostics with cumulative test counts.
 - Companion code lives in the `moe_from_scratch` package at `src/moe_from_scratch/chXX/`; runnable demos in `examples/chXX/`; tests in `tests/chXX/`. Promote shared utilities to `src/moe_from_scratch/common/` only after at least two chapters reuse them.
 
 ## Validation commands
