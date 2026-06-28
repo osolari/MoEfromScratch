@@ -1,14 +1,35 @@
 \begin{table}[H]
 \centering
-\caption{Included and excluded scope for the book, including distributed training and production kernels.}
+\caption{The from-scratch contract for this book. Every chapter delivers what is in the left column; the right column lists what we leave to other resources. The middle column is the falsifiable check.}
 \label{tab:ch01-what-from-scratch-means-for-this-book}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.21\textwidth} X p{0.22\textwidth} p{0.22\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Deliverable} & \textbf{What ``from scratch'' means here} & \textbf{Verification artifact} & \textbf{Out of scope} \\
 \midrule
-Mechanism & Define the implementation boundary: small readable modules, explicit tensors, and diagnostics before optimization. & Placeholder \\
-Mini-example & Contrast a one-line library MoE call with a transparent router, dispatch, expert, and combine pipeline. & Placeholder \\
-Diagnostic & Checklist that every chapter must include shapes, a code path, and a verification artifact. & Placeholder \\
+Prose pair
+& Each section ships a \texttt{.tex} (production) and a \texttt{.md} (reading copy) in the same folder; both go through the same flow: problem $\to$ figure $\to$ shape $\to$ math $\to$ code $\to$ diagnostic.
+& Section validator + \texttt{checklist\_from\_index(\ldots).is\_complete()}.
+& Slide decks; survey-style writing; multi-paper comparisons. \\
+
+Tensor shapes
+& Every tensor name and rank is fixed before the listing it appears in. The decoder interface stays $(B, T, D) \to (B, T, D)$.
+& The \texttt{MoEInterface} base class wraps subclass \texttt{\_forward} and raises \texttt{RuntimeError} on shape drift.
+& Production attention kernels, fused dispatch ops. \\
+
+Code path
+& A real Python module under \texttt{src/moe\_from\_scratch/chXX/} with a matching example under \texttt{examples/chXX/} and a pytest under \texttt{tests/chXX/}. Listing in the book mirrors the package.
+& \texttt{pytest tests/chXX/ -q} + checklist's \texttt{code/example/test} fields.
+& Distributed training, expert parallelism kernels (covered conceptually only in Ch.\,12). \\
+
+Diagnostic
+& A single concrete check that fails when one line of code is broken --- not just ``it ran without errors''.
+& \texttt{assert} in the example script; matching pytest asserts.
+& Wall-clock benchmarking, full ablation grids (we run the ablation \emph{matrix} in Ch.\,11, but as a chapter-scale experiment). \\
+
+Reference model
+& \texttt{MiniDeepSeekMoE-16x2}: a single faithful, runnable implementation built bottom-up. The router bias affects selection only; combine weights use unbiased selected scores.
+& Skeleton declared in Section~\ref{sec:ch01-what-from-scratch-means-for-this-book}; concrete assembly verified in Chapter~10's smoke tests.
+& A pretrained checkpoint, a tokenizer release, an inference server. \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -1,9 +1,33 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for what from scratch means for this book.},label={lst:ch01-what-from-scratch-means-for-this-book}]
-def what_from_scratch_means_for_this_book_placeholder(x, config):
-    """Chapter 1.4 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Skeleton classes from \texttt{src/moe\_from\_scratch/ch01/from\_scratch\_skeleton.py}. Each stub fixes the shape contract today; concrete implementations land in the chapters named below.},label={lst:ch01-what-from-scratch-means-for-this-book}]
+class MoEInterface(nn.Module, ABC):
+    # Every MoE block honours (B, T, D) -> (B, T, D).
+    def __init__(self, d_model):
+        super().__init__(); self.d_model = d_model
 
-    Planned purpose: Skeleton class layout for Router, ExpertMLP, MoELayer, and MiniDeepSeekMoE.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+    @abstractmethod
+    def _forward(self, x): ...
+
+    def forward(self, x):
+        if x.ndim != 3 or x.shape[-1] != self.d_model:
+            raise ValueError(f"expected (B, T, {self.d_model}); got {tuple(x.shape)}")
+        y = self._forward(x)
+        if y.shape != x.shape:
+            raise RuntimeError(f"interface violation: {tuple(x.shape)} != {tuple(y.shape)}")
+        return y
+
+class Router(nn.Module):           # x (B,T,D) -> scores (N, E).   Built in Ch. 3.2.
+    def __init__(self, d_model, n_experts): ...
+    def forward(self, x): raise NotImplementedError
+
+class ExpertMLP(nn.Module):        # x (*, D) -> y (*, D).         Built in Ch. 3.1.
+    def __init__(self, d_model, hidden): ...
+    def forward(self, x): raise NotImplementedError
+
+class MoELayer(MoEInterface):      # Top-K routed FFN.             Built in Ch. 3-6.
+    def __init__(self, d_model, hidden, n_experts, top_k): ...
+    def _forward(self, x): raise NotImplementedError
+
+class MiniDeepSeekMoE(MoEInterface):   # Reference model.          Assembled in Ch. 10.
+    def __init__(self, d_model, hidden, n_experts, top_k, n_shared): ...
+    def _forward(self, x): raise NotImplementedError
 \end{lstlisting}
