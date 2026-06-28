@@ -1,9 +1,24 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for chapter summary and handoff.},label={lst:ch01-chapter-summary-and-handoff}]
-def chapter_summary_and_handoff_placeholder(x, config):
-    """Chapter 1.6 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Chapter-1 sanity-check: constructor signatures and the FFN-only replacement predicate that later chapters must continue to satisfy. Mirrors \texttt{src/moe\_from\_scratch/ch01/chapter\_summary.py}.},label={lst:ch01-chapter-summary-and-handoff}]
+def required_signatures():
+    # Lock the constructor signatures every later chapter must keep.
+    return {
+        Router:          ("self", "d_model", "n_experts"),
+        ExpertMLP:       ("self", "d_model", "hidden"),
+        MoELayer:        ("self", "d_model", "hidden", "n_experts", "top_k"),
+        MiniDeepSeekMoE: ("self", "d_model", "hidden", "n_experts", "top_k", "n_shared"),
+    }
 
-    Planned purpose: Sanity-check function signatures that later chapters must satisfy.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+def check_signatures():
+    for cls, expected in required_signatures().items():
+        actual = tuple(inspect.signature(cls.__init__).parameters.keys())
+        if actual != expected:
+            raise AssertionError(f"{cls.__name__} drifted: {actual} != {expected}")
+
+def moe_replaces_only_ffn():
+    # Reader checkpoint: residual and attention stay; the FFN is what swaps.
+    replaced = [p for p in decoder_replacement_plan() if p.replaced_by_moe]
+    return len(replaced) == 1 and replaced[0].path == "FFN"
+
+check_signatures()                # locked-in API survives
+assert moe_replaces_only_ffn()    # the (B,T,D) interface is preserved by Ch.2-10
 \end{lstlisting}

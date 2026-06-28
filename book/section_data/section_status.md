@@ -10,7 +10,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 - [x] 1.3 A tiny routing story — tex ✓ · md ✓ · code ✓ · tests 10/10 (ch01 35/35) · validator ✓ · commit `265e448` (2026-06-27)
 - [x] 1.4 What from scratch means for this book — tex ✓ · md ✓ · code ✓ · tests 21/21 (ch01 56/56) · validator ✓ · commit `8c8c95f` (2026-06-28)
 - [x] 1.5 The MiniDeepSeekMoE build ladder — tex ✓ · md ✓ · code ✓ · tests 22/22 (ch01 78/78) · validator ✓ · commit `7043398` (2026-06-28)
-- [ ] 1.6 Chapter summary and handoff
+- [x] 1.6 Chapter summary and handoff — tex ✓ · md ✓ · code ✓ · tests 11/11 (ch01 89/89) · validator ✓ · commit `pending` (2026-06-28)
 
 ## Chapter 2 — A dense Transformer baseline from scratch
 - [ ] 2.1 Dataset and token batches
@@ -104,4 +104,4 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 
 | Drafted | Reviewed | Remaining | Total |
 |--------:|---------:|----------:|------:|
-| 5       | 0        | 67        | 72    |
+| 6       | 0        | 66        | 72    |
