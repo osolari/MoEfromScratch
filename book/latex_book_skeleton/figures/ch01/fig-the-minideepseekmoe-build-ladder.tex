@@ -1,20 +1,72 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=8mm]
-  \node[moe token] (tok1) at (0,0.45) {};
-  \node[moe token] (tok2) at (0,-0.45) {};
-  \node[moe router, right=14mm of tok1, yshift=-4.5mm, minimum width=22mm] (router) {Router\\or mechanism};
-  \node[moe expert, right=17mm of router, yshift=7mm, minimum width=22mm] (e1) {Expert\\path A};
-  \node[moe active expert, right=17mm of router, yshift=-7mm, minimum width=22mm] (e2) {Selected\\path B};
-  \node[moe output, right=18mm of router, xshift=29mm, minimum width=22mm] (out) {Output\\check};
-  \draw[moe route] (tok1) -- (router);
-  \draw[moe route] (tok2) -- (router);
-  \draw[moe faint arrow] (router) -- (e1);
-  \draw[moe active route] (router) -- (e2);
-  \draw[moe arrow] (e1) -- (out);
-  \draw[moe arrow] (e2) -- (out);
-  \node[align=center, text=BookDeepBlue] at (4.8,-2.0) {Ch. 1.5: The MiniDeepSeekMoE build ladder};
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\footnotesize}]
+  % --- 12 ladder rungs, bottom to top ---
+  \def\rungwidth{86mm}
+  \def\rungheight{6.5mm}
+
+  \node[moe block, fill=MoEMutedGray!25,    draw=MoEMutedGray!70!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center]
+       (ch02) at (0, 0.0)   {\textbf{Ch.\,2}\;\, Dense baseline (attention + dense FFN)};
+  \node[moe block, fill=MoEExpertPurple!12, draw=MoEExpertPurple!75!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch02]
+       (ch03) {\textbf{Ch.\,3}\;\, First MoE layer: \texttt{Router}, \texttt{ExpertMLP}, naive dispatch};
+  \node[moe block, fill=MoEExpertPurple!16, draw=MoEExpertPurple!75!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch03]
+       (ch04) {\textbf{Ch.\,4}\;\, Top-1 routing, Switch-style dispatch};
+  \node[moe block, fill=MoEExpertPurple!20, draw=MoEExpertPurple!75!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch04]
+       (ch05) {\textbf{Ch.\,5}\;\, Top-2 routing, weighted combine};
+  \node[moe block, fill=MoECapacityGold!45, draw=MoECapacityGold!65!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch05]
+       (ch06) {\textbf{Ch.\,6}\;\, Vectorized dispatch \& capacity};
+  \node[moe block, fill=MoECapacityGold!55, draw=MoECapacityGold!65!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch06]
+       (ch07) {\textbf{Ch.\,7}\;\, Router training, aux + z loss};
+  \node[moe block, fill=MoESharedGreen!50,  draw=MoESharedGreen!55!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch07]
+       (ch08) {\textbf{Ch.\,8}\;\, Shared experts \& fine-grained routed experts};
+  \node[moe block, fill=MoEActiveGreen!30,  draw=MoEActiveGreen!55!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch08]
+       (ch09) {\textbf{Ch.\,9}\;\, Auxiliary-loss-free balancing (biased select / unbiased combine)};
+  \node[moe block, fill=MoEActiveGreen!40,  draw=MoEActiveGreen!55!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch09]
+       (ch10) {\textbf{Ch.\,10}\, Assemble \textsc{MiniDeepSeekMoE} end-to-end};
+  \node[moe block, fill=MoEOutputRed!18,    draw=MoEOutputRed!75!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch10]
+       (ch11) {\textbf{Ch.\,11}\, Training, diagnostics, ablation matrix};
+  \node[moe block, fill=MoEOutputRed!28,    draw=MoEOutputRed!75!black,
+        minimum width=\rungwidth, minimum height=\rungheight, align=center,
+        above=2mm of ch11]
+       (ch12) {\textbf{Ch.\,12}\, Inference, performance, scaling};
+
+  % --- Up arrows between rungs ---
+  \foreach \a/\b in {ch02/ch03, ch03/ch04, ch04/ch05, ch05/ch06, ch06/ch07,
+                     ch07/ch08, ch08/ch09, ch09/ch10, ch10/ch11, ch11/ch12}{
+    \draw[moe arrow] (\a.north) -- (\b.south);
+  }
+
+  % --- Ch. 1 base (where the reader is now) ---
+  \node[align=center, text=BookDeepBlue, font=\footnotesize\bfseries,
+        below=4mm of ch02] (here)
+       {Ch.\,1 (here): shapes, contract, build ladder};
+  \draw[moe arrow] (here.north) -- (ch02.south);
+
+  % --- Two side labels: full model on the right, smoke on the left ---
+  \node[align=center, text=MoEActiveGreen!45!black, font=\scriptsize\bfseries,
+        right=14mm of ch10.east] {\textsc{MiniDeepSeekMoE-16x2}\\reaches operational here};
+  \node[align=center, text=MoEMutedGray!40!black, font=\scriptsize\bfseries,
+        left=14mm of ch03.west] {Smoke config\\(2 layers, 4 routed, 1 shared)\\runs from here on};
 \end{tikzpicture}
-\caption{Roadmap ladder: dense baseline, top-1, top-2, capacity, auxiliary loss, shared experts, bias balancing, full model.}
+\caption{The build ladder. Twelve rungs from the dense baseline (Ch.\,2) up to inference and scaling (Ch.\,12). Colour groups mark related steps: dense (gray), routed top-$K$ (purple), capacity / load (gold), shared experts and bias balancing (green), evaluation (red). The smoke configuration starts running from Chapter~3; the full \textsc{MiniDeepSeekMoE-16x2} is operational at Chapter~10.}
 \label{fig:ch01-the-minideepseekmoe-build-ladder}
 \end{figure}

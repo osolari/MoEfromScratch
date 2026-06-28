@@ -25,12 +25,14 @@ def test_section_1_1_is_complete():
     assert cl.is_complete(), f"section 1.1 should be complete; missing: {cl.missing()}"
 
 
-def test_section_1_5_is_incomplete():
-    """A not-yet-drafted section must report as incomplete."""
-    cl = checklist_from_index(REPO_ROOT, INDEX, "1.5")
+def test_section_1_6_is_incomplete():
+    """A not-yet-drafted section must report as incomplete.
+
+    Section 1.6 (chapter summary) has its placeholder .tex from the skeleton
+    but no co-located .md yet — that lands when 1.6 is drafted.
+    """
+    cl = checklist_from_index(REPO_ROOT, INDEX, "1.6")
     assert not cl.is_complete()
-    # The placeholder .tex exists; the .md and the chXX-specific code/tests
-    # for *this* section's listing haven't been produced yet.
     missing = set(cl.missing())
     assert "md" in missing
 

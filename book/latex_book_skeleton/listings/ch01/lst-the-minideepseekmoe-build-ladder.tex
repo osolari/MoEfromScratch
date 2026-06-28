@@ -1,9 +1,35 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for the MiniDeepSeekMoE build ladder.},label={lst:ch01-the-minideepseekmoe-build-ladder}]
-def the_minideepseekmoe_build_ladder_placeholder(x, config):
-    """Chapter 1.5 placeholder.
+\begin{lstlisting}[style=bookpython,caption={The two configurations used throughout the book. Mirrors \texttt{src/moe\_from\_scratch/ch01/build\_ladder.py}; \texttt{SMOKE\_CONFIG} is the laptop-CPU smoke test and \texttt{MAIN\_CONFIG\_16X2} is the model assembled in Chapter~10.},label={lst:ch01-the-minideepseekmoe-build-ladder}]
+@dataclass(frozen=True)
+class MiniDeepSeekMoEConfig:
+    name: str
+    d_model: int           # D
+    hidden: int            # H
+    n_layers: int
+    n_heads: int
+    n_routed_experts: int  # E
+    top_k: int             # K
+    n_shared_experts: int  # S  (>= 0)
+    vocab_size: int
+    context_length: int
 
-    Planned purpose: Configuration dictionary for MiniDeepSeekMoE-Smoke and MiniDeepSeekMoE-16x2.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+    @property
+    def active_fraction(self) -> float:     # K / E (Section 1.2)
+        return self.top_k / self.n_routed_experts
+
+SMOKE_CONFIG = MiniDeepSeekMoEConfig(
+    name="MiniDeepSeekMoE-Smoke",
+    d_model=64,  hidden=128,  n_layers=2, n_heads=4,
+    n_routed_experts=4, top_k=2, n_shared_experts=1,
+    vocab_size=2048, context_length=64,
+)
+
+MAIN_CONFIG_16X2 = MiniDeepSeekMoEConfig(
+    name="MiniDeepSeekMoE-16x2",
+    d_model=256, hidden=512, n_layers=6, n_heads=8,
+    n_routed_experts=16, top_k=2, n_shared_experts=1,
+    vocab_size=8192, context_length=256,
+)
+
+assert SMOKE_CONFIG.active_fraction      == 0.5     # K=2, E=4
+assert MAIN_CONFIG_16X2.active_fraction  == 0.125   # K=2, E=16
 \end{lstlisting}

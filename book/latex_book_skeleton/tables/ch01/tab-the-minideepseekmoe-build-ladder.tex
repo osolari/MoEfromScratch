@@ -1,14 +1,23 @@
 \begin{table}[H]
 \centering
-\caption{Chapter-by-chapter implementation milestones and expected code outputs.}
+\caption{Chapter-by-chapter milestones for MiniDeepSeekMoE. Each row names the build step, what it adds to the layer, and the falsifiable diagnostic that lands in that chapter (mirrored in \texttt{chapter\_milestones()}).}
 \label{tab:ch01-the-minideepseekmoe-build-ladder}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.04\textwidth} p{0.26\textwidth} X p{0.30\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Ch.} & \textbf{Build step} & \textbf{What enters the model} & \textbf{Diagnostic that lands} \\
 \midrule
-Mechanism & Preview the book path from dense baseline to shared experts, fine-grained experts, and router-bias balancing. & Placeholder \\
-Mini-example & Use the smoke-test configuration with two layers, four routed experts, and one shared expert. & Placeholder \\
-Diagnostic & Milestone checklist that marks which diagnostics appear by each chapter. & Placeholder \\
+1  & From dense to conditional compute      & Notation, ladder, contract.                          & $\alpha = K/E$ matches book equation; shapes pass. \\
+2  & Dense Transformer baseline             & Tokenizer, embeddings, attention, dense FFN.         & Generation runs; loss decreases on tiny dataset. \\
+3  & Experts, routers, first MoE layer      & \texttt{ExpertMLP}, \texttt{Router}, naive dispatch. & Naive MoE matches a hand-built routing-story tensor. \\
+4  & Top-1 routing, Switch-style dispatch   & Assignment masks, expert buckets, capacity drops.    & Load histogram + dropped-token count reported. \\
+5  & Top-2 routing, weighted combine        & Two-expert paths, normalized gates.                  & Per-token gates sum to $1$; top-2 beats top-1 on toy loss. \\
+6  & Vectorized dispatch + capacity         & Flattened token batch, capacity factor, overflow.    & Vectorized layer matches naive layer within tolerance. \\
+7  & Router training, load-balancing losses & Auxiliary load loss, z-loss, dashboards.             & Aux+z-loss reduce expert-load variance during training. \\
+8  & Shared + fine-grained routed experts   & Shared expert path, segmented routed experts.        & Shared-only ablates against routed-only; both contribute. \\
+9  & Auxiliary-loss-free balancing          & Router bias buffer; biased select, unbiased combine. & Bias affects selection only; combine stays unbiased. \\
+10 & Assembling end-to-end                  & Config object, decoder block, training/sampling.     & Full forward $(B,T,D)\to(B,T,D)$; loss-dict keys stable. \\
+11 & Training, diagnostics, experiments     & Ablation matrix, loss curves, expert-behaviour plots.& Ablation produces consistent loss-curve dashboard. \\
+12 & Inference, performance, scaling        & Active-parameter accounting, expert parallelism map. & Active-parameter accounting matches measured FLOPs/token. \\
 \bottomrule
 \end{tabularx}
 \end{table}

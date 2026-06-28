@@ -1,3 +1,10 @@
+from .build_ladder import (
+    MAIN_CONFIG_16X2,
+    SMOKE_CONFIG,
+    Milestone,
+    MiniDeepSeekMoEConfig,
+    chapter_milestones,
+)
 from .conditional_compute import ExpertBankCost, expert_bank_cost, topk_expert_ids
 from .dense_ffn import DenseFFN, DenseFFNCost, dense_ffn_cost
 from .from_scratch_skeleton import (
@@ -27,4 +34,9 @@ __all__ = [
     "MiniDeepSeekMoE",
     "SectionChecklist",
     "checklist_from_index",
+    "MiniDeepSeekMoEConfig",
+    "Milestone",
+    "SMOKE_CONFIG",
+    "MAIN_CONFIG_16X2",
+    "chapter_milestones",
 ]
