@@ -1,9 +1,12 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for the dense FFN bottleneck.},label={lst:ch01-the-dense-ffn-bottleneck}]
-def the_dense_ffn_bottleneck_placeholder(x, config):
-    """Chapter 1.1 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Closed-form cost for the dense FFN block. Mirrors \texttt{src/moe\_from\_scratch/ch01/dense\_ffn.py}; doubling \texttt{hidden} doubles \texttt{total\_mads}.},label={lst:ch01-the-dense-ffn-bottleneck}]
+def dense_ffn_cost(n_tokens, d_model, hidden):
+    # W1: (D, H) and W2: (H, D); biases ignored.
+    params         = 2 * d_model * hidden          # storage
+    mads_per_token = 2 * d_model * hidden          # x @ W1  +  h @ W2
+    total_mads     = n_tokens * mads_per_token     # linear in N and in H
+    return params, mads_per_token, total_mads
 
-    Planned purpose: Tiny function that estimates dense FFN parameters and per-token matrix multiplies.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+# Mini-example: a 4-token batch, d_model = 8, FFN expansion factor 4 (so H = 32).
+params, per_tok, total = dense_ffn_cost(n_tokens=4, d_model=8, hidden=32)
+assert (params, per_tok, total) == (512, 512, 2048)
 \end{lstlisting}

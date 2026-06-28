@@ -1,20 +1,50 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=8mm]
-  \node[moe token] (tok1) at (0,0.45) {};
-  \node[moe token] (tok2) at (0,-0.45) {};
-  \node[moe router, right=14mm of tok1, yshift=-4.5mm, minimum width=22mm] (router) {Router\\or mechanism};
-  \node[moe expert, right=17mm of router, yshift=7mm, minimum width=22mm] (e1) {Expert\\path A};
-  \node[moe active expert, right=17mm of router, yshift=-7mm, minimum width=22mm] (e2) {Selected\\path B};
-  \node[moe output, right=18mm of router, xshift=29mm, minimum width=22mm] (out) {Output\\check};
-  \draw[moe route] (tok1) -- (router);
-  \draw[moe route] (tok2) -- (router);
-  \draw[moe faint arrow] (router) -- (e1);
-  \draw[moe active route] (router) -- (e2);
-  \draw[moe arrow] (e1) -- (out);
-  \draw[moe arrow] (e2) -- (out);
-  \node[align=center, text=BookDeepBlue] at (4.8,-2.0) {Ch. 1.1: The dense FFN bottleneck};
+\begin{tikzpicture}[node distance=9mm]
+  % --- Token batch entering the block ---
+  \node[moe token] (tok1) at (0, 1.10) {};
+  \node[moe token] (tok2) at (0, 0.35) {};
+  \node[moe token] (tok3) at (0,-0.40) {};
+  \node[moe token] (tok4) at (0,-1.15) {};
+  \node[align=center, text=BookDeepBlue, font=\footnotesize] at (0,-1.85) {batch of $N$ tokens\\$(B, T, D)$};
+
+  % --- Attention sub-layer (muted) ---
+  \node[moe block, right=14mm of tok2, yshift=-3.75mm, minimum width=24mm, minimum height=22mm,
+        fill=MoEMutedGray!25, draw=MoEMutedGray!70!black] (attn)
+        {Self-attention\\\footnotesize (context mix)};
+
+  % --- Dense FFN sub-layer (highlighted: this is the bottleneck) ---
+  \node[moe block, right=16mm of attn, minimum width=34mm, minimum height=22mm,
+        fill=MoEExpertPurple!18, draw=MoEExpertPurple!75!black, very thick] (ffn)
+        {Dense FFN\\$W_1 \in \mathbb{R}^{D \times H}$\\$W_2 \in \mathbb{R}^{H \times D}$};
+
+  % --- Hidden width annotation underneath FFN ---
+  \node[align=center, text=MoEExpertPurple!55!black, font=\footnotesize, below=2mm of ffn]
+        {every token $\to$ all $H$ hidden units};
+
+  % --- Output column ---
+  \node[moe output, right=16mm of ffn, minimum width=22mm, minimum height=22mm] (out)
+        {Output\\$(B,T,D)$};
+
+  % --- Token arrows into attention ---
+  \foreach \t in {tok1,tok2,tok3,tok4}{
+    \draw[moe arrow] (\t.east) -- (\t.east -| attn.west);
+  }
+
+  % --- Attention to FFN: muted bundle (the focus is the FFN) ---
+  \draw[moe faint arrow, line width=0.7mm] (attn.east) -- (ffn.west)
+        node[midway, above, text=BookDeepBlue, font=\footnotesize] {residual + LN};
+
+  % --- FFN to output: highlighted as the always-on path ---
+  \draw[-{Latex[length=3mm]}, line width=0.9mm, draw=MoEExpertPurple!75!black]
+        (ffn.east) -- (out.west)
+        node[midway, above, text=MoEExpertPurple!55!black, font=\footnotesize] {paid every step};
+
+  % --- Cost callout ---
+  \node[moe capacity, below=10mm of ffn, minimum width=44mm, font=\footnotesize, align=center]
+        (cost) {cost per token $=2\,D\,H$ MADs};
+  \draw[moe faint arrow] (ffn.south) -- (cost.north);
 \end{tikzpicture}
-\caption{Dense decoder block with the FFN path highlighted as the always-on compute region.}
+\caption{Dense decoder block with the FFN path highlighted as the always-on compute region. Self-attention mixes context (muted); the dense FFN multiplies every token by both $W_1$ and $W_2$, so every token pays for every hidden unit.}
 \label{fig:ch01-the-dense-ffn-bottleneck}
 \end{figure}

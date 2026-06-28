@@ -1,14 +1,17 @@
 \begin{table}[H]
 \centering
-\caption{Parameter and activation shape comparison for attention, dense FFN, and the residual path.}
+\caption{Shape and cost contract for the dense FFN block. Every token traverses every hidden unit, so cost scales with the product $N \cdot D \cdot H$.}
 \label{tab:ch01-the-dense-ffn-bottleneck}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} X p{0.20\textwidth} p{0.20\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Concept} & \textbf{Local definition} & \textbf{Shape / code object} & \textbf{Why it matters / check} \\
 \midrule
-Mechanism & Show that the dense feed-forward block is the natural place to introduce sparsity because every token pays for every hidden unit. & Placeholder \\
-Mini-example & Use a four-token batch with d-model=8 and an FFN expansion factor of 4; count multiply-adds for all tokens. & Placeholder \\
-Diagnostic & A small cost table proving that increasing H increases every token path. & Placeholder \\
+Block input $x$        & Hidden state arriving at the FFN sub-layer of a decoder block. & $(B, T, D)$; \texttt{x: Tensor}                & Decoder interface stays $x \to y$ with shape $(B,T,D)$. \\
+Up-projection $W_1$    & Maps each token from width $D$ to the wider hidden space $H$.  & $(D, H)$; \texttt{DenseFFN.up.weight}          & Cost grows linearly in $H$: increase $H$ and every token pays more. \\
+Hidden activation $h$  & The expanded representation $h = \mathrm{GELU}(x W_1)$.        & $(B, T, H)$; \texttt{F.gelu(self.up(x))}       & Materialised for every token, even when most coordinates are tiny. \\
+Down-projection $W_2$  & Projects $h$ back to model width.                              & $(H, D)$; \texttt{DenseFFN.down.weight}        & Doubles the per-token MAD count; symmetric partner of $W_1$. \\
+Per-token cost         & MADs paid by one token to traverse $W_1$ then $W_2$.           & $2 D H$; \texttt{cost.mads\_per\_token}        & Falsifiable: \texttt{dense\_ffn\_cost} should report $512$ for $D=8, H=32$. \\
+Failure mode           & Treating $H$ as ``free'' because parameters look small.        & ---                                            & Doubling $H$ doubles compute for \emph{every} token in the batch. \\
 \bottomrule
 \end{tabularx}
 \end{table}

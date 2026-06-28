@@ -25,6 +25,10 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
 
 # Editor
 .DS_Store
