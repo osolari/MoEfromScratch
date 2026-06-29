@@ -1,9 +1,27 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for expert MLPs as named FFNs.},label={lst:ch03-expert-mlps-as-named-ffns}]
-def expert_mlps_as_named_ffns_placeholder(x, config):
-    """Chapter 3.1 placeholder.
+\begin{lstlisting}[style=bookpython,caption={ExpertMLP subclasses the Chapter-1 skeleton (signature locked at \texttt{(d\_model, hidden)}) and adds the actual GELU two-matrix block. ExpertBank holds $E$ of them in an nn.ModuleList; experts are identified by list position. Mirrors \texttt{src/moe\_from\_scratch/ch03/experts.py}.},label={lst:ch03-expert-mlps-as-named-ffns}]
+from moe_from_scratch.ch01 import ExpertMLP as _ExpertMLPSkeleton  # locked signature
 
-    Planned purpose: ExpertMLP class with the same input-output contract as the dense FFN.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+class ExpertMLP(_ExpertMLPSkeleton):
+    def __init__(self, d_model, hidden):
+        super().__init__(d_model=d_model, hidden=hidden)
+        self.up   = nn.Linear(d_model, hidden,  bias=False)        # W1: (D, H)
+        self.down = nn.Linear(hidden,  d_model, bias=False)        # W2: (H, D)
+    def forward(self, x):                                          # (*, D) -> (*, D)
+        return self.down(F.gelu(self.up(x)))
+
+class ExpertBank(nn.Module):
+    def __init__(self, n_experts, d_model, hidden):
+        super().__init__()
+        self.n_experts, self.d_model, self.hidden = n_experts, d_model, hidden
+        self.experts = nn.ModuleList([
+            ExpertMLP(d_model=d_model, hidden=hidden) for _ in range(n_experts)
+        ])
+    def forward_all(self, x):                                      # (*, D) -> (E, *, D)
+        return torch.stack([expert(x) for expert in self.experts], dim=0)
+
+# Mini-example (chapter anchor E=4, D=16, H=64, B=2, T=8):
+bank  = ExpertBank(n_experts=4, d_model=16, hidden=64)
+slabs = bank.forward_all(torch.randn(2, 8, 16))                    # (4, 2, 8, 16)
+assert slabs.shape == (4, 2, 8, 16)
+assert sum(p.numel() for p in bank.parameters()) == 4 * 2 * 16 * 64 == 8192
 \end{lstlisting}

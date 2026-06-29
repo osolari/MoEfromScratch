@@ -1,4 +1,12 @@
 \begin{equation}
 \label{eq:ch03-expert-mlps-as-named-ffns}
-\text{expert-i(x) maps R\textasciicircum{}D to R\textasciicircum{}D for every expert i.}
+\mathrm{ExpertMLP}_i(x)
+\;=\;
+\mathrm{GELU}\bigl(x\, W_1^{(i)}\bigr)\, W_2^{(i)},
+\qquad
+W_1^{(i)} \in \mathbb{R}^{D \times H},
+\;\;
+W_2^{(i)} \in \mathbb{R}^{H \times D},
+\qquad
+i \in \{0, 1, \dots, E-1\}.
 \end{equation}

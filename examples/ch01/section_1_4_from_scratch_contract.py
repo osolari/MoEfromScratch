@@ -96,12 +96,12 @@ def demo_checklist() -> None:
     assert not missing, f"section 1.1 is supposed to be complete; missing: {missing}"
 
     print()
-    print("== Section checklist for 3.1 (not drafted yet -> incomplete) ==")
-    cl_next = checklist_from_index(REPO_ROOT, SECTION_INDEX, "3.1")
+    print("== Section checklist for 4.1 (not drafted yet -> incomplete) ==")
+    cl_next = checklist_from_index(REPO_ROOT, SECTION_INDEX, "4.1")
     missing_next = cl_next.missing()
     print(f"  is_complete = {cl_next.is_complete()}")
     print(f"  missing     = {missing_next}")
-    assert not cl_next.is_complete(), "3.1 should still be missing its .md"
+    assert not cl_next.is_complete(), "4.1 should still be missing its .md"
 
 
 if __name__ == "__main__":

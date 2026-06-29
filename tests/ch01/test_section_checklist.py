@@ -25,13 +25,14 @@ def test_section_1_1_is_complete():
     assert cl.is_complete(), f"section 1.1 should be complete; missing: {cl.missing()}"
 
 
-def test_section_3_1_is_incomplete():
+def test_section_4_1_is_incomplete():
     """A not-yet-drafted section must report as incomplete.
 
-    Section 3.1 (expert MLPs as named FFNs) has its placeholder .tex from
-    the skeleton but no co-located .md yet — that lands when 3.1 is drafted.
+    Section 4.1 (why top-1 routing is the simplest sparse case) has its
+    placeholder .tex from the skeleton but no co-located .md yet — that
+    lands when 4.1 is drafted.
     """
-    cl = checklist_from_index(REPO_ROOT, INDEX, "3.1")
+    cl = checklist_from_index(REPO_ROOT, INDEX, "4.1")
     assert not cl.is_complete()
     missing = set(cl.missing())
     assert "md" in missing
@@ -76,8 +77,8 @@ def test_code_means_real_python_not_just_init():
 
     Use a chapter whose code/example/test directories are still empty.
     """
-    cl = checklist_from_index(REPO_ROOT, INDEX, "3.1")
+    cl = checklist_from_index(REPO_ROOT, INDEX, "4.1")
     items = cl.items()
-    assert items["code"] is False, "ch03 should not report code yet"
+    assert items["code"] is False, "ch04 should not report code yet"
     assert items["example"] is False
     assert items["test"] is False

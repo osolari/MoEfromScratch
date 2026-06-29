@@ -21,7 +21,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 - [x] 2.6 Baseline diagnostics and comparison slots — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch02 86/86) · validator ✓ · commit `7eeb2f4` (2026-06-29)
 
 ## Chapter 3 — Experts, routers, and the first MoE layer
-- [ ] 3.1 Expert MLPs as named FFNs
+- [x] 3.1 Expert MLPs as named FFNs — tex ✓ · md ✓ · code ✓ · tests 17/17 (ch03 17/17) · validator ✓ · commit `pending` (2026-06-29)
 - [ ] 3.2 Router scores and tensor shapes
 - [ ] 3.3 Top-k selection without dispatch
 - [ ] 3.4 Naive token-by-token dispatch
@@ -104,4 +104,4 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 
 | Drafted | Reviewed | Remaining | Total |
 |--------:|---------:|----------:|------:|
-| 12      | 0        | 60        | 72    |
+| 13      | 0        | 59        | 72    |

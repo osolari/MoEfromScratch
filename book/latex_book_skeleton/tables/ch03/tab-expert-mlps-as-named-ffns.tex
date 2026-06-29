@@ -1,14 +1,40 @@
 \begin{table}[H]
 \centering
-\caption{Dense FFN versus expert bank parameters, active parameters, and outputs.}
+\caption{Dense FFN versus the chapter-3 expert bank. The bank stores $E$ copies of the same shape; the router (Section~\ref{sec:ch03-router-scores-and-tensor-shapes}) will choose which subset of them actually runs per token.}
 \label{tab:ch03-expert-mlps-as-named-ffns}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Concept} & \textbf{Shape / class} & \textbf{What it is} & \textbf{Anchor number ($E=4$, $D=16$, $H=64$)} \\
 \midrule
-Mechanism & Demystify experts by deriving them directly from the dense FFN module. & Placeholder \\
-Mini-example & Clone the dense FFN four times and label the copies expert 0 through expert 3. & Placeholder \\
-Diagnostic & Run all experts on the same token and compare output shapes. & Placeholder \\
+Dense FFN
+& \texttt{DenseFFN} from Section~\ref{sec:ch02-dense-feed-forward-block-as-the-replacement-target}
+& One module that every token visits in the baseline.
+& $2 D H = 2{,}048$ params. \\
+
+Single expert
+& \texttt{ExpertMLP} (subclass of the Chapter-1 skeleton)
+& Same constructor signature, same per-token semantics; just $i \in \{0, \dots, E-1\}$ many of them.
+& $2 D H = 2{,}048$ params each. \\
+
+Expert bank
+& \texttt{ExpertBank.experts} : \texttt{nn.ModuleList[ExpertMLP]}
+& A list-indexed collection; expert IDs are list positions, not stored fields (so the Chapter-1 signature stays locked).
+& $E \cdot 2 D H = 8{,}192$ params for $E = 4$. \\
+
+\texttt{forward\_all(x)}
+& $(*, D) \to (E, *, D)$
+& Diagnostic helper: stack every expert's output on a new leading axis.
+& $(E, B, T, D) = (4, 2, 8, 16)$. \\
+
+Identity to Chapter 1
+& \texttt{isinstance(expert, ch01.ExpertMLP)}
+& Subclasses the locked skeleton; Section 1.6's signature check still passes.
+& True for every expert. \\
+
+\textbf{Diagnostic}
+& ---
+& \emph{Falsifiable:} \texttt{forward\_all(x).shape == (E, B, T, D)} AND every expert pair differs on the same input (random init distinguishes them).
+& All $\binom{E}{2} = 6$ pairs differ for $E = 4$, seed 0. \\
 \bottomrule
 \end{tabularx}
 \end{table}
