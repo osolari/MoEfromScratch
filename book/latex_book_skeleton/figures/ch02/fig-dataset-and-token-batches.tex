@@ -1,20 +1,68 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=8mm]
-  \node[moe token] (tok1) at (0,0.45) {};
-  \node[moe token] (tok2) at (0,-0.45) {};
-  \node[moe router, right=14mm of tok1, yshift=-4.5mm, minimum width=22mm] (router) {Router\\or mechanism};
-  \node[moe expert, right=17mm of router, yshift=7mm, minimum width=22mm] (e1) {Expert\\path A};
-  \node[moe active expert, right=17mm of router, yshift=-7mm, minimum width=22mm] (e2) {Selected\\path B};
-  \node[moe output, right=18mm of router, xshift=29mm, minimum width=22mm] (out) {Output\\check};
-  \draw[moe route] (tok1) -- (router);
-  \draw[moe route] (tok2) -- (router);
-  \draw[moe faint arrow] (router) -- (e1);
-  \draw[moe active route] (router) -- (e2);
-  \draw[moe arrow] (e1) -- (out);
-  \draw[moe arrow] (e2) -- (out);
-  \node[align=center, text=BookDeepBlue] at (4.8,-2.0) {Ch. 2.1: Dataset and token batches};
+\begin{tikzpicture}[node distance=6mm, every node/.style={font=\footnotesize}]
+  % --- Stage 1: raw text ---
+  \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+        minimum width=92mm, minimum height=9mm, align=center]
+        (text) at (0, 2.6) {\textbf{1.\ text} \;\;\texttt{"the cat sat on the mat the dog ran ...\,"}};
+
+  % --- Stage 2: tokenize -> long stream ---
+  \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+        minimum width=92mm, minimum height=9mm, align=center,
+        below=4mm of text]
+        (tok) {\textbf{2.\ \texttt{tokenizer.encode(text)}} \;\; $\to$ \;\; \texttt{tokens} of shape $(N_{\text{tokens}},)$};
+  \draw[moe arrow] (text.south) -- (tok.north);
+
+  % --- Stage 3: split into train / val (90/10) ---
+  \node[moe block, fill=MoEMutedGray!25, draw=MoEMutedGray!70!black,
+        minimum width=66mm, minimum height=9mm, align=center,
+        below=6mm of tok.south, xshift=-14mm]
+        (train) {\textbf{3a.\ train}\\$(N_{\text{train}},)$};
+  \node[moe block, fill=MoEMutedGray!40, draw=MoEMutedGray!70!black,
+        minimum width=20mm, minimum height=9mm, align=center,
+        right=2mm of train]
+        (val)   {\textbf{3b.\ val}\\$(N_{\text{val}},)$};
+  \draw[moe arrow] (tok.south) -- ([yshift=2mm]train.north -| tok.south);
+
+  % --- Stage 4: random offset s_b, then slice two windows of length T ---
+  \node[align=center, text=BookDeepBlue, font=\scriptsize\bfseries,
+        below=8mm of train.south, xshift=14mm]
+        (caption) {\textbf{4.\ \texttt{get\_batch(train, B=2, T=8)}} samples $B$ start offsets $s_b$, then slices two parallel windows:};
+
+  % --- Stage 5: input and target rows (one batch row for clarity) ---
+  \matrix (input_row) at (-2.3, -1.7) [matrix of nodes,
+        nodes={draw=BookDeepBlue, fill=MoESoftFill, font=\scriptsize\ttfamily,
+               minimum size=6mm, inner sep=0pt, anchor=center},
+        column sep=-\pgflinewidth] {
+    t & h & e & ~ & c & a & t & ~ \\
+  };
+  \node[font=\scriptsize\bfseries, text=BookDeepBlue,
+        left=2mm of input_row]
+        {\texttt{input}\\$s_0$\;to\;$s_0{+}T{-}1$};
+
+  \matrix (target_row) at (-2.3, -2.7) [matrix of nodes,
+        nodes={draw=MoEActiveGreen!55!black, fill=MoEActiveGreen!25,
+               font=\scriptsize\ttfamily,
+               minimum size=6mm, inner sep=0pt, anchor=center},
+        column sep=-\pgflinewidth] {
+    h & e & ~ & c & a & t & ~ & s \\
+  };
+  \node[font=\scriptsize\bfseries, text=MoEActiveGreen!45!black,
+        left=2mm of target_row]
+        {\texttt{target}\\$s_0{+}1$\;to\;$s_0{+}T$};
+
+  % --- Shift annotation: target[t] aligns under input[t+1] ---
+  \foreach \i in {2,...,8}{
+    \draw[moe faint arrow, line width=0.25mm]
+      ([yshift=-1mm]input_row-1-\i.south) --
+      ([yshift=1mm]target_row-1-\the\numexpr\i-1\relax.north);
+  }
+
+  % --- Shift formula ---
+  \node[moe capacity, minimum width=78mm, font=\footnotesize, align=center,
+        below=5mm of target_row]
+        {\texttt{target[:, t] == input[:, t+1]} \;\; for \;\; $t \in \{0,\dots,T{-}2\}$};
 \end{tikzpicture}
-\caption{Text to token IDs to input-target shifted batches.}
+\caption{The four stages of the chapter-2 data pipeline. Text $\to$ token IDs (one long stream) $\to$ train / val split $\to$ random-offset slicing into $(B, T)$ input and target windows. The arrows under the two rows show the one-position shift that makes \texttt{target[t]} equal to \texttt{input[t+1]} on every row.}
 \label{fig:ch02-dataset-and-token-batches}
 \end{figure}

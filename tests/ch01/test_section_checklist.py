@@ -25,13 +25,13 @@ def test_section_1_1_is_complete():
     assert cl.is_complete(), f"section 1.1 should be complete; missing: {cl.missing()}"
 
 
-def test_section_2_1_is_incomplete():
+def test_section_3_1_is_incomplete():
     """A not-yet-drafted section must report as incomplete.
 
-    Section 2.1 (dataset and token batches) has its placeholder .tex from
-    the skeleton but no co-located .md yet — that lands when 2.1 is drafted.
+    Section 3.1 (expert MLPs as named FFNs) has its placeholder .tex from
+    the skeleton but no co-located .md yet — that lands when 3.1 is drafted.
     """
-    cl = checklist_from_index(REPO_ROOT, INDEX, "2.1")
+    cl = checklist_from_index(REPO_ROOT, INDEX, "3.1")
     assert not cl.is_complete()
     missing = set(cl.missing())
     assert "md" in missing
@@ -72,12 +72,12 @@ def test_checklist_is_frozen_dataclass():
 
 
 def test_code_means_real_python_not_just_init():
-    """A chapter with only __init__.py must not count as 'code'."""
-    # Build a checklist where code_dir points at a directory that has only
-    # an __init__.py file. We pick a freshly-empty chapter.
-    cl = checklist_from_index(REPO_ROOT, INDEX, "2.1")
-    # ch02 currently has no real python files beyond __init__-less directory.
+    """A chapter with only __init__.py must not count as 'code'.
+
+    Use a chapter whose code/example/test directories are still empty.
+    """
+    cl = checklist_from_index(REPO_ROOT, INDEX, "3.1")
     items = cl.items()
-    assert items["code"] is False, "ch02 should not report code yet"
+    assert items["code"] is False, "ch03 should not report code yet"
     assert items["example"] is False
     assert items["test"] is False

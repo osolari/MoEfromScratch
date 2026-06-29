@@ -1,4 +1,9 @@
 \begin{equation}
 \label{eq:ch02-dataset-and-token-batches}
-\text{Next-token objective index relation target[t] = input[t+1].}
+\mathrm{input}_{b,t}   \;=\; \mathtt{tokens}[s_b + t],
+\qquad
+\mathrm{target}_{b,t}  \;=\; \mathtt{tokens}[s_b + t + 1],
+\qquad\text{so}\qquad
+\boxed{\;\mathrm{target}_{b,t} \;=\; \mathrm{input}_{b,t+1}\;}
+\quad\text{for } t \in \{0,1,\dots,T{-}2\}.
 \end{equation}

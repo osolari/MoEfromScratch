@@ -1,14 +1,40 @@
 \begin{table}[H]
 \centering
-\caption{Batch tensor shapes and dataloader responsibilities.}
+\caption{Tensor contract for the chapter-2 data pipeline. Every later model variant (top-1, top-2, shared experts, MiniDeepSeekMoE) consumes batches with exactly these shapes.}
 \label{tab:ch02-dataset-and-token-batches}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.14\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Tensor name} & \textbf{Shape} & \textbf{Created by} & \textbf{Used by} & \textbf{Failure check} \\
 \midrule
-Mechanism & Create the small next-token prediction pipeline used for every model variant. & Placeholder \\
-Mini-example & Load a short text corpus, tokenize it, and create B=2, T=8 training examples. & Placeholder \\
-Diagnostic & Print the first input-target pair and decode it to verify shifting. & Placeholder \\
+\texttt{tokens}
+& $(N_{\text{tokens}},)$ long
+& \texttt{tokenizer.encode(text)}
+& \texttt{make\_split} (train / val), \texttt{get\_batch}
+& \texttt{tokens.dtype == torch.long}; all IDs $< V$. \\
+
+\texttt{train}, \texttt{val}
+& $(N_{\text{train}},)$, $(N_{\text{val}},)$ long
+& \texttt{make\_split(text, val\_fraction)}
+& \texttt{get\_batch}
+& $N_{\text{train}} + N_{\text{val}} = N_{\text{tokens}}$; both non-zero. \\
+
+\texttt{input\_ids}
+& $(B, T)$ long
+& \texttt{get\_batch(train, B, T)}
+& Section 2.2 embeddings
+& Each row decodes to a contiguous slice of the source text. \\
+
+\texttt{target\_ids}
+& $(B, T)$ long
+& \texttt{get\_batch(train, B, T)}
+& Next-token cross-entropy loss (Section 2.5)
+& \emph{Falsifiable:} \texttt{target[:, :-1] == input[:, 1:]}. \\
+
+Failure mode
+& ---
+& reuse same starting offset for input and target (forgetting the $+1$)
+& ---
+& Loss becomes trivial (predict the token you already saw); shift check fires. \\
 \bottomrule
 \end{tabularx}
 \end{table}
