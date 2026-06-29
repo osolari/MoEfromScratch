@@ -1,4 +1,13 @@
 \begin{equation}
 \label{eq:ch02-dense-feed-forward-block-as-the-replacement-target}
-\text{FFN(x) = W-2 activation(W-1 x + b-1) + b-2.}
+\mathrm{DenseFFN}(x)_{b,t}
+\;=\;
+\mathrm{GELU}\bigl(x_{b,t}\, W_1\bigr)\, W_2,
+\qquad
+W_1 \in \mathbb{R}^{D \times H},
+\;\;
+W_2 \in \mathbb{R}^{H \times D},
+\;\;
+x \in \mathbb{R}^{B \times T \times D}
+\;\;\text{(per-token; no cross-token mixing)}.
 \end{equation}

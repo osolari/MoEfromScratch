@@ -1,9 +1,23 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for dense feed forward block as the replacement target.},label={lst:ch02-dense-feed-forward-block-as-the-replacement-target}]
-def dense_feed_forward_block_as_the_replacement_target_placeholder(x, config):
-    """Chapter 2.4 placeholder.
+\begin{lstlisting}[style=bookpython,caption={The dense FFN, re-used from Chapter~1, plus the flatten / unflatten pair that makes the per-token equivalence explicit. Mirrors \texttt{src/moe\_from\_scratch/ch02/ffn.py}; the assertion at the bottom is the section's falsifiable diagnostic.},label={lst:ch02-dense-feed-forward-block-as-the-replacement-target}]
+# Re-export the locked-in Chapter-1 module. Same signature: DenseFFN(d_model, hidden).
+from moe_from_scratch.ch01 import DenseFFN, dense_ffn_cost
 
-    Planned purpose: FeedForward module with Linear, activation, Linear.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+def flatten_tokens(x):                            # (B, T, D) -> (B*T, D)
+    B, T, D = x.shape
+    return x.reshape(B * T, D), (B, T)
+
+def unflatten_tokens(flat, bt):                   # (B*T, *) -> (B, T, *)
+    B, T = bt
+    return flat.reshape(B, T, flat.shape[-1])
+
+# Mini-example: chapter-2 anchor (B=2, T=8, D=16) + H=64.
+ffn       = DenseFFN(d_model=16, hidden=64)
+y_direct  = ffn(x_mixed)                          # (2, 8, 16) from attention
+flat, bt  = flatten_tokens(x_mixed)
+y_via_flat = unflatten_tokens(ffn(flat), bt)
+
+# Diagnostic (falsifiable):
+assert y_direct.shape == (2, 8, 16)               # (B, T, D) interface holds
+assert torch.equal(y_direct, y_via_flat)          # FFN is exactly per-token
+assert sum(p.numel() for p in ffn.parameters()) == 2 * 16 * 64 == 2048
 \end{lstlisting}
