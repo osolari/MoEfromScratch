@@ -1,9 +1,22 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for token and position embeddings.},label={lst:ch02-token-and-position-embeddings}]
-def token_and_position_embeddings_placeholder(x, config):
-    """Chapter 2.2 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Sum of a token-ID table lookup and a position-index table lookup. Mirrors \texttt{src/moe\_from\_scratch/ch02/embedding.py}; the broadcast of $E_{\text{pos}}[t]$ over the batch axis is the only non-obvious line.},label={lst:ch02-token-and-position-embeddings}]
+class TokenPositionEmbedding(nn.Module):
+    def __init__(self, vocab_size, d_model, context_length):
+        super().__init__()
+        self.token_embed    = nn.Embedding(vocab_size,     d_model)   # E_tok: (V,     D)
+        self.position_embed = nn.Embedding(context_length, d_model)   # E_pos: (T_max, D)
+        self.context_length = context_length
 
-    Planned purpose: Embedding module forward pass returning x with shape (B,T,D).
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+    def forward(self, input_ids):                                     # (B, T) long
+        T = input_ids.shape[1]
+        assert T <= self.context_length
+        positions = torch.arange(T, device=input_ids.device)          # (T,)
+        return self.token_embed(input_ids) + self.position_embed(positions)  # (B, T, D)
+
+# Mini-example (chapter-2 anchor): V=19, D=16, T=8, B=2.
+embed = TokenPositionEmbedding(vocab_size=19, d_model=16, context_length=8)
+x     = embed(input_ids)                          # input_ids from get_batch(...)
+assert x.shape == (2, 8, 16)
+x.sum().backward()
+assert embed.token_embed.weight.grad.abs().sum()    > 0
+assert embed.position_embed.weight.grad.abs().sum() > 0
 \end{lstlisting}

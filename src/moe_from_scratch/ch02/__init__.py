@@ -5,6 +5,7 @@ from .dataset import (
     get_batch,
     make_split,
 )
+from .embedding import TokenPositionEmbedding
 
 __all__ = [
     "REFERENCE_CORPUS",
@@ -12,4 +13,5 @@ __all__ = [
     "TextSplit",
     "get_batch",
     "make_split",
+    "TokenPositionEmbedding",
 ]
