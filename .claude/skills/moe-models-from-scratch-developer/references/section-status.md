@@ -18,7 +18,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 - [x] 2.3 Causal self-attention as the context path — tex ✓ · md ✓ · code ✓ · tests 18/18 (ch02 41/41) · validator ✓ · commit `d4c44e7` (2026-06-29)
 - [x] 2.4 Dense feed-forward block as the replacement target — tex ✓ · md ✓ · code ✓ · tests 12/12 (ch02 53/53) · validator ✓ · commit `554e206` (2026-06-29)
 - [x] 2.5 Training loop and sampling baseline — tex ✓ · md ✓ · code ✓ · tests 19/19 (ch02 72/72) · validator ✓ · commit `20486ec` (2026-06-29)
-- [x] 2.6 Baseline diagnostics and comparison slots — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch02 86/86) · validator ✓ · commit `pending` (2026-06-29)
+- [x] 2.6 Baseline diagnostics and comparison slots — tex ✓ · md ✓ · code ✓ · tests 14/14 (ch02 86/86) · validator ✓ · commit `7eeb2f4` (2026-06-29)
 
 ## Chapter 3 — Experts, routers, and the first MoE layer
 - [ ] 3.1 Expert MLPs as named FFNs
