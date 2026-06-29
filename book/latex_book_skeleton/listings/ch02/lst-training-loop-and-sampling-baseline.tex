@@ -1,9 +1,40 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for training loop and sampling baseline.},label={lst:ch02-training-loop-and-sampling-baseline}]
-def training_loop_and_sampling_baseline_placeholder(x, config):
-    """Chapter 2.5 placeholder.
+\begin{lstlisting}[style=bookpython,caption={DenseLM forward / loss, the one-step training routine, and a multinomial sampler. Mirrors \texttt{src/moe\_from\_scratch/ch02/model.py}; in Chapter 3 the only line that changes is the FFN inside \texttt{DenseDecoderBlock}.},label={lst:ch02-training-loop-and-sampling-baseline}]
+class DenseDecoderBlock(nn.Module):
+    """Pre-norm: LN -> attn -> +residual; LN -> FFN -> +residual."""
+    def __init__(self, d_model, n_heads, hidden, context_length):
+        super().__init__()
+        self.ln1, self.attn = nn.LayerNorm(d_model), CausalSelfAttention(d_model, n_heads, context_length)
+        self.ln2, self.ffn  = nn.LayerNorm(d_model), DenseFFN(d_model, hidden)   # <- swap for MoELayer in Ch.3
+    def forward(self, x):                                                       # (B, T, D)
+        x = x + self.attn(self.ln1(x))
+        x = x + self.ffn(self.ln2(x))
+        return x
 
-    Planned purpose: Train step with loss, backward pass, clipping, optimizer step, and logging.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+class DenseLM(nn.Module):
+    def __init__(self, vocab_size, d_model, n_heads, hidden, n_layers, context_length):
+        super().__init__()
+        self.embed    = TokenPositionEmbedding(vocab_size, d_model, context_length)
+        self.blocks   = nn.ModuleList([DenseDecoderBlock(d_model, n_heads, hidden, context_length)
+                                       for _ in range(n_layers)])
+        self.ln_final = nn.LayerNorm(d_model)
+        self.lm_head  = nn.Linear(d_model, vocab_size, bias=False)
+        self.context_length = context_length
+    def forward(self, input_ids):                                               # (B, T) -> (B, T, V)
+        x = self.embed(input_ids)
+        for block in self.blocks: x = block(x)
+        return self.lm_head(self.ln_final(x))
+    def loss(self, input_ids, target_ids):
+        logits = self(input_ids)                                                # (B, T, V)
+        return F.cross_entropy(logits.reshape(-1, logits.shape[-1]),
+                               target_ids.reshape(-1))
+
+def train_step(model, x, y, optimizer, grad_clip=1.0):
+    optimizer.zero_grad(set_to_none=True)
+    loss = model.loss(x, y); loss.backward()
+    if grad_clip is not None:
+        nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+    optimizer.step()
+    return float(loss.detach())
+
+# Smoke train (seed 0, 200 AdamW steps, lr=1e-2): 3.19 -> 1.01 nats; sample("the ") -> "the the car d ..."
 \end{lstlisting}

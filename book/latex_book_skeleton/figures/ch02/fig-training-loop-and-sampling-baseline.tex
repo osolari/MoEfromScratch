@@ -1,20 +1,72 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=8mm]
-  \node[moe token] (tok1) at (0,0.45) {};
-  \node[moe token] (tok2) at (0,-0.45) {};
-  \node[moe router, right=14mm of tok1, yshift=-4.5mm, minimum width=22mm] (router) {Router\\or mechanism};
-  \node[moe expert, right=17mm of router, yshift=7mm, minimum width=22mm] (e1) {Expert\\path A};
-  \node[moe active expert, right=17mm of router, yshift=-7mm, minimum width=22mm] (e2) {Selected\\path B};
-  \node[moe output, right=18mm of router, xshift=29mm, minimum width=22mm] (out) {Output\\check};
-  \draw[moe route] (tok1) -- (router);
-  \draw[moe route] (tok2) -- (router);
-  \draw[moe faint arrow] (router) -- (e1);
-  \draw[moe active route] (router) -- (e2);
-  \draw[moe arrow] (e1) -- (out);
-  \draw[moe arrow] (e2) -- (out);
-  \node[align=center, text=BookDeepBlue] at (4.8,-2.0) {Ch. 2.5: Training loop and sampling baseline};
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\footnotesize}]
+  % --- Top row: training loop ring ---
+  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+       at (-0.3, 2.4) {training loop};
+
+  \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+        minimum width=22mm, minimum height=10mm, align=center]
+        (batch) at (-5.0, 1.0)
+        {get\_batch\\$(B,T)$ in / out};
+  \node[moe block, fill=MoETokenPurple!18, draw=MoETokenPurple!75!black,
+        minimum width=22mm, minimum height=10mm, align=center,
+        right=8mm of batch]
+        (fwd) {DenseLM\\forward\\\scriptsize logits $(B,T,V)$};
+  \node[moe block, fill=MoEOutputRed!18, draw=MoEOutputRed!75!black,
+        minimum width=20mm, minimum height=10mm, align=center,
+        right=8mm of fwd]
+        (loss) {cross\\-entropy};
+  \node[moe block, fill=MoEMutedGray!25, draw=BookDeepBlue,
+        minimum width=22mm, minimum height=10mm, align=center,
+        right=8mm of loss]
+        (bwd) {backward +\\\texttt{clip\_grad\_norm}};
+  \node[moe block, fill=MoEActiveGreen!22, draw=MoEActiveGreen!55!black,
+        minimum width=22mm, minimum height=10mm, align=center,
+        right=8mm of bwd]
+        (opt) {optimizer.step\\\scriptsize AdamW $\eta{=}10^{-2}$};
+
+  \draw[moe arrow] (batch.east) -- (fwd.west);
+  \draw[moe arrow] (fwd.east)   -- (loss.west);
+  \draw[moe arrow] (loss.east)  -- (bwd.west);
+  \draw[moe arrow] (bwd.east)   -- (opt.west);
+  % Feedback loop
+  \draw[moe faint arrow, line width=0.6mm]
+        (opt.south) ++(0, -2mm) -- ++(0, -3mm) -| (batch.south);
+  \node[font=\scriptsize\itshape, text=MoEMutedGray!40!black]
+        at (-0.3, -1.3) {repeat for 200 steps; seed 0; clip = 1.0};
+
+  % --- Bottom row: sampling at the right ---
+  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+       at (5.0, -2.2) {sampling (after training)};
+
+  \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+        minimum width=24mm, minimum height=10mm, align=center]
+        (prompt) at (0.5, -3.5)
+        {prompt\\\texttt{"the\,"}};
+  \node[moe block, fill=MoETokenPurple!18, draw=MoETokenPurple!75!black,
+        minimum width=22mm, minimum height=10mm, align=center,
+        right=8mm of prompt]
+        (fwd2) {DenseLM\\\scriptsize crop to $T_{\max}$};
+  \node[moe block, fill=MoECapacityGold!45, draw=MoECapacityGold!65!black,
+        minimum width=24mm, minimum height=10mm, align=center,
+        right=8mm of fwd2]
+        (mult) {softmax +\\\texttt{multinomial}};
+  \node[moe block, fill=MoEActiveGreen!22, draw=MoEActiveGreen!55!black,
+        minimum width=28mm, minimum height=10mm, align=center,
+        right=8mm of mult]
+        (gen) {append, repeat\\\scriptsize 32 new tokens};
+
+  \draw[moe arrow] (prompt.east) -- (fwd2.west);
+  \draw[moe arrow] (fwd2.east) -- (mult.west);
+  \draw[moe arrow] (mult.east) -- (gen.west);
+  \draw[moe faint arrow] (gen.south) ++(0, -2mm) -- ++(0, -3mm) -| (prompt.south);
+
+  \node[font=\scriptsize, text=MoEActiveGreen!45!black, align=center,
+        below=2mm of gen.south, yshift=-3mm]
+        {output: \texttt{"the the car d the og oarn the fat sa"}};
+
 \end{tikzpicture}
-\caption{Training loop pipeline: batch, forward, loss, backward, optimizer, sample.}
+\caption{The training and sampling harness. Top: each step pulls a $(B,T)$ batch, runs the dense LM forward, computes next-token cross-entropy, backpropagates, clips the gradient norm, and steps AdamW; the loop runs for $200$ steps with seed $0$. Bottom: sampling crops the running prompt to $T_{\max}$, runs the same forward, draws the next token via softmax + multinomial, and appends it $32$ times.}
 \label{fig:ch02-training-loop-and-sampling-baseline}
 \end{figure}

@@ -8,6 +8,7 @@ from .dataset import (
 )
 from .embedding import TokenPositionEmbedding
 from .ffn import DenseFFN, dense_ffn_cost, flatten_tokens, unflatten_tokens
+from .model import DenseDecoderBlock, DenseLM, estimate_loss, train_step
 
 __all__ = [
     "REFERENCE_CORPUS",
@@ -21,4 +22,8 @@ __all__ = [
     "dense_ffn_cost",
     "flatten_tokens",
     "unflatten_tokens",
+    "DenseDecoderBlock",
+    "DenseLM",
+    "estimate_loss",
+    "train_step",
 ]

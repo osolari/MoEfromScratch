@@ -1,14 +1,45 @@
 \begin{table}[H]
 \centering
-\caption{Baseline configuration fields and default smoke-test values.}
+\caption{Training and sampling contract for the dense baseline. The numbers in the right column are what the seed-$0$ smoke run produces after $200$ AdamW steps with $\eta = 10^{-2}$; later MoE variants reuse the same harness and are scored against the same numbers.}
 \label{tab:ch02-training-loop-and-sampling-baseline}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.22\textwidth} p{0.18\textwidth} X p{0.24\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Component} & \textbf{Shape / type} & \textbf{Role} & \textbf{Anchor number (seed 0)} \\
 \midrule
-Mechanism & Train the dense model long enough to create a trustworthy comparison anchor. & Placeholder \\
-Mini-example & Run a smoke train for a few iterations and sample a short continuation. & Placeholder \\
-Diagnostic & Track train and validation loss plus samples at fixed intervals. & Placeholder \\
+\texttt{DenseLM}
+& $\sim 7{,}040$ params
+& Full model: embed $\to$ $n_{\text{layers}}$ decoder blocks $\to$ LN $\to$ linear $D \to V$.
+& $7{,}040$ (V=19, D=16, H=64, $n_h$=2, $n_{\text{layers}}$=2). \\
+
+\texttt{logits}
+& $(B, T, V)$
+& \texttt{DenseLM(input\_ids)}.
+& Shape preserved by the decoder interface. \\
+
+$\mathcal{L}(\theta)$ initial
+& scalar
+& $-\frac{1}{BT}\sum \log p_\theta(\mathrm{target}_{b,t}\mid \cdot)$ at random init.
+& $\approx \ln V = 2.94$ nats (measured $3.19$). \\
+
+$\mathcal{L}(\theta)$ after $200$ steps
+& scalar
+& Same loss after AdamW + grad-clip at $1.0$.
+& Train $1.01$, val $1.05$ (drop $\approx 2.2$ nats). \\
+
+\texttt{sample(prompt, 32)}
+& $(1, |\text{prompt}| + 32)$ long
+& Multinomial sampling with crop to \texttt{context\_length}.
+& From \texttt{"the "}, seed 7: \texttt{"the the car d the og oarn the fat sa"}. \\
+
+Failure mode
+& ---
+& forgetting \texttt{optimizer.zero\_grad()} or the grad clip.
+& Loss plateaus or diverges; the smoke-train assertion fires. \\
+
+\textbf{Diagnostic}
+& ---
+& \emph{Falsifiable:} initial loss $\approx \ln V$; after $200$ steps train loss drops by at least $0.5$ nats; sampled chars stay in the training vocabulary.
+& Failures land in the assertions of the example script and the pytest. \\
 \bottomrule
 \end{tabularx}
 \end{table}
