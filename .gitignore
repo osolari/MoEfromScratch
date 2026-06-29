@@ -30,6 +30,9 @@ build/
 dist/
 .pytest_cache/
 
+# MkDocs build output
+site/
+
 # Editor
 .DS_Store
 .vscode/

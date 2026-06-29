@@ -12,8 +12,10 @@ examples/         Runnable per-chapter demos and diagnostic scripts.
 tests/            Per-chapter test suite (shape, gradient, equivalence checks).
 reference/        Background planning material: chapter packets, plans, model
                   selection, style extraction, Phase 1 source extracts.
+tools/            Repo helpers (chapter.md generator, docs serve/deploy).
 .claude/skills/   Installed Claude Code skill (moe-models-from-scratch-developer).
 _archive/         Phase-7 scaffolding, validation logs, zips (gitignored).
+mkdocs.yml        MkDocs site configuration (Material theme + MathJax).
 pyproject.toml    Package metadata; install with `pip install -e .`.
 HOWTOEDIT.md      Section-by-section development workflow.
 CLAUDE.md         Claude Code memory for this repo.
@@ -50,3 +52,25 @@ pytest tests/ -q
 ```
 
 LaTeX is NOT compiled in this loop. The `.md` companion is the local reading format.
+
+## Read the book
+
+The Markdown companions render as a MkDocs Material site, deployed to GitHub Pages.
+
+**Live site:** [osolari.github.io/MoEfromScratch](https://osolari.github.io/MoEfromScratch/)
+
+```bash
+# install docs deps
+pip install -e ".[docs]"
+
+# local preview at http://127.0.0.1:8000/
+./tools/serve_docs.sh
+
+# build the static site into ./site/
+python -m mkdocs build
+
+# publish: build and force-push to the gh-pages branch of origin
+./tools/deploy_docs.sh
+```
+
+The MkDocs config (`mkdocs.yml`) treats `book/latex_book_skeleton/chapters/` as the docs root and renders every `chapter.md` + section `.md`. Math is rendered with MathJax 3 via `pymdownx.arithmatex` (so `$...$` and `$$...$$` work directly).
