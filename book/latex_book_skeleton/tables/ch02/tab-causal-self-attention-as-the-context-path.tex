@@ -1,14 +1,52 @@
 \begin{table}[H]
 \centering
-\caption{Q, K, V, score, probability, and output shapes.}
+\caption{Tensor contract for one multi-head causal self-attention block. With the chapter-2 anchor ($D=16$, $n_h=2$, $d_{\text{head}}=8$, $T_{\max}=8$), the block carries $3 D^2$ QKV-projection weights and $D^2$ output-projection weights.}
 \label{tab:ch02-causal-self-attention-as-the-context-path}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}X p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{p{0.16\textwidth} p{0.18\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
 \toprule
-Item & Planned content & Status \\
+\textbf{Concept} & \textbf{Shape} & \textbf{Created by} & \textbf{Why it matters} & \textbf{Check} \\
 \midrule
-Mechanism & Build enough attention to make the baseline a real decoder while keeping MoE focus on the FFN. & Placeholder \\
-Mini-example & Trace a single attention head with B=1, T=4, D=8. & Placeholder \\
-Diagnostic & Check that a token cannot attend to future positions. & Placeholder \\
+$x$ (input)
+& $(B, T, D)$
+& Section~\ref{sec:ch02-token-and-position-embeddings} embeddings
+& The decoder interface ($B,T,D$) holds at every stage.
+& Last axis $= D$; rank $= 3$. \\
+
+$Q, K, V$
+& $(B, n_h, T, d_{\text{head}})$
+& \texttt{qkv(x)} reshape \& transpose
+& One linear of width $3D$ split three ways; heads run in parallel.
+& Per-head dim $d_{\text{head}} = D / n_h$ is integer (constructor refuses otherwise). \\
+
+scores
+& $(B, n_h, T, T)$
+& $Q K^{\top} / \sqrt{d_{\text{head}}}$
+& Scale by $\sqrt{d_{\text{head}}}$ keeps softmax sharpness independent of head size.
+& Numeric; pre-mask. \\
+
+attention weights
+& $(B, n_h, T, T)$
+& $\operatorname{softmax}(\text{scores} + M)$
+& Per-row probability distribution over visible positions only.
+& Row sums $= 1$; strict upper triangle $= 0$. \\
+
+head output
+& $(B, n_h, T, d_{\text{head}})$
+& weights $@\,V$
+& Each row $t$ is a convex combination of $V$-rows $0\ldots t$.
+& Position $t$ cannot mix anything past $t$. \\
+
+$y$ (output)
+& $(B, T, D)$
+& \texttt{out\_proj(merge\_heads(\ldots))}
+& Same shape as $x$; ready for the residual sum and FFN sub-layer.
+& \emph{Falsifiable:} perturbing $x[:, t, :]$ leaves $y[:, :t, :]$ byte-identical. \\
+
+Failure mode
+& ---
+& mask applied on the wrong axis or after softmax
+& ---
+& Past-output drift becomes non-zero; the diagnostic fires. \\
 \bottomrule
 \end{tabularx}
 \end{table}

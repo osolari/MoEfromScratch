@@ -1,9 +1,31 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for causal self attention as the context path.},label={lst:ch02-causal-self-attention-as-the-context-path}]
-def causal_self_attention_as_the_context_path_placeholder(x, config):
-    """Chapter 2.3 placeholder.
+\begin{lstlisting}[style=bookpython,caption={Compact multi-head causal self-attention. Mirrors \texttt{src/moe\_from\_scratch/ch02/attention.py}; the \texttt{masked\_fill(\textasciitilde causal\_mask, -inf)} line is the one that prevents future-token leakage.},label={lst:ch02-causal-self-attention-as-the-context-path}]
+class CausalSelfAttention(nn.Module):
+    def __init__(self, d_model, n_heads, context_length):
+        super().__init__()
+        assert d_model % n_heads == 0
+        self.d_model = d_model
+        self.n_heads = n_heads
+        self.d_head  = d_model // n_heads
+        self.qkv      = nn.Linear(d_model, 3 * d_model, bias=False)
+        self.out_proj = nn.Linear(d_model,     d_model, bias=False)
+        mask = torch.tril(torch.ones(context_length, context_length, dtype=torch.bool))
+        self.register_buffer("causal_mask", mask, persistent=False)   # (T_max, T_max)
 
-    Planned purpose: Compact multi-head causal attention module.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+    def forward(self, x):                                              # (B, T, D)
+        B, T, D = x.shape
+        q, k, v = self.qkv(x).chunk(3, dim=-1)                         # each (B, T, D)
+        # (B, T, D) -> (B, nh, T, d_head)
+        split = lambda t: t.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        q, k, v = split(q), split(k), split(v)
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)    # (B, nh, T, T)
+        scores = scores.masked_fill(~self.causal_mask[:T, :T], float("-inf"))
+        attn   = F.softmax(scores, dim=-1)                             # rows sum to 1
+        out    = (attn @ v).transpose(1, 2).contiguous().view(B, T, D)
+        return self.out_proj(out)                                      # (B, T, D)
+
+# Diagnostic: perturbing input position T-1 leaves outputs 0..T-2 byte-identical.
+y       = attn(x)
+xp      = x.clone(); xp[:, -1, :] = torch.randn(*xp[:, -1, :].shape)
+yp      = attn(xp)
+assert torch.equal(y[:, :-1, :], yp[:, :-1, :])         # past cannot see future
 \end{lstlisting}

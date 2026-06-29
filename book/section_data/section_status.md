@@ -15,7 +15,7 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 ## Chapter 2 — A dense Transformer baseline from scratch
 - [x] 2.1 Dataset and token batches — tex ✓ · md ✓ · code ✓ · tests 11/11 (ch02 11/11) · validator ✓ · commit `b325945` (2026-06-28)
 - [x] 2.2 Token and position embeddings — tex ✓ · md ✓ · code ✓ · tests 12/12 (ch02 23/23) · validator ✓ · commit `2a7a728` (2026-06-28)
-- [ ] 2.3 Causal self-attention as the context path
+- [x] 2.3 Causal self-attention as the context path — tex ✓ · md ✓ · code ✓ · tests 18/18 (ch02 41/41) · validator ✓ · commit `pending` (2026-06-29)
 - [ ] 2.4 Dense feed-forward block as the replacement target
 - [ ] 2.5 Training loop and sampling baseline
 - [ ] 2.6 Baseline diagnostics and comparison slots
@@ -104,4 +104,4 @@ Per-section progress for *MoE Models from Scratch*. Update this file at the end 
 
 | Drafted | Reviewed | Remaining | Total |
 |--------:|---------:|----------:|------:|
-| 8       | 0        | 64        | 72    |
+| 9       | 0        | 63        | 72    |
