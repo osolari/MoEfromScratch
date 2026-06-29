@@ -1,6 +1,63 @@
 \begin{figure}[H]
 \centering
-\includegraphics[width=\BookFigureWidth]{figures/assets/placeholder-diagnostic.pdf}
-\caption{Dashboard placeholder for loss curves, parameter counts, and future routing metrics.}
+\begin{tikzpicture}[node distance=6mm, every node/.style={font=\footnotesize}]
+  % ----- Schema (the data structure on the left) -----
+  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+       at (-4.0, 2.7) {schema: \texttt{BaselineMetrics}};
+
+  \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+        minimum width=58mm, minimum height=44mm, align=left, anchor=north west]
+       (schema) at (-7.0, 2.5)
+       {\\[-2mm]
+        \texttt{name}\\
+        \texttt{total\_params}\\
+        \texttt{active\_params\_per\_token}\\
+        \texttt{train\_loss}\\
+        \texttt{val\_loss}\\
+        \texttt{tokens\_per\_sec}\\
+        \texttt{sample\_prefix}\\};
+
+  % ----- The dense baseline first row -----
+  \node[moe block, fill=MoEActiveGreen!22, draw=MoEActiveGreen!55!black,
+        minimum width=62mm, minimum height=44mm, align=left, anchor=north west]
+       (denserow) at (1.0, 2.5)
+       {\textbf{DenseLM-anchor (first row)}\\[1mm]
+        $\texttt{total} = 7040$\\
+        $\texttt{active/token} = 7040$ \;\;(=\,total)\\
+        $\mathcal{L}_{\text{train}} = 1.0076$\\
+        $\mathcal{L}_{\text{val}}   = 1.0547$\\
+        $\rho = \;$positive \& finite\\
+        \texttt{'the the car d the og oarn...'}\\};
+
+  % Arrow between schema and the row
+  \draw[moe arrow, line width=0.5mm] (schema.east) -- (denserow.west)
+    node[midway, above, font=\scriptsize\itshape, text=BookDeepBlue] {fill};
+
+  % ----- Empty rows below: what Chapter 3+ will add -----
+  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+       at (1.0, -1.0) {rows added by Chapters 3-10};
+
+  \matrix (future) at (4.0, -3.8)
+        [matrix of nodes,
+         nodes={draw=MoEMutedGray!70!black, fill=MoEMutedGray!18,
+                font=\scriptsize, minimum width=24mm, minimum height=5.5mm,
+                align=left, inner sep=2pt},
+         column sep=0pt, row sep=0pt] {
+    \texttt{MoE-top1-naive}      & total $\uparrow$ & active/token $\downarrow$ \\
+    \texttt{MoE-top2-naive}      & total $\uparrow$ & active/token $\downarrow$ \\
+    \texttt{MoE-top2-capacity}   & total $\uparrow$ & active/token $\downarrow$ \\
+    \texttt{MoE-top2-aux-loss}   & total $\uparrow$ & active/token $\downarrow$ \\
+    \texttt{MoE-top2-shared}     & total $\uparrow$ & active/token $\downarrow$ \\
+    \texttt{MoE-bias-balanced}   & total $\uparrow$ & active/token $\downarrow$ \\
+  };
+
+  % Arrow connecting dense row to the stacking future rows
+  \draw[moe faint arrow, line width=0.5mm]
+       (denserow.south) -- ++(0, -7mm)
+       node[font=\scriptsize\itshape, text=MoEMutedGray!40!black, midway, right]
+       {Chapters 3-10 stack rows};
+
+\end{tikzpicture}
+\caption{The comparison-slot schema and the first row. Every later variant (top-1, top-2 with and without capacity, auxiliary-loss, shared experts, bias-balanced) fills in the same six fields. Total parameters go up as $E$ grows; activated parameters per token stay near the dense baseline's number (or below it, when only $K < E$ experts run).}
 \label{fig:ch02-baseline-diagnostics-and-comparison-slots}
 \end{figure}

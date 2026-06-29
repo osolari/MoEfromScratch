@@ -1,4 +1,15 @@
 \begin{equation}
 \label{eq:ch02-baseline-diagnostics-and-comparison-slots}
-\text{Perplexity = exp(validation cross-entropy).}
+\text{row}_{\text{variant}}
+\;=\;
+\bigl(\,
+   \underbrace{P_{\text{total}}}_{\text{count\_parameters}},
+   \underbrace{P_{\text{active}}^{\text{token}}}_{\text{estimate\_active\_parameters}},
+   \underbrace{\mathcal{L}_{\text{train}}}_{\text{estimate\_loss(train)}},
+   \underbrace{\mathcal{L}_{\text{val}}}_{\text{estimate\_loss(val)}},
+   \underbrace{\rho}_{\text{tokens / sec}},
+   \underbrace{s}_{\text{sample prefix}}
+\,\bigr),
+\qquad
+P_{\text{active}}^{\text{token}} \;\le\; P_{\text{total}}.
 \end{equation}

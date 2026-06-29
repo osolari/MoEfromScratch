@@ -1,9 +1,33 @@
-\begin{lstlisting}[style=bookpython,caption={Planned code placeholder for baseline diagnostics and comparison slots.},label={lst:ch02-baseline-diagnostics-and-comparison-slots}]
-def baseline_diagnostics_and_comparison_slots_placeholder(x, config):
-    """Chapter 2.6 placeholder.
+\begin{lstlisting}[style=bookpython,caption={The comparison-row schema and the helpers that fill it. Mirrors \texttt{src/moe\_from\_scratch/ch02/diagnostics.py}; \texttt{estimate\_active\_parameters} returns the total today and gets MoE-aware overrides in Chapters 3 and 8.},label={lst:ch02-baseline-diagnostics-and-comparison-slots}]
+@dataclass(frozen=True)
+class BaselineMetrics:
+    name: str
+    total_params:            int           # all learnable parameters
+    active_params_per_token: int           # what one token actually pays
+    train_loss:    float
+    val_loss:      float
+    tokens_per_sec: float                  # forward-only throughput
+    sample_prefix: str                     # first ~32 chars of a sampled continuation
+    # invariant: active_params_per_token <= total_params
 
-    Planned purpose: count_parameters and estimate_active_parameters helper functions.
-    Replace this stub during section development.
-    """
-    raise NotImplementedError("Implement this section's code path.")
+def count_parameters(model):
+    return sum(p.numel() for p in model.parameters())
+
+def estimate_active_parameters(model):
+    # Dense: every parameter is touched per token. MoE chapters override.
+    return count_parameters(model)
+
+def measure_tokens_per_sec(model, tokens, *, batch_size, block_size, n_iters, generator=None):
+    model.eval()
+    tokens_per_batch = batch_size * block_size
+    start = time.perf_counter()
+    with torch.no_grad():
+        for _ in range(n_iters):
+            x, _ = get_batch(tokens, batch_size=batch_size, block_size=block_size, generator=generator)
+            model(x)
+    return n_iters * tokens_per_batch / (time.perf_counter() - start)
+
+# First row of the comparison table (chapter-2 dense baseline):
+#   DenseLM-anchor   total=7040  active/tok=7040  train=1.0076  val=1.0547   tok/s=...
+#                    sample = 'the the car d the og oarn the fat sa'
 \end{lstlisting}
