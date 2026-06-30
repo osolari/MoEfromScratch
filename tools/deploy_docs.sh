@@ -10,4 +10,4 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 1
 fi
 
-exec python3 -m mkdocs gh-deploy --force --message "site: {sha} ({branch})"
+exec python3 -m mkdocs gh-deploy --force --message "site: deployed from {sha} (mkdocs {version})"
