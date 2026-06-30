@@ -10,6 +10,21 @@ hide:
 
 ### A LaTeX-first technical book that builds **MiniDeepSeekMoE-16x2** in PyTorch, one runnable section at a time.
 
+<figure class="book-cover-illustration" markdown>
+  ![Tokens flow into a router which selects two of four experts per token](assets/cover.svg)
+</figure>
+
+<div class="book-authors" markdown>
+  <div class="book-author-card" markdown>
+    <div class="book-author-avatar">OS</div>
+    <div class="book-author-meta">
+      <div class="book-author-name">Omid Solari</div>
+      <div class="book-author-role">Maintainer</div>
+      <a class="book-author-link" href="https://github.com/osolari" target="_blank" rel="noopener">github.com/osolari</a>
+    </div>
+  </div>
+</div>
+
 </div>
 
 <div class="book-cover-sub" markdown>
