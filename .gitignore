@@ -37,3 +37,6 @@ site/
 .DS_Store
 .vscode/
 .idea/
+
+# macOS screenshots accidentally dropped in the working tree
+Screenshot*.png
