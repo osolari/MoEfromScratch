@@ -10,6 +10,9 @@ site_dir: site
 
 theme:
   name: material
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
     - scheme: default
       primary: indigo
@@ -35,6 +38,9 @@ theme:
     - content.action.edit
     - search.suggest
     - search.highlight
+
+extra_css:
+  - stylesheets/book.css
 
 markdown_extensions:
   - admonition
