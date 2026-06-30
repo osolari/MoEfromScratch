@@ -27,9 +27,10 @@ theme:
         icon: material/weather-night
         name: Switch to light mode
   features:
-    - navigation.tabs
-    - navigation.tabs.sticky
+    # d2l-style: everything lives in the left sidebar as a tree,
+    # no top-bar tabs.
     - navigation.sections
+    - navigation.expand
     - navigation.indexes
     - navigation.path
     - navigation.top
@@ -37,6 +38,7 @@ theme:
     - toc.follow
     - content.code.copy
     - content.action.edit
+    - content.action.view
     - search.suggest
     - search.highlight
 
@@ -76,8 +78,15 @@ nav:
       - 1.6 Chapter summary and handoff:                       ch01/sections/06-chapter-summary-and-handoff.md
   - 2. A dense Transformer baseline from scratch:
       - Overview: ch02/chapter.md
+      - 2.1 Dataset and token batches:                          ch02/sections/01-dataset-and-token-batches.md
+      - 2.2 Token and position embeddings:                     ch02/sections/02-token-and-position-embeddings.md
+      - 2.3 Causal self-attention as the context path:         ch02/sections/03-causal-self-attention-as-the-context-path.md
+      - 2.4 Dense FFN as the replacement target:               ch02/sections/04-dense-feed-forward-block-as-the-replacement-target.md
+      - 2.5 Training loop and sampling baseline:               ch02/sections/05-training-loop-and-sampling-baseline.md
+      - 2.6 Baseline diagnostics and comparison slots:         ch02/sections/06-baseline-diagnostics-and-comparison-slots.md
   - 3. Experts, routers, and the first MoE layer:
       - Overview: ch03/chapter.md
+      - 3.1 Expert MLPs as named FFNs:                         ch03/sections/01-expert-mlps-as-named-ffns.md
   - 4. Top-1 routing and Switch-style dispatch:
       - Overview: ch04/chapter.md
   - 5. Top-2 routing and weighted expert combination:
