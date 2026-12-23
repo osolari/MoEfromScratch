@@ -25,7 +25,9 @@ In Equation~\ref{eq:ch08-specialization-diagnostics}, $p_{e\mid c}$ is the fract
 group's \emph{requests} that go to $e$. To find the fraction
 of tokens that choose $e$, divide $m_{ce}$ by $N_c$ instead.
 Each token chooses $K$ distinct IDs, so the second fraction is
-$K p_{e\mid c}$. For an absent group the conditional distribution
+$K p_{e\mid c}$. A column with share $1/2$ at $K=2$ therefore
+means that every token in that group requests this expert.
+For an absent group the conditional distribution
 is undefined. We leave a zero row in the array and skip that
 group in the calculation.
 

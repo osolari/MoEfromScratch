@@ -140,13 +140,14 @@ and decisions. Here we change the gates first. Run
 
 \input{listings/ch07/out-experiments}
 
-With decisions held fixed, the task loss would have
-decreased slightly. At the new logits, switching to the
-new decisions raises it by about $2.93\times10^{-4}$ nats
-per target. Of this increase, about $0.03706/128$ comes
-from position 12 alone. The gradient used to reach state
-11 describes a local change. It could not account for
-a discrete change in the queue eight positions later.
+At fixed decisions, $C_{11,10}-C_{10,10}$ is
+$-2.82309\times10^{-6}$ nats per target. At fixed new logits,
+$C_{11,11}-C_{11,10}$ is $+2.93116\times10^{-4}$. Adding the
+two gives $+2.90293\times10^{-4}$ to the precision shown.
+Of the second change, about $0.03706/128$ comes from position
+12 alone. Its IDs never changed. Its admission depended on the
+choice made eight positions earlier. A derivative on the old
+route describes the first effect and misses the second.
 
 \paragraph{Can the counts identify the event?}
 Return to Figure~\ref{fig:ch07-dashboard}. The jump at state 8

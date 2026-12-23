@@ -1,10 +1,13 @@
+% Keep the section anchor, title and opening example on one page.
+\Needspace{148pt}
 \section{Tracing and testing a routing decision}
 \label{sec:ch01-what-from-scratch-means-for-this-book}
 \raggedbottom
 
-Suppose we swap two gates and leave their expert IDs in place. The
-output has the expected shape and the gates still sum to one. How can
-we tell that the code used the wrong weights?
+Suppose we swap the two gates for \texttt{cat} and leave the IDs
+in place. Both gates still sum to one. Yet the first coordinate
+becomes $(8\cdot2+9\cdot6)/17=70/17$ instead of $66/17$.
+Where can we catch the swap?
 
 For a small example we can compare every number with a hand calculation.
 For a larger model it helps to inspect the intermediate decisions.

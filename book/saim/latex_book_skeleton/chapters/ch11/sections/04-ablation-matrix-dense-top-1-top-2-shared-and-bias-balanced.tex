@@ -4,8 +4,10 @@
 Which comparison tests the value of a second expert? Trace the
 widths in Figure~\ref{fig:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}. Moving from One to Two keeps every
 weight shape fixed and doubles demand from twelve to 24 requests
-per window. With four experts and six places each, Two can serve
-every request only when demand balances exactly.
+per window. With four experts and six places each, Two can serve every
+request only when demand balances exactly. A single shift
+from $(6,6,6,6)$ to $(7,5,6,6)$ leaves one request waiting
+and one place unused.
 \input{figures/ch11/fig-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
 
 \paragraph{Read one change at a time.}

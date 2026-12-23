@@ -1,17 +1,10 @@
-# MoE Models from Scratch · C027
+# MoE Models from Scratch · C029 review
 
-The review edition covers the introduction, Chapters 1–12 and the solutions. Chapter 11 has been proofread and Chapter 12 is in review. The review manuscript starts at `main.tex`. In Overleaf select pdfLaTeX and use `main.tex` as the main document. The project uses BibTeX. For a local build with a complete TeX Live installation, run the following commands from this directory.
+The reading edition starts at `main.tex`. Use pdfLaTeX with BibTeX. The separate schematic guide starts at `schematics.tex`. From the repository root, run `python scripts/build_book.py --verify` in the prepared environment with TeX Live on the path. The [publication guide](../../../docs/guides/overleaf_runbook.md) explains the checks and offline preview.
 
-```sh
-pdflatex -halt-on-error main.tex
-bibtex main
-pdflatex -halt-on-error main.tex
-pdflatex -halt-on-error main.tex
-```
+Edit the prose in `chapters/` and keep visuals, equations, listings and transcripts in separate wrappers. Preserve `saim-book.sty` and the palette in `styles/visual-a.tex`. Read [the production guide](authoring/CHAPTER_PRODUCTION_BLUEPRINT.md) and [numerical settings](authoring/BOOK_PARAMETERS.json) before editing. The section and listing registers are in [section_data](../section_data). The 96 transcripts under `shared/outputs/` are required sources.
 
-Repeat the last command if the log requests another pass. Alternatively, run `latexmk -pdf -halt-on-error main.tex`. Keep the paths and case of all source files. The logs inside `shared/outputs/` are input transcripts. Only remove build files from the root or a dedicated build directory. The separate `full-draft.tex` includes planning material for the planned appendices. It is outside the review build.
-
-Edit chapter prose under `chapters/` and keep each visual, equation, listing and transcript in its own wrapper. Use `styles/visual-a.tex` for new diagrams. Preserve the publisher's `saim-book.sty`. For the production standard and numerical settings, see the checkpoint root or the `authoring/` folder in the standalone Overleaf distribution. The canonical programs and output generators are in the companion repository. Edit them there and run `python tools/sync_listings.py --write` before typesetting. Refresh affected ranges, logs, figures and tests together.
+Edit reader programs in the parent companion tree, then run `python tools/sync_listings.py --write` from `book/saim/`. Refresh affected ranges in the wrappers and CSV registers. Verify fresh transcripts before adopting a changed result. Keep raw measurements at full precision.
 
 ## Rebuilding quantitative figures
 
@@ -27,11 +20,11 @@ Chapter 8 uses three vector plots. From the companion root, run `python tools/pl
 
 For Chapter 9, run `python ch09/01_main-chapter-code/experiments.py --output balance-study` and `python tools/plot_ch09.py balance-study balance-plots`. Check the four figures against figures/generated/ch09. Run `python tools/run_chapter.py 9` in the model environment for the separate PyTorch comparison.
 
-To reproduce Table 9.7, run `python scripts/compare_reset_losses.py` from the cumulative project root. The contribution of each group is its signed sum over the 128 validation targets divided by 128.
+To reproduce Table 9.7, run `python scripts/compare_reset_losses.py` from the repository root. The contribution of each group is its signed sum over the 128 validation targets divided by 128.
 
 For Chapter 10, run `python ch10/01_main-chapter-code/experiments.py --output decoder-study` followed by `python tools/plot_ch10.py decoder-study decoder-plots` from the companion root. Compare `training.pdf`, `causality.pdf` and `work.pdf` with the plots in `figures/generated/ch10/`. Run `python tools/run_chapter.py 10` in the model environment for the separate PyTorch comparison.
 
-To repeat the Chapter 10 intervention and queue calculations in the cumulative project, run `python scripts/check_decoder_counts.py`.
+To repeat the Chapter 10 intervention and queue calculations from the repository root, run `python scripts/check_decoder_counts.py`.
 
 For Chapter 11, from the companion root run `python ch11/01_main-chapter-code/experiments.py --output study11 --jobs 4` and `python tools/compare_study.py reference/ch11 study11`. Use `python tools/plot_ch11.py study11 charts11` and compare the four PDF figures with `figures/generated/ch11`. The alternative PyTorch run uses `python tools/run_chapter.py 11`.
 

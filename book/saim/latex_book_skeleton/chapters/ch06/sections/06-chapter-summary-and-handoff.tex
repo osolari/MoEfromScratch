@@ -135,30 +135,38 @@ cannot reveal a detached tensor or a gradient error.
 
 \input{figures/ch06/fig-decoder}
 
-The left panel of Figure~\ref{fig:ch06-decoder} plots the
-change from the dense mean at all sixteen quotas. The last
-few points look equal at that scale. In the enlargement,
-moving from fourteen to fifteen places reduces the number
-of rejected requests from six to one and raises the loss
-slightly. Restoring an expert contribution can lower the
-probability of the observed character. This small reversal
-concerns one checkpoint and a fixed set of windows. It gives
-no basis for choosing a quota for a newly trained router.
+The left panel of Figure~\ref{fig:ch06-decoder} almost hides
+the last change. Moving from fourteen to fifteen places cuts
+rejections from six to one. Why does the mean loss rise?
 
 \paragraph{Inspect the five restored paths.}
-The two quotas differ by just one place per window and
-expert. To locate every changed path, keep the same sorted
-requests and find the ones at local rank 14. Each of those
-five requests now places its original weighted answer in the
-sum. Group the additions by token before comparing losses.
-Two restored paths could belong to the same token.
+Run \verb|python tools/quota_change.py| from the companion root.
+Keep the requests in stable order. The new places go to requests
+of local rank 14, counting from zero. All five go to expert 1.
+Group by token before comparing losses, since two requests can
+share a target. Here the five positions are distinct.
 
-The replacement is in the last block, after attention.
-The remaining normalization and vocabulary projection act
-on each row separately. A position whose admission mask
-stayed fixed therefore has the same prediction at both quotas.
-Sum the changes at the affected positions and divide by
-$10{,}288$ to recover the change in the plotted mean.
+Trace the second choice at position 14 in window 489. With
+zero-based indices, $n=489(16)+14=7{,}838$ and
+$r=2n+1=15{,}677$. Its group key $g_r=489(4)+1=1{,}957$
+identifies a single queue. The first fourteen requests fill it
+at $c=14$. At $c=15$, the new answer occupies flat slot
+$15g_r+14=29{,}369$. Return it to row $n$ with its original gate.
+The loss on \texttt{b} rises by $0.177959$ nats.
+
+At position 15 in windows 165 and 292, the second choices lower
+loss on \texttt{g} and \texttt{d} by $0.010920$ and $0.001588$
+nats. At position 14 in windows 447 and 492, the first choices
+each lower loss on \texttt{d} by $0.010196$ nats. These four gains
+total just $0.03290$ nats.
+
+The final normalization and vocabulary head act on each row
+separately. All other target losses agree exactly in the scalar
+calculation. Sum the five unrounded changes and divide by 10,288
+to get $\mathcal J(15)-\mathcal J(14)=+1.410\times10^{-5}$
+nats per target, to four significant digits. This reversal rules
+out a guarantee of improvement. It gives no ranking of quotas
+for a newly trained model.
 
 \Needspace{380pt}
 \paragraph{Return to the small batch.}

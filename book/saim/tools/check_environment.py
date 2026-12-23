@@ -1,4 +1,5 @@
 """Check the reader environment without downloading data or models."""
+from importlib.metadata import version
 import json
 import platform
 import sys
@@ -6,6 +7,7 @@ import sys
 
 def main():
     try:
+        import numpy as np
         import torch
         import pytest
     except ImportError as exc:
@@ -13,30 +15,32 @@ def main():
               file=sys.stderr)
         return 1
 
-    # Small CPU-only forward/backward check, independent of accelerators.
-    x = torch.tensor([[1., 2.], [3., 4.]], dtype=torch.float64,
-                     device="cpu", requires_grad=True)
-    w = torch.tensor([[2., 0.], [0., 3.]], dtype=x.dtype, device="cpu")
-    y = x @ w
-    torch.testing.assert_close(y, x.new_tensor([[2., 6.], [6., 12.]]))
-    y.sum().backward()
-    torch.testing.assert_close(x.grad, x.new_tensor([[2., 3.], [2., 3.]]))
+    # Exercise NumPy interop in both directions. Check the forward values and
+    # d[mean((Xw)^2)]/dw = 2 X^T Xw / n, independent of any accelerators.
+    x = np.array([[1., 2.], [-1., 0.], [2., 1.]])
+    w = torch.tensor([0.5, -0.25], device="cpu", dtype=torch.float64, requires_grad=True)
+    y = torch.from_numpy(x) @ w
+    loss = y.square().mean()
+    loss.backward()
+    expected = x @ w.detach().numpy()
+    gradient = 2 * x.T @ expected / len(x)
+    np.testing.assert_allclose(y.detach().numpy(), expected, atol=1e-12, rtol=1e-12)
+    np.testing.assert_allclose(w.grad.numpy(), gradient, atol=1e-12, rtol=1e-12)
     versions = (platform.python_version(), torch.__version__.split("+")[0],
                 pytest.__version__)
-    reference = ("3.13.5", "2.10.0", "9.0.2")
     record = {
         "python": versions[0], "pytorch": str(torch.__version__),
-        "pytest": versions[2], "platform": platform.platform(),
+        "pytest": versions[2], "numpy": np.__version__, "matplotlib": version("matplotlib"),
+        "platform": platform.platform(),
         "machine": platform.machine(), "executable": sys.executable,
-        "reference_versions_match": versions == reference,
+        "reference_versions_match": versions == ("3.13.5", "2.10.0", "9.0.2"),
         "cuda_available": torch.cuda.is_available(),
         "mps_available": torch.backends.mps.is_available(),
         "cpu_forward_backward": "PASS",
+        "loss": loss.item(), "gradient_norm": w.grad.norm().item(),
+        "max_gradient_error": float(np.max(np.abs(w.grad.numpy() - gradient))),
     }
     print(json.dumps(record, indent=2))
-    if versions != reference:
-        print("Versions differ from the tested reference. Run the chapter tests; "
-              "this environment is not the reference configuration.", file=sys.stderr)
     return 0
 
 

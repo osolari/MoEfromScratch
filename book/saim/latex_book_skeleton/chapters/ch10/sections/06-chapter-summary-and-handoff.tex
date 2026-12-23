@@ -154,7 +154,10 @@ Table~\ref{tab:ch10-window-admissions} separately.
 
 Expert 0 receives seven requests in window 0 and one in
 window 1. Three requests fail in the first window even as
-three places sit empty in the second. The eight rejections
+three places sit empty in the second. In expert order the two
+windows reject $(3,2,0,0)$ and $(0,1,0,2)$. Pooling gives the
+lower bound $(0,3,0,0)$. Keeping the quotas separate costs five
+more requests, three at expert 0 and two at expert 3. The eight rejections
 across all experts cost $8/32=25\%$ of requests. Only two
 tokens lose both choices, so $2/16=12.5\%$ of tokens lose
 their entire routed contribution.

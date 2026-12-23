@@ -1,2 +1,6 @@
-numpy==2.3.5
-matplotlib==3.10.8
+# Manuscript PDF checks and Python source checks.
+PyMuPDF==1.26.7
+ruff==0.15.11
+# Editable labs also work when reusing an existing Python 3.12 environment.
+setuptools>=77
+wheel

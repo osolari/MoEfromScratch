@@ -1,123 +1,165 @@
-"""Exercise both sync directions using a disposable local Git server."""
+"""Exercise the real SAIM safeguards and transport with local test files only."""
 
-import os
+from pathlib import Path
 import shutil
 import subprocess
-import tempfile
-import unittest
-from pathlib import Path
+import sys
+from unittest.mock import patch
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "latex_book_skeleton"
-PROJECT = "0123456789abcdef01234567"
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_book as release
+import publication
 
 
-class OverleafSyncTest(unittest.TestCase):
-    def test_round_trip(self):
-        for tool in ("bash", "git", "rsync", "awk", "tar", "mktemp"):
-            if not shutil.which(tool):
-                self.skipTest(f"Missing {tool}")
-        if not (shutil.which("timeout") or shutil.which("gtimeout")):
-            self.skipTest("Missing timeout")
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
-        # Never contact Overleaf or inherit the developer's Git configuration.
-        env = {
-            "PATH": os.environ["PATH"],
-            "HOME": str(root),
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_ALLOW_PROTOCOL": "file",
-            "GIT_CONFIG_COUNT": "1",
-            "GIT_CONFIG_KEY_0": f"url.{root.as_uri()}/.insteadOf",
-            "GIT_CONFIG_VALUE_0": "https://git@git.overleaf.com/",
-            "GIT_AUTHOR_NAME": "Test",
-            "GIT_AUTHOR_EMAIL": "test@example.invalid",
-            "GIT_COMMITTER_NAME": "Test",
-            "GIT_COMMITTER_EMAIL": "test@example.invalid",
-        }
+def test_candidate():
+    candidate = release.preflight()
+    assert sum(name.endswith(".log") for name in candidate) == 96
+    assert sum(name.endswith(".py") for name in candidate) == 72
+    assert {"main.tex", "schematics.tex", "saim-book.sty", "latexmkrc"} <= candidate.keys()
+    assert "authoring/BOOK_PARAMETERS.json" not in candidate
 
-        def run(cwd, *args, fails=False):
-            result = subprocess.run(
-                args,
-                cwd=cwd,
-                env=env,
-                capture_output=True,
-                text=True,
-                stdin=subprocess.DEVNULL,
-                timeout=30,
-            )
-            self.assertEqual(
-                result.returncode != 0, fails, f"{args}: {result.stdout}{result.stderr}"
-            )
-            return result.stdout
 
-        repo, remote, editor = root / "repo", root / PROJECT, root / "editor"
-        run(root, "git", "init", "--bare", "-b", "main", remote)
-        run(root, "git", "clone", remote, editor)
-        (editor / "main.tex").write_text("original")
-        run(editor, "git", "add", ".")
-        run(editor, "git", "commit", "-m", "Seed project")
-        run(editor, "git", "push", "origin", "main")
+def test_reject_old_root(monkeypatch):
+    monkeypatch.setattr(release, "SOURCE", ROOT / "book/latex_book_skeleton")
+    with pytest.raises(ValueError, match="Noncanonical"):
+        release.registered()
 
-        run(root, "git", "init", repo)
-        (repo / ".gitignore").write_text(".overleaf/\n")
-        script = repo / "scripts/overleaf_sync.sh"
-        script.parent.mkdir()
-        shutil.copy(ROOT / "scripts/overleaf_sync.sh", script)
-        book = repo / "book" / NAME
-        (book / "figures/assets").mkdir(parents=True)
-        shutil.copy(ROOT / "book" / NAME / ".overleafignore", book)
-        (book.parent / "overleaf-projects.tsv").write_text(f"{NAME}\t{PROJECT}\t.\n")
-        main = book / "main.tex"
-        main.write_text("revised")
-        figure = "figures/assets/example plot.pdf"
-        (book / figure).write_bytes(b"plot")
-        for local in ("chapter.md", "main.pdf", "phase7_audit_preview.pdf", "main.aux"):
-            (book / local).write_text("local")
-        run(repo, "git", "add", ".")
-        run(repo, "git", "commit", "-m", "Book")
 
-        def sync(command, *args, fails=False):
-            return run(repo, script, command, NAME, *args, fails=fails)
+def test_reject_changed_project(tmp_path, monkeypatch):
+    (tmp_path / "book").mkdir()
+    (tmp_path / "book/overleaf-projects.tsv").write_text("saim 1234 latex_book_skeleton\n")
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="mapping"):
+        release.registered()
 
-        sync("init")
-        self.assertIn(figure, sync("compare"))
-        sync("push", "--dry-run")
-        self.assertEqual(run(remote, "git", "show", "HEAD:main.tex"), "original")
-        sync("push")
-        self.assertEqual(run(remote, "git", "show", "HEAD:main.tex"), "revised")
-        files = run(remote, "git", "ls-tree", "-r", "--name-only", "HEAD")
-        self.assertCountEqual(files.splitlines(), ["main.tex", figure])
-        head = run(remote, "git", "rev-parse", "HEAD")
-        os.utime(main, (1000000000, 1000000000))
-        self.assertNotIn("main.tex", sync("status"))
-        sync("push")
-        self.assertEqual(run(remote, "git", "rev-parse", "HEAD"), head)
 
-        # A remote-only file must be reported in full and protected at the prompt.
-        (book / figure).unlink()
-        self.assertIn(figure, sync("compare"))
-        self.assertIn(figure, sync("push", "--dry-run"))
-        sync("push", fails=True)
-        self.assertEqual(run(remote, "git", "rev-parse", "HEAD"), head)
-        (book / figure).write_bytes(b"plot")
+def test_reject_override(monkeypatch):
+    monkeypatch.setenv("OVERLEAF_DOCS_DIR", "historical")
+    with pytest.raises(ValueError, match="override"):
+        release.registered()
 
-        run(editor, "git", "pull", "--ff-only", "origin", "main")
-        (editor / "main.tex").write_text("reviewed")
-        run(editor, "git", "rm", figure)
-        run(editor, "git", "commit", "-am", "Review")
-        run(editor, "git", "push", "origin", "main")
-        sync("status")
-        self.assertIn(figure, sync("compare"))
-        sync("pull", "--dry-run")
-        self.assertEqual(main.read_text(), "revised")
-        sync("push", fails=True)  # A preview must leave upstream edits protected.
-        main.write_text("draft")
-        run(repo, "git", "add", main)
-        sync("pull", fails=True)
-        self.assertEqual(main.read_text(), "draft")
-        run(repo, "git", "restore", "--source=HEAD", "--staged", "--worktree", main)
-        sync("pull")
-        self.assertEqual(main.read_text(), "reviewed")
-        self.assertEqual((book / figure).read_bytes(), b"plot")
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "old/main.tex",
+        "full-draft.tex",
+        "build/main.pdf",
+        ".git/config",
+        "reference/ch02/weights.pt",
+        "experiments/result.json",
+        "shared/outputs/extra.log",
+        "shared/outputs/ch01/../../secrets.log",
+        "shared/code/ch01/experiments.py",
+        "figures/assets/placeholder-plot.pdf",
+        "archive.zip",
+    ],
+)
+def test_no_extras(name):
+    assert not release.eligible(name)
+
+
+@pytest.fixture(scope="module")
+def copy(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("manuscript").resolve()
+    release.snapshot(release.SOURCE, directory, release.inputs(release.SOURCE))
+    return directory
+
+
+@pytest.mark.parametrize(
+    "name,edit",
+    [
+        ("main.tex", lambda t: t.replace(r"\input{chapters/ch12/chapter}", "")),
+        ("main.tex", lambda t: t.replace(r"\mainmatter", r"\mainmatter\iffalse")),
+        ("project.tex", lambda t: t.replace("C029", "C025")),
+        ("saim-book.sty", lambda t: t + "% changed\n"),
+        ("chapters/ch11/chapter.tex", lambda t: t.replace(r"\input", "% disabled")),
+        (
+            "chapters/ch12/sections/01-autoregressive-inference-with-sparse-ffns.tex",
+            lambda t: r"\section{Future work}",
+        ),
+        ("listings/ch01/lst-step-01-build-ffn.tex", lambda t: "% Placeholder\n" + t),
+        ("shared/code/ch01/step_01_dense.py", lambda t: "# ...\n" + t),
+    ],
+)
+def test_reject_incomplete_book(copy, name, edit):
+    file = copy / name
+    original = file.read_text()
+    try:
+        file.write_text(edit(original))
+        with pytest.raises(ValueError):
+            release.check_spine(copy)
+    finally:
+        file.write_text(original)
+
+
+def test_exact_transfer(tmp_path):
+    stage, clone = tmp_path / "stage", tmp_path / "mirror"
+    stage.mkdir()
+    (clone / ".git").mkdir(parents=True)
+    (clone / ".git/HEAD").write_text("untouched")
+    (clone / "old.zip").write_text("obsolete")
+    (clone / "main.tex").write_text("old")
+    (stage / "main.tex").write_text("new")
+    transcript = "shared/outputs/ch06/frozen.log"
+    (stage / transcript).parent.mkdir(parents=True)
+    shutil.copyfile(release.SOURCE / transcript, stage / transcript)
+    expected = {p: publication.blob(stage / p) for p in ("main.tex", transcript)}
+    before = {p: publication.blob(clone / p) for p in ("main.tex", "old.zip")}
+    assert list(publication.changes(before, expected)) == [
+        ("M", "main.tex"),
+        ("D", "old.zip"),
+        ("A", transcript),
+    ]
+    publication.transfer(stage, clone, expected)
+    assert not (clone / "old.zip").exists()
+    assert (clone / ".git/HEAD").read_text() == "untouched"
+    assert (clone / transcript).read_bytes() == (stage / transcript).read_bytes()
+
+
+def test_reject_unpublished_changes():
+    with (
+        patch.object(publication, "check_mirror", return_value="a"),
+        patch.object(publication, "git", return_value="b"),
+    ):
+        with pytest.raises(ValueError, match="upstream"):
+            publication.preview()
+
+
+def test_reject_untested_source():
+    with (
+        patch.object(publication, "check_mirror", return_value="a"),
+        patch.object(publication, "git", side_effect=["a", " M book/file"]),
+    ):
+        with pytest.raises(ValueError, match="clean"):
+            publication.preview("should never publish")
+
+
+def test_unregistered_target():
+    result = subprocess.run(
+        ["bash", ROOT / "scripts/overleaf_sync.sh", "push", "latex_book_skeleton", "--dry-run"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode != 0 and "canonical" in result.stderr
+
+
+def test_incoming_only_with_no_conflict(tmp_path):
+    name = "shared/outputs/ch01/step_01_dense.log"
+    file = tmp_path / name
+    file.parent.mkdir(parents=True)
+    file.write_bytes(b"old")
+    old = {name: publication.blob(file)}
+    new = {name: "incoming"}
+    assert publication.inbound(old, new, tmp_path) == [name]
+    file.write_bytes(b"local")
+    with pytest.raises(ValueError, match="local edits"):
+        publication.inbound(old, new, tmp_path)
+    with pytest.raises(ValueError, match="manually"):
+        publication.inbound(old, {}, tmp_path)
+    with pytest.raises(ValueError, match="manually"):
+        publication.inbound({}, {"checkpoint.pt": "data"}, tmp_path)

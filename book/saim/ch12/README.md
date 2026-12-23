@@ -34,6 +34,8 @@ python tools/compare_inference.py reference/ch12 runs/inference
 
 The run retrains seed 17 for 48 updates and checks the weights and learned offsets against the saved state. It also compares six predictions on 16 prompts for each of five saved states against the Chapter 11 decoder. That gives 480 routing decisions and 13,920 logits. Integer choices must agree exactly. The comparison tool checks floating-point results to an absolute tolerance below `1e-9` and recomputes each run’s timing summaries separately.
 
+For the training replay, parameter names, shapes and learned offsets must match exactly. Each weight must differ by less than `1e-12` in absolute value to allow for rounding across math libraries. Add `--endpoint-report runs/endpoint.json` to record the largest discrepancy separately.
+
 Add `--skip-timing` to the first command to omit the clocks. The comparison still works. To regenerate all four printed figures, use Matplotlib with the supplied timing records and a new destination.
 
 ~~~bash

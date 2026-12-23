@@ -69,7 +69,7 @@ class Runner(unittest.TestCase):
     def simulate(self,stop=0):
         calls = []
         with TemporaryDirectory() as tmp:
-            out = Path(tmp)/"model run"
+            out = Path(tmp).resolve() / "model run"
             def execute(args, **opts):
                 self.assertEqual(opts["cwd"],CODE)
                 if args[1]!="-m":

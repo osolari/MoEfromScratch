@@ -4,7 +4,7 @@ A router can send requests to every expert and still overload one of them. Start
 
 ## Run the complete chapter
 
-Keep the earlier chapter folders and their saved files in place. From the [companion root](../README.md) in a Conda shell, run
+Keep the earlier chapter folders and their saved files in place. From the [companion root](../README_COMPANION_CODE.md) in a Conda shell, run
 
 ```bash
 bash setup_env.sh

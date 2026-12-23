@@ -1,6 +1,6 @@
 # Chapter 5 · Top-2 routing and weighted expert combination
 
-Start in the [companion root](../README.md). Keep the earlier chapters, the shared tools and `reference/ch02/weights.pt` in place. The examples import the existing model definitions and the final program reads the saved dense weights. You can run Chapter 5 directly after installation.
+Start in the [companion root](../README_COMPANION_CODE.md). Keep the earlier chapters, the shared tools and `reference/ch02/weights.pt` in place. The examples import the existing model definitions and the final program reads the saved dense weights. You can run Chapter 5 directly after installation.
 
 ```bash
 bash setup_env.sh

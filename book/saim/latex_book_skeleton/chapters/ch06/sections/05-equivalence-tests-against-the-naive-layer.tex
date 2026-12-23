@@ -13,7 +13,8 @@ Fix the IDs, gates, expert functions, admission order and
 window quota. Assume each expert applies its own deterministic function
 independently to each row. This excludes, for example, a
 normalization that estimates its statistics across rows
-including padding.
+including padding. In that case even a zero padding row
+could change the mean used to transform a real row.
 
 Section~6.2 showed that a request's rank equals the counter
 in the loop before the request arrives. Both methods therefore

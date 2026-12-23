@@ -1,0 +1,267 @@
+{
+  "pytest_command": "python -m pytest -q",
+  "root_tests": 238,
+  "root_seconds": 11.37,
+  "warnings": "Five PyMuPDF SWIG deprecation warnings",
+  "root_test_counts": {
+    "supplementary_labs": 206,
+    "cross_chapter": 4,
+    "publication": 28
+  },
+  "numerical_command": "python scripts/verify_numerics.py --mutations",
+  "checks": {
+    "check_bias_derivatives": {
+      "seconds": 0.5782766249030828,
+      "returncode": 0
+    },
+    "check_decoder_counts": {
+      "seconds": 0.5061360830441117,
+      "returncode": 0
+    },
+    "check_decoder_gradients": {
+      "seconds": 1.858094624709338,
+      "returncode": 0
+    },
+    "check_decoder_prefix": {
+      "seconds": 2.2713884580880404,
+      "returncode": 0
+    },
+    "check_dispatch_diagrams": {
+      "seconds": 0.5550600839778781,
+      "returncode": 0
+    },
+    "check_expert_outputs": {
+      "seconds": 1.155775582883507,
+      "returncode": 0
+    },
+    "check_feedback": {
+      "seconds": 1.1258316249586642,
+      "returncode": 0
+    },
+    "check_queue_contrasts": {
+      "seconds": 0.23962129093706608,
+      "returncode": 0
+    },
+    "check_reset": {
+      "seconds": 0.23080941708758473,
+      "returncode": 0
+    },
+    "check_router_algebra": {
+      "seconds": 0.03239454189315438,
+      "returncode": 0
+    },
+    "check_study_offsets": {
+      "seconds": 0.5135384579189122,
+      "returncode": 0
+    },
+    "check_study_prefix": {
+      "seconds": 1.390678416006267,
+      "returncode": 0
+    },
+    "check_trial_gradients": {
+      "seconds": 0.5938286669552326,
+      "returncode": 0
+    },
+    "check_window_influence": {
+      "seconds": 0.04385341703891754,
+      "returncode": 0
+    },
+    "check_worked_examples": {
+      "seconds": 0.06654329225420952,
+      "returncode": 0
+    },
+    "reference_transcripts": {
+      "seconds": 0.09605570882558823,
+      "returncode": 0
+    },
+    "compare_reset_losses": {
+      "seconds": 0.28206608397886157,
+      "returncode": 0
+    },
+    "top1_audit": {
+      "seconds": 3.1086544999852777,
+      "returncode": 0
+    },
+    "quota_change": {
+      "seconds": 2.9878467503003776,
+      "returncode": 0
+    },
+    "check_examples": {
+      "seconds": 0.03788712527602911,
+      "returncode": 0
+    },
+    "test_release_checks": {
+      "seconds": 26.480225124862045,
+      "returncode": 0
+    }
+  },
+  "release_tests": {
+    "originals": "passed",
+    "mutations": {
+      "changed_accent": "rejected",
+      "stale_code_mirror": "rejected",
+      "skipped_listing_line": "rejected",
+      "wrong_feedback_figure_number": "rejected",
+      "stale_section_title": "rejected",
+      "mistyped_gate": "rejected",
+      "lost_exponent": "rejected",
+      "reversed_assignment": "rejected",
+      "edited_router": "rejected",
+      "changed_router_step": "rejected",
+      "missing_practice_test": "rejected",
+      "lost_tie_jump": "rejected",
+      "changed_probe_row": "rejected",
+      "altered_kept_row": "rejected",
+      "altered_load_counts": "rejected",
+      "altered_soft_mass": "rejected",
+      "altered_occupancy": "rejected",
+      "missing_top1_test": "rejected",
+      "changed_affinity": "rejected",
+      "swapped_gate": "rejected",
+      "altered_mass": "rejected",
+      "altered_coverage": "rejected",
+      "reversed_shift_slope": "rejected",
+      "missing_top2_test": "rejected",
+      "exchanged_dispatch_ids": "rejected",
+      "stale_inverse": "rejected",
+      "renormalized_survivor": "rejected",
+      "missing_padding_work": "rejected",
+      "pooled_window_count": "rejected",
+      "empty_rows_excluded": "rejected",
+      "invalid_frozen_error": "rejected",
+      "unmatched_frozen_report": "rejected",
+      "missing_dispatch_test": "rejected",
+      "changed_demand_fixture": "rejected",
+      "token_denominator": "rejected",
+      "left_projection_hook": "rejected",
+      "squared_mean": "rejected",
+      "missing_router_step": "rejected",
+      "validation_update": "rejected",
+      "missing_router_exercise": "rejected",
+      "lost_training_request": "rejected",
+      "mismatched_panel": "rejected",
+      "changed_objective": "rejected",
+      "excess_gradient_error": "rejected",
+      "mistyped_shift_gate": "rejected",
+      "missed_queue_change": "rejected",
+      "lost_switch_loss": "rejected",
+      "wrong_auxiliary_slope": "rejected",
+      "biased_gate_weights": "rejected",
+      "unscaled_slices": "rejected",
+      "missing_shared_exercise": "rejected",
+      "moved_decoder_target": "rejected",
+      "incorrect_equal_gates": "rejected",
+      "changed_label_shuffle": "rejected",
+      "reversed_window_effect": "rejected",
+      "changed_window_deletion": "rejected",
+      "penalty_sign": "rejected",
+      "aliased_buffer_snapshot": "rejected",
+      "wrong_comparison_quota": "rejected",
+      "changed_feedback_fixture": "rejected",
+      "reversed_feedback": "rejected",
+      "evaluation_feedback": "rejected",
+      "wrong_training_panel": "rejected",
+      "lost_restored_quota": "rejected",
+      "duplicated_restart": "rejected",
+      "missing_feedback_exercise": "rejected",
+      "incorrect_tie_winner": "rejected",
+      "leaked_adjustment": "rejected",
+      "validation_changed_buffer": "rejected",
+      "stale_adjustment_grid": "rejected",
+      "incorrect_feedback_step": "rejected",
+      "changed_bias_reset": "rejected",
+      "changed_routed_answer": "rejected",
+      "reversed_reset_group": "rejected",
+      "invalid_head_check": "rejected",
+      "off_by_one_dense_prefix": "rejected",
+      "extra_residual": "rejected",
+      "summed_router_penalty": "rejected",
+      "misaligned_decoder_targets": "rejected",
+      "pooled_router_states": "rejected",
+      "missing_checkpoint_key": "rejected",
+      "stale_prompt_prefix": "rejected",
+      "suffix_mutates_prefix": "rejected",
+      "unused_embeddings_counted": "rejected",
+      "missing_full_model_exercise": "rejected",
+      "stale_model_feedback": "rejected",
+      "missing_smoke_request": "rejected",
+      "altered_greedy_sample": "rejected",
+      "wrong_slot_total": "rejected",
+      "lookahead_leak": "rejected",
+      "lost_queue_control": "rejected",
+      "mistyped_causality_gap": "rejected",
+      "pooled_admission_table": "rejected",
+      "stored_work_for_selected_work": "rejected",
+      "wrong_held_out_noun": "rejected",
+      "same_shuffle_every_epoch": "rejected",
+      "predict_current_character": "rejected",
+      "gate_mass_per_request": "rejected",
+      "train_on_validation": "rejected",
+      "ignore_sweep_quota": "rejected",
+      "transpose_probe_groups": "rejected",
+      "discard_permutation_ties": "rejected",
+      "reverse_control_sign": "rejected",
+      "missing_study_exercise": "rejected",
+      "changed_study_quota": "rejected",
+      "contaminate_validation": "rejected",
+      "missing_seed_pair": "rejected",
+      "different_validation_budget": "rejected",
+      "wrong_training_objective": "rejected",
+      "edited_route_total": "rejected",
+      "bias_before_step": "rejected",
+      "wrong_entropy_base": "rejected",
+      "dropped_assignment_as_token": "rejected",
+      "unnormalized_probe": "rejected",
+      "unserved_first_choice": "rejected",
+      "edited_capacity_sweep": "rejected",
+      "rounded_validation_mean": "rejected",
+      "omitted_overlap_ties": "rejected",
+      "wrong_leave_one_out_sign": "rejected",
+      "swapped_study_endpoint": "rejected",
+      "wrong_target_position": "rejected",
+      "stale_study_plot": "rejected",
+      "incorrect_study_release": "rejected",
+      "swapped_offset_panel": "rejected",
+      "cross_sequence_cache": "rejected",
+      "skip_context_rebuild": "rejected",
+      "offset_in_output_gate": "rejected",
+      "pool_decode_slots": "rejected",
+      "remove_scatter_weight": "rejected",
+      "count_idle_decode_experts": "rejected",
+      "exclude_value_product": "rejected",
+      "omit_value_cache": "rejected",
+      "omit_return_traffic": "rejected",
+      "return_to_expert_owner": "rejected",
+      "duplicate_dense_block": "rejected",
+      "include_warmups": "rejected",
+      "divide_timing_medians": "rejected",
+      "missing_decode_exercise": "rejected",
+      "swapped_inference_plot": "rejected",
+      "trim_prompt_space": "rejected",
+      "alter_loaded_offset": "rejected",
+      "reuse_after_crop": "rejected",
+      "change_greedy_token": "rejected",
+      "renormalize_survivor": "rejected",
+      "overbook_expert": "rejected",
+      "omit_a_control_failure": "rejected",
+      "incorrect_idle_expert_count": "rejected",
+      "incorrect_two_device_load": "rejected",
+      "wrong_directional_payload": "rejected",
+      "charge_dropped_projection": "rejected",
+      "charge_single_cache_layer": "rejected",
+      "ignore_lookup_rows": "rejected",
+      "swap_replay_seed": "rejected",
+      "missing_replay_logit": "rejected",
+      "skip_warmup": "rejected",
+      "inconsistent_cpu_count": "rejected",
+      "duplicate_timing_case": "rejected",
+      "zero_duration": "rejected",
+      "misstated_timing_ratio": "rejected",
+      "incorrect_decode_mac": "rejected",
+      "wrong_timing_ratio": "rejected",
+      "altered_validation_loss": "rejected",
+      "weights_disagree_with_loss": "rejected"
+    },
+    "torch_rescore": "passed"
+  }
+}

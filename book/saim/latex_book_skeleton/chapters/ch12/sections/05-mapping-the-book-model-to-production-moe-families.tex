@@ -40,7 +40,9 @@ every row of its matrix in either calculation.
 Table~\ref{tab:ch12-mapping-the-book-model-to-production-moe-families} accounts for the common weights. For example,
 $2/16=0.125$ of the routed bank is selected in each sparse layer
 of the large preset. Using that fraction for the whole decoder
-would miss more than half of the selected weights.
+would predict only $0.125(89{,}868{,}288)=11{,}233{,}536$
+selected weights. Including the shared paths, dense prefix and
+other common weights gives $34{,}818{,}048$.
 \input{tables/ch12/tab-mapping-the-book-model-to-production-moe-families}
 \input{listings/ch12/lst-step-05-05}
 \input{listings/ch12/out-check_5}

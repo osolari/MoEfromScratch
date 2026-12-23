@@ -4,8 +4,7 @@ Run from the repo root:
 
     python examples/ch02/section_2_1_dataset_and_token_batches.py
 
-Tokenizes the chapter-2 reference corpus (which still contains the four
-words from the Chapter 1 routing story: cat, sat, code, runs), splits it
+Tokenizes the supplementary lab corpus and splits it
 90/10 into train and val, samples a (B=2, T=8) batch with a fixed seed,
 decodes the first row, and asserts target[t] == input[t+1] for every t
 in [0, T-2].

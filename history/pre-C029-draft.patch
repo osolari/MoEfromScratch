@@ -1,0 +1,2653 @@
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/01-the-dense-ffn-bottleneck.md b/book/latex_book_skeleton/chapters/ch01/sections/01-the-dense-ffn-bottleneck.md
+index 69d606b0389f8c1ea3bb7c3e377659eb59f5419a..b4ea1988ffbd1b00f64fc6051b1a0032085468fa 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/01-the-dense-ffn-bottleneck.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/01-the-dense-ffn-bottleneck.md
+@@ -20,9 +20,9 @@ Before writing the cost down, name the tensors. Let $B$ be the batch size, $T$ t
+ | Concept              | Local definition                                                | Shape / code object                       | Why it matters / check                                                            |
+ |----------------------|-----------------------------------------------------------------|-------------------------------------------|-----------------------------------------------------------------------------------|
+ | Block input $x$      | Hidden state arriving at the FFN sub-layer of a decoder block.  | $(B, T, D)$; `x: Tensor`                  | Decoder interface stays $x \to y$ with shape $(B,T,D)$.                           |
+-| Up-projection $W_1$  | Maps each token from width $D$ to the wider hidden space $H$.   | $(D, H)$; `DenseFFN.up.weight`            | Cost grows linearly in $H$: increase $H$ and every token pays more.               |
++| Up-projection $W_1$  | Maps each token from width $D$ to the wider hidden space $H$.   | $W_1:(D,H)$, `up.weight` $=W_1^\top:(H,D)$            | Cost grows linearly in $H$: increase $H$ and every token pays more.               |
+ | Hidden activation $h$| The expanded representation $h = \mathrm{GELU}(x W_1)$.         | $(B, T, H)$; `F.gelu(self.up(x))`         | Materialised for every token, even when most coordinates are tiny.                |
+-| Down-projection $W_2$| Projects $h$ back to model width.                               | $(H, D)$; `DenseFFN.down.weight`          | Doubles the per-token MAD count; symmetric partner of $W_1$.                      |
++| Down-projection $W_2$| Projects $h$ back to model width.                               | $W_2:(H,D)$, `down.weight` $=W_2^\top:(D,H)$          | Doubles the per-token MAD count; symmetric partner of $W_1$.                      |
+ | Per-token cost       | MADs paid by one token to traverse $W_1$ then $W_2$.            | $2 D H$; `cost.mads_per_token`            | Falsifiable: `dense_ffn_cost` reports $512$ for $D=8, H=32$.                      |
+ | Failure mode         | Treating $H$ as "free" because parameters look small.           | —                                         | Doubling $H$ doubles compute for *every* token in the batch.                      |
+ 
+@@ -43,16 +43,30 @@ Two things in the equation matter. First, the cost is the product of three indep
+ We can turn this into a tiny piece of runnable code that we will rely on across the book whenever we need to compare a dense baseline against a routed alternative. The function below mirrors the cost formula one-for-one; the matching PyTorch `DenseFFN` module lives next to it under `src/moe_from_scratch/ch01/` and is the block we will literally replace in Chapter 3.
+ 
+ ```python
+-def dense_ffn_cost(n_tokens, d_model, hidden):
+-    # W1: (D, H) and W2: (H, D); biases ignored.
+-    params         = 2 * d_model * hidden          # storage
+-    mads_per_token = 2 * d_model * hidden          # x @ W1  +  h @ W2
+-    total_mads     = n_tokens * mads_per_token     # linear in N and in H
+-    return params, mads_per_token, total_mads
+-
+-# Mini-example: a 4-token batch, d_model = 8, FFN expansion factor 4 (so H = 32).
+-params, per_tok, total = dense_ffn_cost(n_tokens=4, d_model=8, hidden=32)
+-assert (params, per_tok, total) == (512, 512, 2048)
++@dataclass(frozen=True)
++class DenseFFNCost:
++    n_tokens: int
++    d_model: int
++    hidden: int
++    params: int
++    mads_per_token: int
++    total_mads: int
++
++
++def dense_ffn_cost(n_tokens: int, d_model: int, hidden: int) -> DenseFFNCost:
++    # ...
++    if min(n_tokens, d_model, hidden) <= 0:
++        raise ValueError("n_tokens, d_model, hidden must be positive")
++    params = 2 * d_model * hidden
++    mads_per_token = 2 * d_model * hidden
++    return DenseFFNCost(
++        n_tokens=n_tokens,
++        d_model=d_model,
++        hidden=hidden,
++        params=params,
++        mads_per_token=mads_per_token,
++        total_mads=n_tokens * mads_per_token,
++    )
+ ```
+ 
+ The `assert` is the section's falsifiable check: for the mini-example, the block stores $512$ parameters, spends $512$ multiply-adds per token, and $2048$ multiply-adds in total. Break the cost formula — swap $2 D H$ for $D H$, say, or forget the down-projection — and the assertion fails. The companion script under `examples/ch01/` repeats the mini-example, then sweeps $H \in \{16, 32, 64, 128, 256\}$ and prints a small table; the total MAD column strictly increases, with each doubling of $H$ doubling the total. That is the bottleneck made explicit: the dense FFN's cost goes up linearly with $H$, and every token in the batch pays the same multiplier.
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md b/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md
+index dabebed5392ea7624f23a716957b68284093d3bd..5154f2e573ebea45cd26881ad8bdf61863054781 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md
+@@ -42,25 +42,48 @@ The equation is deliberately small because the trade it encodes is the central o
+ The cost formula has a one-line code analogue, and the smallest possible router output is one line of PyTorch. Both fragments below are in `src/moe_from_scratch/ch01/conditional_compute.py` as `expert_bank_cost` and `topk_expert_ids`; the example script under `examples/ch01/` drives them with the mini-example.
+ 
+ ```python
+-def expert_bank_cost(n_tokens, d_model, hidden, n_experts, top_k):
+-    expert_params           = 2 * d_model * hidden        # one dense FFN
+-    bank_params             = n_experts * expert_params   # E experts in the bank
+-    active_params_per_token = top_k * expert_params       # only K run per token
+-    active_fraction         = top_k / n_experts           # K / E
+-    active_mads             = n_tokens * top_k * expert_params
+-    return bank_params, active_params_per_token, active_fraction, active_mads
+-
+-# Smallest possible "router output": top-k expert IDs per token.
+-def topk_expert_ids(scores, top_k):
+-    # scores: (N, E) real numbers; one row per token, one column per expert.
++def expert_bank_cost(
++    n_tokens: int,
++    d_model: int,
++    hidden: int,
++    n_experts: int,
++    top_k: int,
++) -> ExpertBankCost:
++    # ...
++    if min(n_tokens, d_model, hidden, n_experts, top_k) <= 0:
++        raise ValueError("all sizes must be positive")
++    if top_k > n_experts:
++        raise ValueError(f"top_k={top_k} cannot exceed n_experts={n_experts}")
++
++    expert_params = 2 * d_model * hidden            # one dense FFN
++    bank_params = n_experts * expert_params
++    active_params_per_token = top_k * expert_params
++    active_fraction = top_k / n_experts
++    bank_mads = n_tokens * n_experts * expert_params       # if every expert ran
++    active_mads = n_tokens * top_k * expert_params         # what actually runs
++    return ExpertBankCost(
++        n_tokens=n_tokens,
++        d_model=d_model,
++        hidden=hidden,
++        n_experts=n_experts,
++        top_k=top_k,
++        expert_params=expert_params,
++        bank_params=bank_params,
++        active_params_per_token=active_params_per_token,
++        active_fraction=active_fraction,
++        bank_mads=bank_mads,
++        active_mads=active_mads,
++    )
++
++
++def topk_expert_ids(scores: torch.Tensor, top_k: int) -> torch.Tensor:
++    # ...
++    if scores.ndim != 2:
++        raise ValueError(f"scores must be (N, E); got shape {tuple(scores.shape)}")
++    if top_k > scores.shape[-1]:
++        raise ValueError(f"top_k={top_k} exceeds E={scores.shape[-1]}")
+     _, indices = torch.topk(scores, k=top_k, dim=-1)
+-    return indices                                         # (N, K) long
+-
+-# Mini-example: E = 4, K = 2 vs. E = 16, K = 2, with N = 4, D = 8, H = 32.
+-small = expert_bank_cost(4, 8, 32, n_experts=4,  top_k=2)
+-big   = expert_bank_cost(4, 8, 32, n_experts=16, top_k=2)
+-assert small[2] == 0.5   and small[3] == 4096   # K/E = 1/2, 4096 active MADs
+-assert big[2]   == 0.125 and big[3]   == 4096   # K/E = 1/8, same active MADs
++    return indices
+ ```
+ 
+ The two `assert`s are the section's falsifiable check. With $E = 4$, $K = 2$, the active fraction is $0.5$; with $E = 16$, $K = 2$, it is $0.125$; and in both cases the activated MAD total is $4096$. Break the link between $\alpha$ and $K/E$ — replace `top_k / n_experts` with `top_k / n_tokens`, say — and the assertion fails immediately. The companion script prints both rows side by side, then samples random scores and routes the four tokens through `topk_expert_ids` so the reader sees that "the router" is, at this stage of the book, two lines of PyTorch returning a $(N, K)$ index tensor.
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/03-a-tiny-routing-story.md b/book/latex_book_skeleton/chapters/ch01/sections/03-a-tiny-routing-story.md
+index 20dc685e0808dc27b0addfda76144dd0a8afb351..62305bcbb50ecd9f048e42ebaa9789cea06da93c 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/03-a-tiny-routing-story.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/03-a-tiny-routing-story.md
+@@ -47,31 +47,45 @@ The equation has three steps in one line. The first picks indices; nothing has b
+ The listing below realises the equation as a handful of lines of PyTorch and matches `src/moe_from_scratch/ch01/routing_story.py`. The experts are kept deliberately fake — one-hot vectors $e_i \in \mathbb{R}^E$ — so that $y_t$ literally writes the gate vector into the columns chosen by $\mathcal{T}_t$, and the diagnostic is a single `allclose`.
+ 
+ ```python
+-import torch
+-import torch.nn.functional as F
+-
+-# Step 1: hand-coded router scores for 4 tokens over 4 experts.
+-scores = torch.tensor(
+-    [[ 2.0,  0.3,  1.5, -1.0],     # cat
+-     [ 0.5,  2.5,  0.2,  1.0],     # sat
+-     [-0.5,  1.2,  2.0,  0.8],     # code
+-     [ 0.1,  0.7,  0.4,  1.9]],    # runs
+-)                                  # shape: (N=4, E=4)
+-
+-# Step 2: top-K selection.
+-topk_values, indices = torch.topk(scores, k=2, dim=-1)   # both (N, K)
+-
+-# Step 3: softmax over the K selected scores only.
+-gates = F.softmax(topk_values, dim=-1)                   # (N, K), rows sum to 1
+-
+-# Step 4: weighted combine over the selected experts.
+-expert_outputs = torch.eye(scores.shape[-1])             # (E, D=E) one-hot stand-in
+-selected = expert_outputs[indices]                       # (N, K, D)
+-y = (gates.unsqueeze(-1) * selected).sum(dim=1)          # (N, D)
+-
+-# Diagnostic: gates sum to 1 per token; combine reads out the gate matrix.
+-assert torch.allclose(gates.sum(dim=-1), torch.ones(4))
+-assert torch.isclose(y[0, 0], gates[0, 0]) and torch.isclose(y[0, 2], gates[0, 1])
++def topk_gates(scores: torch.Tensor, top_k: int) -> Tuple[torch.Tensor, torch.Tensor]:
++    # ...
++    if scores.ndim != 2:
++        raise ValueError(f"scores must be (N, E); got shape {tuple(scores.shape)}")
++    if top_k > scores.shape[-1]:
++        raise ValueError(f"top_k={top_k} exceeds E={scores.shape[-1]}")
++    if top_k <= 0:
++        raise ValueError("top_k must be positive")
++
++    topk_values, indices = torch.topk(scores, k=top_k, dim=-1)
++    gates = F.softmax(topk_values, dim=-1)
++    return indices, gates
++# ...
++def tiny_routing_story() -> RoutingStory:
++    # ...
++    tokens = ("cat", "sat", "code", "runs")
++    scores = torch.tensor(
++        [[ 2.0,  0.3,  1.5, -1.0],   # cat   -> experts 0, 2
++         [ 0.5,  2.5,  0.2,  1.0],   # sat   -> experts 1, 3
++         [-0.5,  1.2,  2.0,  0.8],   # code  -> experts 2, 1
++         [ 0.1,  0.7,  0.4,  1.9]],  # runs  -> experts 3, 1
++    )
++    indices, gates = topk_gates(scores, top_k=2)
++
++    # Hand-crafted "expert outputs": expert i outputs the i-th basis vector
++    # of R^E. That makes `combined` a direct read-out of the gate matrix.
++    n_experts = scores.shape[-1]
++    expert_outputs = torch.eye(n_experts)                       # (E, E) here D=E
++    # combined[t, :] = sum_k gates[t, k] * expert_outputs[indices[t, k]]
++    selected = expert_outputs[indices]                          # (N, K, D)
++    combined = (gates.unsqueeze(-1) * selected).sum(dim=1)      # (N, D)
++    return RoutingStory(
++        tokens=tokens,
++        scores=scores,
++        indices=indices,
++        gates=gates,
++        expert_outputs=expert_outputs,
++        combined=combined,
++    )
+ ```
+ 
+ Running the script under `examples/ch01/` prints the score matrix, the top-$K$ indices, and the gate matrix:
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/04-what-from-scratch-means-for-this-book.md b/book/latex_book_skeleton/chapters/ch01/sections/04-what-from-scratch-means-for-this-book.md
+index 0831dd96d91f2cc0c5931ea695ab7837dee41834..b69708d6a0f89941cc798d00b24152cc5033486e 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/04-what-from-scratch-means-for-this-book.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/04-what-from-scratch-means-for-this-book.md
+@@ -54,36 +54,32 @@ The equation says exactly two things. First, every `MoELayer` in this book is a
+ 
+ ```python
+ class MoEInterface(nn.Module, ABC):
+-    # Every MoE block honours (B, T, D) -> (B, T, D).
+-    def __init__(self, d_model):
+-        super().__init__(); self.d_model = d_model
++    """Every MoE block in this book honours the decoder interface.
++
++    forward maps ``x`` of shape ``(B, T, D)`` to ``y`` of the same shape.
++    The base class wraps subclass output in a shape assertion so the
++    interface invariant is enforced at runtime, not just in the docstring.
++    """
++
++    def __init__(self, d_model: int) -> None:
++        super().__init__()
++        self.d_model = d_model
+ 
+     @abstractmethod
+-    def _forward(self, x): ...
++    def _forward(self, x: torch.Tensor) -> torch.Tensor:
++        """Subclasses implement the real computation here."""
+ 
+-    def forward(self, x):
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
+         if x.ndim != 3 or x.shape[-1] != self.d_model:
+-            raise ValueError(f"expected (B, T, {self.d_model}); got {tuple(x.shape)}")
++            raise ValueError(
++                f"expected x of shape (B, T, {self.d_model}); got {tuple(x.shape)}"
++            )
+         y = self._forward(x)
+         if y.shape != x.shape:
+-            raise RuntimeError(f"interface violation: {tuple(x.shape)} != {tuple(y.shape)}")
++            raise RuntimeError(
++                f"interface violation: input {tuple(x.shape)} != output {tuple(y.shape)}"
++            )
+         return y
+-
+-class Router(nn.Module):           # x (B,T,D) -> scores (N, E).   Built in Ch. 3.2.
+-    def __init__(self, d_model, n_experts): ...
+-    def forward(self, x): raise NotImplementedError
+-
+-class ExpertMLP(nn.Module):        # x (*, D) -> y (*, D).         Built in Ch. 3.1.
+-    def __init__(self, d_model, hidden): ...
+-    def forward(self, x): raise NotImplementedError
+-
+-class MoELayer(MoEInterface):      # Top-K routed FFN.             Built in Ch. 3-6.
+-    def __init__(self, d_model, hidden, n_experts, top_k): ...
+-    def _forward(self, x): raise NotImplementedError
+-
+-class MiniDeepSeekMoE(MoEInterface):   # Reference model.          Assembled in Ch. 10.
+-    def __init__(self, d_model, hidden, n_experts, top_k, n_shared): ...
+-    def _forward(self, x): raise NotImplementedError
+ ```
+ 
+ The listing declares the four objects every later chapter will fill in: `Router` (Chapter 3.2), `ExpertMLP` (Chapter 3.1), `MoELayer` (Chapters 3–6), and `MiniDeepSeekMoE` (Chapter 10). All four exist in `src/moe_from_scratch/ch01/from_scratch_skeleton.py` today and instantiate cleanly; their `forward` methods raise `NotImplementedError` until the chapter that builds them. The skeleton is what we hand to readers who jump to Chapter 7: they can read the interface without skimming Chapters 3–6.
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md b/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md
+index 7093755a6379722452cd9e1401565718d485f0de..4984cbe2d6c10046a8ef5977cc5204d04a08423c 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md
+@@ -64,39 +64,36 @@ The table maps each chapter to its build step and its falsifiable diagnostic. Th
+ Both configurations are declared today. The smoke configuration is what the example script for this section instantiates so we can read off the active fraction and the activated-parameter count; `MiniDeepSeekMoE-16x2` is declared alongside it as a forward reference.
+ 
+ ```python
+-@dataclass(frozen=True)
+-class MiniDeepSeekMoEConfig:
+-    name: str
+-    d_model: int           # D
+-    hidden: int            # H
+-    n_layers: int
+-    n_heads: int
+-    n_routed_experts: int  # E
+-    top_k: int             # K
+-    n_shared_experts: int  # S  (>= 0)
+-    vocab_size: int
+-    context_length: int
+-
+-    @property
+-    def active_fraction(self) -> float:     # K / E (Section 1.2)
+-        return self.top_k / self.n_routed_experts
+-
++# The smoke configuration: tiny enough to run on a laptop CPU.
++# Two layers, four routed experts, one shared expert.
+ SMOKE_CONFIG = MiniDeepSeekMoEConfig(
+     name="MiniDeepSeekMoE-Smoke",
+-    d_model=64,  hidden=128,  n_layers=2, n_heads=4,
+-    n_routed_experts=4, top_k=2, n_shared_experts=1,
+-    vocab_size=2048, context_length=64,
++    d_model=64,
++    hidden=128,
++    n_layers=2,
++    n_heads=4,
++    n_routed_experts=4,
++    top_k=2,
++    n_shared_experts=1,
++    vocab_size=2048,
++    context_length=64,
+ )
+ 
++
++# The full configuration: 16 routed experts, top-2, one shared expert.
++# This is the model the book ships in Chapter 10.
+ MAIN_CONFIG_16X2 = MiniDeepSeekMoEConfig(
+     name="MiniDeepSeekMoE-16x2",
+-    d_model=256, hidden=512, n_layers=6, n_heads=8,
+-    n_routed_experts=16, top_k=2, n_shared_experts=1,
+-    vocab_size=8192, context_length=256,
++    d_model=256,
++    hidden=512,
++    n_layers=6,
++    n_heads=8,
++    n_routed_experts=16,
++    top_k=2,
++    n_shared_experts=1,
++    vocab_size=8192,
++    context_length=256,
+ )
+-
+-assert SMOKE_CONFIG.active_fraction      == 0.5     # K=2, E=4
+-assert MAIN_CONFIG_16X2.active_fraction  == 0.125   # K=2, E=16
+ ```
+ 
+ The constructor enforces every constraint Section 1.4 said the interface needs: positive sizes, $K \le E$, $S \ge 0$, $D$ divisible by the number of attention heads. The example script under `examples/ch01/` prints both configurations, the active fraction $K/E$, and the chapter milestones in order; the matching tests under `tests/ch01/` pin those numbers down so a future config edit cannot silently drift.
+diff --git a/book/latex_book_skeleton/chapters/ch01/sections/06-chapter-summary-and-handoff.md b/book/latex_book_skeleton/chapters/ch01/sections/06-chapter-summary-and-handoff.md
+index 3cebba2a94d4cc7e0d0afb098c51da64ec4c25d1..fd6433c7938f6220d6ea3c3132c1452bd6c261db 100644
+--- a/book/latex_book_skeleton/chapters/ch01/sections/06-chapter-summary-and-handoff.md
++++ b/book/latex_book_skeleton/chapters/ch01/sections/06-chapter-summary-and-handoff.md
+@@ -71,8 +71,8 @@ The equation reads left-to-right: tokens $x$ go into the router and become score
+ The chapter is held together by two pieces of code. The first locks the constructors of the four skeleton classes so that later chapters cannot quietly change the contract; the second answers the reader checkpoint by walking the decoder paths and asserting that only one is replaced.
+ 
+ ```python
+-def required_signatures():
+-    # Lock the constructor signatures every later chapter must keep.
++def required_signatures() -> Mapping[type, tuple[str, ...]]:
++    """The constructor signature each skeleton class must keep."""
+     return {
+         Router:          ("self", "d_model", "n_experts"),
+         ExpertMLP:       ("self", "d_model", "hidden"),
+@@ -80,19 +80,23 @@ def required_signatures():
+         MiniDeepSeekMoE: ("self", "d_model", "hidden", "n_experts", "top_k", "n_shared"),
+     }
+ 
+-def check_signatures():
++
++def check_signatures() -> None:
++    """Raise ``AssertionError`` if any skeleton constructor has drifted."""
+     for cls, expected in required_signatures().items():
+         actual = tuple(inspect.signature(cls.__init__).parameters.keys())
+         if actual != expected:
+-            raise AssertionError(f"{cls.__name__} drifted: {actual} != {expected}")
+-
+-def moe_replaces_only_ffn():
+-    # Reader checkpoint: residual and attention stay; the FFN is what swaps.
+-    replaced = [p for p in decoder_replacement_plan() if p.replaced_by_moe]
++            raise AssertionError(
++                f"{cls.__name__}.__init__ signature drifted:\n"
++                f"  expected {expected}\n"
++                f"  actual   {actual}"
++            )
++# ...
++def moe_replaces_only_ffn() -> bool:
++    """Diagnostic predicate: exactly one path is replaced, and it is the FFN."""
++    plan = decoder_replacement_plan()
++    replaced = [p for p in plan if p.replaced_by_moe]
+     return len(replaced) == 1 and replaced[0].path == "FFN"
+-
+-check_signatures()                # locked-in API survives
+-assert moe_replaces_only_ffn()    # the (B,T,D) interface is preserved by Ch.2-10
+ ```
+ 
+ The signature check uses `inspect.signature` on `Router.__init__`, `ExpertMLP.__init__`, `MoELayer.__init__`, and `MiniDeepSeekMoE.__init__` and raises `AssertionError` on any drift. The replacement check returns `True` when exactly one decoder path is marked replaced and that path is the FFN; if a future chapter ever marks attention or the residual as replaceable, the predicate will fail and the diagnostic will catch the contradiction with the chapter-level invariant.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/01-dataset-and-token-batches.md b/book/latex_book_skeleton/chapters/ch02/sections/01-dataset-and-token-batches.md
+index cf6ffe08b9dfa35d8b90655f42a25d726dd1ad85..9e04b3235eab8585a37f02d9ad5be655a4fb003c 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/01-dataset-and-token-batches.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/01-dataset-and-token-batches.md
+@@ -58,20 +58,30 @@ The equation says exactly one thing: `input` and `target` are slices of the same
+ The listing realises the equation in seven lines of PyTorch. It mirrors `src/moe_from_scratch/ch02/dataset.py` exactly, including the function name `get_batch` and the keyword-only `generator` parameter we use to make the example script reproducible.
+ 
+ ```python
+-def get_batch(tokens, *, batch_size, block_size, generator=None):
+-    # tokens: (N_tokens,) long stream from make_split(text).train.
++def get_batch(
++    tokens: torch.Tensor,
++    *,
++    batch_size: int,
++    block_size: int,
++    generator: torch.Generator | None = None,
++) -> Tuple[torch.Tensor, torch.Tensor]:
++    # ...
++    if tokens.ndim != 1:
++        raise ValueError(f"tokens must be 1-D; got shape {tuple(tokens.shape)}")
++    if batch_size <= 0 or block_size <= 0:
++        raise ValueError("batch_size and block_size must be positive")
++    # We need T+1 tokens to form one (input, target) pair.
+     n = tokens.shape[0]
++    if n < block_size + 1:
++        raise ValueError(
++            f"need at least block_size+1 = {block_size + 1} tokens; got {n}"
++        )
++
+     high = n - block_size
+     starts = torch.randint(0, high, (batch_size,), generator=generator)
+-    input_ids  = torch.stack([tokens[s     : s + block_size    ] for s in starts])
+-    target_ids = torch.stack([tokens[s + 1 : s + 1 + block_size] for s in starts])
+-    return input_ids, target_ids       # both (B, T)
+-
+-# Mini-example: B=2, T=8 over the chapter-2 reference corpus (cat, sat, code, runs).
+-split = make_split(REFERENCE_CORPUS, val_fraction=0.1)
+-gen   = torch.Generator().manual_seed(0)
+-x, y  = get_batch(split.train, batch_size=2, block_size=8, generator=gen)
+-assert torch.equal(y[:, :-1], x[:, 1:])   # target[:, t] == input[:, t+1]
++    input_ids  = torch.stack([tokens[s:s + block_size]           for s in starts])
++    target_ids = torch.stack([tokens[s + 1:s + 1 + block_size]   for s in starts])
++    return input_ids, target_ids
+ ```
+ 
+ Running the example script under `examples/ch02/` on the reference corpus prints a 19-character vocabulary, 162 train tokens, 18 val tokens, and then a $(2, 8)$ batch. With seed $0$ the first input row decodes to `"an on th"` and the corresponding target row decodes to `"n on the"` — the target is the input shifted left by one character, which is exactly what the equation promises. The final `assert` in the script checks the shift identity on *both* rows of the batch at once via `torch.equal(target[:, :-1], input[:, 1:])`; the `pytest` suite under `tests/ch02/` adds an independent random-seed check and rejects bad inputs (zero `block_size`, 2-D `tokens`, etc.).
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/02-token-and-position-embeddings.md b/book/latex_book_skeleton/chapters/ch02/sections/02-token-and-position-embeddings.md
+index 3c51e82cef13f9fad69d252e81e5a80506533dc6..7277df17c20a0471d689647f1a9309a015e42ca1 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/02-token-and-position-embeddings.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/02-token-and-position-embeddings.md
+@@ -54,25 +54,31 @@ The implementation mirrors the equation one line at a time. It lives in `src/moe
+ 
+ ```python
+ class TokenPositionEmbedding(nn.Module):
+-    def __init__(self, vocab_size, d_model, context_length):
++    # ...
++    def __init__(self, vocab_size: int, d_model: int, context_length: int) -> None:
+         super().__init__()
+-        self.token_embed    = nn.Embedding(vocab_size,     d_model)   # E_tok: (V,     D)
+-        self.position_embed = nn.Embedding(context_length, d_model)   # E_pos: (T_max, D)
++        if min(vocab_size, d_model, context_length) <= 0:
++            raise ValueError("vocab_size, d_model, context_length must be positive")
++        self.vocab_size = vocab_size
++        self.d_model = d_model
+         self.context_length = context_length
+-
+-    def forward(self, input_ids):                                     # (B, T) long
++        self.token_embed = nn.Embedding(vocab_size, d_model)
++        self.position_embed = nn.Embedding(context_length, d_model)
++
++    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
++        if input_ids.ndim != 2:
++            raise ValueError(
++                f"input_ids must be (B, T) long; got shape {tuple(input_ids.shape)}"
++            )
++        if input_ids.dtype != torch.long:
++            raise TypeError(f"input_ids must be long; got {input_ids.dtype}")
+         T = input_ids.shape[1]
+-        assert T <= self.context_length
+-        positions = torch.arange(T, device=input_ids.device)          # (T,)
++        if T > self.context_length:
++            raise ValueError(
++                f"sequence length {T} exceeds context_length {self.context_length}"
++            )
++        positions = torch.arange(T, device=input_ids.device)        # (T,)
+         return self.token_embed(input_ids) + self.position_embed(positions)  # (B, T, D)
+-
+-# Mini-example (chapter-2 anchor): V=19, D=16, T=8, B=2.
+-embed = TokenPositionEmbedding(vocab_size=19, d_model=16, context_length=8)
+-x     = embed(input_ids)                          # input_ids from get_batch(...)
+-assert x.shape == (2, 8, 16)
+-x.sum().backward()
+-assert embed.token_embed.weight.grad.abs().sum()    > 0
+-assert embed.position_embed.weight.grad.abs().sum() > 0
+ ```
+ 
+ The example script under `examples/ch02/` threads the seed-0 batch from Section 2.1 into the module, prints the parameter counts ($304 + 128 = 432$), checks the output shape, runs `x.sum().backward()`, and verifies that both `embed.token_embed.weight.grad` and `embed.position_embed.weight.grad` have non-zero $\ell_1$ norm. With this batch and seed both grads have $\ell_1$ norm exactly $256$ (each summand contributes $B \cdot T = 16$ ones to $B \cdot T \cdot D = 256$ entries). The `pytest` suite under `tests/ch02/` adds the closed-form check $x_{b,t} = E_{\text{tok}}[\mathrm{ids}_{b,t}] + E_{\text{pos}}[t]$, asserts that the same token at two different positions produces different embeddings, and verifies that only the rows of $E_{\text{tok}}$ corresponding to observed token IDs receive non-zero gradient.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/03-causal-self-attention-as-the-context-path.md b/book/latex_book_skeleton/chapters/ch02/sections/03-causal-self-attention-as-the-context-path.md
+index 7bb3d94186aaf467d9fdb5191ad3282115000d0b..ddfafb91bf0b2982cfaf8018074de1affdbd7e9a 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/03-causal-self-attention-as-the-context-path.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/03-causal-self-attention-as-the-context-path.md
+@@ -57,34 +57,56 @@ The implementation in `src/moe_from_scratch/ch02/attention.py` packs the equatio
+ 
+ ```python
+ class CausalSelfAttention(nn.Module):
+-    def __init__(self, d_model, n_heads, context_length):
++    # ...
++    def __init__(self, d_model: int, n_heads: int, context_length: int) -> None:
+         super().__init__()
+-        assert d_model % n_heads == 0
++        if min(d_model, n_heads, context_length) <= 0:
++            raise ValueError("d_model, n_heads, context_length must be positive")
++        if d_model % n_heads != 0:
++            raise ValueError(
++                f"d_model ({d_model}) must be divisible by n_heads ({n_heads})"
++            )
+         self.d_model = d_model
+         self.n_heads = n_heads
+-        self.d_head  = d_model // n_heads
+-        self.qkv      = nn.Linear(d_model, 3 * d_model, bias=False)
+-        self.out_proj = nn.Linear(d_model,     d_model, bias=False)
+-        mask = torch.tril(torch.ones(context_length, context_length, dtype=torch.bool))
+-        self.register_buffer("causal_mask", mask, persistent=False)   # (T_max, T_max)
+-
+-    def forward(self, x):                                              # (B, T, D)
++        self.d_head = d_model // n_heads
++        self.context_length = context_length
++        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
++        self.out_proj = nn.Linear(d_model, d_model, bias=False)
++        causal_mask = torch.tril(
++            torch.ones(context_length, context_length, dtype=torch.bool)
++        )
++        self.register_buffer("causal_mask", causal_mask, persistent=False)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        if x.ndim != 3:
++            raise ValueError(f"x must be (B, T, D); got shape {tuple(x.shape)}")
+         B, T, D = x.shape
+-        q, k, v = self.qkv(x).chunk(3, dim=-1)                         # each (B, T, D)
+-        # (B, T, D) -> (B, nh, T, d_head)
+-        split = lambda t: t.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+-        q, k, v = split(q), split(k), split(v)
+-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)    # (B, nh, T, T)
+-        scores = scores.masked_fill(~self.causal_mask[:T, :T], float("-inf"))
+-        attn   = F.softmax(scores, dim=-1)                             # rows sum to 1
+-        out    = (attn @ v).transpose(1, 2).contiguous().view(B, T, D)
+-        return self.out_proj(out)                                      # (B, T, D)
+-
+-# Diagnostic: perturbing input position T-1 leaves outputs 0..T-2 byte-identical.
+-y       = attn(x)
+-xp      = x.clone(); xp[:, -1, :] = torch.randn(*xp[:, -1, :].shape)
+-yp      = attn(xp)
+-assert torch.equal(y[:, :-1, :], yp[:, :-1, :])         # past cannot see future
++        if D != self.d_model:
++            raise ValueError(f"expected last dim {self.d_model}, got {D}")
++        if T > self.context_length:
++            raise ValueError(
++                f"sequence length {T} exceeds context_length {self.context_length}"
++            )
++
++        # Project to Q, K, V in one matmul, then split.
++        qkv = self.qkv(x)                                            # (B, T, 3D)
++        q, k, v = qkv.chunk(3, dim=-1)                               # each (B, T, D)
++
++        # Split heads:  (B, T, D)  ->  (B, nh, T, d_head)
++        def split_heads(t: torch.Tensor) -> torch.Tensor:
++            return t.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
++        q, k, v = split_heads(q), split_heads(k), split_heads(v)
++
++        # Scaled dot-product attention with a causal mask.
++        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)  # (B, nh, T, T)
++        mask = self.causal_mask[:T, :T]                              # (T, T)
++        scores = scores.masked_fill(~mask, float("-inf"))
++        attn = F.softmax(scores, dim=-1)                             # (B, nh, T, T)
++        head_out = attn @ v                                          # (B, nh, T, d_head)
++
++        # Merge heads:  (B, nh, T, d_head)  ->  (B, T, D)
++        merged = head_out.transpose(1, 2).contiguous().view(B, T, D)
++        return self.out_proj(merged)                                 # (B, T, D)
+ ```
+ 
+ The section's diagnostic is the strongest possible end-to-end test of the mask: *perturbing the input at position $t$ must leave every output at positions $s < t$ byte-identical*. If the mask is missing, on the wrong axis, applied after softmax, or registered with the wrong shape, future-token information leaks back into the past and this diagnostic fires immediately. The example script under `examples/ch02/` runs the chapter anchor batch through embeddings and then through `CausalSelfAttention`, perturbs only $x[:, T{-}1, :]$ by a fresh random vector, and verifies that $\max_{t < T-1} \lVert y_t - y_t' \rVert_\infty = 0$ exactly while the last-position drift is positive.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/04-dense-feed-forward-block-as-the-replacement-target.md b/book/latex_book_skeleton/chapters/ch02/sections/04-dense-feed-forward-block-as-the-replacement-target.md
+index 0b33b1d5c030bcf3596c67297985307ef093fa62..1406df8cc9f7e3c9b6014d907a3a1b40ba090894 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/04-dense-feed-forward-block-as-the-replacement-target.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/04-dense-feed-forward-block-as-the-replacement-target.md
+@@ -51,27 +51,26 @@ The equation reads carefully: the subscript $(b, t)$ on the left and the right m
+ The listing re-exports `DenseFFN` from Chapter 1 (the constructor signature is locked by Section 1.6) and adds the flatten / unflatten pair.
+ 
+ ```python
+-# Re-export the locked-in Chapter-1 module. Same signature: DenseFFN(d_model, hidden).
+ from moe_from_scratch.ch01 import DenseFFN, dense_ffn_cost
+-
+-def flatten_tokens(x):                            # (B, T, D) -> (B*T, D)
++# ...
++def flatten_tokens(x: torch.Tensor) -> Tuple[torch.Tensor, Tuple[int, int]]:
++    # ...
++    if x.ndim != 3:
++        raise ValueError(f"x must be (B, T, D); got shape {tuple(x.shape)}")
+     B, T, D = x.shape
+     return x.reshape(B * T, D), (B, T)
+ 
+-def unflatten_tokens(flat, bt):                   # (B*T, *) -> (B, T, *)
++
++def unflatten_tokens(flat: torch.Tensor, bt: Tuple[int, int]) -> torch.Tensor:
++    """``(B*T, *)`` -> ``(B, T, *)`` (the inverse of :func:`flatten_tokens`)."""
++    if flat.ndim != 2:
++        raise ValueError(f"flat must be (N, D); got shape {tuple(flat.shape)}")
+     B, T = bt
++    if flat.shape[0] != B * T:
++        raise ValueError(
++            f"flat first dim {flat.shape[0]} != B*T = {B*T}"
++        )
+     return flat.reshape(B, T, flat.shape[-1])
+-
+-# Mini-example: chapter-2 anchor (B=2, T=8, D=16) + H=64.
+-ffn       = DenseFFN(d_model=16, hidden=64)
+-y_direct  = ffn(x_mixed)                          # (2, 8, 16) from attention
+-flat, bt  = flatten_tokens(x_mixed)
+-y_via_flat = unflatten_tokens(ffn(flat), bt)
+-
+-# Diagnostic (falsifiable):
+-assert y_direct.shape == (2, 8, 16)               # (B, T, D) interface holds
+-assert torch.equal(y_direct, y_via_flat)          # FFN is exactly per-token
+-assert sum(p.numel() for p in ffn.parameters()) == 2 * 16 * 64 == 2048
+ ```
+ 
+ The example script under `examples/ch02/` threads the seed-0 anchor batch through embed → attention → dense FFN, prints the parameter count, and verifies two things at once: the output shape is exactly $(B, T, D)$, and the FFN output is byte-identical whether the input is given as a $(B, T, D)$ tensor or as a flattened $(B \cdot T, D)$ tensor followed by an unflatten. That equality is the strongest possible test of "per-token" — any cross-token mixing inside the block, intentional or accidental, breaks it.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md b/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md
+index b57cfc6cb38f77ef3361bc176247d885a6f7f0cc..604182820b89bb7bdb9c9da2d4305b6ec2d31433 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md
+@@ -59,44 +59,67 @@ The listing assembles the model and the training routine. The decoder block foll
+ 
+ ```python
+ class DenseDecoderBlock(nn.Module):
+-    """Pre-norm: LN -> attn -> +residual; LN -> FFN -> +residual."""
+-    def __init__(self, d_model, n_heads, hidden, context_length):
++    """Pre-norm decoder block: LN -> attention -> residual; LN -> FFN -> residual."""
++
++    def __init__(
++        self,
++        d_model: int,
++        n_heads: int,
++        hidden: int,
++        context_length: int,
++    ) -> None:
+         super().__init__()
+-        self.ln1, self.attn = nn.LayerNorm(d_model), CausalSelfAttention(d_model, n_heads, context_length)
+-        self.ln2, self.ffn  = nn.LayerNorm(d_model), DenseFFN(d_model, hidden)   # <- swap for MoELayer in Ch.3
+-    def forward(self, x):                                                       # (B, T, D)
++        self.ln1 = nn.LayerNorm(d_model)
++        self.attn = CausalSelfAttention(d_model, n_heads, context_length)
++        self.ln2 = nn.LayerNorm(d_model)
++        self.ffn = DenseFFN(d_model, hidden)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
+         x = x + self.attn(self.ln1(x))
+         x = x + self.ffn(self.ln2(x))
+         return x
+ 
++
+ class DenseLM(nn.Module):
+-    def __init__(self, vocab_size, d_model, n_heads, hidden, n_layers, context_length):
+-        super().__init__()
+-        self.embed    = TokenPositionEmbedding(vocab_size, d_model, context_length)
+-        self.blocks   = nn.ModuleList([DenseDecoderBlock(d_model, n_heads, hidden, context_length)
+-                                       for _ in range(n_layers)])
+-        self.ln_final = nn.LayerNorm(d_model)
+-        self.lm_head  = nn.Linear(d_model, vocab_size, bias=False)
+-        self.context_length = context_length
+-    def forward(self, input_ids):                                               # (B, T) -> (B, T, V)
++    """Dense decoder-only language model."""
++    # ...
++    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
++        """(B, T) long -> logits (B, T, V)."""
+         x = self.embed(input_ids)
+-        for block in self.blocks: x = block(x)
+-        return self.lm_head(self.ln_final(x))
+-    def loss(self, input_ids, target_ids):
+-        logits = self(input_ids)                                                # (B, T, V)
+-        return F.cross_entropy(logits.reshape(-1, logits.shape[-1]),
+-                               target_ids.reshape(-1))
+-
+-def train_step(model, x, y, optimizer, grad_clip=1.0):
++        for block in self.blocks:
++            x = block(x)
++        x = self.ln_final(x)
++        return self.lm_head(x)
++
++    def loss(self, input_ids: torch.Tensor, target_ids: torch.Tensor) -> torch.Tensor:
++        """Next-token cross-entropy averaged over B*T."""
++        if input_ids.shape != target_ids.shape:
++            raise ValueError(
++                f"input/target shape mismatch: {tuple(input_ids.shape)} "
++                f"vs {tuple(target_ids.shape)}"
++            )
++        logits = self(input_ids)                                         # (B, T, V)
++        return F.cross_entropy(
++            logits.reshape(-1, logits.shape[-1]),                        # (B*T, V)
++            target_ids.reshape(-1),                                      # (B*T,)
++        )
++# ...
++def train_step(
++    model: DenseLM,
++    input_ids: torch.Tensor,
++    target_ids: torch.Tensor,
++    optimizer: torch.optim.Optimizer,
++    grad_clip: Optional[float] = 1.0,
++) -> float:
++    """One forward / backward / clip / step. Returns scalar loss."""
++    model.train()
+     optimizer.zero_grad(set_to_none=True)
+-    loss = model.loss(x, y); loss.backward()
++    loss = model.loss(input_ids, target_ids)
++    loss.backward()
+     if grad_clip is not None:
+-        nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
++        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+     optimizer.step()
+     return float(loss.detach())
+-
+-# Smoke train (seed 0, 200 AdamW steps, lr=1e-2): 3.19 -> 1.01 nats;
+-# sample("the ") -> "the the car d ..."
+ ```
+ 
+ The example script under `examples/ch02/` runs the full anchor: it builds the model ($7{,}040$ parameters), prints the initial train and val loss (close to $\ln V = 2.94$; measured $3.19$ and $3.16$ on this run), runs $200$ AdamW steps with seed-1 batches, and prints the train-step loss every $50$ steps. At step $200$ the train loss settles at $1.01$ nats and the validation loss at $1.05$ — the model has not memorised but has clearly learned the chapter's letter statistics. Sampling $32$ characters from the prompt `"the "` with sample-seed $7$ produces `"the the car d the og oarn the fat sa"`: the model has picked up the corpus's habit of starting clauses with `the`, and every emitted character lives inside the $19$-character training vocabulary.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.md b/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.md
+index 16755c0396752ee42271016cd602822460c1df7c..70bc3a33052b125385e3ce89784b220d99c39a62 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.md
++++ b/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.md
+@@ -64,35 +64,53 @@ The listing implements the schema and the three helpers that fill it. The `estim
+ ```python
+ @dataclass(frozen=True)
+ class BaselineMetrics:
+-    name: str
+-    total_params:            int           # all learnable parameters
+-    active_params_per_token: int           # what one token actually pays
+-    train_loss:    float
+-    val_loss:      float
+-    tokens_per_sec: float                  # forward-only throughput
+-    sample_prefix: str                     # first ~32 chars of a sampled continuation
+-    # invariant: active_params_per_token <= total_params
+-
+-def count_parameters(model):
++    # ...
++    name: str                          # e.g. "DenseLM-anchor"
++    total_params: int                  # all learnable parameters
++    active_params_per_token: int       # the cost the model actually pays per token
++    train_loss: float                  # nats; estimate_loss over N_eval_iters
++    val_loss: float                    # nats; estimate_loss over N_eval_iters
++    tokens_per_sec: float              # forward-only throughput estimate
++    sample_prefix: str                 # first ~32 characters of a sampled continuation
++# ...
++def count_parameters(model: nn.Module) -> int:
++    """Total learnable parameter count (all leaves of ``model.parameters()``)."""
+     return sum(p.numel() for p in model.parameters())
+ 
+-def estimate_active_parameters(model):
+-    # Dense: every parameter is touched per token. MoE chapters override.
++
++def estimate_active_parameters(model: nn.Module) -> int:
++    # ...
+     return count_parameters(model)
+ 
+-def measure_tokens_per_sec(model, tokens, *, batch_size, block_size, n_iters, generator=None):
++
++def measure_tokens_per_sec(
++    model: nn.Module,
++    tokens: torch.Tensor,
++    *,
++    batch_size: int,
++    block_size: int,
++    n_iters: int,
++    generator: Optional[torch.Generator] = None,
++) -> float:
++    # ...
++    if n_iters <= 0:
++        raise ValueError("n_iters must be positive")
++    was_training = model.training
+     model.eval()
+     tokens_per_batch = batch_size * block_size
+     start = time.perf_counter()
+     with torch.no_grad():
+         for _ in range(n_iters):
+-            x, _ = get_batch(tokens, batch_size=batch_size, block_size=block_size, generator=generator)
++            x, _ = get_batch(
++                tokens, batch_size=batch_size, block_size=block_size, generator=generator,
++            )
+             model(x)
+-    return n_iters * tokens_per_batch / (time.perf_counter() - start)
+-
+-# First row of the comparison table (chapter-2 dense baseline):
+-#   DenseLM-anchor   total=7040  active/tok=7040  train=1.0076  val=1.0547   tok/s=...
+-#                    sample = 'the the car d the og oarn the fat sa'
++    elapsed = time.perf_counter() - start
++    if was_training:
++        model.train()
++    if elapsed <= 0.0:
++        raise RuntimeError("measure_tokens_per_sec saw zero elapsed time; raise n_iters")
++    return n_iters * tokens_per_batch / elapsed
+ ```
+ 
+ The example script under `examples/ch02/` runs the chapter-2 anchor end-to-end one more time, fills out `BaselineMetrics`, asserts the deterministic fields (total = $7040$, active = total, train ≈ $1.0076$, val ≈ $1.0547$, sample begins with `"the the"`), and prints the formatted single-row table. That printed line is literally the first row of every comparison table the rest of the book will produce.
+diff --git a/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.tex b/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.tex
+index 5482b25803975c66b9874c30f95db8bf1a739f98..f85f30226f54c11ce13c01cd2fa8841a553fd2de 100644
+--- a/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.tex
++++ b/book/latex_book_skeleton/chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.tex
+@@ -27,7 +27,7 @@ Before the chapter closes, write the new vocabulary down. Chapter~1's glossary c
+ 
+ \medskip
+ \noindent
+-\begin{tabular}{p{0.13\textwidth} p{0.34\textwidth} p{0.16\textwidth} p{0.30\textwidth}}
++\begin{tabularx}{\linewidth}{L{0.10\textwidth} Y L{0.16\textwidth} L{0.35\textwidth}}
+ \toprule
+ \textbf{Symbol} & \textbf{Meaning} & \textbf{Shape} & \textbf{Code object} \\
+ \midrule
+@@ -46,7 +46,7 @@ $P^{\text{token}}_{\text{active}}$ & parameters touched per token         & scal
+ $\rho$                         & forward-only throughput                   & scalar (tok/s) & \texttt{measure\_tokens\_per\_sec(\dots)} \\
+ $s$                            & sampled continuation prefix              & string          & \texttt{tokenizer.decode(model.sample(\dots))} \\
+ \bottomrule
+-\end{tabular}
++\end{tabularx}
+ \medskip
+ 
+ \begin{checkpointbox}
+diff --git a/book/latex_book_skeleton/chapters/ch03/sections/01-expert-mlps-as-named-ffns.md b/book/latex_book_skeleton/chapters/ch03/sections/01-expert-mlps-as-named-ffns.md
+index 8edf4f56684c7a5b0dc5641e9bfaf383e4a4b9e6..ac0fec1a8e45571d8063804a4af74d3e79041f21 100644
+--- a/book/latex_book_skeleton/chapters/ch03/sections/01-expert-mlps-as-named-ffns.md
++++ b/book/latex_book_skeleton/chapters/ch03/sections/01-expert-mlps-as-named-ffns.md
+@@ -49,31 +49,43 @@ $$
+ The equation is the dense-FFN equation from Section 1.1 with a per-expert superscript on the weights. Nothing else changes. In particular, the constructor signature `ExpertMLP(d_model, hidden)` is the one locked in Section 1.6: `ch03.ExpertMLP` is a subclass of the Chapter 1 skeleton, so `isinstance(expert, ch01.ExpertMLP)` holds and `check_signatures()` from Section 1.6 still passes after Chapter 3 lands. The "expert" framing is purely organisational — which expert this MLP represents is the position of its module in the bank's list, not a field stored inside the module.
+ 
+ ```python
+-from moe_from_scratch.ch01 import ExpertMLP as _ExpertMLPSkeleton  # locked signature
++from moe_from_scratch.ch01 import ExpertMLP as _ExpertMLPSkeleton
++
+ 
+ class ExpertMLP(_ExpertMLPSkeleton):
+-    def __init__(self, d_model, hidden):
++    # ...
++    def __init__(self, d_model: int, hidden: int) -> None:
+         super().__init__(d_model=d_model, hidden=hidden)
+-        self.up   = nn.Linear(d_model, hidden,  bias=False)        # W1: (D, H)
+-        self.down = nn.Linear(hidden,  d_model, bias=False)        # W2: (H, D)
+-    def forward(self, x):                                          # (*, D) -> (*, D)
++        if min(d_model, hidden) <= 0:
++            raise ValueError("d_model and hidden must be positive")
++        self.up = nn.Linear(d_model, hidden, bias=False)        # (D, H)
++        self.down = nn.Linear(hidden, d_model, bias=False)      # (H, D)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        if x.ndim < 2 or x.shape[-1] != self.d_model:
++            raise ValueError(
++                f"expert input must have last dim {self.d_model}; "
++                f"got shape {tuple(x.shape)}"
++            )
+         return self.down(F.gelu(self.up(x)))
+ 
++
+ class ExpertBank(nn.Module):
+-    def __init__(self, n_experts, d_model, hidden):
++    # ...
++    def __init__(self, n_experts: int, d_model: int, hidden: int) -> None:
+         super().__init__()
+-        self.n_experts, self.d_model, self.hidden = n_experts, d_model, hidden
++        if min(n_experts, d_model, hidden) <= 0:
++            raise ValueError("n_experts, d_model, hidden must be positive")
++        self.n_experts = n_experts
++        self.d_model = d_model
++        self.hidden = hidden
+         self.experts = nn.ModuleList([
+             ExpertMLP(d_model=d_model, hidden=hidden) for _ in range(n_experts)
+         ])
+-    def forward_all(self, x):                                      # (*, D) -> (E, *, D)
++    # ...
++    def forward_all(self, x: torch.Tensor) -> torch.Tensor:
++        # ...
+         return torch.stack([expert(x) for expert in self.experts], dim=0)
+-
+-# Mini-example (chapter anchor E=4, D=16, H=64, B=2, T=8):
+-bank  = ExpertBank(n_experts=4, d_model=16, hidden=64)
+-slabs = bank.forward_all(torch.randn(2, 8, 16))                    # (4, 2, 8, 16)
+-assert slabs.shape == (4, 2, 8, 16)
+-assert sum(p.numel() for p in bank.parameters()) == 4 * 2 * 16 * 64 == 8192
+ ```
+ 
+ The diagnostic for this section is the strongest possible no-collusion check: run every expert on the same input and verify that (a) each output preserves the $(B, T, D)$ shape, and (b) no two experts produce the same output. Property (b) is what makes the bank useful — if random initialisation collapsed every expert onto the same function, dispatch would be meaningless. With $E = 4$ and seed $0$ all $\binom{4}{2} = 6$ pairs produce distinct outputs on a fresh $(B, T, D)$ batch.
+diff --git a/book/latex_book_skeleton/equations/ch01/eq-chapter-summary-and-handoff.tex b/book/latex_book_skeleton/equations/ch01/eq-chapter-summary-and-handoff.tex
+index 3b159714b4b5628778597700b4c195ec7c5324bb..28e5d9c6f9c3c69b09fb33f296e97a268b58e755 100644
+--- a/book/latex_book_skeleton/equations/ch01/eq-chapter-summary-and-handoff.tex
++++ b/book/latex_book_skeleton/equations/ch01/eq-chapter-summary-and-handoff.tex
+@@ -1,5 +1,6 @@
+ \begin{equation}
+ \label{eq:ch01-chapter-summary-and-handoff}
++\begin{gathered}
+ \underbrace{x}_{(B,T,D)}
+ \;\xrightarrow{\text{Router}}\;
+ \underbrace{s}_{(N,E)}
+@@ -9,6 +10,7 @@
+ \underbrace{g}_{(N,K)}
+ \;\xrightarrow{\sum g_{t,i}\,\mathrm{expert}_i(x_t)}\;
+ \underbrace{y}_{(B,T,D)},
+-\quad
++\\[3pt]
+ N = B\,T,\;\; \mathcal{T}_t \subset \{1,\dots,E\},\;\; \textstyle\sum_{i\in\mathcal{T}_t} g_{t,i} = 1 .
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch01/eq-the-minideepseekmoe-build-ladder.tex b/book/latex_book_skeleton/equations/ch01/eq-the-minideepseekmoe-build-ladder.tex
+index 90304fbe950228ef49d1fc341945f93ee5a9e96f..520de5648874be281deb27540311449749a84ac5 100644
+--- a/book/latex_book_skeleton/equations/ch01/eq-the-minideepseekmoe-build-ladder.tex
++++ b/book/latex_book_skeleton/equations/ch01/eq-the-minideepseekmoe-build-ladder.tex
+@@ -1,5 +1,6 @@
+ \begin{equation}
+ \label{eq:ch01-the-minideepseekmoe-build-ladder}
++\begin{gathered}
+ y_t
+ \;=\;
+ \underbrace{x_t}_{\text{residual (Ch.~2)}}
+@@ -7,8 +8,9 @@ y_t
+ \underbrace{\sum_{j=1}^{S} \mathrm{shared}_j(x_t)}_{\text{shared experts (Ch.~8)}}
+ \;+\;
+ \underbrace{\sum_{i \in \mathcal{T}_t} g_{t,i}\, \mathrm{routed}_i(x_t)}_{\text{top-}K\text{ routed experts (Ch.~3--6)}},
+-\qquad
++\\[3pt]
+ \mathcal{T}_t = \operatorname*{top\,K}_i\,(s_{t,i} + b_i),
+ \;\;
+ g_{t,i} = \operatorname{softmax}_{i \in \mathcal{T}_t}(s_{t,i})\;\;\text{(unbiased, Ch.~9)} .
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch01/eq-what-from-scratch-means-for-this-book.tex b/book/latex_book_skeleton/equations/ch01/eq-what-from-scratch-means-for-this-book.tex
+index ab89d1b90b7a6766b7735529c24a40a671bf0877..531b0f698669ca3970cae31a17927a9a77cff3b3 100644
+--- a/book/latex_book_skeleton/equations/ch01/eq-what-from-scratch-means-for-this-book.tex
++++ b/book/latex_book_skeleton/equations/ch01/eq-what-from-scratch-means-for-this-book.tex
+@@ -1,10 +1,12 @@
+ \begin{equation}
+ \label{eq:ch01-what-from-scratch-means-for-this-book}
++\begin{gathered}
+ \mathrm{MoELayer}\colon\;
+ \mathbb{R}^{B \times T \times D}
+ \;\longrightarrow\;
+ \mathbb{R}^{B \times T \times D},
+-\qquad
++\\[3pt]
+ \bigl(\mathrm{MoELayer}(x)\bigr).\mathtt{shape} \;=\; x.\mathtt{shape}
+ \quad\text{for every concrete implementation in Chapters 3--10.}
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch02/eq-baseline-diagnostics-and-comparison-slots.tex b/book/latex_book_skeleton/equations/ch02/eq-baseline-diagnostics-and-comparison-slots.tex
+index c4aa6801eb8d3c919c5c254f5bb8ae1674dcf4b4..2a4a52c33342d117b2a6df6b89846667fabd01bb 100644
+--- a/book/latex_book_skeleton/equations/ch02/eq-baseline-diagnostics-and-comparison-slots.tex
++++ b/book/latex_book_skeleton/equations/ch02/eq-baseline-diagnostics-and-comparison-slots.tex
+@@ -1,15 +1,17 @@
+ \begin{equation}
+ \label{eq:ch02-baseline-diagnostics-and-comparison-slots}
++\begin{gathered}
+ \text{row}_{\text{variant}}
+ \;=\;
+ \bigl(\,
+-   \underbrace{P_{\text{total}}}_{\text{count\_parameters}},
+-   \underbrace{P_{\text{active}}^{\text{token}}}_{\text{estimate\_active\_parameters}},
++   \underbrace{P_{\text{total}}}_{\text{total parameters}},
++   \underbrace{P_{\text{active}}^{\text{token}}}_{\text{active parameters}},
+    \underbrace{\mathcal{L}_{\text{train}}}_{\text{estimate\_loss(train)}},
+    \underbrace{\mathcal{L}_{\text{val}}}_{\text{estimate\_loss(val)}},
+    \underbrace{\rho}_{\text{tokens / sec}},
+    \underbrace{s}_{\text{sample prefix}}
+ \,\bigr),
+-\qquad
++\\[3pt]
+ P_{\text{active}}^{\text{token}} \;\le\; P_{\text{total}}.
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch02/eq-causal-self-attention-as-the-context-path.tex b/book/latex_book_skeleton/equations/ch02/eq-causal-self-attention-as-the-context-path.tex
+index 4fff3f388ba5cf45057b18feaa7139821c8d77ae..0630186e561e47c1d88a8de78a84e2cd7c7d2a78 100644
+--- a/book/latex_book_skeleton/equations/ch02/eq-causal-self-attention-as-the-context-path.tex
++++ b/book/latex_book_skeleton/equations/ch02/eq-causal-self-attention-as-the-context-path.tex
+@@ -1,5 +1,6 @@
+ \begin{equation}
+ \label{eq:ch02-causal-self-attention-as-the-context-path}
++\begin{gathered}
+ \mathrm{Attn}_h(x)
+ \;=\;
+ \operatorname{softmax}\!\left(
+@@ -8,6 +9,7 @@
+ \right) V_h,
+ \qquad
+ M_{t,s} = \begin{cases} 0      & s \le t,\\ -\infty & s > t,\end{cases}
+-\qquad
++\\[3pt]
+ Q_h, K_h, V_h \in \mathbb{R}^{B \times T \times d_{\text{head}}},\;\; d_{\text{head}} = D / n_h.
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch02/eq-dataset-and-token-batches.tex b/book/latex_book_skeleton/equations/ch02/eq-dataset-and-token-batches.tex
+index 40f6180135c796f52a7d3f6e703de5e1a5cb3d08..91827643e42b6a2e42d63b6435f88fb88ab29c29 100644
+--- a/book/latex_book_skeleton/equations/ch02/eq-dataset-and-token-batches.tex
++++ b/book/latex_book_skeleton/equations/ch02/eq-dataset-and-token-batches.tex
+@@ -1,9 +1,11 @@
+ \begin{equation}
+ \label{eq:ch02-dataset-and-token-batches}
++\begin{gathered}
+ \mathrm{input}_{b,t}   \;=\; \mathtt{tokens}[s_b + t],
+ \qquad
+ \mathrm{target}_{b,t}  \;=\; \mathtt{tokens}[s_b + t + 1],
+-\qquad\text{so}\qquad
++\\[3pt]
+ \boxed{\;\mathrm{target}_{b,t} \;=\; \mathrm{input}_{b,t+1}\;}
+ \quad\text{for } t \in \{0,1,\dots,T{-}2\}.
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target.tex b/book/latex_book_skeleton/equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target.tex
+index b14d2e257fa88a4eecf30dede3aa622c755613f3..c11d6eeb3b1d2d186aa15c215517a1ad2022b07d 100644
+--- a/book/latex_book_skeleton/equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target.tex
++++ b/book/latex_book_skeleton/equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target.tex
+@@ -1,13 +1,15 @@
+ \begin{equation}
+ \label{eq:ch02-dense-feed-forward-block-as-the-replacement-target}
++\begin{gathered}
+ \mathrm{DenseFFN}(x)_{b,t}
+ \;=\;
+ \mathrm{GELU}\bigl(x_{b,t}\, W_1\bigr)\, W_2,
+-\qquad
++\\[3pt]
+ W_1 \in \mathbb{R}^{D \times H},
+ \;\;
+ W_2 \in \mathbb{R}^{H \times D},
+ \;\;
+ x \in \mathbb{R}^{B \times T \times D}
+ \;\;\text{(per-token; no cross-token mixing)}.
++\end{gathered}
+ \end{equation}
+diff --git a/book/latex_book_skeleton/figures/ch01/fig-chapter-summary-and-handoff.tex b/book/latex_book_skeleton/figures/ch01/fig-chapter-summary-and-handoff.tex
+index 01052cadcc9d26a6e96d2040a581b03cc7dbcba7..81bd0494c0518d397f0aacea564bff43ba737250 100644
+--- a/book/latex_book_skeleton/figures/ch01/fig-chapter-summary-and-handoff.tex
++++ b/book/latex_book_skeleton/figures/ch01/fig-chapter-summary-and-handoff.tex
+@@ -37,12 +37,12 @@
+ 
+   % --- Gates + experts combine into y ---
+   \draw[moe active route] (gates.west) -- (experts.east);
+-  \draw[moe arrow] (experts.south) -- ++(0,-4mm) -| (y.east);
++  \draw[moe arrow] (experts.west) -- (y.east);
+ 
+   % --- Reader checkpoint banner on the right ---
+   \node[moe block, fill=MoEMutedGray!30, draw=MoEMutedGray!70!black,
+         minimum width=44mm, minimum height=24mm, align=left, font=\scriptsize,
+-        right=18mm of gates.east]
++        right=7mm of gates.east]
+         (kept) {\textbf{kept in Ch.\,2--10}\\
+                 $\bullet$ residual path\\
+                 $\bullet$ self-attention\\
+diff --git a/book/latex_book_skeleton/figures/ch01/fig-the-minideepseekmoe-build-ladder.tex b/book/latex_book_skeleton/figures/ch01/fig-the-minideepseekmoe-build-ladder.tex
+index 34a602dbb90366b1564a7b5a1e7819c0483448d3..17ae28e11f3743e41ab4bf0cf00dfaad04c814b7 100644
+--- a/book/latex_book_skeleton/figures/ch01/fig-the-minideepseekmoe-build-ladder.tex
++++ b/book/latex_book_skeleton/figures/ch01/fig-the-minideepseekmoe-build-ladder.tex
+@@ -10,43 +10,43 @@
+        (ch02) at (0, 0.0)   {\textbf{Ch.\,2}\;\, Dense baseline (attention + dense FFN)};
+   \node[moe block, fill=MoEExpertPurple!12, draw=MoEExpertPurple!75!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch02]
++        above=3mm of ch02]
+        (ch03) {\textbf{Ch.\,3}\;\, First MoE layer: \texttt{Router}, \texttt{ExpertMLP}, naive dispatch};
+   \node[moe block, fill=MoEExpertPurple!16, draw=MoEExpertPurple!75!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch03]
++        above=3mm of ch03]
+        (ch04) {\textbf{Ch.\,4}\;\, Top-1 routing, Switch-style dispatch};
+   \node[moe block, fill=MoEExpertPurple!20, draw=MoEExpertPurple!75!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch04]
++        above=3mm of ch04]
+        (ch05) {\textbf{Ch.\,5}\;\, Top-2 routing, weighted combine};
+   \node[moe block, fill=MoECapacityGold!45, draw=MoECapacityGold!65!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch05]
++        above=3mm of ch05]
+        (ch06) {\textbf{Ch.\,6}\;\, Vectorized dispatch \& capacity};
+   \node[moe block, fill=MoECapacityGold!55, draw=MoECapacityGold!65!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch06]
++        above=3mm of ch06]
+        (ch07) {\textbf{Ch.\,7}\;\, Router training, aux + z loss};
+   \node[moe block, fill=MoESharedGreen!50,  draw=MoESharedGreen!55!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch07]
++        above=3mm of ch07]
+        (ch08) {\textbf{Ch.\,8}\;\, Shared experts \& fine-grained routed experts};
+   \node[moe block, fill=MoEActiveGreen!30,  draw=MoEActiveGreen!55!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch08]
++        above=3mm of ch08]
+        (ch09) {\textbf{Ch.\,9}\;\, Auxiliary-loss-free balancing (biased select / unbiased combine)};
+   \node[moe block, fill=MoEActiveGreen!40,  draw=MoEActiveGreen!55!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch09]
++        above=3mm of ch09]
+        (ch10) {\textbf{Ch.\,10}\, Assemble \textsc{MiniDeepSeekMoE} end-to-end};
+   \node[moe block, fill=MoEOutputRed!18,    draw=MoEOutputRed!75!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch10]
++        above=3mm of ch10]
+        (ch11) {\textbf{Ch.\,11}\, Training, diagnostics, ablation matrix};
+   \node[moe block, fill=MoEOutputRed!28,    draw=MoEOutputRed!75!black,
+         minimum width=\rungwidth, minimum height=\rungheight, align=center,
+-        above=2mm of ch11]
++        above=3mm of ch11]
+        (ch12) {\textbf{Ch.\,12}\, Inference, performance, scaling};
+ 
+   % --- Up arrows between rungs ---
+@@ -63,9 +63,9 @@
+ 
+   % --- Two side labels: full model on the right, smoke on the left ---
+   \node[align=center, text=MoEActiveGreen!45!black, font=\scriptsize\bfseries,
+-        right=14mm of ch10.east] {\textsc{MiniDeepSeekMoE-16x2}\\reaches operational here};
++        right=3mm of ch10.east] {MiniDeepSeekMoE-16x2\\assembled here};
+   \node[align=center, text=MoEMutedGray!40!black, font=\scriptsize\bfseries,
+-        left=14mm of ch03.west] {Smoke config\\(2 layers, 4 routed, 1 shared)\\runs from here on};
++        left=3mm of ch03.west] {Smoke config\\(2 layers, 4 routed,\\1 shared)\\runs from here on};
+ \end{tikzpicture}
+ \caption{The build ladder. Twelve rungs from the dense baseline (Ch.\,2) up to inference and scaling (Ch.\,12). Colour groups mark related steps: dense (gray), routed top-$K$ (purple), capacity / load (gold), shared experts and bias balancing (green), evaluation (red). The smoke configuration starts running from Chapter~3; the full \textsc{MiniDeepSeekMoE-16x2} is operational at Chapter~10.}
+ \label{fig:ch01-the-minideepseekmoe-build-ladder}
+diff --git a/book/latex_book_skeleton/figures/ch01/fig-what-from-scratch-means-for-this-book.tex b/book/latex_book_skeleton/figures/ch01/fig-what-from-scratch-means-for-this-book.tex
+index c09a564f70c99ccbfae7214e97eb102fb5accb85..85f2e97b5fffabd54a7e595574a4f1abb83986d0 100644
+--- a/book/latex_book_skeleton/figures/ch01/fig-what-from-scratch-means-for-this-book.tex
++++ b/book/latex_book_skeleton/figures/ch01/fig-what-from-scratch-means-for-this-book.tex
+@@ -33,13 +33,13 @@
+        {\textbf{Chapters 10--12}\\ MiniDeepSeekMoE,\\ ablations, inference};
+ 
+   % --- Contract banner under the ladder ---
+-  \node[moe capacity, below=8mm of script, minimum width=92mm, font=\footnotesize, align=center]
++  \node[moe capacity, below=8mm of script, text width=86mm, font=\footnotesize, align=center]
+        (contract) {\textbf{Contract:} every section ships \texttt{.tex + .md + figure + table +
+        equation + listing + code + example + test}};
+ 
+   % --- Out-of-scope strip on the far right ---
+   \node[align=left, font=\footnotesize\itshape, text=MoEImbalanceRed!75!black,
+-        right=14mm of contract.east, anchor=west]
++        right=6mm of contract.east, anchor=west]
+        {Out of scope:\\ kernels, distributed\\ schedulers, deploy.};
+ \end{tikzpicture}
+ \caption{The build ladder. Each rung is concrete and tested before we climb to the next: hand-built tensors first, vectorized PyTorch next, then training scripts and the assembled reference model. The contract banner names what every section must produce; the strip on the right names what we deliberately do not.}
+diff --git a/book/latex_book_skeleton/figures/ch02/fig-causal-self-attention-as-the-context-path.tex b/book/latex_book_skeleton/figures/ch02/fig-causal-self-attention-as-the-context-path.tex
+index 28671ee3f370027bdc683f027ab5e28230ed1a52..9aa9f4d6f9a4f98f1804d4b6f6d7955049739748 100644
+--- a/book/latex_book_skeleton/figures/ch02/fig-causal-self-attention-as-the-context-path.tex
++++ b/book/latex_book_skeleton/figures/ch02/fig-causal-self-attention-as-the-context-path.tex
+@@ -1,104 +1,40 @@
+ \begin{figure}[H]
+ \centering
+-\begin{tikzpicture}[node distance=6mm, every node/.style={font=\footnotesize}]
+-  % ----- Top row: raw QK^T / sqrt(d_head) scores (8x8) -----
+-  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south] at (-2.4, 2.7)
+-        {raw scores  $QK^{\top}/\sqrt{d_{\text{head}}}$};
+-  \matrix (raw) at (-2.4, 1.3) [matrix of nodes,
+-        nodes={draw=BookDeepBlue, fill=MoESoftFill, font=\scriptsize,
+-               minimum size=5mm, inner sep=0pt, anchor=center},
+-        column sep=-\pgflinewidth, row sep=-\pgflinewidth] {
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-    s & s & s & s & s & s & s & s \\
+-  };
+-
+-  % ----- Plus sign -----
+-  \node[font=\Large, text=BookDeepBlue] (plus) at (0.6, 1.3) {$+$};
+-
+-  % ----- Mask M (8x8): lower triangle (incl diagonal) = 0; upper = -inf -----
+-  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south] at (3.5, 2.7)
+-        {causal mask $M$};
+-  \foreach \r in {1,...,8}{
+-    \foreach \c in {1,...,8}{
+-      \pgfmathtruncatemacro{\diff}{\c-\r}
+-      \ifnum\diff>0
+-        \node[draw=MoEImbalanceRed!75!black, fill=MoEImbalanceRed!18,
+-              font=\scriptsize, minimum size=5mm, inner sep=0pt]
+-              at ({3.5 - 2.0 + 0.5*(\c-1) - 0.0}, {1.3 + 0.6 - 0.5*(\r-1) - 0.0})
+-              {$-\infty$};
++\begin{tikzpicture}[font=\scriptsize, x=5.3mm, y=5.3mm,
++    cell/.style={minimum size=5.3mm, inner sep=0pt, draw=MoEMutedGray!80!black,
++                 line width=.3pt, text=BookTextBlack},
++    masked/.style={text=MoEImbalanceRed!65!black, draw=MoEImbalanceRed!55!black},
++    heading/.style={font=\footnotesize\bfseries, text=BookDeepBlue}]
++  % Row t is a query and column s is a key. Each score is distinct.
++  \node[heading] at (3.5,1.5) {Raw scores $QK^\top/\sqrt{d_{\text{head}}}$};
++  \node[heading] at (13.5,1.5) {Causal mask $M$};
++  \node[heading] at (23.5,1.5) {Masked scores};
++  \node[font=\large] at (8.5,-3.5) {$+$};
++  \node[font=\large] at (18.5,-3.5) {$=$};
++  \foreach \r in {0,...,7}{
++    \foreach \c in {0,...,7}{
++      \node[cell] at (\c,-\r) {$s$};
++      \ifnum\c>\r
++        \node[cell,masked] at ({10+\c},-\r) {$-\infty$};
++        \node[cell,masked] at ({20+\c},-\r) {$-\infty$};
++        \node[cell,masked] at ({20+\c},{-11-\r}) {$0$};
+       \else
+-        \node[draw=MoEActiveGreen!55!black, fill=MoEActiveGreen!18,
+-              font=\scriptsize, minimum size=5mm, inner sep=0pt]
+-              at ({3.5 - 2.0 + 0.5*(\c-1) - 0.0}, {1.3 + 0.6 - 0.5*(\r-1) - 0.0})
+-              {$0$};
++        \node[cell] at ({10+\c},-\r) {$0$};
++        \node[cell] at ({20+\c},-\r) {$s$};
++        \node[cell] at ({20+\c},{-11-\r}) {$w$};
+       \fi
+     }
+   }
+-
+-  % ----- Equals sign -----
+-  \node[font=\Large, text=BookDeepBlue] (eq) at (6.4, 1.3) {$=$};
+-
+-  % ----- Masked scores: lower triangle = s; upper = -inf -----
+-  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south] at (8.5, 2.7)
+-        {masked scores};
+-  \foreach \r in {1,...,8}{
+-    \foreach \c in {1,...,8}{
+-      \pgfmathtruncatemacro{\diff}{\c-\r}
+-      \ifnum\diff>0
+-        \node[draw=MoEImbalanceRed!75!black, fill=MoEImbalanceRed!12,
+-              font=\scriptsize, text=MoEImbalanceRed!60!black,
+-              minimum size=5mm, inner sep=0pt]
+-              at ({8.5 - 2.0 + 0.5*(\c-1)}, {1.3 + 0.6 - 0.5*(\r-1)})
+-              {$-\infty$};
+-      \else
+-        \node[draw=BookDeepBlue, fill=MoESoftFill, font=\scriptsize,
+-              minimum size=5mm, inner sep=0pt]
+-              at ({8.5 - 2.0 + 0.5*(\c-1)}, {1.3 + 0.6 - 0.5*(\r-1)})
+-              {s};
+-      \fi
+-    }
+-  }
+-
+-  % ----- Arrow down to softmax -----
+-  \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=south]
+-       at (8.5, -1.0) {row-wise softmax};
+-  \draw[moe arrow, line width=0.5mm] (8.5, -1.25) -- (8.5, -2.05);
+-
+-  % ----- Attention weights: lower triangle has weights summing to 1 per row; upper triangle = 0 -----
+-  \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south] at (8.5, -2.4)
+-        {attention weights (rows sum to 1)};
+-  \foreach \r in {1,...,8}{
+-    \foreach \c in {1,...,8}{
+-      \pgfmathtruncatemacro{\diff}{\c-\r}
+-      \ifnum\diff>0
+-        \node[draw=MoEMutedGray!70!black, fill=MoEMutedGray!20,
+-              font=\scriptsize, text=MoEMutedGray!50!black,
+-              minimum size=5mm, inner sep=0pt]
+-              at ({8.5 - 2.0 + 0.5*(\c-1)}, {-3.0 + 0.6 - 0.5*(\r-1)})
+-              {$0$};
+-      \else
+-        \node[draw=MoECapacityGold!65!black, fill=MoECapacityGold!35,
+-              font=\scriptsize, minimum size=5mm, inner sep=0pt]
+-              at ({8.5 - 2.0 + 0.5*(\c-1)}, {-3.0 + 0.6 - 0.5*(\r-1)})
+-              {w};
+-      \fi
+-    }
+-  }
+-
+-  % ----- Side annotation pointing at the first row -----
+-  \node[font=\scriptsize, text=MoEActiveGreen!45!black, anchor=west]
+-       at (10.6, -2.7)
+-       {token 0 sees only itself};
+-  \node[font=\scriptsize, text=MoEActiveGreen!45!black, anchor=west]
+-       at (10.6, -4.3)
+-       {token $T{-}1$ sees all};
+-
++  \draw[moe arrow] (23.5,-7.8) -- node[right]{row softmax} (23.5,-10.1);
++  \node[heading] at (23.5,-19.5) {Attention weights};
++  \node[anchor=east] at (14,-11) {Position $0$ sees only its own key.};
++  \node[anchor=east] at (14,-18) {Position $7$ can use all eight keys.};
++  \draw[moe arrow] (14.1,-11) -- (19.2,-11);
++  \draw[moe arrow] (14.1,-18) -- (19.2,-18);
++  \node[align=left,anchor=west,font=\footnotesize] at (-.5,-14.5)
++      {Each $s$ denotes a distinct query--key score.\\
++       Each $w$ is the softmax weight at that position.\\
++       Weights in each row sum to one.};
+ \end{tikzpicture}
+ \caption{One $T \times T$ slice of the multi-head causal attention. The raw $QK^{\top}/\sqrt{d_{\text{head}}}$ scores are added to the mask $M$ whose strict upper triangle is $-\infty$; the row-wise softmax then drives those entries to exactly $0$, so row $t$ becomes a probability distribution over positions $\{0, \dots, t\}$ only. Position $t$ cannot attend to anything past $t$.}
+ \label{fig:ch02-causal-self-attention-as-the-context-path}
+diff --git a/book/latex_book_skeleton/figures/ch02/fig-dataset-and-token-batches.tex b/book/latex_book_skeleton/figures/ch02/fig-dataset-and-token-batches.tex
+index 0d6958626fcef9168ef454529c10131064955a4a..9c01182db658c5a32d99ee4f4c38035c39598fb9 100644
+--- a/book/latex_book_skeleton/figures/ch02/fig-dataset-and-token-batches.tex
++++ b/book/latex_book_skeleton/figures/ch02/fig-dataset-and-token-batches.tex
+@@ -30,17 +30,17 @@
+         (caption) {\textbf{4.\ \texttt{get\_batch(train, B=2, T=8)}} samples $B$ start offsets $s_b$, then slices two parallel windows:};
+ 
+   % --- Stage 5: input and target rows (one batch row for clarity) ---
+-  \matrix (input_row) at (-2.3, -1.7) [matrix of nodes,
++  \matrix (input_row) [below=4mm of caption] [matrix of nodes,
+         nodes={draw=BookDeepBlue, fill=MoESoftFill, font=\scriptsize\ttfamily,
+                minimum size=6mm, inner sep=0pt, anchor=center},
+         column sep=-\pgflinewidth] {
+     t & h & e & ~ & c & a & t & ~ \\
+   };
+   \node[font=\scriptsize\bfseries, text=BookDeepBlue,
+-        left=2mm of input_row]
++        align=right, left=2mm of input_row]
+         {\texttt{input}\\$s_0$\;to\;$s_0{+}T{-}1$};
+ 
+-  \matrix (target_row) at (-2.3, -2.7) [matrix of nodes,
++  \matrix (target_row) [below=4mm of input_row] [matrix of nodes,
+         nodes={draw=MoEActiveGreen!55!black, fill=MoEActiveGreen!25,
+                font=\scriptsize\ttfamily,
+                minimum size=6mm, inner sep=0pt, anchor=center},
+@@ -48,7 +48,7 @@
+     h & e & ~ & c & a & t & ~ & s \\
+   };
+   \node[font=\scriptsize\bfseries, text=MoEActiveGreen!45!black,
+-        left=2mm of target_row]
++        align=right, left=2mm of target_row]
+         {\texttt{target}\\$s_0{+}1$\;to\;$s_0{+}T$};
+ 
+   % --- Shift annotation: target[t] aligns under input[t+1] ---
+diff --git a/book/latex_book_skeleton/figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target.tex b/book/latex_book_skeleton/figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target.tex
+index ae208f0669799bcc666204f9e42e3b8d5b2e556a..6340f6ae936d3efd1f5776ccae56f6556d2a117f 100644
+--- a/book/latex_book_skeleton/figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target.tex
++++ b/book/latex_book_skeleton/figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target.tex
+@@ -12,7 +12,7 @@
+ 
+   % Flatten to (B*T, D)
+   \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=south]
+-       at (-3.5, 1.55) {flatten};
++       at (-2.6, 1.75) {flatten};
+   \node[moe block, fill=MoEMutedGray!18, draw=BookDeepBlue,
+         minimum width=18mm, minimum height=11mm, align=center,
+         right=8mm of xin]
+@@ -84,8 +84,8 @@
+   \draw[moe arrow] (yflat2.east) -- (xout2.west);
+ 
+   % Caption strip
+-  \node[moe capacity, minimum width=130mm, font=\scriptsize, align=center,
+-        below=6mm of xin2.south]
++  \node[moe capacity, text width=125mm, font=\scriptsize, align=center,
++        below=6mm of e3]
+         {same $(B,T,D) \to (B\cdot T, D) \to \cdots \to (B,T,D)$ skeleton; only the per-token transformation changes when MoE replaces DenseFFN};
+ \end{tikzpicture}
+ \caption{The dense FFN \emph{is} the replacement target. Today the flatten / unflatten skeleton wraps a single MLP that every token visits (top row). In Chapter~3 the same skeleton wraps a bank of $E$ expert MLPs, with $K$ chosen per token (bottom row, the selected expert in green). The decoder interface $(B, T, D)$ on either end of the skeleton does not move.}
+diff --git a/book/latex_book_skeleton/figures/ch02/fig-training-loop-and-sampling-baseline.tex b/book/latex_book_skeleton/figures/ch02/fig-training-loop-and-sampling-baseline.tex
+index abfbdab104694d2d4c8c8a74720ab8ba00c97d02..8b793f24f7c380fe5f531d9756fe2b2046e44592 100644
+--- a/book/latex_book_skeleton/figures/ch02/fig-training-loop-and-sampling-baseline.tex
++++ b/book/latex_book_skeleton/figures/ch02/fig-training-loop-and-sampling-baseline.tex
+@@ -38,11 +38,11 @@
+ 
+   % --- Bottom row: sampling at the right ---
+   \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+-       at (5.0, -2.2) {sampling (after training)};
++       at (0.8, -2.2) {sampling (after training)};
+ 
+   \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+         minimum width=24mm, minimum height=10mm, align=center]
+-        (prompt) at (0.5, -3.5)
++        (prompt) at (-3.7, -3.5)
+         {prompt\\\texttt{"the\,"}};
+   \node[moe block, fill=MoETokenPurple!18, draw=MoETokenPurple!75!black,
+         minimum width=22mm, minimum height=10mm, align=center,
+@@ -63,7 +63,7 @@
+   \draw[moe faint arrow] (gen.south) ++(0, -2mm) -- ++(0, -3mm) -| (prompt.south);
+ 
+   \node[font=\scriptsize, text=MoEActiveGreen!45!black, align=center,
+-        below=2mm of gen.south, yshift=-3mm]
++        below=7mm of mult.south, xshift=-12mm]
+         {output: \texttt{"the the car d the og oarn the fat sa"}};
+ 
+ \end{tikzpicture}
+diff --git a/book/latex_book_skeleton/figures/ch03/fig-expert-mlps-as-named-ffns.tex b/book/latex_book_skeleton/figures/ch03/fig-expert-mlps-as-named-ffns.tex
+index 9ad37751a25f79683b94a54a1f29db25868bbc4d..53ad9d83576abb9576422d55ad93b304e8881871 100644
+--- a/book/latex_book_skeleton/figures/ch03/fig-expert-mlps-as-named-ffns.tex
++++ b/book/latex_book_skeleton/figures/ch03/fig-expert-mlps-as-named-ffns.tex
+@@ -9,40 +9,40 @@
+         minimum width=18mm, minimum height=10mm, align=center]
+         (xL) at (-6.5, 0.5) {$x$\\$(B,T,D)$};
+   \node[moe expert, minimum width=28mm, minimum height=22mm, align=center,
+-        right=8mm of xL]
++        right=5mm of xL]
+         (denseL) {\textbf{DenseFFN}\\$W_1{:}(D,H)$\\$W_2{:}(H,D)$\\\scriptsize $2DH$ params};
+   \node[moe block, fill=MoEActiveGreen!22, draw=MoEActiveGreen!55!black,
+         minimum width=18mm, minimum height=10mm, align=center,
+-        right=8mm of denseL]
++        right=5mm of denseL]
+         (yL) {$y$\\$(B,T,D)$};
+   \draw[moe arrow] (xL.east) -- (denseL.west);
+   \draw[moe arrow] (denseL.east) -- (yL.west);
+ 
+   % ----- Big arrow across the middle -----
+-  \node[font=\Large, text=BookDeepBlue, anchor=center] at (0.4, 0.5) {$\Longrightarrow$};
+-  \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=south] at (0.4, 1.0) {clone $E$ times};
+-  \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=north] at (0.4, 0.0) {same signature};
++  \node[font=\Large, text=BookDeepBlue, anchor=center] at (0.8, 0.5) {$\Longrightarrow$};
++  \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=south] at (0.8, 1.0) {clone $E$ times};
++  \node[font=\scriptsize\itshape, text=BookDeepBlue, anchor=north] at (0.8, 0.0) {same signature};
+ 
+   % ----- RIGHT: expert bank (E FFNs) -----
+   \node[font=\scriptsize\bfseries, text=BookDeepBlue, anchor=south]
+-       at (5.5, 2.5) {chapter 3.1: \texttt{ExpertBank} of $E$};
++       at (5.5, 3.0) {chapter 3.1: \texttt{ExpertBank} of $E$};
+ 
+   \node[moe block, fill=MoESoftFill, draw=BookDeepBlue,
+         minimum width=18mm, minimum height=10mm, align=center]
+-        (xR) at (1.8, 0.5) {$x$\\$(B,T,D)$};
++        (xR) at (2.1, 0.5) {$x$\\$(B,T,D)$};
+ 
+   % Stack of E experts, each labeled
+   \node[moe expert, minimum width=30mm, minimum height=7mm, align=center,
+-        right=9mm of xR, yshift=15mm]
++        right=6mm of xR, yshift=18mm]
+         (e0) {\textbf{ExpertMLP$_0$}\\\scriptsize $W_1^{(0)}, W_2^{(0)}$};
+   \node[moe expert, minimum width=30mm, minimum height=7mm, align=center,
+-        right=9mm of xR, yshift=5mm]
++        right=6mm of xR, yshift=6mm]
+         (e1) {\textbf{ExpertMLP$_1$}\\\scriptsize $W_1^{(1)}, W_2^{(1)}$};
+   \node[moe expert, minimum width=30mm, minimum height=7mm, align=center,
+-        right=9mm of xR, yshift=-5mm]
++        right=6mm of xR, yshift=-6mm]
+         (e2) {\textbf{ExpertMLP$_2$}\\\scriptsize $W_1^{(2)}, W_2^{(2)}$};
+   \node[moe expert, minimum width=30mm, minimum height=7mm, align=center,
+-        right=9mm of xR, yshift=-15mm]
++        right=6mm of xR, yshift=-18mm]
+         (e3) {\textbf{ExpertMLP$_3$}\\\scriptsize $W_1^{(3)}, W_2^{(3)}$};
+ 
+   % forward_all: arrow from x to every expert (faint, since no routing yet)
+@@ -54,15 +54,15 @@
+   % Output slab (E, B, T, D)
+   \node[moe block, fill=MoEActiveGreen!22, draw=MoEActiveGreen!55!black,
+         minimum width=20mm, minimum height=22mm, align=center,
+-        right=14mm of e1, yshift=-5mm]
++        right=7mm of e1, yshift=-6mm]
+         (yR) {\texttt{forward\_all(x)}\\$(E, B, T, D)$};
+   \foreach \e in {e0, e1, e2, e3}{
+     \draw[moe faint arrow] (\e.east) -- (yR.west);
+   }
+ 
+   % Footer banner
+-  \node[moe capacity, minimum width=170mm, font=\scriptsize, align=center,
+-        below=14mm of xR.south]
++  \node[moe capacity, text width=135mm, font=\scriptsize, align=center,
++        below=24mm of xR.south, xshift=-12mm]
+         {today: \texttt{forward\_all(x)} runs every expert (E\,$\cdot$\,2DH params total).
+          Chapter 3.2: a router will choose $K \ll E$ of them per token, so active params per token stay $\sim K\,\cdot\,2DH$.};
+ \end{tikzpicture}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-a-tiny-routing-story.tex b/book/latex_book_skeleton/listings/ch01/lst-a-tiny-routing-story.tex
+index dc008bf9a0ab291ed676cbdd57342af889a63546..9942047c04b62858b5ddd59b78e72ef3a47289a2 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-a-tiny-routing-story.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-a-tiny-routing-story.tex
+@@ -1,27 +1,41 @@
+-\begin{lstlisting}[style=bookpython,caption={Tiny routing story: hand-built scores, \texttt{torch.topk} selection, softmax-normalized gates, and a weighted combine. Mirrors \texttt{src/moe\_from\_scratch/ch01/routing\_story.py}.},label={lst:ch01-a-tiny-routing-story}]
+-import torch
+-import torch.nn.functional as F
++\begin{lstlisting}[style=bookpython,caption={Normalize scores over the selected experts and combine their one-hot outputs. Excerpt from \texttt{src/moe\_from\_scratch/ch01/routing\_story.py}.},label={lst:ch01-a-tiny-routing-story}]
++def topk_gates(scores: torch.Tensor, top_k: int) -> Tuple[torch.Tensor, torch.Tensor]:
++    # ...
++    if scores.ndim != 2:
++        raise ValueError(f"scores must be (N, E); got shape {tuple(scores.shape)}")
++    if top_k > scores.shape[-1]:
++        raise ValueError(f"top_k={top_k} exceeds E={scores.shape[-1]}")
++    if top_k <= 0:
++        raise ValueError("top_k must be positive")
+ 
+-# Step 1: hand-coded router scores for 4 tokens over 4 experts.
+-scores = torch.tensor(
+-    [[ 2.0,  0.3,  1.5, -1.0],     # cat
+-     [ 0.5,  2.5,  0.2,  1.0],     # sat
+-     [-0.5,  1.2,  2.0,  0.8],     # code
+-     [ 0.1,  0.7,  0.4,  1.9]],    # runs
+-)                                  # shape: (N=4, E=4)
++    topk_values, indices = torch.topk(scores, k=top_k, dim=-1)
++    gates = F.softmax(topk_values, dim=-1)
++    return indices, gates
++# ...
++def tiny_routing_story() -> RoutingStory:
++    # ...
++    tokens = ("cat", "sat", "code", "runs")
++    scores = torch.tensor(
++        [[ 2.0,  0.3,  1.5, -1.0],   # cat   -> experts 0, 2
++         [ 0.5,  2.5,  0.2,  1.0],   # sat   -> experts 1, 3
++         [-0.5,  1.2,  2.0,  0.8],   # code  -> experts 2, 1
++         [ 0.1,  0.7,  0.4,  1.9]],  # runs  -> experts 3, 1
++    )
++    indices, gates = topk_gates(scores, top_k=2)
+ 
+-# Step 2: top-K selection.
+-topk_values, indices = torch.topk(scores, k=2, dim=-1)   # both (N, K)
+-
+-# Step 3: softmax over the K selected scores only.
+-gates = F.softmax(topk_values, dim=-1)                   # (N, K), rows sum to 1
+-
+-# Step 4: weighted combine over the selected experts.
+-expert_outputs = torch.eye(scores.shape[-1])             # (E, D=E) one-hot stand-in
+-selected = expert_outputs[indices]                       # (N, K, D)
+-y = (gates.unsqueeze(-1) * selected).sum(dim=1)          # (N, D)
+-
+-# Diagnostic: gates sum to 1 per token; combine reads out the gate matrix.
+-assert torch.allclose(gates.sum(dim=-1), torch.ones(4))
+-assert torch.isclose(y[0, 0], gates[0, 0]) and torch.isclose(y[0, 2], gates[0, 1])
++    # Hand-crafted "expert outputs": expert i outputs the i-th basis vector
++    # of R^E. That makes `combined` a direct read-out of the gate matrix.
++    n_experts = scores.shape[-1]
++    expert_outputs = torch.eye(n_experts)                       # (E, E) here D=E
++    # combined[t, :] = sum_k gates[t, k] * expert_outputs[indices[t, k]]
++    selected = expert_outputs[indices]                          # (N, K, D)
++    combined = (gates.unsqueeze(-1) * selected).sum(dim=1)      # (N, D)
++    return RoutingStory(
++        tokens=tokens,
++        scores=scores,
++        indices=indices,
++        gates=gates,
++        expert_outputs=expert_outputs,
++        combined=combined,
++    )
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-chapter-summary-and-handoff.tex b/book/latex_book_skeleton/listings/ch01/lst-chapter-summary-and-handoff.tex
+index 2949a72f4f6bdbeac2dcda1041fd870f1a797473..a2163aa97a81be35d9dc7d3fad4fec0231903aa3 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-chapter-summary-and-handoff.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-chapter-summary-and-handoff.tex
+@@ -1,6 +1,6 @@
+-\begin{lstlisting}[style=bookpython,caption={Chapter-1 sanity-check: constructor signatures and the FFN-only replacement predicate that later chapters must continue to satisfy. Mirrors \texttt{src/moe\_from\_scratch/ch01/chapter\_summary.py}.},label={lst:ch01-chapter-summary-and-handoff}]
+-def required_signatures():
+-    # Lock the constructor signatures every later chapter must keep.
++\begin{lstlisting}[style=bookpython,caption={Check the constructor signatures and the FFN replacement rule independently. Excerpt from \texttt{src/moe\_from\_scratch/ch01/chapter\_summary.py}.},label={lst:ch01-chapter-summary-and-handoff}]
++def required_signatures() -> Mapping[type, tuple[str, ...]]:
++    """The constructor signature each skeleton class must keep."""
+     return {
+         Router:          ("self", "d_model", "n_experts"),
+         ExpertMLP:       ("self", "d_model", "hidden"),
+@@ -8,17 +8,21 @@ def required_signatures():
+         MiniDeepSeekMoE: ("self", "d_model", "hidden", "n_experts", "top_k", "n_shared"),
+     }
+ 
+-def check_signatures():
++
++def check_signatures() -> None:
++    """Raise ``AssertionError`` if any skeleton constructor has drifted."""
+     for cls, expected in required_signatures().items():
+         actual = tuple(inspect.signature(cls.__init__).parameters.keys())
+         if actual != expected:
+-            raise AssertionError(f"{cls.__name__} drifted: {actual} != {expected}")
+-
+-def moe_replaces_only_ffn():
+-    # Reader checkpoint: residual and attention stay; the FFN is what swaps.
+-    replaced = [p for p in decoder_replacement_plan() if p.replaced_by_moe]
++            raise AssertionError(
++                f"{cls.__name__}.__init__ signature drifted:\n"
++                f"  expected {expected}\n"
++                f"  actual   {actual}"
++            )
++# ...
++def moe_replaces_only_ffn() -> bool:
++    """Diagnostic predicate: exactly one path is replaced, and it is the FFN."""
++    plan = decoder_replacement_plan()
++    replaced = [p for p in plan if p.replaced_by_moe]
+     return len(replaced) == 1 and replaced[0].path == "FFN"
+-
+-check_signatures()                # locked-in API survives
+-assert moe_replaces_only_ffn()    # the (B,T,D) interface is preserved by Ch.2-10
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-conditional-compute-as-the-central-idea.tex b/book/latex_book_skeleton/listings/ch01/lst-conditional-compute-as-the-central-idea.tex
+index e9de32fbed0ca5e24e2fc8f88a9c0fd95dd5890b..6a7980acdb20604b05cc8a4b02a841629dc02440 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-conditional-compute-as-the-central-idea.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-conditional-compute-as-the-central-idea.tex
+@@ -1,21 +1,44 @@
+-\begin{lstlisting}[style=bookpython,caption={Conditional-compute accounting and a minimal top-$k$ expert chooser. Mirrors \texttt{src/moe\_from\_scratch/ch01/conditional\_compute.py}; raising $E$ shrinks \texttt{active\_fraction} but leaves \texttt{active\_mads} alone.},label={lst:ch01-conditional-compute-as-the-central-idea}]
+-def expert_bank_cost(n_tokens, d_model, hidden, n_experts, top_k):
+-    expert_params           = 2 * d_model * hidden        # one dense FFN
+-    bank_params             = n_experts * expert_params   # E experts in the bank
+-    active_params_per_token = top_k * expert_params       # only K run per token
+-    active_fraction         = top_k / n_experts           # K / E
+-    active_mads             = n_tokens * top_k * expert_params
+-    return bank_params, active_params_per_token, active_fraction, active_mads
++\begin{lstlisting}[style=bookpython,caption={Compute bank size and active work separately, then select the highest-scoring experts. Excerpt from \texttt{src/moe\_from\_scratch/ch01/conditional\_compute.py}.},label={lst:ch01-conditional-compute-as-the-central-idea}]
++def expert_bank_cost(
++    n_tokens: int,
++    d_model: int,
++    hidden: int,
++    n_experts: int,
++    top_k: int,
++) -> ExpertBankCost:
++    # ...
++    if min(n_tokens, d_model, hidden, n_experts, top_k) <= 0:
++        raise ValueError("all sizes must be positive")
++    if top_k > n_experts:
++        raise ValueError(f"top_k={top_k} cannot exceed n_experts={n_experts}")
++
++    expert_params = 2 * d_model * hidden            # one dense FFN
++    bank_params = n_experts * expert_params
++    active_params_per_token = top_k * expert_params
++    active_fraction = top_k / n_experts
++    bank_mads = n_tokens * n_experts * expert_params       # if every expert ran
++    active_mads = n_tokens * top_k * expert_params         # what actually runs
++    return ExpertBankCost(
++        n_tokens=n_tokens,
++        d_model=d_model,
++        hidden=hidden,
++        n_experts=n_experts,
++        top_k=top_k,
++        expert_params=expert_params,
++        bank_params=bank_params,
++        active_params_per_token=active_params_per_token,
++        active_fraction=active_fraction,
++        bank_mads=bank_mads,
++        active_mads=active_mads,
++    )
+ 
+-# Smallest possible "router output": top-k expert IDs per token.
+-def topk_expert_ids(scores, top_k):
+-    # scores: (N, E) real numbers; one row per token, one column per expert.
+-    _, indices = torch.topk(scores, k=top_k, dim=-1)
+-    return indices                                         # (N, K) long
+ 
+-# Mini-example: E = 4, K = 2 vs. E = 16, K = 2, with N = 4, D = 8, H = 32.
+-small = expert_bank_cost(4, 8, 32, n_experts=4,  top_k=2)
+-big   = expert_bank_cost(4, 8, 32, n_experts=16, top_k=2)
+-assert small[2] == 0.5   and small[3] == 4096   # K/E = 1/2, 4096 active MADs
+-assert big[2]   == 0.125 and big[3]   == 4096   # K/E = 1/8, same active MADs
++def topk_expert_ids(scores: torch.Tensor, top_k: int) -> torch.Tensor:
++    # ...
++    if scores.ndim != 2:
++        raise ValueError(f"scores must be (N, E); got shape {tuple(scores.shape)}")
++    if top_k > scores.shape[-1]:
++        raise ValueError(f"top_k={top_k} exceeds E={scores.shape[-1]}")
++    _, indices = torch.topk(scores, k=top_k, dim=-1)
++    return indices
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-the-dense-ffn-bottleneck.tex b/book/latex_book_skeleton/listings/ch01/lst-the-dense-ffn-bottleneck.tex
+index acc7cb67211a595da4f076a959808ff58fb0d083..0128bdc79c1ed3d3126bd05e44e72fe95aa56638 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-the-dense-ffn-bottleneck.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-the-dense-ffn-bottleneck.tex
+@@ -1,12 +1,26 @@
+-\begin{lstlisting}[style=bookpython,caption={Closed-form cost for the dense FFN block. Mirrors \texttt{src/moe\_from\_scratch/ch01/dense\_ffn.py}; doubling \texttt{hidden} doubles \texttt{total\_mads}.},label={lst:ch01-the-dense-ffn-bottleneck}]
+-def dense_ffn_cost(n_tokens, d_model, hidden):
+-    # W1: (D, H) and W2: (H, D); biases ignored.
+-    params         = 2 * d_model * hidden          # storage
+-    mads_per_token = 2 * d_model * hidden          # x @ W1  +  h @ W2
+-    total_mads     = n_tokens * mads_per_token     # linear in N and in H
+-    return params, mads_per_token, total_mads
++\begin{lstlisting}[style=bookpython,caption={A dense FFN cost record separates parameters, per-token cost and batch cost. Excerpt from \texttt{src/moe\_from\_scratch/ch01/dense\_ffn.py}.},label={lst:ch01-the-dense-ffn-bottleneck}]
++@dataclass(frozen=True)
++class DenseFFNCost:
++    n_tokens: int
++    d_model: int
++    hidden: int
++    params: int
++    mads_per_token: int
++    total_mads: int
+ 
+-# Mini-example: a 4-token batch, d_model = 8, FFN expansion factor 4 (so H = 32).
+-params, per_tok, total = dense_ffn_cost(n_tokens=4, d_model=8, hidden=32)
+-assert (params, per_tok, total) == (512, 512, 2048)
++
++def dense_ffn_cost(n_tokens: int, d_model: int, hidden: int) -> DenseFFNCost:
++    # ...
++    if min(n_tokens, d_model, hidden) <= 0:
++        raise ValueError("n_tokens, d_model, hidden must be positive")
++    params = 2 * d_model * hidden
++    mads_per_token = 2 * d_model * hidden
++    return DenseFFNCost(
++        n_tokens=n_tokens,
++        d_model=d_model,
++        hidden=hidden,
++        params=params,
++        mads_per_token=mads_per_token,
++        total_mads=n_tokens * mads_per_token,
++    )
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-the-minideepseekmoe-build-ladder.tex b/book/latex_book_skeleton/listings/ch01/lst-the-minideepseekmoe-build-ladder.tex
+index 8d9a3ba447c0b65db805b44b3dd328f9a1cbef94..ebd201d02ad716d25f4fd8c4996d4cdf5d3ef657 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-the-minideepseekmoe-build-ladder.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-the-minideepseekmoe-build-ladder.tex
+@@ -1,35 +1,32 @@
+-\begin{lstlisting}[style=bookpython,caption={The two configurations used throughout the book. Mirrors \texttt{src/moe\_from\_scratch/ch01/build\_ladder.py}; \texttt{SMOKE\_CONFIG} is the laptop-CPU smoke test and \texttt{MAIN\_CONFIG\_16X2} is the model assembled in Chapter~10.},label={lst:ch01-the-minideepseekmoe-build-ladder}]
+-@dataclass(frozen=True)
+-class MiniDeepSeekMoEConfig:
+-    name: str
+-    d_model: int           # D
+-    hidden: int            # H
+-    n_layers: int
+-    n_heads: int
+-    n_routed_experts: int  # E
+-    top_k: int             # K
+-    n_shared_experts: int  # S  (>= 0)
+-    vocab_size: int
+-    context_length: int
+-
+-    @property
+-    def active_fraction(self) -> float:     # K / E (Section 1.2)
+-        return self.top_k / self.n_routed_experts
+-
++\begin{lstlisting}[style=bookpython,caption={The smoke model and the 16-expert configuration both select two routed experts per token. Excerpt from \texttt{src/moe\_from\_scratch/ch01/build\_ladder.py}.},label={lst:ch01-the-minideepseekmoe-build-ladder}]
++# The smoke configuration: tiny enough to run on a laptop CPU.
++# Two layers, four routed experts, one shared expert.
+ SMOKE_CONFIG = MiniDeepSeekMoEConfig(
+     name="MiniDeepSeekMoE-Smoke",
+-    d_model=64,  hidden=128,  n_layers=2, n_heads=4,
+-    n_routed_experts=4, top_k=2, n_shared_experts=1,
+-    vocab_size=2048, context_length=64,
++    d_model=64,
++    hidden=128,
++    n_layers=2,
++    n_heads=4,
++    n_routed_experts=4,
++    top_k=2,
++    n_shared_experts=1,
++    vocab_size=2048,
++    context_length=64,
+ )
+ 
++
++# The full configuration: 16 routed experts, top-2, one shared expert.
++# This is the model the book ships in Chapter 10.
+ MAIN_CONFIG_16X2 = MiniDeepSeekMoEConfig(
+     name="MiniDeepSeekMoE-16x2",
+-    d_model=256, hidden=512, n_layers=6, n_heads=8,
+-    n_routed_experts=16, top_k=2, n_shared_experts=1,
+-    vocab_size=8192, context_length=256,
++    d_model=256,
++    hidden=512,
++    n_layers=6,
++    n_heads=8,
++    n_routed_experts=16,
++    top_k=2,
++    n_shared_experts=1,
++    vocab_size=8192,
++    context_length=256,
+ )
+-
+-assert SMOKE_CONFIG.active_fraction      == 0.5     # K=2, E=4
+-assert MAIN_CONFIG_16X2.active_fraction  == 0.125   # K=2, E=16
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch01/lst-what-from-scratch-means-for-this-book.tex b/book/latex_book_skeleton/listings/ch01/lst-what-from-scratch-means-for-this-book.tex
+index 9c47c9a644cdcce726e915bdbd583e624c8a01c0..0d47b613c5e3a77ca4c32dc7aa26f28fe656cdeb 100644
+--- a/book/latex_book_skeleton/listings/ch01/lst-what-from-scratch-means-for-this-book.tex
++++ b/book/latex_book_skeleton/listings/ch01/lst-what-from-scratch-means-for-this-book.tex
+@@ -1,33 +1,29 @@
+-\begin{lstlisting}[style=bookpython,caption={Skeleton classes from \texttt{src/moe\_from\_scratch/ch01/from\_scratch\_skeleton.py}. Each stub fixes the shape contract today; concrete implementations land in the chapters named below.},label={lst:ch01-what-from-scratch-means-for-this-book}]
++\begin{lstlisting}[style=bookpython,caption={The base class validates the input and output shapes around the subclass computation. Excerpt from \texttt{src/moe\_from\_scratch/ch01/from\_scratch\_skeleton.py}.},label={lst:ch01-what-from-scratch-means-for-this-book}]
+ class MoEInterface(nn.Module, ABC):
+-    # Every MoE block honours (B, T, D) -> (B, T, D).
+-    def __init__(self, d_model):
+-        super().__init__(); self.d_model = d_model
++    """Every MoE block in this book honours the decoder interface.
++
++    forward maps ``x`` of shape ``(B, T, D)`` to ``y`` of the same shape.
++    The base class wraps subclass output in a shape assertion so the
++    interface invariant is enforced at runtime, not just in the docstring.
++    """
++
++    def __init__(self, d_model: int) -> None:
++        super().__init__()
++        self.d_model = d_model
+ 
+     @abstractmethod
+-    def _forward(self, x): ...
++    def _forward(self, x: torch.Tensor) -> torch.Tensor:
++        """Subclasses implement the real computation here."""
+ 
+-    def forward(self, x):
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
+         if x.ndim != 3 or x.shape[-1] != self.d_model:
+-            raise ValueError(f"expected (B, T, {self.d_model}); got {tuple(x.shape)}")
++            raise ValueError(
++                f"expected x of shape (B, T, {self.d_model}); got {tuple(x.shape)}"
++            )
+         y = self._forward(x)
+         if y.shape != x.shape:
+-            raise RuntimeError(f"interface violation: {tuple(x.shape)} != {tuple(y.shape)}")
++            raise RuntimeError(
++                f"interface violation: input {tuple(x.shape)} != output {tuple(y.shape)}"
++            )
+         return y
+-
+-class Router(nn.Module):           # x (B,T,D) -> scores (N, E).   Built in Ch. 3.2.
+-    def __init__(self, d_model, n_experts): ...
+-    def forward(self, x): raise NotImplementedError
+-
+-class ExpertMLP(nn.Module):        # x (*, D) -> y (*, D).         Built in Ch. 3.1.
+-    def __init__(self, d_model, hidden): ...
+-    def forward(self, x): raise NotImplementedError
+-
+-class MoELayer(MoEInterface):      # Top-K routed FFN.             Built in Ch. 3-6.
+-    def __init__(self, d_model, hidden, n_experts, top_k): ...
+-    def _forward(self, x): raise NotImplementedError
+-
+-class MiniDeepSeekMoE(MoEInterface):   # Reference model.          Assembled in Ch. 10.
+-    def __init__(self, d_model, hidden, n_experts, top_k, n_shared): ...
+-    def _forward(self, x): raise NotImplementedError
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-baseline-diagnostics-and-comparison-slots.tex b/book/latex_book_skeleton/listings/ch02/lst-baseline-diagnostics-and-comparison-slots.tex
+index f273929c30f821e495e968cb72404256b313f68d..8712dbf96aac3b329cee07e6184be8ab8ee23133 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-baseline-diagnostics-and-comparison-slots.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-baseline-diagnostics-and-comparison-slots.tex
+@@ -1,33 +1,51 @@
+-\begin{lstlisting}[style=bookpython,caption={The comparison-row schema and the helpers that fill it. Mirrors \texttt{src/moe\_from\_scratch/ch02/diagnostics.py}; \texttt{estimate\_active\_parameters} returns the total today and gets MoE-aware overrides in Chapters 3 and 8.},label={lst:ch02-baseline-diagnostics-and-comparison-slots}]
++\begin{lstlisting}[style=bookpython,caption={Record a comparison row and time forward passes on batches sampled from the same stream. Excerpt from \texttt{src/moe\_from\_scratch/ch02/diagnostics.py}.},label={lst:ch02-baseline-diagnostics-and-comparison-slots}]
+ @dataclass(frozen=True)
+ class BaselineMetrics:
+-    name: str
+-    total_params:            int           # all learnable parameters
+-    active_params_per_token: int           # what one token actually pays
+-    train_loss:    float
+-    val_loss:      float
+-    tokens_per_sec: float                  # forward-only throughput
+-    sample_prefix: str                     # first ~32 chars of a sampled continuation
+-    # invariant: active_params_per_token <= total_params
+-
+-def count_parameters(model):
++    # ...
++    name: str                          # e.g. "DenseLM-anchor"
++    total_params: int                  # all learnable parameters
++    active_params_per_token: int       # the cost the model actually pays per token
++    train_loss: float                  # nats; estimate_loss over N_eval_iters
++    val_loss: float                    # nats; estimate_loss over N_eval_iters
++    tokens_per_sec: float              # forward-only throughput estimate
++    sample_prefix: str                 # first ~32 characters of a sampled continuation
++# ...
++def count_parameters(model: nn.Module) -> int:
++    """Total learnable parameter count (all leaves of ``model.parameters()``)."""
+     return sum(p.numel() for p in model.parameters())
+ 
+-def estimate_active_parameters(model):
+-    # Dense: every parameter is touched per token. MoE chapters override.
++
++def estimate_active_parameters(model: nn.Module) -> int:
++    # ...
+     return count_parameters(model)
+ 
+-def measure_tokens_per_sec(model, tokens, *, batch_size, block_size, n_iters, generator=None):
++
++def measure_tokens_per_sec(
++    model: nn.Module,
++    tokens: torch.Tensor,
++    *,
++    batch_size: int,
++    block_size: int,
++    n_iters: int,
++    generator: Optional[torch.Generator] = None,
++) -> float:
++    # ...
++    if n_iters <= 0:
++        raise ValueError("n_iters must be positive")
++    was_training = model.training
+     model.eval()
+     tokens_per_batch = batch_size * block_size
+     start = time.perf_counter()
+     with torch.no_grad():
+         for _ in range(n_iters):
+-            x, _ = get_batch(tokens, batch_size=batch_size, block_size=block_size, generator=generator)
++            x, _ = get_batch(
++                tokens, batch_size=batch_size, block_size=block_size, generator=generator,
++            )
+             model(x)
+-    return n_iters * tokens_per_batch / (time.perf_counter() - start)
+-
+-# First row of the comparison table (chapter-2 dense baseline):
+-#   DenseLM-anchor   total=7040  active/tok=7040  train=1.0076  val=1.0547   tok/s=...
+-#                    sample = 'the the car d the og oarn the fat sa'
++    elapsed = time.perf_counter() - start
++    if was_training:
++        model.train()
++    if elapsed <= 0.0:
++        raise RuntimeError("measure_tokens_per_sec saw zero elapsed time; raise n_iters")
++    return n_iters * tokens_per_batch / elapsed
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-causal-self-attention-as-the-context-path.tex b/book/latex_book_skeleton/listings/ch02/lst-causal-self-attention-as-the-context-path.tex
+index 94c6b8d2f99813c93799fe2b9ae80ade8c2e3515..ac3f6ab45b8a87cb182904c575c1b35982667fcb 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-causal-self-attention-as-the-context-path.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-causal-self-attention-as-the-context-path.tex
+@@ -1,31 +1,53 @@
+-\begin{lstlisting}[style=bookpython,caption={Compact multi-head causal self-attention. Mirrors \texttt{src/moe\_from\_scratch/ch02/attention.py}; the \texttt{masked\_fill(\textasciitilde causal\_mask, -inf)} line is the one that prevents future-token leakage.},label={lst:ch02-causal-self-attention-as-the-context-path}]
++\begin{lstlisting}[style=bookpython,caption={Mask future positions before normalizing each attention row. Excerpt from \texttt{src/moe\_from\_scratch/ch02/attention.py}.},label={lst:ch02-causal-self-attention-as-the-context-path}]
+ class CausalSelfAttention(nn.Module):
+-    def __init__(self, d_model, n_heads, context_length):
++    # ...
++    def __init__(self, d_model: int, n_heads: int, context_length: int) -> None:
+         super().__init__()
+-        assert d_model % n_heads == 0
++        if min(d_model, n_heads, context_length) <= 0:
++            raise ValueError("d_model, n_heads, context_length must be positive")
++        if d_model % n_heads != 0:
++            raise ValueError(
++                f"d_model ({d_model}) must be divisible by n_heads ({n_heads})"
++            )
+         self.d_model = d_model
+         self.n_heads = n_heads
+-        self.d_head  = d_model // n_heads
+-        self.qkv      = nn.Linear(d_model, 3 * d_model, bias=False)
+-        self.out_proj = nn.Linear(d_model,     d_model, bias=False)
+-        mask = torch.tril(torch.ones(context_length, context_length, dtype=torch.bool))
+-        self.register_buffer("causal_mask", mask, persistent=False)   # (T_max, T_max)
++        self.d_head = d_model // n_heads
++        self.context_length = context_length
++        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
++        self.out_proj = nn.Linear(d_model, d_model, bias=False)
++        causal_mask = torch.tril(
++            torch.ones(context_length, context_length, dtype=torch.bool)
++        )
++        self.register_buffer("causal_mask", causal_mask, persistent=False)
+ 
+-    def forward(self, x):                                              # (B, T, D)
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        if x.ndim != 3:
++            raise ValueError(f"x must be (B, T, D); got shape {tuple(x.shape)}")
+         B, T, D = x.shape
+-        q, k, v = self.qkv(x).chunk(3, dim=-1)                         # each (B, T, D)
+-        # (B, T, D) -> (B, nh, T, d_head)
+-        split = lambda t: t.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+-        q, k, v = split(q), split(k), split(v)
+-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)    # (B, nh, T, T)
+-        scores = scores.masked_fill(~self.causal_mask[:T, :T], float("-inf"))
+-        attn   = F.softmax(scores, dim=-1)                             # rows sum to 1
+-        out    = (attn @ v).transpose(1, 2).contiguous().view(B, T, D)
+-        return self.out_proj(out)                                      # (B, T, D)
++        if D != self.d_model:
++            raise ValueError(f"expected last dim {self.d_model}, got {D}")
++        if T > self.context_length:
++            raise ValueError(
++                f"sequence length {T} exceeds context_length {self.context_length}"
++            )
+ 
+-# Diagnostic: perturbing input position T-1 leaves outputs 0..T-2 byte-identical.
+-y       = attn(x)
+-xp      = x.clone(); xp[:, -1, :] = torch.randn(*xp[:, -1, :].shape)
+-yp      = attn(xp)
+-assert torch.equal(y[:, :-1, :], yp[:, :-1, :])         # past cannot see future
++        # Project to Q, K, V in one matmul, then split.
++        qkv = self.qkv(x)                                            # (B, T, 3D)
++        q, k, v = qkv.chunk(3, dim=-1)                               # each (B, T, D)
++
++        # Split heads:  (B, T, D)  ->  (B, nh, T, d_head)
++        def split_heads(t: torch.Tensor) -> torch.Tensor:
++            return t.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
++        q, k, v = split_heads(q), split_heads(k), split_heads(v)
++
++        # Scaled dot-product attention with a causal mask.
++        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)  # (B, nh, T, T)
++        mask = self.causal_mask[:T, :T]                              # (T, T)
++        scores = scores.masked_fill(~mask, float("-inf"))
++        attn = F.softmax(scores, dim=-1)                             # (B, nh, T, T)
++        head_out = attn @ v                                          # (B, nh, T, d_head)
++
++        # Merge heads:  (B, nh, T, d_head)  ->  (B, T, D)
++        merged = head_out.transpose(1, 2).contiguous().view(B, T, D)
++        return self.out_proj(merged)                                 # (B, T, D)
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-dataset-and-token-batches.tex b/book/latex_book_skeleton/listings/ch02/lst-dataset-and-token-batches.tex
+index 9665f833e21c8f076a07c7d930f1c6faf7db3d26..923c26476cf8cf73fad266550faea6dd235f01ba 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-dataset-and-token-batches.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-dataset-and-token-batches.tex
+@@ -1,16 +1,26 @@
+-\begin{lstlisting}[style=bookpython,caption={Random-offset next-token batch loader. Mirrors \texttt{src/moe\_from\_scratch/ch02/dataset.py}; the \texttt{+1} offset on the target slice is the entire reason this works.},label={lst:ch02-dataset-and-token-batches}]
+-def get_batch(tokens, *, batch_size, block_size, generator=None):
+-    # tokens: (N_tokens,) long stream from make_split(text).train.
++\begin{lstlisting}[style=bookpython,caption={Each input window and its target share one random starting position. Excerpt from \texttt{src/moe\_from\_scratch/ch02/dataset.py}.},label={lst:ch02-dataset-and-token-batches}]
++def get_batch(
++    tokens: torch.Tensor,
++    *,
++    batch_size: int,
++    block_size: int,
++    generator: torch.Generator | None = None,
++) -> Tuple[torch.Tensor, torch.Tensor]:
++    # ...
++    if tokens.ndim != 1:
++        raise ValueError(f"tokens must be 1-D; got shape {tuple(tokens.shape)}")
++    if batch_size <= 0 or block_size <= 0:
++        raise ValueError("batch_size and block_size must be positive")
++    # We need T+1 tokens to form one (input, target) pair.
+     n = tokens.shape[0]
++    if n < block_size + 1:
++        raise ValueError(
++            f"need at least block_size+1 = {block_size + 1} tokens; got {n}"
++        )
++
+     high = n - block_size
+     starts = torch.randint(0, high, (batch_size,), generator=generator)
+-    input_ids  = torch.stack([tokens[s     : s + block_size    ] for s in starts])
+-    target_ids = torch.stack([tokens[s + 1 : s + 1 + block_size] for s in starts])
+-    return input_ids, target_ids       # both (B, T)
+-
+-# Mini-example: B=2, T=8 over the chapter-2 reference corpus (cat, sat, code, runs).
+-split = make_split(REFERENCE_CORPUS, val_fraction=0.1)
+-gen   = torch.Generator().manual_seed(0)
+-x, y  = get_batch(split.train, batch_size=2, block_size=8, generator=gen)
+-assert torch.equal(y[:, :-1], x[:, 1:])   # target[:, t] == input[:, t+1]
++    input_ids  = torch.stack([tokens[s:s + block_size]           for s in starts])
++    target_ids = torch.stack([tokens[s + 1:s + 1 + block_size]   for s in starts])
++    return input_ids, target_ids
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target.tex b/book/latex_book_skeleton/listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target.tex
+index a11de7b99ecf8f58e2718a4d962df455edd46991..a59ceb603ef312d5145cb23cb28089c1059f2c5e 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target.tex
+@@ -1,23 +1,22 @@
+-\begin{lstlisting}[style=bookpython,caption={The dense FFN, re-used from Chapter~1, plus the flatten / unflatten pair that makes the per-token equivalence explicit. Mirrors \texttt{src/moe\_from\_scratch/ch02/ffn.py}; the assertion at the bottom is the section's falsifiable diagnostic.},label={lst:ch02-dense-feed-forward-block-as-the-replacement-target}]
+-# Re-export the locked-in Chapter-1 module. Same signature: DenseFFN(d_model, hidden).
++\begin{lstlisting}[style=bookpython,caption={Save both leading dimensions so the flat token matrix can be restored. Excerpt from \texttt{src/moe\_from\_scratch/ch02/ffn.py}.},label={lst:ch02-dense-feed-forward-block-as-the-replacement-target}]
+ from moe_from_scratch.ch01 import DenseFFN, dense_ffn_cost
+-
+-def flatten_tokens(x):                            # (B, T, D) -> (B*T, D)
++# ...
++def flatten_tokens(x: torch.Tensor) -> Tuple[torch.Tensor, Tuple[int, int]]:
++    # ...
++    if x.ndim != 3:
++        raise ValueError(f"x must be (B, T, D); got shape {tuple(x.shape)}")
+     B, T, D = x.shape
+     return x.reshape(B * T, D), (B, T)
+ 
+-def unflatten_tokens(flat, bt):                   # (B*T, *) -> (B, T, *)
++
++def unflatten_tokens(flat: torch.Tensor, bt: Tuple[int, int]) -> torch.Tensor:
++    """``(B*T, *)`` -> ``(B, T, *)`` (the inverse of :func:`flatten_tokens`)."""
++    if flat.ndim != 2:
++        raise ValueError(f"flat must be (N, D); got shape {tuple(flat.shape)}")
+     B, T = bt
++    if flat.shape[0] != B * T:
++        raise ValueError(
++            f"flat first dim {flat.shape[0]} != B*T = {B*T}"
++        )
+     return flat.reshape(B, T, flat.shape[-1])
+-
+-# Mini-example: chapter-2 anchor (B=2, T=8, D=16) + H=64.
+-ffn       = DenseFFN(d_model=16, hidden=64)
+-y_direct  = ffn(x_mixed)                          # (2, 8, 16) from attention
+-flat, bt  = flatten_tokens(x_mixed)
+-y_via_flat = unflatten_tokens(ffn(flat), bt)
+-
+-# Diagnostic (falsifiable):
+-assert y_direct.shape == (2, 8, 16)               # (B, T, D) interface holds
+-assert torch.equal(y_direct, y_via_flat)          # FFN is exactly per-token
+-assert sum(p.numel() for p in ffn.parameters()) == 2 * 16 * 64 == 2048
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-token-and-position-embeddings.tex b/book/latex_book_skeleton/listings/ch02/lst-token-and-position-embeddings.tex
+index 15c9bb3b71a79c20f73779e01476d423b1ce8239..ac29eabe7694a0e78935c67f8888e93757e22363 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-token-and-position-embeddings.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-token-and-position-embeddings.tex
+@@ -1,22 +1,28 @@
+-\begin{lstlisting}[style=bookpython,caption={Sum of a token-ID table lookup and a position-index table lookup. Mirrors \texttt{src/moe\_from\_scratch/ch02/embedding.py}; the broadcast of $E_{\text{pos}}[t]$ over the batch axis is the only non-obvious line.},label={lst:ch02-token-and-position-embeddings}]
++\begin{lstlisting}[style=bookpython,caption={Add the token and position embeddings after checking the sequence length. Excerpt from \texttt{src/moe\_from\_scratch/ch02/embedding.py}.},label={lst:ch02-token-and-position-embeddings}]
+ class TokenPositionEmbedding(nn.Module):
+-    def __init__(self, vocab_size, d_model, context_length):
++    # ...
++    def __init__(self, vocab_size: int, d_model: int, context_length: int) -> None:
+         super().__init__()
+-        self.token_embed    = nn.Embedding(vocab_size,     d_model)   # E_tok: (V,     D)
+-        self.position_embed = nn.Embedding(context_length, d_model)   # E_pos: (T_max, D)
++        if min(vocab_size, d_model, context_length) <= 0:
++            raise ValueError("vocab_size, d_model, context_length must be positive")
++        self.vocab_size = vocab_size
++        self.d_model = d_model
+         self.context_length = context_length
++        self.token_embed = nn.Embedding(vocab_size, d_model)
++        self.position_embed = nn.Embedding(context_length, d_model)
+ 
+-    def forward(self, input_ids):                                     # (B, T) long
++    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
++        if input_ids.ndim != 2:
++            raise ValueError(
++                f"input_ids must be (B, T) long; got shape {tuple(input_ids.shape)}"
++            )
++        if input_ids.dtype != torch.long:
++            raise TypeError(f"input_ids must be long; got {input_ids.dtype}")
+         T = input_ids.shape[1]
+-        assert T <= self.context_length
+-        positions = torch.arange(T, device=input_ids.device)          # (T,)
++        if T > self.context_length:
++            raise ValueError(
++                f"sequence length {T} exceeds context_length {self.context_length}"
++            )
++        positions = torch.arange(T, device=input_ids.device)        # (T,)
+         return self.token_embed(input_ids) + self.position_embed(positions)  # (B, T, D)
+-
+-# Mini-example (chapter-2 anchor): V=19, D=16, T=8, B=2.
+-embed = TokenPositionEmbedding(vocab_size=19, d_model=16, context_length=8)
+-x     = embed(input_ids)                          # input_ids from get_batch(...)
+-assert x.shape == (2, 8, 16)
+-x.sum().backward()
+-assert embed.token_embed.weight.grad.abs().sum()    > 0
+-assert embed.position_embed.weight.grad.abs().sum() > 0
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch02/lst-training-loop-and-sampling-baseline.tex b/book/latex_book_skeleton/listings/ch02/lst-training-loop-and-sampling-baseline.tex
+index 4ba711d55bafdc4ecc0f23159d55c5431c97554d..2cf86cf909b4a1d46f94118c3691fee50757226c 100644
+--- a/book/latex_book_skeleton/listings/ch02/lst-training-loop-and-sampling-baseline.tex
++++ b/book/latex_book_skeleton/listings/ch02/lst-training-loop-and-sampling-baseline.tex
+@@ -1,40 +1,64 @@
+-\begin{lstlisting}[style=bookpython,caption={DenseLM forward / loss, the one-step training routine, and a multinomial sampler. Mirrors \texttt{src/moe\_from\_scratch/ch02/model.py}; in Chapter 3 the only line that changes is the FFN inside \texttt{DenseDecoderBlock}.},label={lst:ch02-training-loop-and-sampling-baseline}]
++\begin{lstlisting}[style=bookpython,caption={The decoder block, language-model forward pass, next-token loss and optimizer step. Excerpt from \texttt{src/moe\_from\_scratch/ch02/model.py}.},label={lst:ch02-training-loop-and-sampling-baseline}]
+ class DenseDecoderBlock(nn.Module):
+-    """Pre-norm: LN -> attn -> +residual; LN -> FFN -> +residual."""
+-    def __init__(self, d_model, n_heads, hidden, context_length):
++    """Pre-norm decoder block: LN -> attention -> residual; LN -> FFN -> residual."""
++
++    def __init__(
++        self,
++        d_model: int,
++        n_heads: int,
++        hidden: int,
++        context_length: int,
++    ) -> None:
+         super().__init__()
+-        self.ln1, self.attn = nn.LayerNorm(d_model), CausalSelfAttention(d_model, n_heads, context_length)
+-        self.ln2, self.ffn  = nn.LayerNorm(d_model), DenseFFN(d_model, hidden)   # <- swap for MoELayer in Ch.3
+-    def forward(self, x):                                                       # (B, T, D)
++        self.ln1 = nn.LayerNorm(d_model)
++        self.attn = CausalSelfAttention(d_model, n_heads, context_length)
++        self.ln2 = nn.LayerNorm(d_model)
++        self.ffn = DenseFFN(d_model, hidden)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
+         x = x + self.attn(self.ln1(x))
+         x = x + self.ffn(self.ln2(x))
+         return x
+ 
++
+ class DenseLM(nn.Module):
+-    def __init__(self, vocab_size, d_model, n_heads, hidden, n_layers, context_length):
+-        super().__init__()
+-        self.embed    = TokenPositionEmbedding(vocab_size, d_model, context_length)
+-        self.blocks   = nn.ModuleList([DenseDecoderBlock(d_model, n_heads, hidden, context_length)
+-                                       for _ in range(n_layers)])
+-        self.ln_final = nn.LayerNorm(d_model)
+-        self.lm_head  = nn.Linear(d_model, vocab_size, bias=False)
+-        self.context_length = context_length
+-    def forward(self, input_ids):                                               # (B, T) -> (B, T, V)
++    """Dense decoder-only language model."""
++    # ...
++    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
++        """(B, T) long -> logits (B, T, V)."""
+         x = self.embed(input_ids)
+-        for block in self.blocks: x = block(x)
+-        return self.lm_head(self.ln_final(x))
+-    def loss(self, input_ids, target_ids):
+-        logits = self(input_ids)                                                # (B, T, V)
+-        return F.cross_entropy(logits.reshape(-1, logits.shape[-1]),
+-                               target_ids.reshape(-1))
++        for block in self.blocks:
++            x = block(x)
++        x = self.ln_final(x)
++        return self.lm_head(x)
+ 
+-def train_step(model, x, y, optimizer, grad_clip=1.0):
++    def loss(self, input_ids: torch.Tensor, target_ids: torch.Tensor) -> torch.Tensor:
++        """Next-token cross-entropy averaged over B*T."""
++        if input_ids.shape != target_ids.shape:
++            raise ValueError(
++                f"input/target shape mismatch: {tuple(input_ids.shape)} "
++                f"vs {tuple(target_ids.shape)}"
++            )
++        logits = self(input_ids)                                         # (B, T, V)
++        return F.cross_entropy(
++            logits.reshape(-1, logits.shape[-1]),                        # (B*T, V)
++            target_ids.reshape(-1),                                      # (B*T,)
++        )
++# ...
++def train_step(
++    model: DenseLM,
++    input_ids: torch.Tensor,
++    target_ids: torch.Tensor,
++    optimizer: torch.optim.Optimizer,
++    grad_clip: Optional[float] = 1.0,
++) -> float:
++    """One forward / backward / clip / step. Returns scalar loss."""
++    model.train()
+     optimizer.zero_grad(set_to_none=True)
+-    loss = model.loss(x, y); loss.backward()
++    loss = model.loss(input_ids, target_ids)
++    loss.backward()
+     if grad_clip is not None:
+-        nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
++        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
+     optimizer.step()
+     return float(loss.detach())
+-
+-# Smoke train (seed 0, 200 AdamW steps, lr=1e-2): 3.19 -> 1.01 nats; sample("the ") -> "the the car d ..."
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/listings/ch03/lst-expert-mlps-as-named-ffns.tex b/book/latex_book_skeleton/listings/ch03/lst-expert-mlps-as-named-ffns.tex
+index c58eec037b80f09b3811fa9cf149a6e9ff94a6d2..d74df57a85f9a574015204933efa1db4a9749262 100644
+--- a/book/latex_book_skeleton/listings/ch03/lst-expert-mlps-as-named-ffns.tex
++++ b/book/latex_book_skeleton/listings/ch03/lst-expert-mlps-as-named-ffns.tex
+@@ -1,27 +1,39 @@
+-\begin{lstlisting}[style=bookpython,caption={ExpertMLP subclasses the Chapter-1 skeleton (signature locked at \texttt{(d\_model, hidden)}) and adds the actual GELU two-matrix block. ExpertBank holds $E$ of them in an nn.ModuleList; experts are identified by list position. Mirrors \texttt{src/moe\_from\_scratch/ch03/experts.py}.},label={lst:ch03-expert-mlps-as-named-ffns}]
+-from moe_from_scratch.ch01 import ExpertMLP as _ExpertMLPSkeleton  # locked signature
++\begin{lstlisting}[style=bookpython,caption={Each expert owns two weight matrices. Stacking outputs exposes the expert axis for inspection. Excerpt from \texttt{src/moe\_from\_scratch/ch03/experts.py}.},label={lst:ch03-expert-mlps-as-named-ffns}]
++from moe_from_scratch.ch01 import ExpertMLP as _ExpertMLPSkeleton
++
+ 
+ class ExpertMLP(_ExpertMLPSkeleton):
+-    def __init__(self, d_model, hidden):
++    # ...
++    def __init__(self, d_model: int, hidden: int) -> None:
+         super().__init__(d_model=d_model, hidden=hidden)
+-        self.up   = nn.Linear(d_model, hidden,  bias=False)        # W1: (D, H)
+-        self.down = nn.Linear(hidden,  d_model, bias=False)        # W2: (H, D)
+-    def forward(self, x):                                          # (*, D) -> (*, D)
++        if min(d_model, hidden) <= 0:
++            raise ValueError("d_model and hidden must be positive")
++        self.up = nn.Linear(d_model, hidden, bias=False)        # (D, H)
++        self.down = nn.Linear(hidden, d_model, bias=False)      # (H, D)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        if x.ndim < 2 or x.shape[-1] != self.d_model:
++            raise ValueError(
++                f"expert input must have last dim {self.d_model}; "
++                f"got shape {tuple(x.shape)}"
++            )
+         return self.down(F.gelu(self.up(x)))
+ 
++
+ class ExpertBank(nn.Module):
+-    def __init__(self, n_experts, d_model, hidden):
++    # ...
++    def __init__(self, n_experts: int, d_model: int, hidden: int) -> None:
+         super().__init__()
+-        self.n_experts, self.d_model, self.hidden = n_experts, d_model, hidden
++        if min(n_experts, d_model, hidden) <= 0:
++            raise ValueError("n_experts, d_model, hidden must be positive")
++        self.n_experts = n_experts
++        self.d_model = d_model
++        self.hidden = hidden
+         self.experts = nn.ModuleList([
+             ExpertMLP(d_model=d_model, hidden=hidden) for _ in range(n_experts)
+         ])
+-    def forward_all(self, x):                                      # (*, D) -> (E, *, D)
++    # ...
++    def forward_all(self, x: torch.Tensor) -> torch.Tensor:
++        # ...
+         return torch.stack([expert(x) for expert in self.experts], dim=0)
+-
+-# Mini-example (chapter anchor E=4, D=16, H=64, B=2, T=8):
+-bank  = ExpertBank(n_experts=4, d_model=16, hidden=64)
+-slabs = bank.forward_all(torch.randn(2, 8, 16))                    # (4, 2, 8, 16)
+-assert slabs.shape == (4, 2, 8, 16)
+-assert sum(p.numel() for p in bank.parameters()) == 4 * 2 * 16 * 64 == 8192
+ \end{lstlisting}
+diff --git a/book/latex_book_skeleton/styles/macros.tex b/book/latex_book_skeleton/styles/macros.tex
+index 12261ec0c261d46e608a50b2f49c5c03ff049dd2..2f0b86b9a003c158011854b300d51bd937ca8cf2 100644
+--- a/book/latex_book_skeleton/styles/macros.tex
++++ b/book/latex_book_skeleton/styles/macros.tex
+@@ -44,3 +44,14 @@
+   keywordstyle=\bfseries,
+   commentstyle=\itshape,
+ }
++
++% Long code identifiers and display equations should not stretch column spaces.
++\raggedbottom
++\setlength{\emergencystretch}{2em}
++\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
++\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
++\AddToHook{env/tabularx/begin}{%
++  \footnotesize
++  \setlength{\tabcolsep}{4pt}%
++  \renewcommand{\arraystretch}{1.2}%
++}
+diff --git a/book/latex_book_skeleton/styles/tikzstyles.tex b/book/latex_book_skeleton/styles/tikzstyles.tex
+index 9edb022d33b6c89ce429d868cead64ab72acc68e..42bca8e6b6d5f7f28bec43a19538bfe69c6d9365 100644
+--- a/book/latex_book_skeleton/styles/tikzstyles.tex
++++ b/book/latex_book_skeleton/styles/tikzstyles.tex
+@@ -1,3 +1,4 @@
++\usetikzlibrary{matrix}
+ \tikzset{
+   moe block/.style={draw=BookDeepBlue, rounded corners=2pt, thick, fill=MoESoftFill, align=center, minimum height=9mm, inner sep=4pt},
+   moe token/.style={circle, draw=MoETokenPurple!80!black, fill=MoETokenPurple!70, minimum size=4.2mm, inner sep=0pt},
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-a-tiny-routing-story.tex b/book/latex_book_skeleton/tables/ch01/tab-a-tiny-routing-story.tex
+index 9b23aacbbee85bee6bfa6354cabcaa92376a9a00..832b254278567fb34186697585d8d6505c1aa892 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-a-tiny-routing-story.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-a-tiny-routing-story.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Tensor contract for one MoE layer step. The toy story instantiates this with $N{=}4$ tokens, $E{=}4$ experts, $K{=}2$, and hand-coded scores; later chapters keep these shapes and replace each row with real code.}
+ \label{tab:ch01-a-tiny-routing-story}
+-\begin{tabularx}{\textwidth}{p{0.21\textwidth} X p{0.20\textwidth} p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.21\textwidth} Y L{0.20\textwidth} L{0.22\textwidth}}
+ \toprule
+ \textbf{Concept} & \textbf{Local definition} & \textbf{Shape / code object} & \textbf{Why it matters / check} \\
+ \midrule
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-chapter-summary-and-handoff.tex b/book/latex_book_skeleton/tables/ch01/tab-chapter-summary-and-handoff.tex
+index ab9f409d32d6b76d45f4b00254f072dd4fab213f..b64dd9603edf94c3b15ccf282891eeab4e3255e9 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-chapter-summary-and-handoff.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-chapter-summary-and-handoff.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Chapter-1 first-use glossary. Every symbol below appears unchanged in the rest of the book; the ``Intro'' column points back to the section where it was defined.}
+ \label{tab:ch01-chapter-summary-and-handoff}
+-\begin{tabularx}{\textwidth}{p{0.08\textwidth} p{0.24\textwidth} p{0.16\textwidth} X p{0.08\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.08\textwidth} L{0.24\textwidth} L{0.16\textwidth} Y L{0.08\textwidth}}
+ \toprule
+ \textbf{Symbol} & \textbf{Meaning} & \textbf{Shape} & \textbf{Code object} & \textbf{Intro} \\
+ \midrule
+@@ -11,10 +11,10 @@ $T$            & sequence length           & scalar       & \texttt{x.shape[1]}
+ $D$            & model width               & scalar       & \texttt{config.d\_model}             & 1.1 \\
+ $H$            & FFN hidden width          & scalar       & \texttt{config.hidden}               & 1.1 \\
+ $N$            & flattened token count     & scalar       & $B\,T$                                & 1.1 \\
+-$E$            & routed expert count       & scalar       & \texttt{config.n\_routed\_experts}   & 1.2 \\
++$E$            & routed expert count       & scalar       & \texttt{config.\allowbreak{}n\_\allowbreak{}routed\_\allowbreak{}experts}   & 1.2 \\
+ $K$            & experts per token         & scalar       & \texttt{config.top\_k}               & 1.2 \\
+-$S$            & shared expert count       & scalar       & \texttt{config.n\_shared\_experts}   & 1.5 \\
+-$\alpha$       & active fraction $K/E$     & scalar       & \texttt{config.active\_fraction}     & 1.2 \\
++$S$            & shared expert count       & scalar       & \texttt{config.\allowbreak{}n\_\allowbreak{}shared\_\allowbreak{}experts}   & 1.5 \\
++$\alpha$       & active fraction $K/E$     & scalar       & \texttt{config.\allowbreak{}active\_\allowbreak{}fraction}     & 1.2 \\
+ $x$            & block input               & $(B,T,D)$    & \texttt{x: Tensor}                   & 1.1 \\
+ $s$            & router scores             & $(N,E)$      & \texttt{story.scores}                & 1.3 \\
+ $\mathcal{T}_t$& top-$K$ index set         & $(N,K)$      & \texttt{story.indices}               & 1.3 \\
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-conditional-compute-as-the-central-idea.tex b/book/latex_book_skeleton/tables/ch01/tab-conditional-compute-as-the-central-idea.tex
+index 96aa3d297f41b0f7ae1152b303bda349a4301769..255ccf18aeb019cdc9e2f264e90337f7a992ae6a 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-conditional-compute-as-the-central-idea.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-conditional-compute-as-the-central-idea.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Dense baseline versus conditional-compute MoE for $N=4$ tokens, $D=8$, $H=32$. Growing the expert bank $E$ inflates total parameters but leaves per-token compute pinned to $K \cdot 2 D H$.}
+ \label{tab:ch01-conditional-compute-as-the-central-idea}
+-\begin{tabularx}{\textwidth}{p{0.20\textwidth} p{0.16\textwidth} X p{0.18\textwidth} p{0.16\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.20\textwidth} L{0.16\textwidth} Y L{0.18\textwidth} L{0.16\textwidth}}
+ \toprule
+ \textbf{Quantity} & \textbf{Dense baseline} & \textbf{MoE path} & \textbf{Caveat} & \textbf{Measurement} \\
+ \midrule
+@@ -10,25 +10,25 @@ Total FFN parameters $P_{\text{bank}}$
+ & $2 D H = 512$
+ & $E \cdot 2 D H$: \emph{grows with the expert count} ($E{=}4 \to 2048$; $E{=}16 \to 8192$)
+ & MoE does \emph{not} reduce parameters. It enlarges the bank.
+-& \texttt{cost.bank\_params} \\
++& \texttt{cost.\allowbreak{}bank\_\allowbreak{}params} \\
+ 
+ Activated parameters per token $P^{\text{token}}_{\text{active}}$
+ & $2 D H = 512$
+ & $K \cdot 2 D H$: depends on $K$ only; $K{=}2 \to 1024$
+ & Equal to running $K$ dense FFNs for that token.
+-& \texttt{cost.active\_params\_per\_token} \\
++& \texttt{cost.\allowbreak{}active\_\allowbreak{}params\_\allowbreak{}per\_\allowbreak{}token} \\
+ 
+ Active fraction $\alpha$
+ & $1.0$
+ & $K / E$ ($\tfrac{2}{4}=0.5$ or $\tfrac{2}{16}=0.125$)
+ & Shrinks as you scale $E$; the bank gets sparser, not the compute per token.
+-& \texttt{cost.active\_fraction} \\
++& \texttt{cost.\allowbreak{}active\_\allowbreak{}fraction} \\
+ 
+ Per-batch active MADs
+ & $N \cdot 2 D H = 2048$
+ & $N \cdot K \cdot 2 D H = 4096$
+ & Compute per token is fixed; the bank size $E$ has no effect on this column.
+-& \texttt{cost.active\_mads} \\
++& \texttt{cost.\allowbreak{}active\_\allowbreak{}mads} \\
+ 
+ Failure mode
+ & \emph{n/a}
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-the-dense-ffn-bottleneck.tex b/book/latex_book_skeleton/tables/ch01/tab-the-dense-ffn-bottleneck.tex
+index 50b78331889036aa7e4ba31d231b8667d6d02431..dd8fd8c7b434773aa75e7d4be0a8f18243745758 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-the-dense-ffn-bottleneck.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-the-dense-ffn-bottleneck.tex
+@@ -2,15 +2,15 @@
+ \centering
+ \caption{Shape and cost contract for the dense FFN block. Every token traverses every hidden unit, so cost scales with the product $N \cdot D \cdot H$.}
+ \label{tab:ch01-the-dense-ffn-bottleneck}
+-\begin{tabularx}{\textwidth}{p{0.18\textwidth} X p{0.20\textwidth} p{0.20\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.18\textwidth} Y L{0.20\textwidth} L{0.20\textwidth}}
+ \toprule
+ \textbf{Concept} & \textbf{Local definition} & \textbf{Shape / code object} & \textbf{Why it matters / check} \\
+ \midrule
+ Block input $x$        & Hidden state arriving at the FFN sub-layer of a decoder block. & $(B, T, D)$; \texttt{x: Tensor}                & Decoder interface stays $x \to y$ with shape $(B,T,D)$. \\
+-Up-projection $W_1$    & Maps each token from width $D$ to the wider hidden space $H$.  & $(D, H)$; \texttt{DenseFFN.up.weight}          & Cost grows linearly in $H$: increase $H$ and every token pays more. \\
+-Hidden activation $h$  & The expanded representation $h = \mathrm{GELU}(x W_1)$.        & $(B, T, H)$; \texttt{F.gelu(self.up(x))}       & Materialised for every token, even when most coordinates are tiny. \\
+-Down-projection $W_2$  & Projects $h$ back to model width.                              & $(H, D)$; \texttt{DenseFFN.down.weight}        & Doubles the per-token MAD count; symmetric partner of $W_1$. \\
+-Per-token cost         & MADs paid by one token to traverse $W_1$ then $W_2$.           & $2 D H$; \texttt{cost.mads\_per\_token}        & Falsifiable: \texttt{dense\_ffn\_cost} should report $512$ for $D=8, H=32$. \\
++Up-projection $W_1$    & Maps each token from width $D$ to the wider hidden space $H$.  & $W_1:(D,H)$, \texttt{up.weight} $=W_1^\top:(H,D)$          & Cost grows linearly in $H$: increase $H$ and every token pays more. \\
++Hidden activation $h$  & The expanded representation $h = \mathrm{GELU}(x W_1)$.        & $(B, T, H)$; \texttt{F.\allowbreak{}gelu(self.\allowbreak{}up(x))}       & Materialised for every token, even when most coordinates are tiny. \\
++Down-projection $W_2$  & Projects $h$ back to model width.                              & $W_2:(H,D)$, \texttt{down.weight} $=W_2^\top:(D,H)$        & Doubles the per-token MAD count; symmetric partner of $W_1$. \\
++Per-token cost         & MADs paid by one token to traverse $W_1$ then $W_2$.           & $2 D H$; \texttt{cost.\allowbreak{}mads\_\allowbreak{}per\_\allowbreak{}token}        & Falsifiable: \texttt{dense\_\allowbreak{}ffn\_\allowbreak{}cost} should report $512$ for $D=8, H=32$. \\
+ Failure mode           & Treating $H$ as ``free'' because parameters look small.        & ---                                            & Doubling $H$ doubles compute for \emph{every} token in the batch. \\
+ \bottomrule
+ \end{tabularx}
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-the-minideepseekmoe-build-ladder.tex b/book/latex_book_skeleton/tables/ch01/tab-the-minideepseekmoe-build-ladder.tex
+index 0480dd17a43a466f52db788e4cfc66b1a53d06ab..358e9e9ed8c8972093075e9feb3bfce4b209ef58 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-the-minideepseekmoe-build-ladder.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-the-minideepseekmoe-build-ladder.tex
+@@ -1,8 +1,8 @@
+ \begin{table}[H]
+ \centering
+-\caption{Chapter-by-chapter milestones for MiniDeepSeekMoE. Each row names the build step, what it adds to the layer, and the falsifiable diagnostic that lands in that chapter (mirrored in \texttt{chapter\_milestones()}).}
++\caption{Chapter-by-chapter milestones for MiniDeepSeekMoE. Each row names the build step, what it adds to the layer, and the falsifiable diagnostic that lands in that chapter (mirrored in \texttt{chapter\_\allowbreak{}milestones()}).}
+ \label{tab:ch01-the-minideepseekmoe-build-ladder}
+-\begin{tabularx}{\textwidth}{p{0.04\textwidth} p{0.26\textwidth} X p{0.30\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.04\textwidth} L{0.26\textwidth} Y L{0.30\textwidth}}
+ \toprule
+ \textbf{Ch.} & \textbf{Build step} & \textbf{What enters the model} & \textbf{Diagnostic that lands} \\
+ \midrule
+diff --git a/book/latex_book_skeleton/tables/ch01/tab-what-from-scratch-means-for-this-book.tex b/book/latex_book_skeleton/tables/ch01/tab-what-from-scratch-means-for-this-book.tex
+index a92a297fe065c91343f241cc7ef7b62cdd147cc1..273b3819e4772752c03a1cf813ec5280c81f31a0 100644
+--- a/book/latex_book_skeleton/tables/ch01/tab-what-from-scratch-means-for-this-book.tex
++++ b/book/latex_book_skeleton/tables/ch01/tab-what-from-scratch-means-for-this-book.tex
+@@ -2,13 +2,13 @@
+ \centering
+ \caption{The from-scratch contract for this book. Every chapter delivers what is in the left column; the right column lists what we leave to other resources. The middle column is the falsifiable check.}
+ \label{tab:ch01-what-from-scratch-means-for-this-book}
+-\begin{tabularx}{\textwidth}{p{0.21\textwidth} X p{0.22\textwidth} p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.21\textwidth} Y L{0.22\textwidth} L{0.22\textwidth}}
+ \toprule
+ \textbf{Deliverable} & \textbf{What ``from scratch'' means here} & \textbf{Verification artifact} & \textbf{Out of scope} \\
+ \midrule
+ Prose pair
+ & Each section ships a \texttt{.tex} (production) and a \texttt{.md} (reading copy) in the same folder; both go through the same flow: problem $\to$ figure $\to$ shape $\to$ math $\to$ code $\to$ diagnostic.
+-& Section validator + \texttt{checklist\_from\_index(\ldots).is\_complete()}.
++& Section validator + \texttt{checklist\_\allowbreak{}from\_\allowbreak{}index(\ldots).\allowbreak{}is\_\allowbreak{}complete()}.
+ & Slide decks; survey-style writing; multi-paper comparisons. \\
+ 
+ Tensor shapes
+@@ -17,8 +17,8 @@ Tensor shapes
+ & Production attention kernels, fused dispatch ops. \\
+ 
+ Code path
+-& A real Python module under \texttt{src/moe\_from\_scratch/chXX/} with a matching example under \texttt{examples/chXX/} and a pytest under \texttt{tests/chXX/}. Listing in the book mirrors the package.
+-& \texttt{pytest tests/chXX/ -q} + checklist's \texttt{code/example/test} fields.
++& A real Python module under \texttt{src/\allowbreak{}moe\_\allowbreak{}from\_\allowbreak{}scratch/\allowbreak{}chXX/} with a matching example under \texttt{examples/chXX/} and a pytest under \texttt{tests/chXX/}. Listing in the book mirrors the package.
++& \texttt{pytest tests/\allowbreak{}chXX/ -q} + checklist's \texttt{code/\allowbreak{}example/\allowbreak{}test} fields.
+ & Distributed training, expert parallelism kernels (covered conceptually only in Ch.\,12). \\
+ 
+ Diagnostic
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-baseline-diagnostics-and-comparison-slots.tex b/book/latex_book_skeleton/tables/ch02/tab-baseline-diagnostics-and-comparison-slots.tex
+index f7553623375e93ae1e218eb418f69f61d21aad7d..66bb244ae4dca04f2297c56dddfd98f0d1c0648f 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-baseline-diagnostics-and-comparison-slots.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-baseline-diagnostics-and-comparison-slots.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{The comparison-row schema for the rest of the book. Every variant in Chapters 3--10 produces one row with these six fields, then Chapter 11 stacks them into the ablation matrix. The right column lists what the chapter-2 dense baseline writes for the first row (seed 0, 200 AdamW steps).}
+ \label{tab:ch02-baseline-diagnostics-and-comparison-slots}
+-\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.22\textwidth} X p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.18\textwidth} L{0.22\textwidth} Y L{0.22\textwidth}}
+ \toprule
+ \textbf{Field (schema)} & \textbf{Filled by} & \textbf{Why it matters} & \textbf{First row (DenseLM)} \\
+ \midrule
+@@ -12,38 +12,38 @@
+ & \texttt{"DenseLM-anchor"} \\
+ 
+ \texttt{total\_params}
+-& \texttt{count\_parameters(model)}
++& \texttt{count\_\allowbreak{}parameters(model)}
+ & Memory cost; grows with $E$ when MoE arrives.
+ & $7{,}040$ \\
+ 
+-\texttt{active\_params\_per\_token}
+-& \texttt{estimate\_active\_parameters(model)}
++\texttt{active\_\allowbreak{}params\_\allowbreak{}per\_\allowbreak{}token}
++& \texttt{estimate\_\allowbreak{}active\_\allowbreak{}parameters(model)}
+ & What the model actually pays per token; \emph{this} is what MoE shrinks while \texttt{total\_params} grows.
+ & $7{,}040$ (dense $=$ total) \\
+ 
+ \texttt{train\_loss}
+-& \texttt{estimate\_loss(\dots, train)}
++& \texttt{estimate\_\allowbreak{}loss(\dots, train)}
+ & Anchor for fit quality on the chapter-2 corpus.
+ & $1.0076$ nats \\
+ 
+ \texttt{val\_loss}
+-& \texttt{estimate\_loss(\dots, val)}
++& \texttt{estimate\_\allowbreak{}loss(\dots, val)}
+ & Anchor for generalisation; flags overfit.
+ & $1.0547$ nats \\
+ 
+-\texttt{tokens\_per\_sec}
+-& \texttt{measure\_tokens\_per\_sec(\dots)}
++\texttt{tokens\_\allowbreak{}per\_\allowbreak{}sec}
++& \texttt{measure\_\allowbreak{}tokens\_\allowbreak{}per\_\allowbreak{}sec(\dots)}
+ & Wall-clock throughput; MoE may or may not improve it (Chapter\,12 says when).
+ & positive \& finite (machine-dependent) \\
+ 
+ \texttt{sample\_prefix}
+-& \texttt{model.sample("the ", 32, \dots)}
++& \texttt{model.\allowbreak{}sample("the ", 32, \dots)}
+ & A qualitative read-out: does the model use the vocabulary, does it repeat, does it stay on the corpus?
+ & \texttt{"the the car d the og oarn the fat sa"} \\
+ 
+ Invariant
+-& \texttt{active\_params\_per\_token \(\le\) total\_params}
+-& Enforced in \texttt{BaselineMetrics.\_\_post\_init\_\_}; an MoE row reporting otherwise is wrong.
++& \texttt{active\_\allowbreak{}params\_\allowbreak{}per\_\allowbreak{}token \(\le\) total\_\allowbreak{}params}
++& Enforced in \texttt{BaselineMetrics.\_\_\allowbreak{}post\_\allowbreak{}init\_\_}; an MoE row reporting otherwise is wrong.
+ & Holds with equality for dense. \\
+ \bottomrule
+ \end{tabularx}
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-causal-self-attention-as-the-context-path.tex b/book/latex_book_skeleton/tables/ch02/tab-causal-self-attention-as-the-context-path.tex
+index 0682344831c84694f2b3cb7555045ccbd02ae75c..e949c02e0a95d725bb00428e2df863e958dcbe7c 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-causal-self-attention-as-the-context-path.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-causal-self-attention-as-the-context-path.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Tensor contract for one multi-head causal self-attention block. With the chapter-2 anchor ($D=16$, $n_h=2$, $d_{\text{head}}=8$, $T_{\max}=8$), the block carries $3 D^2$ QKV-projection weights and $D^2$ output-projection weights.}
+ \label{tab:ch02-causal-self-attention-as-the-context-path}
+-\begin{tabularx}{\textwidth}{p{0.16\textwidth} p{0.18\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.16\textwidth} L{0.18\textwidth} L{0.20\textwidth} Y L{0.22\textwidth}}
+ \toprule
+ \textbf{Concept} & \textbf{Shape} & \textbf{Created by} & \textbf{Why it matters} & \textbf{Check} \\
+ \midrule
+@@ -38,7 +38,7 @@ head output
+ 
+ $y$ (output)
+ & $(B, T, D)$
+-& \texttt{out\_proj(merge\_heads(\ldots))}
++& \texttt{out\_\allowbreak{}proj(merge\_\allowbreak{}heads(\ldots))}
+ & Same shape as $x$; ready for the residual sum and FFN sub-layer.
+ & \emph{Falsifiable:} perturbing $x[:, t, :]$ leaves $y[:, :t, :]$ byte-identical. \\
+ 
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-dataset-and-token-batches.tex b/book/latex_book_skeleton/tables/ch02/tab-dataset-and-token-batches.tex
+index 5ae8d24f28fdfbd7fd58da157394b1ab30cdbf7b..e5c3e46427ef94b442a43a6c59720cef6e932da3 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-dataset-and-token-batches.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-dataset-and-token-batches.tex
+@@ -2,31 +2,31 @@
+ \centering
+ \caption{Tensor contract for the chapter-2 data pipeline. Every later model variant (top-1, top-2, shared experts, MiniDeepSeekMoE) consumes batches with exactly these shapes.}
+ \label{tab:ch02-dataset-and-token-batches}
+-\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.14\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.18\textwidth} L{0.14\textwidth} L{0.20\textwidth} Y L{0.22\textwidth}}
+ \toprule
+ \textbf{Tensor name} & \textbf{Shape} & \textbf{Created by} & \textbf{Used by} & \textbf{Failure check} \\
+ \midrule
+ \texttt{tokens}
+ & $(N_{\text{tokens}},)$ long
+-& \texttt{tokenizer.encode(text)}
++& \texttt{tokenizer.\allowbreak{}encode(text)}
+ & \texttt{make\_split} (train / val), \texttt{get\_batch}
+-& \texttt{tokens.dtype == torch.long}; all IDs $< V$. \\
++& \texttt{tokens.\allowbreak{}dtype == torch.\allowbreak{}long}; all IDs $< V$. \\
+ 
+ \texttt{train}, \texttt{val}
+ & $(N_{\text{train}},)$, $(N_{\text{val}},)$ long
+-& \texttt{make\_split(text, val\_fraction)}
++& \texttt{make\_\allowbreak{}split(text, val\_\allowbreak{}fraction)}
+ & \texttt{get\_batch}
+ & $N_{\text{train}} + N_{\text{val}} = N_{\text{tokens}}$; both non-zero. \\
+ 
+ \texttt{input\_ids}
+ & $(B, T)$ long
+-& \texttt{get\_batch(train, B, T)}
++& \texttt{get\_\allowbreak{}batch(train, B, T)}
+ & Section 2.2 embeddings
+ & Each row decodes to a contiguous slice of the source text. \\
+ 
+ \texttt{target\_ids}
+ & $(B, T)$ long
+-& \texttt{get\_batch(train, B, T)}
++& \texttt{get\_\allowbreak{}batch(train, B, T)}
+ & Next-token cross-entropy loss (Section 2.5)
+ & \emph{Falsifiable:} \texttt{target[:, :-1] == input[:, 1:]}. \\
+ 
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target.tex b/book/latex_book_skeleton/tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target.tex
+index 3108ac1c5b1a067dcab7a81c89c82838a48f0bac..80f8e00c19cbf53d68d92d0a64aff27632427496 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{What the dense FFN provides today and what each piece becomes when Chapter~3 replaces it with an MoE layer. Same shape, same per-token semantics; the only thing that changes is how the experts are selected.}
+ \label{tab:ch02-dense-feed-forward-block-as-the-replacement-target}
+-\begin{tabularx}{\textwidth}{p{0.20\textwidth} p{0.16\textwidth} X p{0.30\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.20\textwidth} L{0.16\textwidth} Y L{0.30\textwidth}}
+ \toprule
+ \textbf{Concept (today)} & \textbf{Shape} & \textbf{What it does} & \textbf{Replacement in Chapter~3} \\
+ \midrule
+@@ -21,7 +21,7 @@ $W_2$ (down-projection)
+ & Single, shared down-projection for every token.
+ & Becomes $E$ per-expert down-projections, weighted by router gates. \\
+ 
+-\texttt{flatten\_tokens(x)}
++\texttt{flatten\_\allowbreak{}tokens(x)}
+ & $(B \cdot T, D)$
+ & Row-major reshape; identity on the per-token view of the FFN.
+ & Section~\ref{sec:ch06-flattened-tokens-as-the-dispatch-unit} uses this exact reshape as the dispatch unit. \\
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-token-and-position-embeddings.tex b/book/latex_book_skeleton/tables/ch02/tab-token-and-position-embeddings.tex
+index 3c5c2ebf6703756748d69934e8d6174adc476803..71f6b2085397ff3661b8d51979e0db2c77dd76a7 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-token-and-position-embeddings.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-token-and-position-embeddings.tex
+@@ -2,19 +2,19 @@
+ \centering
+ \caption{Tensor and parameter contract for the chapter-2 embeddings. With the reference-corpus vocabulary ($V=19$), $D=16$, $T_{\max}=8$, the two tables hold $304 + 128 = 432$ parameters.}
+ \label{tab:ch02-token-and-position-embeddings}
+-\begin{tabularx}{\textwidth}{p{0.20\textwidth} p{0.16\textwidth} p{0.18\textwidth} X p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.20\textwidth} L{0.16\textwidth} L{0.18\textwidth} Y L{0.22\textwidth}}
+ \toprule
+ \textbf{Tensor name} & \textbf{Shape} & \textbf{Created by} & \textbf{Used by} & \textbf{Failure check} \\
+ \midrule
+-\texttt{token\_embed.weight} $E_{\text{tok}}$
++\texttt{token\_\allowbreak{}embed.\allowbreak{}weight} $E_{\text{tok}}$
+ & $(V, D)$ float
+-& \texttt{nn.Embedding(V, D)}
++& \texttt{nn.\allowbreak{}Embedding(V, D)}
+ & Row lookup for every $\mathrm{input\_ids}_{b,t}$.
+ & Backward through any non-zero output assigns gradient to at least the rows of observed token IDs. \\
+ 
+-\texttt{position\_embed.weight} $E_{\text{pos}}$
++\texttt{position\_\allowbreak{}embed.\allowbreak{}weight} $E_{\text{pos}}$
+ & $(T_{\max}, D)$ float
+-& \texttt{nn.Embedding(T\_max, D)}
++& \texttt{nn.\allowbreak{}Embedding(T\_\allowbreak{}max, D)}
+ & Row lookup for every position $t \in \{0,\dots,T-1\}$.
+ & A $T$-long batch must produce non-zero gradient on rows $0..T-1$ and zero gradient on rows $T..T_{\max}-1$. \\
+ 
+@@ -22,13 +22,13 @@
+ & $(B, T)$ long
+ & \texttt{get\_batch} (Section~\ref{sec:ch02-dataset-and-token-batches})
+ & Indexing into $E_{\text{tok}}$.
+-& \texttt{input\_ids.dtype == torch.long}; rank $== 2$; entries $< V$. \\
++& \texttt{input\_\allowbreak{}ids.\allowbreak{}dtype == torch.\allowbreak{}long}; rank $== 2$; entries $< V$. \\
+ 
+ \texttt{x} (embedded sequence)
+ & $(B, T, D)$ float
+-& \texttt{TokenPositionEmbedding(\dots)(input\_ids)}
++& \texttt{TokenPositionEmbedding(\dots)(input\_\allowbreak{}ids)}
+ & Causal self-attention (Section~\ref{sec:ch02-causal-self-attention-as-the-context-path}); decoder block.
+-& \emph{Falsifiable:} \texttt{x.shape == (B, T, D)} and gradients reach BOTH tables on backward. \\
++& \emph{Falsifiable:} \texttt{x.\allowbreak{}shape == (B, T, D)} and gradients reach BOTH tables on backward. \\
+ 
+ Failure mode
+ & ---
+diff --git a/book/latex_book_skeleton/tables/ch02/tab-training-loop-and-sampling-baseline.tex b/book/latex_book_skeleton/tables/ch02/tab-training-loop-and-sampling-baseline.tex
+index 0b7f27870fa7ea9c63cd0d46775f37ef0285d963..da7cd361fd52b8403281152be3ed29d7cc79eda5 100644
+--- a/book/latex_book_skeleton/tables/ch02/tab-training-loop-and-sampling-baseline.tex
++++ b/book/latex_book_skeleton/tables/ch02/tab-training-loop-and-sampling-baseline.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Training and sampling contract for the dense baseline. The numbers in the right column are what the seed-$0$ smoke run produces after $200$ AdamW steps with $\eta = 10^{-2}$; later MoE variants reuse the same harness and are scored against the same numbers.}
+ \label{tab:ch02-training-loop-and-sampling-baseline}
+-\begin{tabularx}{\textwidth}{p{0.22\textwidth} p{0.18\textwidth} X p{0.24\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.22\textwidth} L{0.18\textwidth} Y L{0.24\textwidth}}
+ \toprule
+ \textbf{Component} & \textbf{Shape / type} & \textbf{Role} & \textbf{Anchor number (seed 0)} \\
+ \midrule
+@@ -13,7 +13,7 @@
+ 
+ \texttt{logits}
+ & $(B, T, V)$
+-& \texttt{DenseLM(input\_ids)}.
++& \texttt{DenseLM(input\_\allowbreak{}ids)}.
+ & Shape preserved by the decoder interface. \\
+ 
+ $\mathcal{L}(\theta)$ initial
+@@ -33,7 +33,7 @@ $\mathcal{L}(\theta)$ after $200$ steps
+ 
+ Failure mode
+ & ---
+-& forgetting \texttt{optimizer.zero\_grad()} or the grad clip.
++& forgetting \texttt{optimizer.\allowbreak{}zero\_\allowbreak{}grad()} or the grad clip.
+ & Loss plateaus or diverges; the smoke-train assertion fires. \\
+ 
+ \textbf{Diagnostic}
+diff --git a/book/latex_book_skeleton/tables/ch03/tab-expert-mlps-as-named-ffns.tex b/book/latex_book_skeleton/tables/ch03/tab-expert-mlps-as-named-ffns.tex
+index 0adac79349500398d2ba54ad2e8b91306d28aa21..f19d2622488d240d068e02c62a5a8189ece88d2a 100644
+--- a/book/latex_book_skeleton/tables/ch03/tab-expert-mlps-as-named-ffns.tex
++++ b/book/latex_book_skeleton/tables/ch03/tab-expert-mlps-as-named-ffns.tex
+@@ -2,7 +2,7 @@
+ \centering
+ \caption{Dense FFN versus the chapter-3 expert bank. The bank stores $E$ copies of the same shape; the router (Section~\ref{sec:ch03-router-scores-and-tensor-shapes}) will choose which subset of them actually runs per token.}
+ \label{tab:ch03-expert-mlps-as-named-ffns}
+-\begin{tabularx}{\textwidth}{p{0.18\textwidth} p{0.20\textwidth} X p{0.22\textwidth}}
++\begin{tabularx}{\textwidth}{L{0.18\textwidth} L{0.20\textwidth} Y L{0.22\textwidth}}
+ \toprule
+ \textbf{Concept} & \textbf{Shape / class} & \textbf{What it is} & \textbf{Anchor number ($E=4$, $D=16$, $H=64$)} \\
+ \midrule
+@@ -17,7 +17,7 @@ Single expert
+ & $2 D H = 2{,}048$ params each. \\
+ 
+ Expert bank
+-& \texttt{ExpertBank.experts} : \texttt{nn.ModuleList[ExpertMLP]}
++& \texttt{ExpertBank.\allowbreak{}experts} : \texttt{nn.\allowbreak{}ModuleList[ExpertMLP]}
+ & A list-indexed collection; expert IDs are list positions, not stored fields (so the Chapter-1 signature stays locked).
+ & $E \cdot 2 D H = 8{,}192$ params for $E = 4$. \\
+ 
+@@ -27,13 +27,13 @@ Expert bank
+ & $(E, B, T, D) = (4, 2, 8, 16)$. \\
+ 
+ Identity to Chapter 1
+-& \texttt{isinstance(expert, ch01.ExpertMLP)}
++& \texttt{isinstance(expert, ch01.\allowbreak{}ExpertMLP)}
+ & Subclasses the locked skeleton; Section 1.6's signature check still passes.
+ & True for every expert. \\
+ 
+ \textbf{Diagnostic}
+ & ---
+-& \emph{Falsifiable:} \texttt{forward\_all(x).shape == (E, B, T, D)} AND every expert pair differs on the same input (random init distinguishes them).
++& \emph{Falsifiable:} \texttt{forward\_\allowbreak{}all(x).\allowbreak{}shape == (E, B, T, D)} AND every expert pair differs on the same input (random init distinguishes them).
+ & All $\binom{E}{2} = 6$ pairs differ for $E = 4$, seed 0. \\
+ \bottomrule
+ \end{tabularx}

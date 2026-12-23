@@ -1,8 +1,8 @@
 # Chapter 1 — From dense compute to conditional compute
 
-Complete the [setup recipe](../README.md) first. The six `step_*.py` files are the main reading path. They are complete runnable source files, not code fragments that require reconstructing omitted functions. Read, type or inspect them in order. The manuscript shows consecutive source ranges with matching line numbers; `tools/sync_listings.py` verifies the copies used in LaTeX. All files run on CPU without datasets or checkpoints.
+Complete the [setup recipe](../README_COMPANION_CODE.md) first. The six `step_*.py` files are the main reading path. They are complete runnable source files, not code fragments that require reconstructing omitted functions. Read, type or inspect them in order. The manuscript shows consecutive source ranges with matching line numbers; `tools/sync_listings.py` verifies the copies used in LaTeX. All files run on CPU without datasets or checkpoints.
 
-Run the following commands from the repository root. Keep the supplied `moefs_display.py` beside the six main files. It formats console values only.
+Run the following commands from the companion root (`book/saim/`). Keep the supplied `moefs_display.py` beside the six main files. It formats console values only.
 
 ```bash
 cd ch01/01_main-chapter-code
@@ -34,8 +34,8 @@ Modify a local copy of the code. For width scaling, change hidden width and corr
 python exercise_solutions.py
 ```
 
-Twelve additional exercises are distributed through Sections 1.1–1.5. They cover width scaling, hand arithmetic, local gradients, router costs, expert loads, gate normalization, score rescaling, joint permutations, residuals, shared-expert accounting and selection-only bias. The `extended_exercises.py` functions contain their executable checks. All fifteen solutions are explained in the manuscript appendix. The reference console logs are included under `latex_book_skeleton/shared/outputs/ch01/` relative to the repository root. Restore the reference code before the next chapter.
+Twelve additional exercises are distributed through Sections 1.1–1.5. They cover width scaling, hand arithmetic, local gradients, router costs, expert loads, gate normalization, score rescaling, joint permutations, residuals, shared-expert accounting and selection-only bias. The `extended_exercises.py` functions contain their executable checks. All fifteen solutions are explained in the manuscript appendix. The reference console logs are included under `latex_book_skeleton/shared/outputs/ch01/` relative to the companion root (`book/saim/`). Restore the reference code before the next chapter.
 
 ## Supporting diagnostics and tests
 
-The C001–C010 modules `cost_estimate.py`, `conditional_compute.py`, `tiny_routing_story.py`, and `chapter_contract.py` are retained as independent regression implementations; their `diagnose_*.py` scripts record observed tensor shapes and calls. They are not dependencies of the new six-step reader path. The tests compare the reader implementation with these modules, hand calculations and independent all-expert references, and verify exact expert call counts. Run the complete suite from the repository root with `python tools/run_chapter.py 1`. It writes diagnostic JSON and logs to a fresh `runs/ch01/` directory. The C013 CPU reference passes 89 tests; see the cumulative checkpoint's `validation/C013/` for recorded evidence. The final audit adds checks for the Introduction's gradient identities and the inclusive bank-size accounting.
+The C001–C010 modules `cost_estimate.py`, `conditional_compute.py`, `tiny_routing_story.py`, and `chapter_contract.py` are retained as independent regression implementations; their `diagnose_*.py` scripts record observed tensor shapes and calls. They are not dependencies of the new six-step reader path. The tests compare the reader implementation with these modules, hand calculations and independent all-expert references, and verify exact expert call counts. Run the complete suite from the companion root (`book/saim/`) with `python tools/run_chapter.py 1`. It writes diagnostic JSON and logs to a fresh `runs/ch01/` directory. The C013 CPU reference passes 89 tests; see the cumulative checkpoint's `validation/C013/` for recorded evidence. The final audit adds checks for the Introduction's gradient identities and the inclusive bank-size accounting.

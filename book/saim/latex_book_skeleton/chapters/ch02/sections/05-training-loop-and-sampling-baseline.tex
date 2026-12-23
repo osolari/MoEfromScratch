@@ -46,12 +46,13 @@ Averaging the 11 batch means would give those three windows as much
 weight as a group of 64. Instead, sum the losses and divide by
 $643\cdot16=10{,}288$. We use the same procedure for the training split.
 
-Adjacent windows overlap. A single character can contribute several
-loss terms, each with a different amount of left context. We will call
-this quantity the \emph{window-averaged negative log-likelihood} (NLL).
-All windows have equal length, so it also gives equal weight to each
-target occurrence. It differs from scoring each character in a document
-exactly once.
+Adjacent windows overlap. For five IDs $a_0,\ldots,a_4$ and $T=3$,
+the two windows score $(a_1,a_2,a_3)$ and $(a_2,a_3,a_4)$.
+The four target positions receive weights $(1,2,2,1)/6$.
+The two predictions of $a_2$ see prefixes of different lengths.
+Our \emph{window-averaged negative log-likelihood} (NLL) weights
+each occurrence equally, so it generally differs from a mean
+that scores each document position once.
 
 \input{listings/ch02/lst-step-05-02}
 

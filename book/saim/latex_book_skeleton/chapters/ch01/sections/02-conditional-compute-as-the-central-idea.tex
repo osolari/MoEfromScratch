@@ -86,7 +86,10 @@ A bias-free linear router with weights $W_r$ of shape $(E,D)$ computes
 logits $L=X_{\mathrm{flat}}W_r^{\mathsf T}$ of shape $(N,E)$.
 The router can rank these logits directly or transform them into
 affinities. Its projection adds $DE$ weights and $DE$ MACs per token
-regardless of $K$. Scoring, selecting experts, moving tokens and combining
+regardless of $K$. With $D=8$, the total projection work per
+token grows from $1{,}024+32=1{,}056$ to $1{,}024+128=1{,}152$
+MACs. The code below reads a score table, so it skips that router
+projection. Selecting experts, moving tokens and combining
 outputs incur additional costs. Equation~\ref{eq:ch01-conditional-compute-as-the-central-idea}
 also excludes attention and shared experts. A small active fraction alone
 cannot predict peak memory use or execution time.

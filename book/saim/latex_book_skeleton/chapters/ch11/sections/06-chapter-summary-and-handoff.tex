@@ -51,13 +51,19 @@ weights. With Shared weights the mean loss rises by $0.00278$.
 With Bias weights it falls by $0.00841$, improving at four of
 the five seeds. The exception is seed 61.
 
-Trace one path from Shared to Bias. With offsets set to zero,
-changing from Shared weights to Bias weights adds $0.01508$ nats
-per target. Restoring the saved vector then removes $0.00841$.
-The two changes sum to the observed $+0.00667$. Applying the
-offsets first would give different intermediate changes. In
-particular, a higher final loss for Bias gives us no reason to
-discard its offsets at inference.
+\paragraph{Try both orders.}
+Start at Shared weights with zero offsets. First replace the
+weights. Loss rises by $0.015080$ nats per target. Restoring the
+saved offsets removes $0.008414$, leaving $+0.006666$.
+Now take the other path through the same four cells. Applying
+the offsets first adds $0.002783$. Changing the weights with
+those offsets in place adds $0.003883$. These differences use
+the unrounded losses from all five seeds.
+
+Both paths join the same endpoints. The effect attributed to
+the offsets changes sign because it depends on which weights
+we hold fixed. For a decision about removing offsets at inference,
+compare the two rows with the weights we plan to deploy.
 
 \paragraph{Locate the difference in the text.}
 Use \texttt{python positions.py} to read each saved state and score

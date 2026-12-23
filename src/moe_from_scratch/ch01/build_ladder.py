@@ -1,9 +1,7 @@
-"""MiniDeepSeekMoE build ladder (Section 1.5).
+"""Supplementary parameter-counting exercise for Section 1.5.
 
-Two configurations and one milestone list. The configurations name the two
-model sizes used throughout the book; the milestone list names the chapter
-that introduces each diagnostic so a reader can map their progress against
-the ladder.
+The two hypothetical designs use two projections of equal width per expert.
+See book/saim/ch10 for the gated decoder and its experimental settings.
 """
 
 from __future__ import annotations
@@ -14,7 +12,7 @@ from typing import Sequence
 
 @dataclass(frozen=True)
 class MiniDeepSeekMoEConfig:
-    """Reference-model hyperparameters.
+    """Lab configuration for counting weights.
 
     Decoder interface stays $(B, T, D) \\to (B, T, D)$ regardless of these.
     """
@@ -27,7 +25,7 @@ class MiniDeepSeekMoEConfig:
     n_routed_experts: int # E, routed expert bank size
     top_k: int            # K, routed experts per token
     n_shared_experts: int # S, shared experts (always run)
-    vocab_size: int       # tokenizer vocabulary used in Ch. 2/10
+    vocab_size: int       # assumed vocabulary for the lab
     context_length: int   # T_max, training context window
 
     def __post_init__(self) -> None:
@@ -82,7 +80,7 @@ SMOKE_CONFIG = MiniDeepSeekMoEConfig(
 
 
 # The full configuration: 16 routed experts, top-2, one shared expert.
-# This is the model the book ships in Chapter 10.
+# Use this design to compare stored and selected weights.
 MAIN_CONFIG_16X2 = MiniDeepSeekMoEConfig(
     name="MiniDeepSeekMoE-16x2",
     d_model=256,
@@ -115,11 +113,11 @@ _MILESTONES: tuple[Milestone, ...] = (
     Milestone( 4, "Top-1 routing and Switch-style dispatch",
                "Load histogram and dropped-token count are reported."),
     Milestone( 5, "Top-2 routing and weighted combine",
-               "Per-token gates sum to 1; top-2 beats top-1 on toy loss."),
+               "Verify that the two selected gates sum to one before admission."),
     Milestone( 6, "Vectorized dispatch and capacity",
                "Vectorized layer matches naive layer within float tolerance."),
     Milestone( 7, "Router training and load-balancing losses",
-               "Aux-loss + z-loss reduce expert-load variance during training."),
+               "Compare task loss and peak expert load with and without penalties."),
     Milestone( 8, "Shared and fine-grained routed experts",
                "Shared-only column ablates against routed-only; both contribute."),
     Milestone( 9, "Auxiliary-loss-free balancing",
@@ -129,7 +127,7 @@ _MILESTONES: tuple[Milestone, ...] = (
     Milestone(11, "Training, diagnostics, controlled experiments",
                "Ablation matrix produces consistent loss-curve dashboard."),
     Milestone(12, "Inference, performance, and scaling",
-               "Active-parameter accounting matches measured FLOPs/token."),
+               "Compare selected weights, matrix operations and measured time."),
 )
 
 

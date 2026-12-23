@@ -1,0 +1,151 @@
+{
+  "main": {
+    "pages": 452,
+    "matched_rendering_and_text": true,
+    "matched_word_positions": true,
+    "matched_links_and_bookmarks": true,
+    "matched_destination_tree": true,
+    "render_dpi": 72,
+    "typesetting_warnings": [],
+    "internal_links": 1306,
+    "external_links": 17,
+    "bookmarks": 101,
+    "named_destinations": 6900,
+    "sha256": "ea6252621f2c0b37d2efdaeffeb9d15b1d129c10c6614394c4e118a94eb301cb",
+    "clean_sha256": "efb6b7e3afe174910f9115a113b779288844b3ae86f931473d9f78ebe9071035",
+    "identical_except_trailer_id": true,
+    "c027_pages": 447,
+    "c027_sha256": "d31fc3b88ed92f597480f0146fe80223d1053713ace132244dacbce5b9b742e5",
+    "same_bookmark_titles_as_c027": true,
+    "same_page_size_as_c027": true
+  },
+  "exercise_pairs": 180,
+  "index": {
+    "figure": 256,
+    "table": 79,
+    "section_1_4_page": 46,
+    "anchors_checked": 72,
+    "max_heading_offset_pt": 13.90594482421875
+  },
+  "sections": 72,
+  "chapter_ranges": {
+    "1": [
+      "1",
+      "32",
+      "389",
+      "391"
+    ],
+    "2": [
+      "33",
+      "59",
+      "392",
+      "394"
+    ],
+    "3": [
+      "60",
+      "91",
+      "395",
+      "397"
+    ],
+    "4": [
+      "92",
+      "125",
+      "398",
+      "400"
+    ],
+    "5": [
+      "126",
+      "159",
+      "401",
+      "403"
+    ],
+    "6": [
+      "160",
+      "191",
+      "404",
+      "406"
+    ],
+    "7": [
+      "192",
+      "224",
+      "407",
+      "409"
+    ],
+    "8": [
+      "225",
+      "257",
+      "410",
+      "412"
+    ],
+    "9": [
+      "258",
+      "290",
+      "413",
+      "415"
+    ],
+    "10": [
+      "291",
+      "324",
+      "416",
+      "418"
+    ],
+    "11": [
+      "325",
+      "357",
+      "419",
+      "421"
+    ],
+    "12": [
+      "358",
+      "388",
+      "422",
+      "424"
+    ]
+  },
+  "references": 13,
+  "schematics": {
+    "pages": 26,
+    "matched_rendering_and_text": true,
+    "matched_word_positions": true,
+    "matched_links_and_bookmarks": true,
+    "matched_destination_tree": true,
+    "render_dpi": 72,
+    "typesetting_warnings": [],
+    "internal_links": 0,
+    "external_links": 0,
+    "bookmarks": 26,
+    "named_destinations": 131,
+    "sha256": "14253f8397ecb7b58b0d2990c2f890eb86fe88b3a24aff4deac41f821703aabd",
+    "clean_sha256": "d327720d739b3b3a986db27dd4bbe4e9f9a4992e148af8355ee8077d1d4c1f62",
+    "identical_except_trailer_id": true,
+    "c027_pages": 26,
+    "c027_sha256": "43a5f202746ce8a094dafe2c37dc1118d490f2164d95a477775fa52a2890be3c",
+    "same_bookmark_titles_as_c027": true,
+    "same_page_size_as_c027": true,
+    "matching_guide_content_without_footer": 26
+  },
+  "guide_figures": 52,
+  "files": 1256,
+  "seconds": 203.44943641591817,
+  "edition": "Chapters 1--12 review / C029",
+  "compiler": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2024)",
+  "source_checks": {
+    "status": "PASS",
+    "release": "C029",
+    "sections": 72,
+    "reader_files": 72,
+    "reader_lines": 4347,
+    "counts": {
+      "schematics": 227,
+      "equations": 151,
+      "reader_listings": 364,
+      "transcripts": 96,
+      "tables": 79,
+      "plots": 29,
+      "exercises": 180,
+      "solutions": 180,
+      "references": 13
+    },
+    "wrapper_count": 950
+  }
+}

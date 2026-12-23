@@ -1,13 +1,11 @@
 \section{From one FFN to an expert bank}
 \label{sec:ch03-expert-mlps-as-named-ffns}
 
-Within each block of the Chapter~2 decoder, every position used
-the same three FFN matrices. Where could we introduce a choice of
-weights without changing the attention calculation? Attention has
-already mixed information across positions. The FFN applies the same
-function to each resulting row independently. At that point we can
-choose a different function for each row and still return the same
-number of features. We will use the integer $e$ as an \emph{expert ID}.
+In Chapter~2 every position in one block used the same three
+FFN matrices. Attention had already mixed information across
+positions. The FFN transformed each resulting row independently,
+so we can choose a separate function for each row without changing
+attention or the width of the residual stream. We will use the integer $e$ as an \emph{expert ID}.
 An expert is an FFN whose parameters we can address by this ID.
 Figure~\ref{fig:ch03-expert-mlps-as-named-ffns} shows what changes
 when we give the decoder four choices.

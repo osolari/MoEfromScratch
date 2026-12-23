@@ -4,7 +4,7 @@ If a router repeatedly sends too much work to one expert, when should it change 
 
 ## Run the chapter
 
-Extract the complete companion archive. Keep the Chapter 2 checkpoint and earlier programs in place. In a Conda shell at the [companion root](../README.md), run
+Extract the complete companion archive. Keep the Chapter 2 checkpoint and earlier programs in place. In a Conda shell at the [companion root](../README_COMPANION_CODE.md), run
 
 ```bash
 bash setup_env.sh

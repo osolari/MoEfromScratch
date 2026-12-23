@@ -4,10 +4,9 @@ Run from the repo root:
 
     python examples/ch01/section_1_5_build_ladder.py
 
-Prints the smoke-test config (MiniDeepSeekMoE-Smoke, the one we actually run
-on a CPU laptop), the full-model config (MiniDeepSeekMoE-16x2, the one we
-ship in Chapter 10), and the 12-chapter milestone list with the diagnostic
-that lands in each chapter.
+Prints two illustrative configurations for the supplementary lab, then
+lists a diagnostic for each chapter. See book/saim/ch10 for the decoder
+used in the manuscript.
 """
 
 from __future__ import annotations

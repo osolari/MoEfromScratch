@@ -171,7 +171,9 @@ Figure~\ref{fig:ch03-difference} uses fourteen step sizes in a
 double-precision scalar calculation. On the left, smaller steps
 initially help, then subtraction loses significant digits. On the
 right, a finite jump divided by $2h$ grows approximately tenfold
-whenever $h$ shrinks tenfold. The derivative at this tie does not exist. Inspect the IDs on both sides before
+whenever $h$ shrinks tenfold. The derivative at this tie does not exist. At a positive
+logit margin, perturbing only one logit by less than the margin
+keeps membership fixed. Check the IDs on both sides before
 interpreting a numerical gradient.
 
 \subsection*{Practice}

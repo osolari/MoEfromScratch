@@ -1,13 +1,8 @@
-"""Character-level dataset and next-token batch loader (Section 2.1).
+"""Character-level batch loader for the supplementary Section 2.1 lab.
 
-The dense Transformer baseline needs a small, deterministic, end-to-end
-pipeline: text -> token IDs -> randomly-sliced (B, T) input batches with
-matching (B, T) targets shifted by one position. Every later model variant
-(top-1, top-2, shared experts, MiniDeepSeekMoE) consumes the same batches.
-
-The reference corpus deliberately reuses the four words from the Chapter 1
-routing story (cat, sat, code, runs) so the reader can carry the same
-worked example forward.
+This lab uses a short, repetitive text to make the shifted targets easy
+to examine. The published Chapter 2 model uses the separate document
+generator in book/saim/ch02/01_main-chapter-code/step_01_data.py.
 """
 
 from __future__ import annotations

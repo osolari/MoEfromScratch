@@ -51,7 +51,11 @@ entropy on each row. A router could assign nearly all its
 probability to one expert per token and alternate the winner
 evenly. Its mean row entropy would be small, although the
 entropy of its mean probability vector could be as large
-as $\log E$.
+as $\log E$. Chapter~11 reports a third quantity. It counts
+requested IDs, pools the counts and normalizes their entropy
+by $\log E$. Use the two rows in
+Section~\ref{sec:ch11-loss-curves-and-routing-dashboards}
+to check the distinction.
 
 \input{tables/ch07/tab-routing-dashboards-and-training-logs}
 

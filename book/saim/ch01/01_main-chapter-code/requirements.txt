@@ -1,3 +1,3 @@
-# Versions exercised in C001 on CPU; compatible newer versions are unqualified.
-torch==2.10.0
-pytest==9.0.2
+# CPU reader programs and tests, Python 3.12.
+torch==2.12.0
+pytest==9.0.3

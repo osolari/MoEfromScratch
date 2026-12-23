@@ -112,7 +112,10 @@ expert returns $v=4u$ on feature 1, with $u=\sigma(1)$.
 Raise $a$ from $0.70$ to $0.90$ and keep $b=0.30$.
 The surviving gate falls from $0.30$ to $0.25$ and the
 feature falls from $1.2u$ to $u$. Both IDs and the admission
-mask stay fixed. Now vary only the rejected \emph{gate} after
+mask stay fixed. At the original scores, differentiating the
+surviving gate $b/(a+b)$ with respect to the rejected score $a$
+gives $-b/(a+b)^2=-0.30$. Its effect on this feature is
+$-0.30(4u)=-1.2u$. Now vary only the rejected \emph{gate} after
 normalization. Its multiplier is zero, so the output stays fixed.
 Exercise~5.8 asks for the two score derivatives.
 

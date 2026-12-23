@@ -1,6 +1,6 @@
 # Chapter 3 · Experts, routers, and the first MoE layer
 
-Start from the [companion root](../README.md). Keep Chapters 2 and 3 alongside one another. The first step imports the actual Chapter 2 FFN. Step 6 reads the supplied decoder weights, so you can run this chapter without training the decoder again.
+Start from the [companion root](../README_COMPANION_CODE.md). Keep Chapters 2 and 3 alongside one another. The first step imports the actual Chapter 2 FFN. Step 6 reads the supplied decoder weights, so you can run this chapter without training the decoder again.
 
 ```bash
 bash setup_env.sh

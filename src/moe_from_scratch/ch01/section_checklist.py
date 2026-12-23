@@ -1,17 +1,7 @@
-"""Per-section completeness checklist (Section 1.4 diagnostic).
+"""Inspect one SAIM section and its reader program from the supplementary lab.
 
-The from-scratch contract says every section ships:
-  1. a section `.tex` and a co-located `.md` for prose,
-  2. the chapter wrapper `.tex` and its co-located `chapter.md` (one per chapter),
-  3. four standalone artifact wrappers (figure, table, listing, equation),
-  4. companion code under `src/moe_from_scratch/chXX/`,
-  5. at least one runnable example under `examples/chXX/`,
-  6. at least one pytest file under `tests/chXX/`.
-
-This module reads `book/section_data/section_brief_index.csv` (the same
-index the validator script uses) and reports which of those items exist
-for a given section. It is intentionally minimal — file-existence only;
-content checks belong in the validator.
+This is a quick file and linkage diagnostic. Publication checks and the
+chapter runners separately compile the manuscript and execute the programs.
 """
 
 from __future__ import annotations
@@ -19,100 +9,89 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
-
-
-_INDEX_FIELDS = ("section", "chapter", "section_tex", "figure", "table", "listing", "equation")
+import re
 
 
 @dataclass(frozen=True)
 class SectionChecklist:
-    section: str          # "1.1"
-    chapter: str          # "ch01"
-    section_tex: Path     # book/.../sections/01-...tex
-    section_md: Path      # co-located .md
-    chapter_tex: Path     # book/.../chapter.tex (wrapper)
-    chapter_md: Path      # co-located chapter.md
+    section: str
+    chapter: str
+    section_tex: Path
     figure: Path
     table: Path
-    listing: Path
-    equation: Path
-    code_dir: Path        # src/moe_from_scratch/chXX
-    example_dir: Path     # examples/chXX
-    test_dir: Path        # tests/chXX
+    code_dir: Path
+    step: int
 
-    def items(self) -> Mapping[str, bool]:
+    def items(self) -> dict[str, bool]:
+        manuscript = self.section_tex.parents[3]
+        chapter = self.section_tex.parent.parent / "chapter.tex"
+
+        def inputs(path: Path) -> set[Path]:
+            if not path.is_file():
+                return set()
+            text = path.read_text(encoding="utf-8")
+            return {
+                (manuscript / name).with_suffix(".tex")
+                for name in re.findall(r"(?m)^\s*\\input\{([^}]+)\}", text)
+            }
+
+        wrappers = inputs(self.section_tex)
+
+        def present(category: str) -> bool:
+            paths = [p for p in wrappers if p.parent.parent == manuscript / category]
+            return bool(paths) and all(p.is_file() for p in paths)
+
+        programs = list(self.code_dir.glob(f"step_{self.step:02}_*.py"))
+        program = programs[0] if len(programs) == 1 and programs[0].is_file() else None
+        mirror = manuscript / "shared/code" / self.chapter
+        outputs = manuscript / "shared/outputs" / self.chapter
+        # Chapters 3–12 print the independent arithmetic checks for each step.
+        if self.chapter in ("ch01", "ch02") and program:
+            log = outputs / program.with_suffix(".log").name
+        else:
+            log = outputs / f"check_{self.step}.log"
         return {
-            "tex":         self.section_tex.is_file(),
-            "md":          self.section_md.is_file(),
-            "chapter_tex": self.chapter_tex.is_file(),
-            "chapter_md":  self.chapter_md.is_file(),
-            "figure":      self.figure.is_file(),
-            "table":       self.table.is_file(),
-            "listing":     self.listing.is_file(),
-            "equation":    self.equation.is_file(),
-            "code":        _has_real_python(self.code_dir),
-            "example":     _has_real_python(self.example_dir),
-            "test":        _has_real_python(self.test_dir),
+            "tex": self.section_tex.is_file(),
+            "chapter_tex": self.section_tex in inputs(chapter),
+            "figure": self.figure in wrappers and present("figures"),
+            "table": self.table in wrappers and present("tables"),
+            "listing": present("listings"),
+            "equation": present("equations"),
+            "program": program is not None,
+            "mirror": program is not None
+            and (mirror / program.name).is_file()
+            and (mirror / program.name).read_bytes() == program.read_bytes(),
+            "transcript": log.is_file() and log.stat().st_size > 0,
+            "test": any(p.is_file() for p in (self.code_dir / "tests").glob("test_*.py")),
         }
 
     def missing(self) -> list[str]:
-        return [k for k, present in self.items().items() if not present]
+        return [name for name, present in self.items().items() if not present]
 
     def is_complete(self) -> bool:
         return not self.missing()
 
 
-def _has_real_python(directory: Path) -> bool:
-    """A directory counts as 'has code' iff it contains a non-init, non-hidden .py file."""
-    if not directory.is_dir():
-        return False
-    for p in directory.iterdir():
-        if p.suffix != ".py":
-            continue
-        if p.name.startswith(".") or p.name == "__init__.py":
-            continue
-        return True
-    return False
-
-
-def checklist_from_index(
-    repo_root: Path,
-    section_index_csv: Path,
-    section: str,
-) -> SectionChecklist:
-    """Build a checklist for ``section`` (e.g. ``"1.1"``) from the index CSV."""
-    repo_root = Path(repo_root).resolve()
-    section_index_csv = Path(section_index_csv).resolve()
-    with section_index_csv.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if row["section"] == section:
-                break
-        else:
-            raise KeyError(f"section {section!r} not in {section_index_csv}")
-
-    book_root = section_index_csv.parent.parent  # book/section_data/.. -> book/
-
-    def book_path(rel: str) -> Path:
-        return book_root / rel
-
-    chapter = row["chapter"]                       # ch01
-    section_tex = book_path(row["section_tex"])
-    section_md = section_tex.with_suffix(".md")
-    chapter_tex = section_tex.parent.parent / "chapter.tex"   # .../chXX/chapter.tex
-    chapter_md = chapter_tex.with_suffix(".md")
+def checklist_from_index(repo_root: Path, section_index_csv: Path, section: str) -> SectionChecklist:
+    """Resolve a section number such as 4.1 using the canonical SAIM index."""
+    root = Path(repo_root).resolve() / "book/saim"
+    with Path(section_index_csv).open(encoding="utf-8", newline="") as stream:
+        rows = [r for r in csv.DictReader(stream) if r["section"] == section]
+    if not rows:
+        raise KeyError(f"Unknown section {section}")
+    if len(rows) != 1:
+        raise ValueError(f"Duplicate section {section}")
+    row = rows[0]
+    number, step = int(row["chapter_num"]), int(row["section_num"])
+    if f"{number}.{step}" != section:
+        raise ValueError(f"Inconsistent chapter or step for {section}")
+    chapter = f"ch{number:02}"
     return SectionChecklist(
         section=section,
         chapter=chapter,
-        section_tex=section_tex,
-        section_md=section_md,
-        chapter_tex=chapter_tex,
-        chapter_md=chapter_md,
-        figure=book_path(row["figure"]),
-        table=book_path(row["table"]),
-        listing=book_path(row["listing"]),
-        equation=book_path(row["equation"]),
-        code_dir=repo_root / "src" / "moe_from_scratch" / chapter,
-        example_dir=repo_root / "examples" / chapter,
-        test_dir=repo_root / "tests" / chapter,
+        section_tex=root / row["section_tex"],
+        figure=root / row["figure"],
+        table=root / row["table"],
+        code_dir=root / chapter / "01_main-chapter-code",
+        step=step,
     )

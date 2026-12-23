@@ -19,7 +19,9 @@ group counts.
 
 For the example, Equation~\ref{eq:ch06-expert-batch-construction} gives eight groups.
 Groups 1 and 5 represent the same expert in different windows.
-Using only the expert ID as the group key would pool the two quotas. Sorting by
+Request 8 has $b=1$ and $e=1$, giving $g_8=1(4)+1=5$.
+Its competitor is request 6 in the same window. Using only the
+expert ID would also put requests 0 and 4 in that queue. Sorting by
 the pair $(b,e)$ is equivalent to sorting by $bE+e$ because
 $0\le e<E$.
 

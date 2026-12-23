@@ -32,7 +32,10 @@ that run.
 The last subtraction removes 28 unused token rows and eleven
 unused position rows. All 29 rows of the output head still enter
 the logits. The four learned offsets are separate controller state.
-They stay outside these parameter counts.
+They stay outside these parameter counts. For \texttt{o},
+one admission gives $8{,}000+768-39(16)=8{,}144$ touched
+weights. The $9{,}536$ selected count includes the second
+expert and both full lookup tables.
 \input{listings/ch12/lst-compute-memory-and-active-parameter-accounting}
 Two inputs that visit the same expert touch many of the same
 weights. Summing the last count across rows would count those
@@ -52,6 +55,11 @@ MACs to compute the scores across both heads and another $nD$
 to mix the values in each block. Add the router and the output
 head. For a single new input the total is
 \input{equations/ch12/eq-work}
+Check the same input at $n=11$. The attention projections use
+2,048 MACs, the three feedforward paths use $3(16)(64+32+16)=5{,}376$,
+the router and head use $64+464$ and the attention products use
+$2(2)(16)(11)=704$. This gives 8,656 MACs. The cached keys and
+values contribute to those products without adding learned weights.
 This convention omits normalization, nonlinearities, the top-$K$
 search, the weighted sum of expert outputs and other elementwise
 operations. In particular, a small router matrix does not imply

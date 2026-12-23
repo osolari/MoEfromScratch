@@ -7,7 +7,10 @@ At each emission, the tensor decoder starts from the current text window.
 The scalar decoder retains its cache until the context window moves.
 No target tensor, optimizer or training update is needed.
 """
+import argparse
+import json
 from math import isfinite
+from pathlib import Path
 import sys
 
 from decoder import Decoder
@@ -123,7 +126,16 @@ def audit():
         raise RuntimeError("Incomplete generation trace")
     print("Decisions", decisions, "logits", decisions*len(ABC))
     print(f"Maximum logit error {logit_error:.3e}  gate error {gate_error:.3e}")
+    return dict(decisions=decisions, logits=decisions * len(ABC),
+                max_logit_error=logit_error, max_gate_error=gate_error)
 
 
 if __name__ == "__main__":
-    audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", type=Path, help="Save unrounded error measurements")
+    args = parser.parse_args()
+    row = audit()
+    if args.json:
+        with args.json.open("x", encoding="utf-8") as stream:
+            json.dump(row, stream, allow_nan=False, indent=2)
+            stream.write("\n")

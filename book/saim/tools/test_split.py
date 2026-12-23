@@ -240,8 +240,7 @@ class Runner(unittest.TestCase):
             runner.run(self.out,chapter=8)
         self.assertEqual(old.read_text(),"keep")
 
-    def test_chapter_available_from_setup_and_cli(self):
-        self.assertIn("tools/run_chapter.py 8",(ROOT/"setup_env.sh").read_text())
+    def test_chapter_available_from_cli(self):
         help_text = subprocess.check_output(
             [sys.executable,str(ROOT/"tools/run_chapter.py"),"--help"],text=True)
         self.assertIn("7,8,",help_text)

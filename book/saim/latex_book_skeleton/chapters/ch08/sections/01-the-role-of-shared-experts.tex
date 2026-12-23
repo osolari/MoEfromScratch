@@ -2,8 +2,9 @@
 \label{sec:ch08-the-role-of-shared-experts}
 
 Where should an expert that runs on every token enter the decoder?
-In Figure~\ref{fig:ch08-the-role-of-shared-experts}, cover the routed path. Trace
-the shared path and the residual to the output.
+In Figure~\ref{fig:ch08-the-role-of-shared-experts}, cover the routed path. Trace the shared path and the residual to the output.
+If every routed request failed, both of these terms would still
+reach the next block.
 \input{figures/ch08/fig-the-role-of-shared-experts}
 
 \paragraph{Separate the two additions.}

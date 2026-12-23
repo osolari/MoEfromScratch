@@ -1,5 +1,5 @@
 {
-  "version": "C027",
+  "version": "C029",
   "book_title": "MoE Models from Scratch",
   "chapters": 12,
   "sections_per_chapter": 6,
@@ -171,9 +171,9 @@
   "validation_occurrences_in_train_pool": 411,
   "valid_nll_tolerance": 1e-06,
   "counts": {
-    "schematics": 226,
+    "schematics": 227,
     "plots": 29,
-    "tables": 78,
+    "tables": 79,
     "equations": 151,
     "reader_listings": 364,
     "transcripts": 96,
@@ -185,9 +185,10 @@
   "environment": {
     "name": "moefs",
     "setup": "bash setup_env.sh",
-    "python": "3.13.5",
-    "torch": "2.10.0",
-    "pytest": "9.0.2",
+    "python": "3.12",
+    "numpy": "2.4.4",
+    "torch": "2.12.0",
+    "pytest": "9.0.3",
     "backend": "PyTorch CPU"
   },
   "console": {

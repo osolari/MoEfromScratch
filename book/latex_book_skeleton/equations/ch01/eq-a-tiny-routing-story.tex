@@ -1,9 +1,0 @@
-\begin{equation}
-\label{eq:ch01-a-tiny-routing-story}
-\mathcal{T}_t = \operatorname*{top\,K}_{i \in \{1,\dots,E\}}\, s_{t,i},
-\qquad
-g_{t,i} = \frac{\exp(s_{t,i})}{\sum_{j \in \mathcal{T}_t} \exp(s_{t,j})}
-\;\;\text{for}\;\; i \in \mathcal{T}_t,
-\qquad
-y_t = \sum_{i \in \mathcal{T}_t} g_{t,i} \, \mathrm{expert}_i(x_t) .
-\end{equation}

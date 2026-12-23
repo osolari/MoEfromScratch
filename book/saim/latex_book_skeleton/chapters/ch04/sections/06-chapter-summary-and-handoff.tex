@@ -26,6 +26,11 @@ uses this observation to separate two changes.
 
 \input{tables/ch04/tab-chapter-summary-and-handoff}
 
+Read down the last column. A unit gate recovers the dense loss.
+Retaining the winning probability costs $0.007886$ nats per target.
+The last step changes only admission. The four counters start at
+zero for each new window. Which positions account for the increase?
+
 \paragraph{Check the controls on two small rows.}
 Before loading the decoder, make every small expert a copy of
 expert 0. Inspect feature 1 of rows 1 and 5. The inputs there
@@ -114,11 +119,13 @@ the observed next character over all target occurrences.
 \input{equations/ch04/eq-loss}
 
 There is no admission indicator in Equation~\ref{eq:ch04-loss}.
-Removing the targets for rejected rows would change the evaluation
-set whenever a routing decision changed. Overlapping windows count
-each occurrence, as in the dense evaluation. The synthetic sentences
-also share a grammar across splits. This comparison tests the
-implementation on a known task.
+Every position still predicts a character through the residual path.
+If the mean loss is $\mathcal J$, then $\exp(-\mathcal J)$ is the
+geometric mean of the probabilities assigned to the observed targets.
+Lower NLL gives a higher geometric mean. For the last two rows of
+Table~\ref{tab:ch04-chapter-summary-and-handoff}, it falls from
+$0.73356$ to $0.70773$. Omitting targets whenever a route fails
+would change the set of probabilities in that comparison.
 
 \input{listings/ch04/lst-step-06-05}
 
@@ -153,13 +160,27 @@ predetermined sign.
 
 \input{listings/ch04/lst-step-06-10}
 
-Run \verb|python step_06_decoder.py|. Inspect the four loss values
-and the per-expert counts in \texttt{validation.json}. Use a new
-path with \verb|--output| on subsequent runs. For the capped model,
-the number of rejections should equal 10,288 minus the sum of the
-four admission counts. A disagreement in the unit control calls
-for a comparison of individual logits and the residual path before
-any interpretation of the other cases.
+Run \verb|python step_06_decoder.py| and inspect
+\texttt{validation.json}. Choose a fresh path with \verb|--output|
+for subsequent runs. Check the unit control first. If it fails,
+compare individual logits and trace the residual addition.
+
+\paragraph{Charge each rejection to its target.}
+Run \verb|python tools/top1_audit.py| from the companion root.
+The requests in expert order are $(1{,}135,2{,}835,3{,}340,2{,}978)$.
+The capped run admits $(1{,}132,2{,}318,2{,}463,2{,}364)$. Even
+expert 0 rejects three requests. Its total demand fits comfortably
+in $643(4)$ places, but the spare places belong to other windows.
+
+Subtract the uncapped probability loss at each position from the
+capped loss at that same position. All 8,277 admitted positions
+give zero. Only the final FFN changed, and no later attention
+operation mixes its outputs. Among 2,011 rejected positions, loss
+rises at 1,890 and falls at 121. Sum those signed changes. Dividing
+by 2,011 gives $0.183387$ nats per rejection. Dividing by all
+10,288 targets gives $0.035847$ nats per target, the difference
+between the last two means. Use \verb|--json| for the unrounded
+comparison.
 
 \Needspace{288pt}
 \subsection*{Practice}

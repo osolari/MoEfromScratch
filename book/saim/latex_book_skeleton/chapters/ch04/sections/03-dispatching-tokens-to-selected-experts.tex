@@ -34,8 +34,8 @@ changing the destination or the tensor shape.
 We could concatenate the expert batches, then gather the packed
 result with $\rho$. The two directions of this mapping appear
 in Figure~\ref{fig:ch04-top1-gather-scatter}. Take token 4 as
-a check. Its output would be second in the packed array, yet
-it belongs in the fifth position of the sequence.
+a check. Its result moves from packed index 1 back to
+sequence index 4. Use the gate from sequence index 4 as well.
 
 \input{figures/ch04/fig-top1-gather-scatter}
 

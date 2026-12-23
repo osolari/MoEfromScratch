@@ -82,7 +82,7 @@ differ, but the window starts after the names. Both documents therefore
 yield the same supervised example at this offset.
 \input{figures/ch02/fig-window-overlap}
 
-From the repository root, run \verb|python tools/window_overlap.py|.
+From the companion root, run \verb|python tools/window_overlap.py|.
 The script checks whether each validation window of 17 IDs occurs
 anywhere in the training window bank.
 
@@ -94,6 +94,9 @@ so the relevant count is 411 matches among 643 validation windows.
 A match means the window was available for training. We did not record
 whether that window was sampled. Rescoring the saved weights gives a mean NLL of
 0.262457 for these 411 windows and 0.371940 for the other 232.
+Recover the overall mean by weighting the two losses by
+$411/643$ and $232/643$. Each window supplies sixteen terms,
+so those weights also give the fractions of target occurrences.
 The groups differ in content as well as overlap, so the difference
 alone cannot establish a causal effect of repetition. The aggregate
 loss describes this grammar and windowing rule.
@@ -137,7 +140,7 @@ per token. Does parameter storage change?
 \paragraph{Check the complete decoder.}
 Run \verb|python -m pytest -q tests| in the Chapter~2 code directory.
 To execute all six stages, the exercise checks and the tests together,
-run \verb|python tools/run_chapter.py 2| from the repository root.
+run \verb|python tools/run_chapter.py 2| from the companion root.
 The runner writes a fresh checkpoint and logs. In Chapter~3 we will
 build a learned router and a bank of FFNs that preserve the $(B,T,D)$
 branch interface. The attention and residual paths established here

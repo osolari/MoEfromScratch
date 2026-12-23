@@ -4,7 +4,7 @@ Trace request 9 from a token to an expert and back. Then check whether grouping 
 
 ## Run the whole chapter
 
-From the [companion root](../README.md), set up the CPU environment once, then run Chapter 6.
+From the [companion root](../README_COMPANION_CODE.md), set up the CPU environment once, then run Chapter 6.
 
 ```bash
 bash setup_env.sh

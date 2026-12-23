@@ -1,0 +1,3 @@
+IDs, gates, branch: torch.Size([4, 2]) torch.Size([4, 2]) torch.Size([1, 4, 2])
+Residual row 0: [5.88235294117647, 2.5294117647058822]
+Reversed gate order rejected

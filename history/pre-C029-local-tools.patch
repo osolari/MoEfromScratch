@@ -1,0 +1,255 @@
+diff --git a/tools/build_book.sh b/tools/build_book.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..e00d54acb7ffb9c3995b3cca1f06b2bfc616ddf6
+--- /dev/null
++++ b/tools/build_book.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++# Compile the manuscript without writing build products into the source tree.
++set -euo pipefail
++cd "$(dirname "$0")/.."
++root="$PWD"
++dest="$root/build/book"
++mkdir -p "$dest"
++command -v tectonic >/dev/null || {
++    echo "Install Tectonic first (on macOS, brew install tectonic)." >&2
++    exit 1
++}
++# Stable PDF dates and identifiers. Keep rebuilds independent of git history.
++export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}"
++cd book/latex_book_skeleton
++tectonic -X compile -Z deterministic-mode --keep-logs --keep-intermediates \
++    --outdir "$dest" "$@" main.tex
+diff --git a/tools/audit_book.py b/tools/audit_book.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a4b7c8d2a128cbb3a3a2598c3cc559539f714a1
+--- /dev/null
++++ b/tools/audit_book.py
+@@ -0,0 +1,166 @@
++"""Audit the book's literal LaTeX inputs, section registry and Python excerpts.
++
++Run python tools/audit_book.py [--json] from a checkout. This checks literal source
++correspondence, not numerical correctness or the output of the TeX compiler.
++An indented or unindented "# ..." in an excerpt marks omitted source lines.
++"""
++
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import re
++from collections import Counter
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++BOOK = ROOT / "book"
++TEX = BOOK / "latex_book_skeleton"
++INDEX = BOOK / "section_data/section_brief_index.csv"
++
++
++def read_inputs(issues: list[str]) -> dict[Path, str]:
++    """Follow actual inputs from main.tex, so orphan wrappers cannot pass."""
++    pending = [TEX / "main.tex"]
++    texts = {}
++    while pending:
++        path = pending.pop()
++        if path in texts:
++            continue
++        if not path.is_file():
++            issues.append(f"Missing input {path.relative_to(ROOT)}")
++            continue
++        text = path.read_text(encoding="utf-8")
++        # Python modulo and string formatting use %, even in verbatim listings.
++        texts[path] = re.sub(r"(?m)^\s*%.*$", "", text)
++        for input_name in re.findall(r"\\(?:input|include)\{([^}]+)\}", texts[path]):
++            pending.append((TEX / input_name).with_suffix(".tex"))
++        for graphic in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", texts[path]):
++            if not (TEX / graphic).is_file():
++                issues.append(f"Missing graphic {graphic} in {path.name}")
++    return texts
++
++
++def check_listing(wrapper: str, markdown: str) -> dict:
++    """Compare complete lines, including indentation. Return the matched source spans."""
++    match = re.search(r"\\begin\{lstlisting\}.*?\n(.*?)\\end\{lstlisting\}", wrapper, re.S)
++    if not match:
++        raise ValueError("missing lstlisting")
++    code = match.group(1)
++    compile(code, "<listing>", "exec")
++    if code not in re.findall(r"^```python\n(.*?)^```", markdown, re.M | re.S):
++        raise ValueError("Python listing differs from Markdown")
++    ref = re.search(r"(?:src|examples)/[\w./-]+\.py", wrapper.replace(r"\_", "_"))
++    if not ref or not (ROOT / ref[0]).is_file():
++        raise ValueError("missing Python source in caption")
++    source = "\n" + (ROOT / ref[0]).read_text(encoding="utf-8")
++    cursor = 0
++    spans = []
++    for part in re.split(r"(?m)^[ \t]*# \.\.\.$", code):
++        excerpt = part.strip("\n")
++        if not excerpt:
++            continue
++        pos = source.find(f"\n{excerpt}\n", cursor)
++        if pos == -1:
++            raise ValueError(f"source drift in {ref[0]} near {excerpt.splitlines()[0]!r}")
++        start = source.count("\n", 0, pos + 1)
++        spans.append([start, start + excerpt.count("\n")])
++        cursor = pos + 1 + len(excerpt)
++    if not spans:
++        raise ValueError("empty listing")
++    return {"file": ref[0], "lines": spans}
++
++
++def audit() -> dict:
++    issues = []
++    texts = read_inputs(issues)
++    manuscript = "\n".join(texts.values())
++    labels = Counter(re.findall(r"(?:\\label|\blabel=)\{([^}]+)\}", manuscript))
++    references = re.findall(r"\\(?:auto|eq|page)?ref\{([^}]+)\}", manuscript)
++    for label, count in labels.items():
++        if count > 1:
++            issues.append(f"Duplicate label {label}")
++    for target in sorted(set(references) - labels.keys()):
++        issues.append(f"Unresolved reference {target}")
++
++    chapters = {}
++    sections = {}
++    with INDEX.open(encoding="utf-8") as source:
++        for row in csv.DictReader(source):
++            number, chapter = row["section"], row["chapter"]
++            if number in sections:
++                issues.append(f"Duplicate registry entry {number}")
++            paths = {
++                k: BOOK / row[k] for k in ("section_tex", "figure", "table", "listing", "equation")
++            }
++            section = texts.get(paths["section_tex"], "")
++            for kind, path in paths.items():
++                if path not in texts:
++                    issues.append(f"{number} unreachable {kind} {path.name}")
++                elif kind != "section_tex":
++                    name = path.relative_to(TEX).with_suffix("")
++                    if not re.search(
++                        r"\\input\{" + re.escape(str(name)) + r"(?:\.tex)?\}", section
++                    ):
++                        issues.append(f"{number} missing input {name}")
++
++            listing = texts.get(paths["listing"], "")
++            planned = any(
++                (
++                    "planned mechanics" in section.lower(),
++                    "planned code placeholder" in listing.lower(),
++                    "Placeholder" in texts.get(paths["table"], ""),
++                )
++            )
++            md = paths["section_tex"].with_suffix(".md")
++            state = "scaffold" if planned else "draft"
++            item = {"title": row["section_title"], "state": state, "markdown": md.is_file()}
++            if not planned:
++                try:
++                    item["source"] = check_listing(listing, md.read_text(encoding="utf-8"))
++                except (ValueError, SyntaxError, OSError) as error:
++                    issues.append(f"{number} {error}")
++            sections[number] = item
++            chapters.setdefault(chapter, Counter())[state] += 1
++
++    sections_in_tex = len(re.findall(r"\\section\{", manuscript))
++    if not sections or len(sections) != sections_in_tex:
++        issues.append(f"{len(sections)} registry entries vs {sections_in_tex} TeX sections")
++    counts = {
++        "chapters": len(chapters),
++        "sections": len(sections),
++        "drafts": sum(row["state"] == "draft" for row in sections.values()),
++        "scaffolds": sum(row["state"] == "scaffold" for row in sections.values()),
++        "markdown_companions": sum(row["markdown"] for row in sections.values()),
++        "verified_excerpts": sum("source" in row for row in sections.values()),
++        "tex_inputs_including_main": len(texts),
++        "labels": len(labels),
++        "cross_references": len(references),
++        "graphics_inclusions": manuscript.count(r"\includegraphics"),
++        "environments": Counter(
++            re.findall(r"\\begin\{(tikzpicture|figure|table|equation|lstlisting)\}", manuscript)
++        ),
++    }
++    return {"counts": counts, "chapters": chapters, "sections": sections, "issues": issues}
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--json", action="store_true", help="include every source span and section")
++    args = parser.parse_args()
++    report = audit()
++    if args.json:
++        print(json.dumps(report, indent=2))
++    else:
++        for key, value in report["counts"].items():
++            print(key, json.dumps(value))
++        for chapter, counts in report["chapters"].items():
++            print(chapter, json.dumps(counts))
++        for issue in report["issues"]:
++            print("ERROR", issue)
++    return int(bool(report["issues"]))
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/setup_env.sh b/setup_env.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..64dd22c31aa2824b42e39d609cde2d7936610644
+--- /dev/null
++++ b/setup_env.sh
+@@ -0,0 +1,55 @@
++#!/usr/bin/env bash
++# Create or refresh the book's CPU environment without changing the calling shell.
++set -euo pipefail
++cd "$(dirname "${BASH_SOURCE[0]}")"
++command -v conda >/dev/null || { echo "Install Conda and put it on PATH first." >&2; exit 1; }
++
++# Ask Conda about named environments before creating one. Never recreate an
++# existing prefix, even when its Python version or dependencies need repair.
++envs="$(conda env list)"
++action=create
++if awk '$1 == "moefs" { found=1 } END { exit !found }' <<< "$envs"; then
++    action=install
++fi
++conda "$action" --yes --name moefs --override-channels -c conda-forge \
++    python=3.12 pip 'setuptools>=77,<82' wheel
++
++# Run only the environment's Python. Ignore packages in the user's site directory.
++export PYTHONNOUSERSITE=1
++unset PYTHONPATH
++source "$(conda info --base)/etc/profile.d/conda.sh"
++conda activate moefs
++
++# One compatible pair covers CPU training, NumPy interop and plotting. Use
++# native wheels so the Apple Silicon build does not need CUDA or a C++ compiler.
++python -m pip install --only-binary=:all: --no-build-isolation -e '.[dev,docs]' \
++    torch==2.12.0 numpy==2.4.4 matplotlib==3.10.8 PyMuPDF==1.26.7 \
++    pytest==9.0.3 ruff==0.15.11 mkdocs==1.6.1 mkdocs-material==9.7.6 \
++    pymdown-extensions==10.21.2
++python -m pip check
++python - <<'PY'
++import platform
++from importlib.metadata import version
++
++import moe_from_scratch
++import numpy as np
++import pymupdf
++import torch
++
++print(f"Python {platform.python_version()} ({platform.system()} {platform.machine()})")
++for name in ("torch", "numpy", "matplotlib", "PyMuPDF", "pytest", "ruff",
++             "mkdocs", "mkdocs-material", "pymdown-extensions"):
++    print(f"{name} {version(name)}")
++
++# Match autograd against d[mean((Xw)^2)]/dw = 2 X^T Xw / n.
++x = np.array([[1., 2.], [-1., 0.], [2., 1.]])
++w = torch.tensor([0.5, -0.25], device="cpu", dtype=torch.float64, requires_grad=True)
++y = torch.from_numpy(x) @ w
++loss = y.square().mean()
++loss.backward()
++expected = x @ w.detach().numpy()
++np.testing.assert_allclose(y.detach().numpy(), expected, atol=1e-12, rtol=1e-12)
++np.testing.assert_allclose(w.grad.numpy(), 2 * x.T @ expected / len(x), atol=1e-12, rtol=1e-12)
++print(f"CPU forward/backward passed. Loss {loss.item():.6e}, gradient norm {w.grad.norm():.6e}")
++PY
++echo "Ready. Run 'conda activate moefs' to use the environment."

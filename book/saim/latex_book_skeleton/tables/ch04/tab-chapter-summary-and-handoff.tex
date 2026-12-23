@@ -1,17 +1,17 @@
 \begin{table}[H]
 \centering
-\caption[Four controls for the last decoder branch]{Each copy starts with the dense weights. The final column gives the branch value at one position before the residual addition. No optimizer updates intervene.}
+\caption[Four controls for the last decoder branch]{Keep the Chapter~2 weights fixed. Score 10,288 targets in 643 windows. The last column gives mean NLL in nats per target.}
 \label{tab:ch04-chapter-summary-and-handoff}
 \small
 \renewcommand{\arraystretch}{1.24}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xllr@{}}
+\begin{tabularx}{\linewidth}{@{}Xllrr@{}}
 \toprule
-\textbf{Case} & \textbf{Gate} & \textbf{Capacity} & \textbf{Branch value} \\
+Case & Branch & Places per expert & Rejected & NLL \\
 \midrule
-Dense & None & None & $g(z)$ \\
-Unit & $p/p$ & Unlimited & $g(z)$ \\
-Retained & $p$ & Unlimited & $p\,g(z)$ \\
-Capped & $p$ & 4 per expert per window & $m\,p\,g(z)$ \\
+Dense & $g(z)$ & No routing & --- & 0.301959 \\
+Unit gate & $g(z)$ & Unlimited & 0 & 0.301959 \\
+Retain $p$ & $p\,g(z)$ & Unlimited & 0 & 0.309845 \\
+Cap requests & $m\,p\,g(z)$ & 4 per window & 2,011 & 0.345692 \\
 \bottomrule
 \end{tabularx}
 \end{table}

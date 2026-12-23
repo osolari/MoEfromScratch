@@ -7,8 +7,7 @@ Run from the repo root:
 
 Trains the chapter-2 anchor for 200 steps (same recipe as 2.5), then fills
 out the six fields of ``BaselineMetrics`` and prints the comparison table.
-The numbers feed the Chapter 11 ablation matrix; the schema is what every
-MoE variant in Chapters 3-10 will report against.
+The lab uses its own corpus. See book/saim/ch11 for the published study.
 """
 
 from __future__ import annotations

@@ -40,8 +40,10 @@ corresponding order and call counts.
 There is no capacity limit here. Every assignment executes, even if
 one expert receives all four rows. Each column in the figure marks one call.
 Reading the totals by expert gives $[2,2,4,0]$, which must sum to
-$NK=8$. Even the four separate counts cannot detect an exchange
-of two routing records.
+$NK=8$. Exchange the first calls of rows 0 and 1. Expert 0 now
+receives $[0,1]$ and expert 1 receives $[1,0]$. Every count still
+passes. Log the triple (row, slot, ID) at the call site and compare
+it with the selection record before checking the output.
 
 \paragraph{Register the bank.}
 In \texttt{step\_04\_dispatch.py}, construct a separate module for each

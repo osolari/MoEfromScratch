@@ -49,8 +49,13 @@ The diagonal is always available. For finite unmasked scores, every row
 therefore has a positive normalization denominator. The exponential of a
 masked score is zero. Figure~\ref{fig:ch02-attention-causal-mask} shows
 what happens when all allowed scores are zero. Query 2 has three allowed
-keys, so its row is $(1/3,1/3,1/3,0)$. Multiplying by a mask \emph{after}
-softmax would discard probability mass unless we normalized again.
+keys, so its row is $(1/3,1/3,1/3,0)$. Now apply
+softmax first and zero the last entry afterward. With four
+zero scores the first three weights are $1/4$ each. Change only
+the forbidden score to $\log 3$ and they fall to $1/6$ each.
+Even a constant value of one at each allowed key gives away the
+future, since the output falls from $3/4$ to $1/2$. Mask the
+scores before softmax so the forbidden key never enters the sum.
 
 \input{figures/ch02/fig-attention-causal-mask}
 

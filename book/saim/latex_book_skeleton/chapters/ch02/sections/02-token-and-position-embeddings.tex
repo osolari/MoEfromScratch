@@ -28,7 +28,11 @@ In Figure~\ref{fig:ch02-embedding-row-lookup}, the IDs $[3,6,3]$ select
 three vectors from two distinct rows. The first and third token vectors
 are identical. After adding the position vectors, the difference between
 the last and first states is $P_{2,:}-P_{0,:}$. The shared token row
-cancels.
+cancels. Now slide the window from \texttt{ada} to
+\texttt{da\textvisiblespace}. The second \texttt{a} in the
+document moves from local index 2 to 1. Its token lookup stays
+at row 3 while its position vector changes from $P_{2,:}$ to
+$P_{1,:}$.
 
 \input{figures/ch02/fig-embedding-row-lookup}
 

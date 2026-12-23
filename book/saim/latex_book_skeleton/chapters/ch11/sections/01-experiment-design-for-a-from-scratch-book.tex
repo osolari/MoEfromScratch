@@ -57,7 +57,8 @@ Bias, $S+KR=32+2(16)=64$ but $S+ER=96$. Trace the two idle
 experts in Figure~\ref{fig:ch11-measurement-budget-map}.
 \input{figures/ch11/fig-measurement-budget-map}
 One use of a projection weight contributes one multiply-accumulate.
-Keep the router separate. Both the number of admitted experts and
+Keep the router separate. For Bias it adds $16(4)=64$ MACs per
+token even when the two requested experts are both full. Both the number of admitted experts and
 the amount of padding can change the work done by an implementation.
 \input{listings/ch11/lst-step-01-04}
 Table~\ref{tab:ch11-experiment-design-for-a-from-scratch-book} gives two ways to choose 32 hidden units and several

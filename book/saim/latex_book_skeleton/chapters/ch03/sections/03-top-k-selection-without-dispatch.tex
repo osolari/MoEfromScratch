@@ -29,6 +29,12 @@ This protects membership. Two experts already inside the set could
 still exchange slots. Reordering whole ID--gate pairs leaves their
 weighted sum unchanged.
 
+Apply the bound to the Introduction's scores $[0.9,0.2,0.8,0.1]$.
+The gap is $0.8-0.2=0.6$. Any change smaller than $0.3$ per
+score preserves the pair. At exactly $0.3$, experts 2 and 1 can
+meet at $0.5$. The lower-ID rule then admits expert 1 to the pair.
+The strict inequality matters.
+
 \paragraph{Gather before dividing.}
 Write $I$ for the integer ID matrix and $V$ for the corresponding
 selected values. In this section $V$ holds affinities, distinct from

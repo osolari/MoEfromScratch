@@ -76,9 +76,17 @@ errors with different signatures.
 These subtractions work before the final normalization.
 Normalizing $U+S+R$ recomputes its mean and variance across
 features. Even if $R$ changes only one feature, that change
-can reach every normalized coordinate. We will keep the
-vector checks separate from the measurement of prediction
-loss.
+can reach every normalized coordinate.
+
+Even without that normalization, the loss need not be additive.
+For a small test, read the two entries of $Y$ directly as logits
+and take class 0 as the target. Its loss is $\log(1+\exp(y_1-y_0))$.
+With both paths, $[6,4]$ gives $0.12693$ nats. Remove the shared
+path and $[5,5]$ gives $0.69315$. Remove only the routed path
+and $[3,2]$ gives $0.31326$. These two increases sum to $0.75255$
+using unrounded losses. Remove both together and $[2,3]$ gives
+$1.31326$, an increase of $1.18633$. The vector addition passed
+its test. Taking the logarithm of the softmax changed the comparison.
 
 The test above tells us what an expert contributed to a
 single token. If it often receives the same kind of token,

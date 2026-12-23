@@ -63,8 +63,9 @@ per target, including repeated visits.
 \input{equations/ch11/eq-exposure}
 Every arm gets these same 48 updates. Check validation five times,
 including once before the first update. Its 960 loss terms come
-from just 192 sentence-position pairs. The curve tracks one fixed sample.
-Successive points share both data and training history.
+from just $16(12)=192$ sentence-position pairs. A loss curve
+with five points still covers only sixteen distinct validation
+sentences. Successive points share both data and training history.
 
 The shuffle in Figure~\ref{fig:ch11-seed-run-artifacts} starts from
 the same ordered list each epoch. Its seeds run from 101 through

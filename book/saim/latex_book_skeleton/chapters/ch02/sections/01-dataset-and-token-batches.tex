@@ -43,6 +43,12 @@ position matters.
 
 \input{figures/ch02/fig-dataset-token-window}
 
+Slide the start forward by one. In \texttt{ada sees}, the first
+three inputs \texttt{ada} predict \texttt{da\textvisiblespace}.
+The next three inputs \texttt{da\textvisiblespace} predict
+\texttt{a\textvisiblespace s}. The same space is a target twice
+already, once after \texttt{ada} and once after \texttt{da}.
+
 Stack the $W$ windows of a split into an integer matrix $r$ with
 $W$ rows and $T+1$ columns. To construct a batch of size $B$, sample
 a row index $i_b$ uniformly with replacement for each batch element $b$.

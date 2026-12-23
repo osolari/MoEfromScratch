@@ -4,8 +4,9 @@
 We can now connect the attention module to the FFN. The decoder in
 Figure~\ref{fig:ch02-dense-feed-forward-block-as-the-replacement-target}
 takes character IDs and produces one vector of next-character logits
-at every position. The branch we will replace sits inside each block.
-Its input and output both have shape $(B,T,D)$.
+at every position. Each block has an FFN with input and output shape $(B,T,D)$.
+We will replace only the last one first. No attention layer after
+it can carry a changed row into another position.
 
 \input{figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target}
 

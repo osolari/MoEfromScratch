@@ -104,8 +104,9 @@ Equation~\ref{eq:ch03-shift} gives the two results on row 0.
 At $c=0$ the sigmoid share is about $0.54645$. At $c=1$ it falls
 to $0.51958$. In exact arithmetic both sigmoids approach one as
 $c$ grows, so each share approaches one half. The softmax share stays at about $0.73106$.
-Subtracting a common maximum is useful when computing softmax.
-Doing it before sigmoid would change the routed layer.
+Subtracting a common maximum preserves the softmax. For a sigmoid
+router it can leave every selected ID unchanged while changing
+the mixture returned to the decoder.
 
 \input{listings/ch03/lst-step-02-04}
 

@@ -1,2 +1,4 @@
-# Direct dependency pins for the currently developed chapter(s).
+# Dependencies shared by all 12 chapters and the supplementary labs.
 -r ch01/01_main-chapter-code/requirements.txt
+numpy==2.4.4
+matplotlib==3.10.8

@@ -21,7 +21,8 @@ For a single top-1 decision with logits $[\log 3,0]$, the
 probabilities are $[3/4,1/4]$. The request goes to expert 0,
 so $f=[1,0]$ and $A=2(3/4)=1.5$. At $L=0.40$, the two
 values of $J_\alpha$ differ by $0.15$ entirely because of
-the coefficient $\alpha$. The predictions have not changed.
+the coefficient $\alpha$. Exponentiating $-L$
+recovers the same target probability on both rows.
 Use $L$ on identical targets to compare the models. Use
 $J_\alpha$ to explain the step each optimizer takes.
 

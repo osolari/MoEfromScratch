@@ -41,8 +41,12 @@ window every time. The cached path follows the schedule in
 Section~12.1. A first estimate of the advantage is the ratio
 of input positions processed.
 \input{equations/ch12/eq-ratio}
-For four predictions, the ratio is $(9+10+11+12)/(9+1+1+1)=3.50$.
-For six, each path adds two complete windows and the ratio falls
+For four predictions, replay processes $9+10+11+12=42$
+inputs per sequence and reuse processes $9+1+1+1=12$.
+The ratio is $42/12=3.50$. The predictions at positions
+8 through 11 account for only four of those twelve inputs.
+The other eight fill the cache and consume expert places too.
+For six predictions, each path adds two complete windows and the ratio falls
 to $66/36\approx1.83$. Each further step adds twelve to both sums,
 so the ratio approaches one for a long continuation with this
 window policy.

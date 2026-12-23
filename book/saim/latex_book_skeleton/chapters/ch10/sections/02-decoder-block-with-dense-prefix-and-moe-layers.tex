@@ -70,7 +70,10 @@ $[3,11]$. If both requests fail, the block still returns $[3,2]$.
 \paragraph{Count in time order.}
 Let $I_{bt}$ be the requested set at position $t$ of window $b$.
 For a requested expert $e$, its rank $r_{bte}$ counts requests
-up to and including this one. An indicator $\mathbf{1}$ is one
+up to and including this one. This rank starts at one.
+Subtract one to get the zero-based slot from Chapter~6.
+Thus $r_{bte}\le c$ here and $q_p<c$ there give the same
+decision. An indicator $\mathbf{1}$ is one
 when the condition in braces holds and zero otherwise.
 \input{equations/ch10/eq-place}
 

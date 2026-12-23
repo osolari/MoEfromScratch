@@ -54,7 +54,10 @@ Let $\mathcal A$ denote the set of admitted request IDs and
 let $Y^{\rm flat}$ have shape $(BEc,D)$. Each admitted ID
 recovers a token and a slot by division. The plan supplies
 the corresponding padded address. To reconstruct
-one token, use every admitted address belonging to it.
+one token, use every admitted address belonging to it. At $c=2$,
+row 4 needs address $5(2)+1=11$ for request 8 and address 8
+for request 9. The gates are $0.90$ and $0.10$ in request order.
+Sorting the addresses alone would reverse their roles.
 
 \input{equations/ch06/eq-combine}
 

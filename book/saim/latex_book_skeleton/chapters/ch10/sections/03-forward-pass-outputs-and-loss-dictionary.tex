@@ -4,7 +4,9 @@
 What changes when we supply the correct answers? The model can
 score its predictions and report what each router did. It must
 produce exactly the same predictions it would have made without
-the answers. Figure~\ref{fig:ch10-forward-pass-outputs-and-loss-dictionary} makes this a testable property of
+the answers. Change one target ID with every input held fixed.
+The loss may change. Every logit and every routing decision
+must stay fixed. Figure~\ref{fig:ch10-forward-pass-outputs-and-loss-dictionary} makes this a testable property of
 the two calls.
 \input{figures/ch10/fig-forward-pass-outputs-and-loss-dictionary}
 

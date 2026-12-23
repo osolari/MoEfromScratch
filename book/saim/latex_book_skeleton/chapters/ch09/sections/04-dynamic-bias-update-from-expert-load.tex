@@ -14,7 +14,9 @@ demand is three. Expert 1 could attract one more request and
 still meet that demand target, although it is already full.
 Six requests fail while two places go unused. Even perfectly
 uniform demand would leave four requests unserved because
-there are only eight places. The target describes demand.
+there are only eight places. Of the six failures, four come from the total
+shortage and two from empty places elsewhere. Feedback can
+redistribute requests, but it cannot create more places.
 
 Let $t$ denote the current training state. Pool requests across
 the batch and set a nonnegative step size $\gamma$ in units

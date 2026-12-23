@@ -1,8 +1,8 @@
 # Chapter 2 — A dense Transformer baseline from scratch
 
-Follow the manuscript's six stages in order. From the repository root, run `python tools/run_chapter.py 2` to execute all stages, exercises and tests in separate Python processes. It creates a fresh `runs/ch02/<timestamp>/dense_run/` directory containing the trained state dictionary and the recorded metrics. No dataset or model download is required. The generated corpus is a synthetic grammar, not a natural-language benchmark. All operations run on CPU.
+Follow the manuscript's six stages in order. From the companion root (`book/saim/`), run `python tools/run_chapter.py 2` to execute all stages, exercises and tests in separate Python processes. It creates a fresh `runs/ch02/<timestamp>/dense_run/` directory containing the trained state dictionary and the recorded metrics. No dataset or model download is required. The generated corpus is a synthetic grammar, not a natural-language benchmark. All operations run on CPU.
 
-After [setup](../README.md), you can also run individual stages in `ch02/01_main-chapter-code/`. Keep `moefs_display.py` beside the main files for console formatting.
+After [setup](../README_COMPANION_CODE.md), you can also run individual stages in `ch02/01_main-chapter-code/`. Keep `moefs_display.py` beside the main files for console formatting.
 
 ```bash
 python step_01_data.py

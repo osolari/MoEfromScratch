@@ -6,9 +6,10 @@ Can we quadruple an expert bank without quadrupling the projection
 work for each token? In Section~1.2 we grew the bank from four experts
 to sixteen. Each token still used two experts. With $p=2DH$ weights
 per bias-free ReLU expert, the bank stores $Ep$ weights while the
-selected projections cost $Kp$ MACs per token. Holding $K$ fixed keeps
-this cost constant as $E$ grows. A linear router still needs $DE$ MACs
-per token. Neither count measures the time spent moving tokens.
+selected projections cost $Kp$ MACs per token. Include a linear router and
+the work becomes $Kp+DE$ MACs per token. Quadrupling the bank
+adds $3DE$ MACs to the original cost even if $K$ stays fixed.
+Neither count measures the time spent moving tokens.
 
 Figure~\ref{fig:ch01-chapter-summary-and-handoff} summarizes the
 weighted example. Keep three axes distinct. Each token has $E$ scores,
@@ -47,7 +48,7 @@ absolute error up to $10^{-12}$ with zero relative tolerance.
 
 The largest absolute error in the reference run was
 $4.44\times10^{-16}$. To repeat the entire chapter, run
-\verb|python tools/run_chapter.py 1| from the repository root.
+\verb|python tools/run_chapter.py 1| from the companion root.
 This command executes the six scripts, diagnostics, solutions and
 tests, and saves their results in a new run directory.
 

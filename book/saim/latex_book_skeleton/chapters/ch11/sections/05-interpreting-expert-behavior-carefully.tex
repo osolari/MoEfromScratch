@@ -1,3 +1,5 @@
+% Keep the section anchor with its heading after the practice boxes.
+\Needspace{148pt}
 \section{What does an expert prefer?}
 \label{sec:ch11-interpreting-expert-behavior-carefully}
 
@@ -40,7 +42,10 @@ In Figure~\ref{fig:ch11-expert-behavior-probe}, switch to seed 29.
 For \texttt{cat}, three verbs request the same two IDs. Their three
 pairwise comparisons contribute six points. Each comparison with
 \texttt{gets} adds one more. That gives nine for \texttt{cat} and
-twelve apiece for the other nouns.
+twelve apiece for the other nouns. Check the denominator.
+Four nouns, six pairs of verbs and two possible matches per pair
+give $4(6)(2)=48$ points. One different cell can cost three
+points because it enters three pairs.
 \input{figures/ch11/fig-expert-behavior-probe}
 \input{listings/ch11/lst-step-05-05}
 

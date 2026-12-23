@@ -4,7 +4,7 @@ What must survive when a training process exits? Train a small decoder on two st
 
 ## Run the chapter
 
-Extract the entire companion project. Chapter 10 reuses the earlier modules and starts from new weights. From the [companion root](../README.md) in a Conda shell, run
+Extract the entire companion project. Chapter 10 reuses the earlier modules and starts from new weights. From the [companion root](../README_COMPANION_CODE.md) in a Conda shell, run
 
 ```bash
 bash setup_env.sh

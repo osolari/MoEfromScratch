@@ -18,8 +18,9 @@ form the ranking matrix $r$. All three arrays have shape $N\times E$.
 
 For an affinity of $0.40$, adding $0.12$ after the sigmoid
 gives $0.52$. Adding $0.12$ to the underlying logit gives
-$\sigma(\log(0.4/0.6)+0.12)\approx0.429$. An ordinary intercept
-in the linear layer would implement that second calculation.
+$\sigma(\log(0.4/0.6)+0.12)\approx0.429$. With a competing
+rank of $0.50$, the first operation wins and the second loses.
+An intercept in the linear layer would implement the second.
 Keep \texttt{bias=False} on the projection. Use the buffer
 registered on the expert layer in Chapter~8 for the adjustment.
 

@@ -1,0 +1,5 @@
+Attention weights: (1, 2, 4, 4)
+Output: (1, 4, 8)
+Future mass: 0.0
+Row sums: [1.0, 1.0, 1.0, 1.0]
+Prefix unchanged after altering future input

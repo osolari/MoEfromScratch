@@ -83,7 +83,9 @@ we change the quota.
 The rank of request 9 stays at zero, yet its address doubles.
 A plan belongs to a specific grouping and quota. Regenerate it
 if either changes. At $c=1$ the address is $4(1)+0=4$.
-At $c=2$ it is $4(2)+0=8$.
+At $c=2$ it is $4(2)+0=8$. Its partner, request 8, has group 5
+and rank 1. At $c=1$ it has no address. Computing $5(1)+1=6$
+anyway would send it into the next group's storage.
 
 \input{listings/ch06/lst-capacity-factors-and-overflow-policy}
 

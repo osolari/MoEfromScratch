@@ -47,7 +47,9 @@ For request 9, Equation~\ref{eq:ch06-decode} first gives
 $(n,j)=(4,1)$ and then $(b,t)=(1,1)$. The two remainders
 happen to agree. Request 8 gives the same window and position
 but selects slot 0. The slot is a rank among a token's
-choices. It does not identify the expert.
+choices. Request 8 goes to expert 1 while request 9 goes to
+expert 0. Swapping those two IDs would preserve both token
+addresses and both expert counts.
 
 \paragraph{Give the rows recognizable values.}
 Set $B=2$, $T=3$, $D=4$, $E=4$ and $K=2$. Make feature 0

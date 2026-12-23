@@ -24,7 +24,9 @@ the input $X$ has shape $(B,T,D)=(1,4,8)$. All positions contain data.
 Since the FFN operates independently at each position, we can flatten
 the first two axes into $N=BT$ rows. The matrix $X_{\mathrm{flat}}$ has
 shape $(N,D)=(4,8)$. Its row $x_t$ holds the features at position $t$,
-where $1\leq t\leq N$.
+where $1\leq t\leq N$. Python counts from zero. For row $t=3$,
+read \verb|x[0, 2, :]| or \verb|flat[2, :]| in the script. The last index
+still runs over all eight features.
 
 Let $H$ be the hidden width and $r=H/D$ the expansion factor.
 With $r=4$, a bias-free linear projection expands each row from 8 to 32
@@ -95,9 +97,10 @@ along in the supplied copy. The line numbers continue across listings.
 Listing~\ref{lst:ch01-step-01-build-ffn} defines the input and FFN.
 A local generator with seed 2026 supplies the input features. A separate
 call to \texttt{torch.manual\_seed} will control weight initialization.
-The first \texttt{nn.Linear} stores $W_1$, and \texttt{nn.Sequential}
-calls the three modules in order. We will use \texttt{make\_ffn} again
-when we build the expert bank.
+The two \texttt{nn.Linear} layers store $W_1$ in
+\texttt{ffn[0].weight} and $W_2$ in \texttt{ffn[2].weight}.
+Their row inputs multiply $W_1^{\mathsf T}$ and $W_2^{\mathsf T}$
+on the right. Module 1 is the ReLU between them.
 
 \input{listings/ch01/lst-step-01-build-ffn}
 

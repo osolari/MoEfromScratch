@@ -91,7 +91,24 @@ def fault_checks(state):
     return result
 
 
-def train():
+def verify_endpoint(actual, saved):
+    """Allow scalar libm roundoff, keeping shapes and selection offsets exact."""
+    weights, bias = actual
+    target, offsets = saved
+    if bias != offsets or weights.keys() != target.keys():
+        raise ValueError("Training replay changed the offsets or parameter names")
+    largest = 0.
+    for name, matrix in weights.items():
+        for row, expected in zip(matrix, target[name], strict=True):
+            for x, y in zip(row, expected, strict=True):
+                delta = abs(x-y)
+                if not delta < 1e-12:  # Also rejects non-finite values.
+                    raise ValueError(f"Training replay changed {name} by {delta:.3e}")
+                largest = max(largest, delta)
+    return largest
+
+
+def train(endpoint_report=None):
     """Repeat all 48 steps once, with no reads of the saved state until the comparison."""
     model = Scalar(BIAS,17)
     n = 0
@@ -99,7 +116,11 @@ def train():
         for rows in batches(split()[0],epoch):
             model.update(model.forward(*shift(rows),train=True))
             n += 1
-    assert n == 48 and model.state() == checkpoint()
+    assert n == 48
+    gap = verify_endpoint(model.state(), checkpoint())
+    if endpoint_report is not None:
+        write(endpoint_report, dict(seed=17, steps=n, max_abs_weight_error=gap,
+                                    bias_exact=True, absolute_tolerance=1e-12))
     text, = generate(Decoder(model.state()),prompts(1),4)
     return dict(train_steps=n,weights_match=True,bias_match=True,text=text)
 
@@ -165,12 +186,16 @@ def summary(folder):
 if __name__=="__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--output",type=Path)
+    args.add_argument("--endpoint-report",type=Path,help="Separate training replay errors (JSON)")
     args.add_argument("--skip-timing",action="store_true")
     q=args.parse_args()
+    if q.endpoint_report and not q.output:
+        args.error("--endpoint-report requires --output")
     if q.output:
         q.output.mkdir(exist_ok=False,parents=True)
         write(q.output/"study.json",study())
-        write(q.output/"replay.json",dict(crosscheck=[prefix_check(s) for s in SEEDS],train=train()))
+        write(q.output/"replay.json",dict(crosscheck=[prefix_check(s) for s in SEEDS],
+                                          train=train(q.endpoint_report)))
         if not q.skip_timing:
             write(q.output/"timings.json",benchmark())
     summary(q.output or REF12)

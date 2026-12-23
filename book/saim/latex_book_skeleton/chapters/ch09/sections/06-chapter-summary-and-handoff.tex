@@ -21,7 +21,9 @@ at this instant. Seek back to the start before loading.
 \input{listings/ch09/lst-step-06-01}
 
 Recreate the same model and check the saved keys strictly.
-A missing bias should fail this check. Restore the capacity
+A missing bias should fail this check. Also compare the first
+request after reloading. Two models can reach the same counts
+through different choices. Restore the capacity
 explicitly. Matching keys alone cannot detect a wrong quota
 or a change to the tie rule.
 \input{listings/ch09/lst-step-06-02}
@@ -174,7 +176,7 @@ not isolate the effect of an extra admission. The same reset
 can change one token's pair and a later token's place in a
 queue. To inspect every pair of losses, run
 \texttt{python scripts/compare\_reset\_losses.py} from the
-root of the cumulative source project.
+root of the full repository.
 
 \paragraph{From one layer to a model.}
 We now have a branch that can report its requests without

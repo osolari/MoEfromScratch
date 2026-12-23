@@ -2,20 +2,20 @@
 \addcontentsline{toc}{chapter}{Preface}
 \markboth{Preface}{Preface}
 
-Suppose a decoder has sixteen feed-forward networks available at each
-position. Can it choose two, run just those two and still learn which
-ones to use? The first part of the question concerns the code that
-dispatches tokens. The second concerns the gradients that reach the
-router. We will study them separately.
+Suppose a decoder asks two experts for help with the next character.
+One is full. Should the other expert now carry twice as much weight?
+The answer changes the prediction even though the same expert does
+the work. We will follow a request from the router to the loss and
+check each step against a calculation we can do by hand.
 
 In Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute},
 follow four tokens through an expert bank and check a weighted
 sum by hand. In Chapter~\ref{ch:ch02-a-dense-transformer-baseline-from-scratch},
 train a dense Transformer to predict the next character.
-Chapter~3 replaces its feedforward network with a trainable
-router and experts. Chapters~4 and~5 follow one or two requests
-per token through queues with limited capacity. Chapter~6
-batches the requests and checks the result against the token loop.
+Chapter~3 makes copies of its last feedforward network. Chapters~4
+and~5 keep those weights fixed while we vary the gates and limit
+how many requests each copy can serve. Chapter~6 batches the requests
+and traces a surprise. One more place can make the mean loss worse.
 
 Chapter~7 trains the router. Chapter~8 splits the feedforward
 network into shared and routed experts. Chapter~9 uses demand
@@ -40,9 +40,10 @@ Later programs import your earlier functions. Appendix~\ref{app:solutions}
 gives worked solutions. Each chapter has a script to check them.
 
 \section*{Create the PyTorch environment}
-Open Bash on Linux or macOS with Conda available. From the companion
-root, create and activate \texttt{moefs}. The installer adds PyTorch,
-pytest and the plotting packages, then checks a CPU forward and backward pass.
+Open Bash on Linux or macOS with Conda available. The companion
+root is \texttt{book/saim/} in the repository. From there, create
+and activate \texttt{moefs}. The installer checks a CPU forward and
+backward pass.
 
 \input{listings/preface/activate}
 
@@ -54,9 +55,9 @@ Python. To check which interpreter you are using, run
 \input{listings/preface/install}
 Look for \texttt{cpu\_forward\_backward} and \texttt{PASS}. The Chapter~2 training
 run used Linux x86-64, Python 3.13.5, PyTorch 2.10.0 (CPU)
-and pytest 9.0.2. A missing accelerator is normal. The installation
-script reuses an existing \texttt{moefs} environment with Python 3.13.
-It leaves your other environments alone.
+and pytest 9.0.2. For the companion, use Python~3.12,
+PyTorch~2.12.0, pytest~9.0.3 and NumPy~2.4.4. The setup script
+uses the environment named \texttt{moefs}.
 
 \paragraph{2. Run the supplied code.}
 From the companion root, run the examples, checks and tests.
@@ -69,7 +70,7 @@ read the first failing log and verify the active interpreter.
 
 \paragraph{3. Write and run the first file.}
 In your working copy, follow Section~\ref{sec:ch01-the-dense-ffn-bottleneck}
-to build the first script. From the repository root run
+to build the first script. From the companion root run
 \input{listings/preface/first}
 Run \verb|python -m pytest -q tests| here for Chapter~1.
 Run the chapter runner from the root of the unchanged copy.
@@ -81,9 +82,9 @@ For example, \texttt{5.294e-01} means $5.294\times10^{-1}=0.5294$.
 Closely spaced losses need more digits than roundoff errors.
 Tests and saved records retain the original precision.
 
-\paragraph{How to compare a run.}
-Check shapes, selected indices and hand calculations before comparing
-decimal places. Floating-point rounding can vary across systems.
-A small change in a sampled token can change every later token in the
-generated text. Section~\ref{sec:ch02-baseline-diagnostics-and-comparison-slots}
-uses the saved weights to check the loss independently of a sample.
+\paragraph{Check the arithmetic.}
+Run \verb|python tools/check_examples.py| from the companion root.
+For the saved Chapter~2 weights, \texttt{tools/top1\_audit.py} and
+\texttt{tools/quota\_change.py} trace the loss changes in Chapters~4
+and~6. Run either with \verb|--json| to keep the unrounded values.
+These three checks need only Python~3.12 or later.

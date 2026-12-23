@@ -1,11 +1,11 @@
 [project]
 name = "moe-from-scratch"
 version = "0.1.0"
-description = "Companion code for the book MoE Models from Scratch"
+description = "Supplementary labs for MoE Models from Scratch"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Omid Solari" }]
-license = { text = "MIT" }
+license = "MIT"
 dependencies = [
     "torch>=2.1",
     "numpy>=1.24",
@@ -16,15 +16,11 @@ dependencies = [
 dev = [
     "pytest>=7.4",
     "ruff>=0.4",
-]
-docs = [
-    "mkdocs>=1.5",
-    "mkdocs-material>=9.5",
-    "pymdown-extensions>=10.7",
+    "PyMuPDF>=1.26",
 ]
 
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

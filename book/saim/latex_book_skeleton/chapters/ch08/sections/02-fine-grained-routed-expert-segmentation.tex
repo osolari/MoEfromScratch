@@ -25,8 +25,11 @@ For example, let $h=[2,3]^\top$ and give $W_d$ columns
 $[1,4]^\top$ and $[-1,2]^\top$. The two single-channel
 networks return $[2,8]^\top$ and $[-3,6]^\top$. Adding them
 recovers $[-1,14]^\top$. Their average is half the desired
-answer. A bias in the final projection would require a separate
-decision about where it belongs. Our projections have no bias.
+answer. Suppose the down projection also adds a bias $[3,-2]^\top$.
+The correct output is $[2,12]^\top$. Giving both pieces the full
+bias would produce $[5,10]^\top$. Add the bias once after the sum.
+In contrast, biases on the two input projections would split by
+hidden index, just like their rows. The code uses bias-free layers.
 
 \paragraph{Hold the expert work fixed.}
 We now choose how many pieces to store and how many to use.

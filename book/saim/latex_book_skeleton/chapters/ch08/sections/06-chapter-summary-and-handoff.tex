@@ -19,6 +19,8 @@ that chapter with the slices below. Keep all weights fixed.
 In \texttt{step\_06\_split\_decoder.py}, the slice
 \texttt{0:78:11} selects validation windows $0,11,\ldots,77$.
 Window $b$ in this panel has index $11b$ in the original split.
+Thus a discrepancy on panel row 5 calls for validation window 55
+when we return to the Chapter~2 data.
 \input{listings/ch08/lst-step-06-01}
 
 Write $S$, $A$ and $B$ for the outputs of channels 0--31,

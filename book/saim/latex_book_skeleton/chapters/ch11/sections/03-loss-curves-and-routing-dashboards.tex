@@ -35,6 +35,21 @@ and IDs must differ, no expert can take more than half the requests,
 so $P$ cannot exceed two for this bank. Even if every token requests
 the same pair, the entropy is $\log 2/\log 4=0.5$.
 
+\paragraph{Which distribution did we measure?}
+Chapter~7 takes the entropy of the full softmax for each token
+and then averages in nats. Here we pool the requested IDs first,
+give each request one vote and divide the resulting entropy by
+$\log E$. Neither the gate size nor admission changes those votes.
+
+Try full softmax rows $(0.97,0.02,0.005,0.005)$ and
+$(0.005,0.005,0.97,0.02)$. With no bias the top two IDs are
+$\{0,1\}$ and $\{2,3\}$. Each row has entropy $0.16077$ nats,
+yet the four requests are uniform and $H_{\mathrm{rel}}=1$.
+Replace the second row with the first. The mean per-token entropy
+stays at $0.16077$ nats while $H_{\mathrm{rel}}$ falls to $0.5$.
+Even putting both quantities on the same scale would leave them
+answering different questions.
+
 \paragraph{Measure the consequences of a full queue.}
 Compute the fraction $d$ of requests rejected, the fraction $u$
 of tokens with no routed contribution and the mean gate weight $w$

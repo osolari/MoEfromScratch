@@ -1,14 +1,14 @@
 # MoE Models from Scratch
 
-## Production standard for C027
+## Production standard for C029 review
 
-Use this guide with the cumulative source archive. The C013 Chapter 1 prototype establishes the teaching approach. C016 is the baseline for the opening chapters. C017 added Chapter 3. C018 is the approved basis for Chapter 3. C019 is approved for Chapter 4. C022 introduced Chapter 7. C023 introduced Chapter 8. C024 refined Chapter 8 and introduced Chapter 9. C025 refined Chapter 9 and added Chapter 10. C026 refined Chapter 10 and added Chapter 11. C027 revises Chapter 11 and completes Chapter 12 for review. The status ledger distinguishes approval of an earlier checkpoint from review of its revision. The author decides when to move to a new chapter. ChatGPT writes, runs and reviews the manuscript and implementation in the same project.
+C027 is the accepted twelve-chapter baseline. C029 reconstructs the changes documented in the C028 review notes. The author reviews this revision before publication. The chapter and section status ledger records the earlier checkpoint decisions.
 
-This guide governs the active project. Previous reports, extracted reference material, visual experiments and validation snapshots document earlier decisions. Where an old example conflicts with this guide, use the current LaTeX styles, reader files and registries. Paths below start at the checkpoint root. The project directory is `final_audited_artifacts/` and its manuscript directory is `latex_book_skeleton/`.
+The companion root is `book/saim/`. The manuscript is in its `latex_book_skeleton/` subdirectory. Commands starting with `scripts/` run at the repository root. Chapter programs and `tools/` paths are relative to the companion root. See [AGENTS.md](../../../../AGENTS.md) for the review sequence.
 
 ### 1. Keep the chapters connected
 
-The 12 chapters contain six numbered sections each. Use each brief as a work unit, then deliver the complete chapter for review. The default PDF contains the Preface, Introduction, visual index, developed chapters, Appendix A with solutions and the bibliography. The separate planning entrypoint retains undeveloped placeholders. Preserve stable section numbers, labels and paths when improving display titles.
+The 12 chapters contain six numbered sections each. Use each section as a work unit, then deliver the complete chapter for review. The default PDF contains the Preface, Introduction, visual index, developed chapters, Appendix A with solutions and the bibliography. Preserve stable section numbers, labels and paths when improving display titles.
 
 | Chapter | What the reader builds or verifies | What carries forward |
 |---|---|---|
@@ -188,4 +188,4 @@ Every figure, table, displayed equation, code listing, output and setup block be
 
 Place the canonical scripts under chXX/01_main-chapter-code. Later examples can import previous files. Keep independent checks outside the reader dependency chain. Show real console output after the command. Capture logs under shared/outputs/chXX and retain the evidence that produced them. Mark prior runs, new runs and unexecuted checks separately. Include a hand calculation, a failure case and a boundary condition. Give every exercise a link to its worked solution and a return link. Include executable checks for numeric tasks.
 
-Use BOOK_PARAMETERS.json for explicit values and the standard-library check in scripts/check_book.py for structure, parameters, color definitions, source coverage, copies, logs and exercise links. Run the chapter runner for each available chapter. Rebuild the PDF and inspect page breaks, headers, all arrows, cells, code wrapping and links. Check for unresolved references, clipped material, substituted glyphs and accidental placeholders. Validate the clean archives, record the evidence and update BOOK_STATUS.md. Use HOWTOEDIT.md for commands and the review sequence. Do not move on until the author approves the current chapter-sized delivery.
+Use BOOK_PARAMETERS.json for explicit values and the standard-library check in scripts/check_book.py for structure, parameters, color definitions, source coverage, copies, logs and exercise links. Run the chapter runner for each available chapter. Rebuild the PDF and inspect page breaks, headers, all arrows, cells, code wrapping and links. Check for unresolved references, clipped material, substituted glyphs and accidental placeholders. Validate the clean archives, record the evidence and update BOOK_STATUS.md. Use AGENTS.md for commands and the review sequence. Do not move on until the author approves the current chapter-sized delivery.

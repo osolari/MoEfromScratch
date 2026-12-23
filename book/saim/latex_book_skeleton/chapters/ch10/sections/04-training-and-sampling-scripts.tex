@@ -44,7 +44,9 @@ one row and look for their effect on the bias in the next.
 Expert 1 receives fourteen requests, then nine. Both counts
 exceed eight, so its bias falls twice. Expert 0 receives ten,
 then eight. Its bias falls once and stays there. The final
-eleven requests for expert 1 play no part in the saved state.
+eleven requests for expert 1 are a measurement at state 2.
+Feeding them back before saving would pair the weights after
+two updates with the bias after three.
 \input{listings/ch10/out-check_4}
 
 \paragraph{How much did the bias change?}
@@ -60,7 +62,7 @@ This comparison isolates the immediate effect of the bias at
 the new weights. It says nothing about training a separate
 model without feedback. To reproduce it, run
 \texttt{python scripts/check\_decoder\_counts.py} from the
-cumulative project root.
+root of the full repository.
 
 \paragraph{Save enough to repeat the prediction.}
 The configuration determines the layer types and the quota.

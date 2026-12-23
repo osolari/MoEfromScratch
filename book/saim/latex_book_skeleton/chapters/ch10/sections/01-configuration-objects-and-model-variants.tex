@@ -94,7 +94,10 @@ experiment even though it breaks the match.
 At one routed block, each expert has $c$ places in each window.
 Count the requests from all $N$ token rows before any rejection.
 Dividing this total by the $BE$ separate queues gives the mean
-demand per queue.
+demand per queue. If $BEc<NK$, at least $NK-BEc$
+requests must fail even if we could redistribute them freely.
+A bank with more places than requests can still reject some
+when individual queues fill.
 \input{equations/ch10/eq-places}
 
 In a full Smoke window, $64(2)/4=32$ requests per expert would

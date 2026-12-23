@@ -16,6 +16,9 @@ therefore gives the desired order. It also preserves distinctions
 that a rounded sigmoid can erase. With $[100,101,-1]$ the first
 two stored affinities can both equal one. Sorting those rounded
 values would put ID 0 first. Ranking the logits gives $[1,0]$.
+This shortcut requires a common increasing transformation.
+Once Chapter~9 adds different biases to the affinities, compare
+the adjusted scores directly.
 
 Use the same rule to select the two negative logits. We now
 know their IDs, but dividing two rounded zeros by their sum

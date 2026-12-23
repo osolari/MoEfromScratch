@@ -73,11 +73,18 @@ the request from \texttt{o}. In Table~\ref{tab:ch12-autoregressive-inference-wit
 at the end of the \emph{previous} row to decide.
 \input{tables/ch12/tab-autoregressive-inference-with-sparse-ffns}
 \input{listings/ch12/out-check_1}
-The program returns thirteen characters, but its final cache holds
-twelve positions. The period is a prediction. We would process it
-only if we wanted the next prediction. The generated noun makes
-a useful test of the decoder. A single completion gives us little
-evidence about how well it predicts unseen sentences.
+After the prompt, $(5,6,4,3)$ places have been used. Reading
+\texttt{d} fills the last place at expert 0 and one at expert 3.
+The counters now read $(6,6,4,4)$. Reading \texttt{o} increments
+only counter 2. Reading \texttt{g} increments only counter 3.
+Both request expert 0 too, but a refusal leaves its count at six.
+The final sum is $6+6+5+5=22$ for $12(2)=24$ requests.
+
+Save these counters with the keys and values for each sequence.
+The returned text has thirteen characters and the cache holds
+twelve inputs. The period is still a prediction. To predict
+another character, drop the oldest input, clear the counters and
+replay all twelve inputs of the shifted window, including the period.
 
 \subsection*{Practice}
 

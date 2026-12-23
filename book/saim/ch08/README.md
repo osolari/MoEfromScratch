@@ -4,7 +4,7 @@ A token can lose both routed requests and still receive a feedforward update. Bu
 
 ## Run the whole chapter
 
-Keep the other chapter folders and the saved weights beside this directory. In a Conda shell at the [companion root](../README.md), run
+Keep the other chapter folders and the saved weights beside this directory. In a Conda shell at the [companion root](../README_COMPANION_CODE.md), run
 
 ```bash
 bash setup_env.sh

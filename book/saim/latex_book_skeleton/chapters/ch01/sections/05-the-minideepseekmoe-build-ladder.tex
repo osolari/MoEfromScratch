@@ -29,13 +29,13 @@ Chapter~8 introduces narrower routed experts and \emph{shared experts}
 that process every token. Chapter~9 adjusts the selection scores in
 response to measured loads. Chapter~10 assembles the full decoder.
 
-Figure~\ref{fig:ch01-build-ladder-components} shows the smallest
-planned integrated model. We use this configuration for a quick check
+Figure~\ref{fig:ch01-build-ladder-components} shows the Smoke configuration from Table~\ref{tab:intro-decoders}. We use this configuration for a quick check
 that the parts work together, often called a \emph{smoke test}.
 Both blocks have causal attention and width 128. The first has a dense
 FFN. The second selects two of four routed experts and also runs one
 shared expert. The shared expert sits outside the selection pool,
-bringing the total to three calls per token.
+bringing the total to three expert evaluations per token when both
+requests succeed.
 
 \input{figures/ch01/fig-build-ladder-components}
 

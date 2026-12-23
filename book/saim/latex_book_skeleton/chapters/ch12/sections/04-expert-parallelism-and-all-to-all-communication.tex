@@ -77,11 +77,21 @@ placement leaves A with 74 of 103 assignments.
 Figure~\ref{fig:ch12-traffic} shows how much traffic it would
 take to bring that larger load down to 56.
 \input{figures/ch12/fig-traffic}
-The totals can hide stalls. A device waiting at step one cannot
-borrow idle time from its partner at step three. To predict elapsed
-time, measure each exchange and the slowest expert computation
-at each step, including any overlap between them. The simulation
-tests where rows go and how they return. It uses no network.
+\paragraph{Account for waiting at each prediction.}
+Place experts 0 and 2 on A. Add their two columns at each
+position in Table~\ref{tab:ch12-batching-routed-tokens-at-inference}.
+A serves $(15,12,14,6)$ rows and B serves $(16,16,10,14)$.
+Suppose a device handles one assignment per unit of time and both
+must finish a prediction before either starts the next. Ignore
+communication and all other work.
+
+Taking the larger total gives $\max(47,56)=56$ units. At $t=10$,
+however, B must wait four units for A. The elapsed time is the
+sum of the four larger loads, $16+16+14+14=60$ units. B cannot
+spend those four idle units on a future prediction whose input
+has yet to be chosen. The simulation checks the assignments.
+A timing estimate on hardware must also account for transfer
+and any overlap with computation.
 
 \subsection*{Practice}
 

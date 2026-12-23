@@ -1,4 +1,4 @@
-"""Section 2.5 diagnostic: train loss drops on the chapter-2 reference corpus,
+"""Section 2.5 diagnostic: train loss drops on the supplementary lab corpus,
 and the model samples a continuation that uses only characters from the
 training vocabulary.
 

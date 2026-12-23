@@ -22,8 +22,10 @@ on row $x$ are $[x_0,-x_0,x_1,-x_1]$, as in the last chapter.
 
 Why scale the copies before training? If both selected copies return
 the same vector and both run, a change in the gates has no
-effect on the mixture. To make that change observable,
-multiply
+effect on the mixture. A useful check is to transfer a small
+weight $\varepsilon$ from one admitted slot to the other. The
+change is $\varepsilon$ times the difference between the two
+expert outputs. To make that difference visible, multiply
 the down projection in copy $e$ by a fixed scalar $d_e$.
 Use $d=[1/2,1,3/2,2]$. All four networks still use the same
 gate and up projections.

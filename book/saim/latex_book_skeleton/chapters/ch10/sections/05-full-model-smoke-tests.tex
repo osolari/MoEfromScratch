@@ -89,7 +89,10 @@ is the very one the decoder is about to predict.
 Trace window 0 in Table~\ref{tab:ch10-full-model-smoke-tests}.
 The space requests the same IDs in both inputs. Under reversed
 admission, three later requests per expert leave one place
-each. Four later requests leave none. In window 1, the space
+each. Four later requests leave none. The first
+difference in the computation of this position is the rank.
+It goes from four to five, crossing the quota of four. The
+attention mask and router IDs at the space both pass their tests. In window 1, the space
 requests IDs $[1,3]$ and still gets one place in each input.
 The expert that serves it changes from 1 to 3.
 \input{tables/ch10/tab-full-model-smoke-tests}

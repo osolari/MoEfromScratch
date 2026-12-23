@@ -169,9 +169,15 @@ if all $B$ windows could share the $Bc$ places of each expert.
 For any expert, summing positive excesses discards negative
 terms that could have canceled them. This proves the inequality.
 The bias run ends at $[62,66,76,52]$. Only experts 1 and 2
-exceed 64, by two and twelve. The other eight rejections
-reflect a shortage in particular windows. The following check
-uses the saved records.
+exceed 64, by two and twelve. Thus $D_{\rm pool}=14$.
+The measured $D_{\rm local}=22$ splits into those 14 and
+$22-14=8$ extra rejections from keeping windows separate.
+For one expert, imagine pairing each waiting request with a
+spare place in another window. Only the smaller of those two
+counts can be matched. Any request left over contributes to
+pooled excess. This accounting uses the original requests
+throughout. Rerouting to a different expert would be a new
+experiment. The following check uses the saved records.
 \input{listings/ch09/out-check_5}
 
 \paragraph{Look for a reversal.}

@@ -11,8 +11,9 @@ answers before you look at the gates.
 The softmax is unchanged because we have divided every
 exponential by eight. The selected sigmoid affinities
 change from $4/5,2/3$ to $1/3,1/5$. The first gate now
-equals $5/8$. The auxiliary loss cannot see the common
-shift, yet the prediction can change.
+equals $5/8$ instead of $6/11$. The same two experts run.
+The auxiliary loss stays fixed while the first expert gains
+$5/8-6/11=7/88$ of the mixture.
 
 \paragraph{Penalize the log partition.}
 The sum of the exponentials on one row is its partition

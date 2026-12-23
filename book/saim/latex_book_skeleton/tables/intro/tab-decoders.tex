@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering\small
+\caption[Four decoder configurations]{The two Chapter~10 presets serve different purposes. Only the smaller one needs a training run for the checks in that chapter.}
+\label{tab:intro-decoders}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Decoder & $C$ & $D$ & $L$ & Data and starting weights \\
+\midrule
+Chs.~2--9 & 16 & 32 & 2 & Train on 400 sentences. Chapters~3--9 start from that dense checkpoint and reuse the split. \\
+Ch.~10, Smoke & 64 & 128 & 2 & Start afresh. Repeat two eight-position windows to check updates and reloading. \\
+Ch.~10, $16\times2$ & 256 & 512 & 6 & Count weights and work from dimensions alone. No training data enter those counts. \\
+Chs.~11--12 & 12 & 16 & 2 & Train seven variants on the same 48 sentences at five seeds. Chapter~12 reuses saved Bias models. \\
+\bottomrule
+\end{tabularx}
+\end{table}

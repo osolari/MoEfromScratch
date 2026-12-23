@@ -1,15 +1,13 @@
 """Dense decoder block + dense language model + training/sampling utilities (2.5).
 
-This is the chapter-2 baseline that every MoE variant in the rest of the book
-will be compared against. The block stitches together everything Sections
-2.1-2.4 built:
+The supplementary dense model combines the components from labs 2.1–2.4.
+Its toy corpus and model settings are independent of the published baseline.
 
     embed (token + position)  ─►  [ LN -> attention -> residual
                                      LN -> dense FFN -> residual ] x n_layers
                               ─►  LN -> linear (D -> V) -> logits (B, T, V)
 
-Chapter 3 will swap the `DenseFFN` inside the block for an `MoELayer` without
-touching anything else.
+The dense FFN is the replacement point for a mixture of experts.
 """
 
 from __future__ import annotations

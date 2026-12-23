@@ -62,7 +62,10 @@ expert $e$ is $f_e=a_e/(NK)$. Sum $-f_e\log f_e$ over positive
 frequencies, using natural logarithms. For top-1 the nonzero
 fractions are $1/4$ and $3/4$. For top-2 they are $1/8,3/8,2/8,2/8$.
 Capacity changes the admissions and leaves this distribution of
-requests alone.
+requests alone. Expert 1 still receives three requests and
+serves two at $c=2$. Its share of demand halves from $3/4$ to
+$3/8$ entirely because the denominator doubles. Its queue has
+gained no room.
 
 Within a token, the largest gate measures something different.
 For top-2 its mean across rows is $(0.8+0.6+0.51+0.7)/4=0.6525$.

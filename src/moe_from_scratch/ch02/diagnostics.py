@@ -1,12 +1,8 @@
-"""Baseline diagnostics and comparison slots (Section 2.6).
+"""Baseline diagnostics for the supplementary Section 2.6 lab.
 
-The dense baseline is now an anchor. Every later MoE variant must report
-the same five numbers --- parameter count, active parameters per token,
-train/val loss, throughput, and a sampled continuation --- so the comparison
-table in Chapter 11 is apples-to-apples. This module ships the schema
-(``BaselineMetrics``), the helpers that fill it (``count_parameters``,
-``estimate_active_parameters``, ``measure_tokens_per_sec``), and a small
-formatter that prints the comparison table.
+Collect model size, training and validation losses, throughput and a sample
+for this lab's toy corpus. Chapter 11 uses its own controlled study and
+records in book/saim/reference/ch11/.
 """
 
 from __future__ import annotations

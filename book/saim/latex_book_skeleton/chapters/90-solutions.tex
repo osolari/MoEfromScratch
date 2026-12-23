@@ -45,6 +45,8 @@ giving $Ep+8E$ stored weights and $2p+8E$ projection MACs per token.
 With four experts, the totals are 2,080 weights and 1,056 MACs.
 With sixteen, they are 8,320 weights and 1,152 MACs.
 The two selected experts still use 1,024 MACs in either case.
+The extra $1{,}152-1{,}056=96$ MACs come from scoring twelve
+additional experts with eight features each.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch01-load-counts}]
@@ -210,6 +212,8 @@ Both future gradients are zero. The query at index 1 depends on input
 row 1, and the mask permits only keys and values at indices 0 and 1.
 The output projection acts on that row alone. No path leads from input
 rows 2 or 3 to this loss. Gradients at rows 0 and 1 can be nonzero.
+Masking values after softmax would leave a path from future keys
+through the denominator, even with every future value set to zero.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch02-08}]
@@ -342,7 +346,8 @@ Only the ID check detects the error here.
 
 \begin{solutionbox}[to Exercise \ref{ex:ch03-06}]
 \phantomsection\label{sol:ch03-06}
-The original order is $[2,1]$. At $0.09$, expert 2 scores at least
+The order is $[2,1]$. The cutoff gap is $0.6-0.4=0.2$,
+so the strict guarantee is $\varepsilon<0.1$. At $0.09$, expert 2 scores at least
 $0.81$ and expert 1 at most $0.69$. Expert 1 scores at least $0.51$,
 above the best possible outsider at $0.49$. At $0.10$, the row
 $[0.5,0.5,0.9,0.1]$ gives $[2,0]$ because ID 0 wins the cutoff tie.
@@ -587,7 +592,9 @@ The routed mean is $(5\log 2+\log 8)/6=(4/3)\log 2\approx0.9242$
 nats. The dense mean is $\log(7/3)\approx0.8473$, which is lower.
 Removing the sixth target leaves the dense mean unchanged and
 reduces the routed mean to $\log 2\approx0.6931$. The ranking
-reverses because the comparison discarded a difficult target.
+reverses because the routed model loses its hardest target.
+On all six, its geometric mean target probability is
+$2^{-4/3}\approx0.397$, below the dense model's $3/7$.
 \end{solutionbox}
 
 \input{listings/ch04/out-exercise_solutions}
@@ -665,8 +672,10 @@ Write $s=4\sigma(1)$. Only the second path runs, giving
 $y=bs/(a+b)$. The rejected score still enters the denominator
 because normalization precedes admission. The derivatives are
 $[-bs,as]/(a+b)^2=[-0.3s,0.7s]$.
-Giving the survivor weight one makes $y=s$ and both derivatives
-zero while the decisions stay fixed.
+The derivative with respect to the rejected gate after division
+is zero. The derivative with respect to its score before division
+is $-0.3s$. Giving the survivor weight one makes $y=s$ and both
+score derivatives zero on this fixed route.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch05-09}]
@@ -814,7 +823,9 @@ The 500 empty positions account for $2\cdot500=1{,}000$ rejections. Each remaini
 
 \begin{solutionbox}[to Exercise \ref{ex:ch06-15}]
 \phantomsection\label{sol:ch06-15}
-The differences from dense are approximately $-1.17\times10^{-5}$ and $+2.37\times10^{-6}$ nats per target. Five more requests succeed. Four of the affected targets improve by a combined $0.03290$ nats. On window 489 at position 14, the loss for the character \texttt{b} rises from $1.30405$ to $1.48201$ nats. This one increase outweighs all four gains. Dividing the net change by 10,288 gives $+1.41\times10^{-5}$ nats per target. Admission depends only on whether a fixed rank is less than $c$. Every request admitted at 14 still qualifies at 15. The number of empty positions cannot rise and is already zero at both quotas.
+The differences from dense are approximately $-1.17\times10^{-5}$ and $+2.37\times10^{-6}$ nats per target. Five more requests succeed. Loss falls on four targets by a combined $0.03290$ nats. On window 489 at position 14, the loss for the character \texttt{b} rises from $1.30405$ to $1.48201$ nats. The net increase is about $0.177959-0.03290=0.145059$ nats.
+Divide by all 10,288 targets to get $+1.410\times10^{-5}$ nats per target.
+Dividing by five would measure the change only where the mask changed. Admission depends only on whether a fixed rank is less than $c$. Every request admitted at 14 still qualifies at 15. The number of empty positions cannot rise and is already zero at both quotas.
 \end{solutionbox}
 
 \input{listings/ch06/out-exercise_solutions}
@@ -878,7 +889,8 @@ At a tie the two answers are $1/4$ and $1/2$. The sharp row gives $e^{12}/(e^{12
 
 \begin{solutionbox}[to Exercise \ref{ex:ch07-11}]
 \phantomsection\label{sol:ch07-11}
-The two batches have two and six requests. An unweighted mean gives four quarters. Adding the counts first gives $[1,1,3,3]/8$. The busiest expert has three requests against a mean of two, giving a ratio of 1.5.
+The two batches have two and six requests. An unweighted mean of the two share vectors gives
+$[1/4,1/4,1/4,1/4]$. The larger batch needs weight $6/8$. Adding the counts first gives $[1,1,3,3]/8$. The busiest expert has three requests against a mean of two, giving a ratio of 1.5.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch07-12}]
@@ -922,7 +934,9 @@ Yes. Both hidden activations vanish, so the outer product has a zero factor. The
 
 \begin{solutionbox}[to Exercise \ref{ex:ch08-03}]
 \phantomsection\label{sol:ch08-03}
-The first piece contains channels $0,1,2$ and the second contains $3,4,5,6$. The down matrices have shapes $(4,3)$ and $(4,4)$. The three projections together contain $3(4)(3+4)=84$ weights. A cut need not divide the width equally.
+The first piece contains channels $0,1,2$ and the second contains $3,4,5,6$. The down matrices have shapes $(4,3)$ and $(4,4)$. The three projections together contain $3(4)(3+4)=84$ weights. Input projections split by row and the down projection by
+column. With an output bias, add its four entries once after
+summing both pieces.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch08-04}]
@@ -1055,7 +1069,9 @@ The target is 64. Training gives signs $[1,-1,0,0]$. Add $0.01$ times this vecto
 
 \begin{solutionbox}[to Exercise \ref{ex:ch09-12}]
 \phantomsection\label{sol:ch09-12}
-Only experts 1 and 2 exceed the pooled quota. Their excesses are $66-64=2$ and $76-64=12$. Pooling leaves 14 rejections. Local quotas cause another $22-14=8$. Those eight requests could use spare places in other windows at the same expert.
+Only experts 1 and 2 exceed the pooled quota. Their excesses are $66-64=2$ and $76-64=12$. Pooling leaves 14 rejections. Local quotas cause another $22-14=8$. Each of those eight could use a place at the same expert in a
+different window. A free place at expert 3 cannot absorb any of
+expert 2's twelve excess requests without changing the routes.
 \end{solutionbox}
 
 \clearpage
@@ -1138,7 +1154,9 @@ The first crop is \texttt{da s}. Its positions are $[0,1,2,3]$. After appending 
 
 \begin{solutionbox}[to Exercise \ref{ex:ch10-11}]
 \phantomsection\label{sol:ch10-11}
-In reverse order, position 2 takes expert 0 and position 0 loses it. With $[0,1,1]$, position 2 takes expert 1 instead, so position 1 loses its place and position 0 regains expert 0. Chronological admission always serves positions 0 and 1 and rejects position 2.
+In reverse order, position 2 takes expert 0 and position 0 loses it. With $[0,1,1]$, position 2 takes expert 1 instead, so position 1 loses its place and position 0 regains expert 0. The first discrepancy is at position 0, before either input
+has revealed its suffix. Chronological admission always serves
+positions 0 and 1 and rejects position 2.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch10-12}]
@@ -1217,7 +1235,8 @@ In seed order $17,29,43,61,83$, Bias prevents $38,50,46,30,18$ rejections. These
 
 \begin{solutionbox}[to Exercise \ref{ex:ch11-10}]
 \phantomsection\label{sol:ch11-10}
-The five-pair mean is $+0.006666$. Removing seed 61, whose difference is $+0.046319$, gives $(5(0.006666)-0.046319)/4\approx-0.003247$. Every other deletion leaves a positive mean. Report all five pairs and the reversal under this deletion.
+The five-pair mean is $+0.006666$ nats per target.
+Drop the same seed in both arms to preserve pairing. Removing seed 61, whose difference is $+0.046319$, gives $(5(0.006666)-0.046319)/4\approx-0.003247$. Every other deletion leaves a positive mean. Report all five pairs and the reversal under this deletion.
 \end{solutionbox}
 
 \clearpage
@@ -1256,7 +1275,9 @@ Run \texttt{python exercise\_solutions.py} in \texttt{ch12/01\_main-chapter-code
 
 \begin{solutionbox}[to Exercise \ref{ex:ch12-01}]
 \phantomsection\label{sol:ch12-01}
-The lengths are $9,10,11,12,12$. Replay processes all 54 positions. Reuse processes $9,1,1,1,12$ for a total of 24. The fourth prediction fills out the text to 13 characters. To predict the fifth, rebuild from its last twelve characters with positions starting at zero.
+The lengths are $9,10,11,12,12$. Replay processes all 54 positions. Reuse processes $9,1,1,1,12$ for a total of 24. The fourth prediction fills out the text to 13 characters. To predict the fifth, clear the four counters and rebuild the
+keys, values and occupied places from the last twelve characters,
+starting at position zero.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch12-02}]
@@ -1310,7 +1331,9 @@ Six assignments require a peak of at least three. Placing $\{0,3\}$ or $\{1,2\}$
 
 \begin{solutionbox}[to Exercise \ref{ex:ch12-11}]
 \phantomsection\label{sol:ch12-11}
-Only $\{0,2\}$ and $\{1,3\}$ on A meet the limit, with respective loads $(47,56)$ and $(56,47)$. The first sends $27+24=51$ remote assignments and the second sends $23+29=52$. Their payloads differ by one round trip, $3{,}328-3{,}264=64$ bytes.
+Only $\{0,2\}$ and $\{1,3\}$ on A meet the limit, with respective loads $(47,56)$ and $(56,47)$. The first sends $27+24=51$ remote assignments and the second sends $23+29=52$. Their payloads differ by one round trip, $3{,}328-3{,}264=64$
+bytes. Swapping A and B preserves the four peak loads
+$(16,16,14,14)$. Both placements take 60 idealized time units.
 \end{solutionbox}
 
 \begin{solutionbox}[to Exercise \ref{ex:ch12-12}]

@@ -23,7 +23,10 @@ The ranking in Equation~\ref{eq:ch08-the-minideepseekmoe-layer-contract} uses th
 The gather reads from the original table. This distinction
 follows the selection rule of \citet{wang2024balance}. We
 normalize the gathered sigmoid values as in Chapter~5.
-We set the adjustment by hand for each example. Chapter~9
+As a check,
+change the adjustment without changing the chosen IDs. Each
+expert should keep the same gate even if the two slots exchange
+order. We set the adjustment by hand here. Chapter~9
 will update it from measured demand.
 
 With $s=[0.6,0.3,0.2,0.1]$ the second place belongs to

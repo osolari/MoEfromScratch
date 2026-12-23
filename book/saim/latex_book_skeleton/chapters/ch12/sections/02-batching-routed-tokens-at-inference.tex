@@ -31,8 +31,10 @@ Let $c_{ie}$ count slots used \emph{before} this input. Form the
 batch $\mathcal B_e$ of rows that expert $e$ will actually see.
 Its size is $M_e$, and $c'_{ie}$ is the count after admission.
 \input{equations/ch12/eq-groups}
-No two choices for one row have the same expert ID, so an in-place
-increment is safe. Copy the counts into the trace. Saving a reference
+A batch of four sequences has sixteen counters at this block,
+one per (sequence, expert) pair. A place used by sequence 0
+leaves sequence 1's allowance unchanged. No row repeats an
+expert ID, so an in-place increment is safe. Copy the counts into the trace. Saving a reference
 to the live list would make earlier steps appear to use the final
 counts.
 \input{listings/ch12/lst-batching-routed-tokens-at-inference}

@@ -27,8 +27,9 @@ even a losing logit entered the full softmax denominator.
 
 The first four score pairs in Table~\ref{tab:ch05-normalizing-selected-router-scores} all happen to
 sum to one. Returning the scores unchanged would pass all four rows. Halve the entire first row. The ranking stays
-the same and the selected sum becomes $0.50$. Dividing by that
-sum must recover the original result.
+the same and the selected sum becomes $0.50$. Recover
+$0.40/0.50=0.80$ and $0.10/0.50=0.20$. A check on the ranking
+alone would miss the missing division.
 
 \input{figures/ch05/fig-selected-score-normalization}
 

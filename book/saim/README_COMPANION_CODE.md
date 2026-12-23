@@ -4,7 +4,7 @@ Start with four tokens and a weighted sum. By Chapter 6 you can route two reques
 
 ## Set up once
 
-In a Conda shell on Linux or macOS, change to the directory containing `setup_env.sh`, `requirements.txt` and `tools/`. In the cumulative project this is `final_audited_artifacts/`. Initial setup needs access to the package repositories.
+In a Conda shell on Linux or macOS, change to the directory containing `setup_env.sh`, `requirements.txt` and `tools/`. From the repository root, use `cd book/saim`. Keep this folder inside the repository so its installer can call the root setup script. Initial setup needs access to the package repositories.
 
 ```bash
 bash setup_env.sh
@@ -12,9 +12,9 @@ conda activate moefs
 python tools/run_chapter.py 1
 ```
 
-The installer creates `moefs` with Python 3.13.5 and pip. It installs PyTorch 2.10.0, pytest 9.0.2 and plotting dependencies. Linux uses the PyTorch CPU wheel index. On macOS pip selects the default wheel. The tensor examples use PyTorch. The scalar studies in Chapters 11 and 12 use only the Python standard library. NumPy is installed automatically for plotting. You can leave your other environments unchanged.
+The installer creates `moefs` with Python 3.12 and pip. It installs PyTorch 2.12.0, pytest 9.0.3, NumPy 2.4.4 and the plotting dependencies. Linux uses the PyTorch CPU wheel index. On macOS pip selects the default wheel. The tensor examples use PyTorch. The scalar studies in Chapters 11 and 12 use only the Python standard library. NumPy is installed automatically for plotting. You can leave your other environments unchanged.
 
-On a second run the installer can update packages in an existing `moefs` with Python 3.13. It checks for a valid Conda environment and a compatible interpreter first. A successful setup ends with `pip check` and a small CPU forward and backward pass. To run a chapter without activating the environment in your shell, use `conda run -n moefs python tools/run_chapter.py 10`.
+On a second run the installer can update packages in an existing `moefs` with Python 3.12. It checks for a valid Conda environment and a compatible interpreter first. A successful setup ends with `pip check` and a small CPU forward and backward pass. To run a chapter without activating the environment in your shell, use `conda run -n moefs python tools/run_chapter.py 10`.
 
 ## Choose a chapter
 
@@ -41,11 +41,14 @@ To work section by section, open the chapter’s `01_main-chapter-code/` directo
 
 ## Reproduce the measured losses without training
 
-From the companion root, run these commands with Python 3.12 or later. Both use only the standard library.
+From the companion root, run these commands with Python 3.12 or later. They use only the standard library.
 
 ```bash
 python tools/window_overlap.py
 python tools/audit_frozen.py
+python tools/top1_audit.py --json
+python tools/quota_change.py --json
+python tools/check_examples.py
 ```
 
 The first check finds 411 of 643 validation windows in the training pool. The second evaluates the original Chapter 2 weights and a fixed router with identical expert copies. It reports mean negative log likelihood across 10,288 target occurrences. At eight places per expert per window, 3,126 requests fail and 500 positions receive no expert output. All those positions still contribute to the loss.

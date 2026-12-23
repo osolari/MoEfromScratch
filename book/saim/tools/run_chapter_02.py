@@ -174,7 +174,7 @@ def run(output_dir=None, chapter=2):
             ("experiments", ["experiments.py", "--output", str(data)]),
             ("compare_reference", [str(tools / "compare_inference.py"), str(ref), str(data)]),
             ("plots", [str(tools / "plot_ch12.py"), str(data), str(out / "plots")]),
-            ("pytorch", ["torch_check.py"]),
+            ("pytorch", ["torch_check.py", "--json", str(out / "pytorch.json")]),
         ]
     stages += [("exercise_solutions", ["exercise_solutions.py"]),
                ("pytest", ["-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"])]

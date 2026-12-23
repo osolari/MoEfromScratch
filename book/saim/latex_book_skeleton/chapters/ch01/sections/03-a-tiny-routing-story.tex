@@ -1,3 +1,5 @@
+% Keep the section anchor with its heading after the practice boxes.
+\Needspace{148pt}
 \section{Combining two expert outputs by hand}
 \label{sec:ch01-a-tiny-routing-story}
 \raggedbottom
@@ -34,7 +36,9 @@ column $I_{tj}$ into $V_{tj}$. Normalize each row of $V$ to obtain the
 \emph{gates} $G_{tj}=\alpha_{tj}$. The three matrices $I$, $V$ and $G$
 all have shape $(N,K)$. For \texttt{cat}, $[0.9,0.8]$ sums to 1.7,
 so the gates are $[9/17,8/17]$. Keep each gate paired with its ID even
-if you reorder the expert calls.
+if you reorder the expert calls. For \texttt{cat}, $I_{1,2}=2$
+means \verb|I[0, 1] == 2|. Subtract one from the row and slot to
+index the array. The expert ID stored there is already zero-based.
 
 Each expert $g_e$ maps $\mathbb{R}^D$ to $\mathbb{R}^D$.
 In Equation~\ref{eq:ch01-a-tiny-routing-story}, $u_{tj}$ is the output

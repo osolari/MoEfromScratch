@@ -83,7 +83,29 @@ class InferenceCommands(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.out = Path(tmp.name) / "output with spaces"
+        self.out = Path(tmp.name).resolve() / "output with spaces"
+
+    def test_endpoint_roundoff_only(self):
+        # Isolate the reader's chapter-specific imports in a fresh process.
+        q = command("-c", """
+import sys
+sys.path.insert(0, "ch12/01_main-chapter-code")
+from experiments import verify_endpoint
+
+def state(x, *, key="w", bias=0.1):
+    return {key: [[x]]}, {1: [bias]}
+
+saved = state(1.)
+assert verify_endpoint(state(1. + 1e-15), saved) > 0
+for bad in (state(1. + 1e-10), state(float("nan")), state(1., key="v"),
+            state(1., bias=.100000000000001), ({"w": [[1., 1.]]}, saved[1])):
+    try:
+        verify_endpoint(bad, saved)
+    except ValueError:
+        continue
+    raise AssertionError(bad)
+""")
+        self.assertEqual(q.returncode, 0, q.stderr)
 
     def test_help_and_bad_chapter(self):
         q = command(TOOLS/"run_chapter.py", "--help")
@@ -137,7 +159,7 @@ class InferenceCommands(unittest.TestCase):
         self.assertEqual(calls["experiments"], ["experiments.py", "--output", trial])
         self.assertEqual(calls["compare_reference"][-2:], [str(REF), trial])
         self.assertEqual(calls["plots"][-2:], [trial, str(self.out/"plots")])
-        self.assertEqual(calls["pytorch"], ["torch_check.py"])
+        self.assertEqual(calls["pytorch"], ["torch_check.py", "--json", str(self.out/"pytorch.json")])
 
     def test_reference_failure_stops_before_plots(self):
         self.assertEqual(list(self.simulate(5))[-1], "compare_reference")

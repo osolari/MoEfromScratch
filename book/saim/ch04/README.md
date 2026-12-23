@@ -1,6 +1,6 @@
 # Chapter 4 · Top-1 routing and Switch-style dispatch
 
-Start in the [companion root](../README.md). Keep the Chapter 2 and 3 directories alongside this one. The examples import their decoder, expert and router definitions. The final comparison loads `reference/ch02/weights.pt` and requires no new training.
+Start in the [companion root](../README_COMPANION_CODE.md). Keep the Chapter 2 and 3 directories alongside this one. The examples import their decoder, expert and router definitions. The final comparison loads `reference/ch02/weights.pt` and requires no new training.
 
 ```bash
 bash setup_env.sh

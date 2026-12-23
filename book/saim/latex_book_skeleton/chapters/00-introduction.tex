@@ -111,8 +111,7 @@ MACs per token. The gate inside SwiGLU acts on hidden coordinates.
 The router gate weights an expert's output. Chapter 2 implements the
 former in an entirely dense model.
 
-Table~\ref{tab:intro-projection-accounting} uses the planned
-MiniDeepSeekMoE dimensions. The model width is $D=512$. We select
+Table~\ref{tab:intro-projection-accounting} uses the $16\times2$ preset from Chapter~10. The model width is $D=512$. We select
 $K=2$ of $E=16$ routed experts of hidden width $H_r=512$ and also
 evaluate $M=2$ shared experts of hidden width $H_s=1{,}024$.
 \input{tables/intro/tab-projection-accounting}
@@ -191,18 +190,42 @@ DeepSeekMoE explored finer divisions of the routed FFN and a set of
 shared experts~\citep{deepseekmoe2024}. The balancing method studied by
 \citet{wang2024balance} adjusts expert-specific biases using observed
 loads. DeepSeek-V3 incorporates this approach~\citep{deepseekv32024}.
-In our planned implementation, the bias changes which experts we choose.
+In our decoder, the bias changes which experts we choose.
 We then gather the original affinities for those IDs and normalize
 them to form the gates. Chapters 8--10 develop this rule and the
 shared-expert branch. The model retains ordinary causal multi-head
 attention so that we can study the FFN in isolation.
 
-\paragraph{A first check.}
-Keep the four-expert example in mind as you work through Chapter 1.
-Before running each script, predict which experts will run, how many
-rows they will receive and what shape they will return. When two
-implementations disagree, comparing those intermediate results often
-locates the first error before it reaches the final loss.
+\clearpage
+\section*{What survives a full expert?}
+Return to the scores $[0.9,0.2,0.8,0.1]$. For the row $[2,1]$
+called \texttt{cat} in Chapter~1, expert 0 doubles the second
+coordinate and expert 2 triples the first. The router requests both.
+Each expert has room for only a fixed number of requests. Cover
+the right half of Figure~\ref{fig:intro-routed-row}. If the last
+place at expert 0 has already gone to another token, what remains
+of the weighted sum?
+
+\input{figures/intro/fig-routed-row}
+
+The surviving gate is $8/17$. Dividing by the surviving mass again
+would give the full $[6,1]$ instead of $[48,8]/17$. Both rules admit
+one request at expert 2 and none at expert 0. To tell them apart,
+inspect the multiplier on the return path. In Chapter~5 we keep the
+original gates. The decoder adds the residual separately in either case.
+
+\section*{Which decoder are we using?}
+The 29 character IDs stay the same throughout the experiments.
+Table~\ref{tab:intro-decoders} gives the context limit $C$, feature
+width $D$ and number of blocks $L$. A short test can use fewer
+positions than the model can hold.
+
+\input{tables/intro/tab-decoders}
+
+Before comparing losses, check both the starting weights and the
+targets. Chapter~4 scores every overlapping validation window from
+Chapter~2. Chapter~11 holds out complete sentences from a new corpus.
+The same unit, nats per target, can describe quite different tasks.
 \FloatBarrier
 \clearpage
 \endgroup

@@ -1,0 +1,35 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \shiftx/\titletext in {0/{Both requests fit},7.5/{Expert 0 is full}}{
+  \begin{scope}[xshift=\shiftx cm]
+    \node[pub title] at (0,3.25) {\titletext};
+    \node[pub token,minimum width=1.2cm] (row) at (.65,1.55) {$[2,1]$};
+    \node[pub expert,minimum width=1.6cm] (e2) at (3.05,.70) {Expert 2\\$[6,1]$};
+    \draw[pub route] (row.east) -- (1.68,1.55) |- (e2.west);
+    \ifdim\shiftx cm=0cm
+      \node[pub expert,minimum width=1.6cm] (e0) at (3.05,2.40) {Expert 0\\$[2,2]$};
+      \node[pub sum] (sum) at (5.65,1.55) {$+$};
+      \draw[pub arrow] (e0.east) -- node[pub label,above] {$9/17$} (5.65,2.40) -- (sum);
+      \draw[pub arrow] (e2.east) -- node[pub label,below] {$8/17$} (5.65,.70) -- (sum);
+      \node[pub label] at (3.38,-.31) {$([18,18]+[48,8])/17=[66,26]/17$};
+    \else
+      \node[pub expert,pub idle,minimum width=1.6cm] (e0) at (3.05,2.40) {Expert 0\\full};
+      \draw[pub inactive] (e0.east) -- (4.71,2.4);
+      \draw[pub accent trunk] (4.83,2.24) -- (4.83,2.56);
+      \node[pub note,anchor=west] at (4.96,2.4) {No return};
+      \node[pub sum,pub focus node] (sum) at (5.65,1.55) {$+$};
+      \draw[pub accent] (e2.east) -- node[pub emphasis,below] {$8/17$} (5.65,.70) -- (sum);
+      \node[pub label] at (3.38,-.31) {$(8/17)[6,1]=[48,8]/17$};
+    \fi
+    \draw[pub route] (1.68,1.55) |- (e0.west);
+    \draw[pub arrow] (sum.east) -- (6.73,1.55);
+  \end{scope}
+}
+\draw[pub rule] (7.11,-.54) -- (7.11,3.40);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One row with and without a free place]{The same row requests experts 0 and 2 in both cases. Follow the dashed requests and the solid returns. Only the answer from expert 0 disappears.}
+\label{fig:intro-routed-row}
+\end{figure}

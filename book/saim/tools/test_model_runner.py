@@ -49,7 +49,6 @@ class Runner(unittest.TestCase):
         return dict(zip((r["step"] for r in summary["steps"]), calls, strict=True))
 
     def test_outer_cli(self):
-        self.assertIn("tools/run_chapter.py 10", (ROOT/"setup_env.sh").read_text())
         output = subprocess.check_output(
             [sys.executable, str(ROOT/"tools/run_chapter.py"), "--help"], text=True)
         self.assertIn("9,10,11,12}", output)

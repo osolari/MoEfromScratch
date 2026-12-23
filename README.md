@@ -1,104 +1,52 @@
 # MoE Models from Scratch
 
-The recovered [C027 reading edition](book/saim/latex_book_skeleton/main.tex)
-is under `book/saim/`. See the [source instructions](book/saim/latex_book_skeleton/README.md)
-and [companion programs](book/saim/README_COMPANION_CODE.md).
-The [C028 review](book/saim/C028_REVIEW.md) documents later changes. It is
-not an updated source archive. The earlier section drafts, Markdown site and
-`src/moe_from_scratch/` implementation remain available separately.
+Follow a token from its first dense feed-forward layer through routing, expert capacity, training and cached generation. The book has twelve chapters. Each chapter has six runnable reader programs, a guide, exercises and tests. The models run on a CPU. The corpus, frozen weights and reference measurements are included.
 
-## Earlier development workflow
+**C029 is a local review edition.** It builds on C027 and reconstructs the changes documented in the C028 review. [Read the report](reports/C029/README.md) or [start with the illustrated changes](reports/C029/reconstruction.md).
 
-A LaTeX-first technical book on Mixture-of-Experts models, developed section by section with Claude Code as a production agent. Every section is delivered as a `.tex` (production) and a co-located `.md` (readable companion); LaTeX is compiled only at publish time, not during the dev loop. The companion `moe_from_scratch` Python package holds the runnable PyTorch implementation.
+## Run a chapter
 
-## Repository layout
-
-```text
-book/             SAIM edition under saim/. Earlier drafts include the LaTeX skeleton, section briefs, planning guides,
-                  section index, session starters, and Claude Code prompts.
-src/              Python package moe_from_scratch (chapter-first subpackages).
-examples/         Runnable per-chapter demos and diagnostic scripts.
-tests/            Per-chapter test suite (shape, gradient, equivalence checks).
-reference/        Background planning material: chapter packets, plans, model
-                  selection, style extraction, Phase 1 source extracts.
-tools/            Repo helpers (chapter.md generator, docs serve/deploy).
-scripts/          Overleaf sync for the LaTeX book.
-docs/guides/      Overleaf setup, review and recovery instructions.
-.claude/skills/   Installed Claude Code skill (moe-models-from-scratch-developer).
-_archive/         Phase-7 scaffolding, validation logs, zips (gitignored).
-mkdocs.yml        MkDocs site configuration (Material theme + MathJax).
-pyproject.toml    Package metadata; install with `pip install -e .`.
-HOWTOEDIT.md      Section-by-section development workflow.
-CLAUDE.md         Claude Code memory for this repo.
-```
-
-## Quick start
+Start in a Conda shell at the repository root. The first installation needs network access. Chapter runs work offline.
 
 ```bash
-pip install -e ".[dev]"                                         # one-time
-claude                                                          # from repo root
+bash setup_env.sh
+conda activate moefs
+python book/saim/tools/run_chapter.py 1
 ```
 
-Then follow `HOWTOEDIT.md` for the section-by-section loop. Begin with `book/claude_code_prompts/01_setup_and_protocol_prompt.md`.
+Replace `1` with any number through `12`. Open the chapter’s [guide](book/saim/README_COMPANION_CODE.md) to follow individual steps. Each run has a new directory under `book/saim/runs/` with its command logs and `summary.json`. To use another location, pass `--output-dir` with a new or empty directory.
 
-## What the book builds
+The installer creates or reuses a Python 3.12 environment, installs the pinned CPU dependencies and the editable supplementary package, checks package consistency and runs a forward and backward pass. For an isolated installation, use `bash setup_env.sh --prefix "$PWD/build/independent/moefs"` and activate that prefix. The [installation report](reports/C029/chapters/README.md) gives the tested versions and platform.
 
-The book develops `MiniDeepSeekMoE-16x2` from scratch over 12 chapters. The MoE invariant preserved throughout:
+## Choose a task
 
-```text
-router bias affects expert selection only;
-final combine weights are computed from unbiased selected scores.
-```
+Run these commands with `moefs` active at the repository root.
 
-## Validation
+| Task | Command |
+| --- | --- |
+| Run the twelve readers and compare all 96 transcripts | `python scripts/verify_chapters.py --jobs 3` |
+| Run the supplementary, cross-chapter and publication tests | `python -m pytest -q` |
+| Check the worked examples and deliberately faulty copies | `python scripts/verify_numerics.py --mutations` |
+| Repeat the experiments and compare the measured results | `python scripts/reproduce_experiments.py` |
+| Regenerate all 29 plots from the saved records | `python scripts/reproduce_experiments.py --plots-only` |
+| Verify all chapter sources and listing mirrors | `python book/saim/tools/sync_listings.py` |
+| Verify the manuscript and quantitative references | `python scripts/check_book.py` |
+| Compile two clean copies and compare both PDFs | `python scripts/build_book.py --verify` |
+| Preview the proposed Overleaf revision offline | `scripts/overleaf_sync.sh push saim --dry-run` |
 
-```bash
-# structural check over all 72 section packages
-python .claude/skills/moe-models-from-scratch-developer/scripts/validate_section_package.py \
-  --book-root book \
-  --section-index book/section_data/section_brief_index.csv
+The PDF build requires TeX Live with pdfLaTeX, BibTeX, TikZ and the SAIM package dependencies. TeX Live 2024 was used for this review. Make sure `pdflatex` and `bibtex` are on the path. The build prints its output directory. Open `first/pdf/main.pdf` and `first/pdf/schematics.pdf` there. Use `python scripts/chapter_excerpt.py path/to/main.pdf 12` to extract a chapter with its answers. Keep the full PDF in place for links to other chapters.
 
-# section tests
-pytest tests/ -q
-```
+## Find the source
 
-LaTeX is NOT compiled in this loop. The `.md` companion is the local reading format.
+| Path | Role |
+| --- | --- |
+| [book/saim/latex_book_skeleton](book/saim/latex_book_skeleton/README.md) | The manuscript. Start at `main.tex` or `schematics.tex`. Each figure, table, equation and listing has its own wrapper. |
+| [book/saim](book/saim/README_COMPANION_CODE.md) | The companion root. Each `chNN/01_main-chapter-code/` contains six `step_*.py` files, experiments, solutions and tests. |
+| [book/saim/tools](book/saim/tools) | Shared runners, comparison programs, independent scalar audits, plot generators and listing synchronization. |
+| [book/saim/reference](book/saim/reference) | Datasets, full-precision records and frozen checkpoints. Generated runs go elsewhere. |
+| [book/saim/section_data](book/saim/section_data) | Section paths, listing ranges, historical approvals and schematic register. |
+| [scripts](scripts) | Repository-wide builds, verification, experiment reproduction and publication. |
+| [src/moe_from_scratch](src/moe_from_scratch), [examples](examples), [tests](tests) | Supplementary labs for Chapters 1–3, lab tests and repository checks. The labs use their own teaching models and corpus. Use the companion for published numbers. |
+| [history](history), [reports](reports/C029/README.md) | Preserved draft patches, review evidence and change inventories. |
 
-## Review the book on Overleaf
-
-The [Overleaf project](https://www.overleaf.com/project/6b2c3c58323f9be3dbaff176)
-is mapped locally to `book/saim/latex_book_skeleton/`. Select `main.tex`
-and pdfLaTeX for the book. Sync is manual. Check the remote against the
-local edition before any transfer. An empty comparison alone does not
-establish that a manuscript is complete.
-
-```bash
-scripts/overleaf_sync.sh init saim     # once per checkout
-scripts/overleaf_sync.sh status saim   # fetch remote changes
-scripts/overleaf_sync.sh compare saim  # review differences
-```
-
-Follow the [sync guide](docs/guides/overleaf_runbook.md) before pushing or pulling.
-**A push deletes files found only on Overleaf.** A pull can overwrite local edits.
-
-## Read the book
-
-The Markdown companions render as a MkDocs Material site, deployed to GitHub Pages.
-
-**Live site:** [osolari.github.io/MoEfromScratch](https://osolari.github.io/MoEfromScratch/)
-
-```bash
-# install docs deps
-pip install -e ".[docs]"
-
-# local preview at http://127.0.0.1:8000/
-./tools/serve_docs.sh
-
-# build the static site into ./site/
-python -m mkdocs build
-
-# publish: build and force-push to the gh-pages branch of origin
-./tools/deploy_docs.sh
-```
-
-The MkDocs config (`mkdocs.yml`) treats `book/latex_book_skeleton/chapters/` as the docs root and renders every `chapter.md` + section `.md`. Math is rendered with MathJax 3 via `pymdownx.arithmatex` (so `$...$` and `$$...$$` work directly).
+Read [AGENTS.md](AGENTS.md) for the editing sequence, [experiments](docs/guides/experiments.md) for reproducibility and [the publication guide](docs/guides/overleaf_runbook.md) for Overleaf. [Book status](BOOK_STATUS.md) records the current review boundary.
