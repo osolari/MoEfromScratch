@@ -40,3 +40,6 @@ site/
 
 # macOS screenshots accidentally dropped in the working tree
 Screenshot*.png
+
+# Overleaf mirror clones (scripts/overleaf_sync.sh)
+.overleaf/

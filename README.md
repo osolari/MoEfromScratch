@@ -13,6 +13,8 @@ tests/            Per-chapter test suite (shape, gradient, equivalence checks).
 reference/        Background planning material: chapter packets, plans, model
                   selection, style extraction, Phase 1 source extracts.
 tools/            Repo helpers (chapter.md generator, docs serve/deploy).
+scripts/          Overleaf sync for the LaTeX book.
+docs/guides/      Overleaf setup, review and recovery instructions.
 .claude/skills/   Installed Claude Code skill (moe-models-from-scratch-developer).
 _archive/         Phase-7 scaffolding, validation logs, zips (gitignored).
 mkdocs.yml        MkDocs site configuration (Material theme + MathJax).
@@ -52,6 +54,21 @@ pytest tests/ -q
 ```
 
 LaTeX is NOT compiled in this loop. The `.md` companion is the local reading format.
+
+## Review the book on Overleaf
+
+The [Overleaf project](https://www.overleaf.com/project/6b2c3c58323f9be3dbaff176)
+uses `book/latex_book_skeleton/` as its root and `main.tex` as its main document.
+Sync is manual. Markdown companions, site assets and built books stay local.
+
+```bash
+scripts/overleaf_sync.sh init latex_book_skeleton     # once per checkout
+scripts/overleaf_sync.sh status latex_book_skeleton   # fetch remote changes
+scripts/overleaf_sync.sh compare latex_book_skeleton  # review differences
+```
+
+Follow the [sync guide](docs/guides/overleaf_runbook.md) before pushing or pulling.
+**A push deletes files found only on Overleaf.** A pull can overwrite local edits.
 
 ## Read the book
 

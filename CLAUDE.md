@@ -31,6 +31,17 @@ Use these files as the canonical planning artifacts:
 - Apply the cohesion rules in `book/planning_guides/cohesion_rules.md` on every section: back-reference the previous section in the opening, pair every figure/table insert with prose that names a visible feature, inherit notation rather than redefine it, carry the chapter's mini-example anchor across sections, and use specific-number diagnostics with cumulative test counts.
 - Companion code lives in the `moe_from_scratch` package at `src/moe_from_scratch/chXX/`; runnable demos in `examples/chXX/`; tests in `tests/chXX/`. Promote shared utilities to `src/moe_from_scratch/common/` only after at least two chapters reuse them.
 
+## Overleaf review
+
+Use `scripts/overleaf_sync.sh` with the target `latex_book_skeleton` in
+`book/overleaf-projects.tsv`. The local manuscript maps directly to the project
+root. The ignored mirror lives in `.overleaf/latex_book_skeleton/`.
+
+Run `status` then `compare` before every push. Review the dry run because a push
+deletes remote-only files. After pulling, update the Markdown companions for
+changed sections. See [the sync guide](docs/guides/overleaf_runbook.md) and
+[agent instructions](.claude/skills/overleaf.md).
+
 ## Validation commands
 
 After editing a section, run from repo root:

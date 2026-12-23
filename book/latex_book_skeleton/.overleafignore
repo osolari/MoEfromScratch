@@ -1,0 +1,9 @@
+# The Markdown companions and MkDocs assets stay in this repository.
+*.md
+/chapters/assets/
+/chapters/javascripts/
+/chapters/stylesheets/
+
+# Exclude built books. Figure PDFs under figures/assets/ are LaTeX inputs.
+/main.pdf
+/phase7_audit_preview.pdf
