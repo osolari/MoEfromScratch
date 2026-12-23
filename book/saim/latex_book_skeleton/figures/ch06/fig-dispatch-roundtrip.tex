@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.500) {From a token to a packed row and back};
+\node[pub note,anchor=east] at (14.300,4.500) {$B=2,\ T=3,\ D=4,\ c=1$};
+\draw[pub rule] (0.000,4.200)--(14.300,4.200);
+\node[pub note] at (1.390,3.740) {Input};
+\node[pub op,minimum width=26mm,minimum height=8mm] at (1.390,2.980) {$Z\ (2,3,4)$};
+\node[pub op,minimum width=26mm,minimum height=8mm] at (1.390,1.350) {$F\ (2,3,4)$};
+\node[pub note] at (1.390,0.660) {Output};
+\node[pub note] at (5.240,3.740) {Flatten};
+\node[pub op,minimum width=26mm,minimum height=8mm] at (5.240,2.980) {$X\ (6,4)$};
+\node[pub op,minimum width=26mm,minimum height=8mm] at (5.240,1.350) {$(6,4)$};
+\node[pub note] at (5.240,0.660) {Sum by row};
+\node[pub note] at (9.050,3.740) {Route};
+\node[pub op,minimum width=30mm,minimum height=8mm] at (9.050,2.980) {IDs, gates $(6,2)$};
+\node[pub op,minimum width=30mm,minimum height=8mm] at (9.050,1.350) {$(8,4)$};
+\node[pub note] at (9.050,0.660) {Weight};
+\node[pub note] at (12.940,3.740) {Pack};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] at (12.940,2.980) {$(2,4,1,4)$};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] at (12.940,1.350) {$(2,4,1,4)$};
+\node[pub note] at (12.940,0.660) {Experts};
+\draw[pub arrow] (2.770,2.980)--(3.880,2.980);
+\draw[pub arrow] (3.880,1.350)--(2.770,1.350);
+\draw[pub arrow] (6.620,2.980)--(7.440,2.980);
+\draw[pub arrow] (7.440,1.350)--(6.620,1.350);
+\draw[pub arrow] (10.640,2.980)--(11.560,2.980);
+\draw[pub arrow] (11.560,1.350)--(10.640,1.350);
+\draw[pub accent] (12.940,2.500)--(12.940,1.840);
+\node[pub note] at (6.130,2.150) {Keep the 8 surviving request IDs aligned with their addresses};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Tensor shapes through the small packed branch]{Read the top row from left to right and return along the bottom. All eight reserved places happen to fill. The eight weighted vectors reduce to six token rows, including the zero vector at row 2. Reshaping restores the two windows.}
+\label{fig:ch06-dispatch-roundtrip}
+\end{figure}

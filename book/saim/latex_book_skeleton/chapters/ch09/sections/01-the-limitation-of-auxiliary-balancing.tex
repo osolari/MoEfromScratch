@@ -1,0 +1,116 @@
+\section{What a balancing loss changes}
+\label{sec:ch09-the-limitation-of-auxiliary-balancing}
+
+Can a training objective fall while the next-character predictions
+get worse? First hold a single prediction fixed and change the
+weight of the balancing term. Which loss in Figure~\ref{fig:ch09-the-limitation-of-auxiliary-balancing}
+can you compare across the two rows?
+\input{figures/ch09/fig-the-limitation-of-auxiliary-balancing}
+
+\paragraph{Choose a common measure.}
+Let $L$ denote mean negative log probability of the correct next
+character, in nats per target. Each of $N$ tokens requests $K$
+distinct experts out of $E$. Expert $e$ receives $m_e$ requests
+before the quota applies. For each token $n$, take a softmax
+over all $E$ router logits to obtain probabilities $p_{ne}$.
+Chapter~7 used the fraction of requests $f_e$ and the mean
+probability $P_e$ to form the penalty $A$.
+\input{equations/ch09/eq-the-limitation-of-auxiliary-balancing}
+
+For a single top-1 decision with logits $[\log 3,0]$, the
+probabilities are $[3/4,1/4]$. The request goes to expert 0,
+so $f=[1,0]$ and $A=2(3/4)=1.5$. At $L=0.40$, the two
+values of $J_\alpha$ differ by $0.15$ entirely because of
+the coefficient $\alpha$. The predictions have not changed.
+Use $L$ on identical targets to compare the models. Use
+$J_\alpha$ to explain the step each optimizer takes.
+
+\paragraph{Let one number move.}
+Replace the first logit by $x$ and stay close to $x=\log 3$.
+Expert 0 still wins. The penalty changes because its probability
+$\sigma(x)=1/(1+\exp(-x))$ changes. For this calculation suppose
+the same scalar also affects prediction through a separate path.
+Approximate the task loss locally by a line of slope $-0.02$.
+\input{equations/ch09/eq-slopes}
+
+Why supply a task slope separately? The normalized coefficient
+of a single selected expert is exactly one. With the ID fixed,
+that coefficient cannot transmit a task gradient to $x$.
+The line in Equation~\ref{eq:ch09-slopes} models a shared
+parameter with another route to the task. Section~9.5 derives
+the task gradient through two selected gates.
+Trace the two slope contributions in
+Figure~\ref{fig:ch09-auxiliary-loss-interference} starting at zero.
+\input{figures/ch09/fig-auxiliary-loss-interference}
+
+Take a step $\Delta x=-0.1J_\alpha'(x)$. At $\alpha=0.1$
+the combined slope is $-0.02+0.0375=+0.0175$. The optimizer
+decreases $x$ by $0.00175$. The local task loss therefore
+\emph{increases} by $(-0.02)(-0.00175)=3.5\times10^{-5}$.
+Check both rows of Table~\ref{tab:ch09-the-limitation-of-auxiliary-balancing}
+using the same multiplication.
+\input{tables/ch09/tab-the-limitation-of-auxiliary-balancing}
+
+\paragraph{Which part of a gradient matters?}
+Stack the trainable entries in a column $w$. Write $u=\nabla L(w)$
+and $v=\nabla A(w)$ as columns. For a sufficiently small learning
+rate $\eta$ within a smooth region, expand $L$ about $w$ after
+a step on $J_\alpha$.
+\input{equations/ch09/eq-alignment}
+
+The remainder divided by $\eta$ tends to zero as $\eta$ tends
+to zero. Only the component of $v$ along $u$ affects this
+first-order prediction. If $u^\top v=0$, the penalty leaves
+the predicted improvement unchanged. A positive inner product
+helps. A negative one weakens the improvement and reverses
+it when $\alpha u^\top v<-\|u\|_2^2$. At equality the
+first-order term vanishes. This reasoning assumes the selected
+IDs and admissions stay fixed throughout the step.
+
+\paragraph{Measure the slopes.}
+Start \texttt{step\_01\_cost.py}. The imports collect the Chapter~7
+loss and batch functions and the Chapter~8 decoder. Later files
+reuse these imports. The temporary search paths let the programs
+run from the extracted companion tree.
+\input{listings/ch09/lst-step-01-01}
+
+The two logits form one row. The hard selection supplies the
+counts for the penalty. The derivative of the softmax still
+reaches $x$.
+\input{listings/ch09/lst-the-limitation-of-auxiliary-balancing}
+
+Build a fresh graph for each coefficient. Ask for the derivative
+with respect to the same scalar and multiply it by the negative
+learning rate.
+\input{listings/ch09/lst-step-01-03}
+
+Run \texttt{python step\_01\_cost.py}. Check both signs against
+the following centered differences, which evaluate the scalar
+objective at $x\pm10^{-5}$.
+\input{listings/ch09/out-check_1}
+
+\paragraph{Move the decision instead.}
+Consider the lower path in Figure~\ref{fig:ch09-balancing-comparison-scope}.
+Use just $L$ for the weight update. A separate rule can adjust
+which experts compete for places on the next batch.
+\input{figures/ch09/fig-balancing-comparison-scope}
+
+We use the selection bias and signed load update of
+\citet{wang2024balance}. We retain our normalized sigmoid gates
+and measure requests before our per-window quota. A bias can
+change the next set of selected experts and hence the next task
+gradient. The phrase \emph{auxiliary-loss-free} means the
+optimizer differentiates $L$ alone. We can still log $A$.
+
+\subsection*{Practice}
+
+\begin{exercise}[Where does the step turn?]\label{ex:ch09-01}
+Keep the scalar example at $x=\log 3$. For which positive $\alpha$ does the total derivative vanish? On which side of this value does a small descent step increase the task loss?
+\par\hyperref[sol:ch09-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A lower total]\label{ex:ch09-02}
+Two checkpoints use $\alpha=0.1$. Their pairs $(L,A)$ are $(0.40,1.5)$ and $(0.41,1.2)$. Which checkpoint has the lower total? Which has the lower loss on the same next characters?
+\par\hyperref[sol:ch09-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

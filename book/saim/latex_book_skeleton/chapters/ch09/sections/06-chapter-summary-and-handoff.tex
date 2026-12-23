@@ -1,0 +1,199 @@
+\section{Saving and testing a balanced router}
+\label{sec:ch09-chapter-summary-and-handoff}
+
+If two decoders have identical weights, must they choose the
+same experts? Stop the bias run halfway, save its
+state and resume it. Then change just the saved adjustment.
+The two comparisons in Figure~\ref{fig:ch09-chapter-summary-and-handoff} answer different
+questions.
+\input{figures/ch09/fig-chapter-summary-and-handoff}
+
+\paragraph{Decide what to save.}
+At state 10 the last router matrix and its bias have each
+received ten updates. The next pass must read both values
+from that same instant. The quota is
+also needed, since changing the number of places changes which
+expert outputs reach the head.
+
+Begin \texttt{step\_06\_resume.py}. Serialize into an in-memory
+byte stream. Writing the state immediately fixes the values
+at this instant. Seek back to the start before loading.
+\input{listings/ch09/lst-step-06-01}
+
+Recreate the same model and check the saved keys strictly.
+A missing bias should fail this check. Restore the capacity
+explicitly. Matching keys alone cannot detect a wrong quota
+or a change to the tie rule.
+\input{listings/ch09/lst-step-06-02}
+
+In this experiment every update uses the same batch, the
+feedback rate is fixed and plain SGD carries no momentum.
+We can reconstruct the optimizer. With momentum, a learning
+rate schedule or shuffled batches, preserve their state as
+well. Any randomness used after the restart must also pick
+up at the same point.
+
+\paragraph{Keep evaluation read-only.}
+Call \texttt{eval()} to select evaluation behavior.
+Use \texttt{no\_grad()} to stop gradient recording. Neither
+prevents every in-place change to a tensor. To catch a
+stray bias update, compare the live adjustment after prediction
+with a copy made before the call.
+\input{listings/ch09/lst-step-06-03}
+
+\paragraph{Replay the second half.}
+Compare the uninterrupted run with two segments. The first
+records states 0 through 10. The second records states 10
+through 20. Each includes two records at the join, one for
+each split. Keep the two rows from the restored model at
+state 10 and drop their counterparts from the first segment.
+Comparing all 42 rows with the uninterrupted run now tests
+the restored model at the join itself.
+\input{listings/ch09/lst-chapter-summary-and-handoff}
+
+Compare every saved tensor and the final validation logits.
+The exact comparison is for this deterministic CPU example.
+Then zero just the final adjustment and repeat prediction
+without another training step.
+\input{listings/ch09/lst-step-06-05}
+\input{tables/ch09/tab-chapter-summary-and-handoff}
+
+\paragraph{Trace the effect of the reset.}
+The stored correction at state 20 is $[0.10,-0.10,0,0]$ up
+to rounding. Removing it changes the selected \emph{set} at
+22 of 128 positions, ignoring exchanges of slot order.
+The set of \emph{admitted} experts changes at 33 positions.
+How much do these two groups overlap? Twenty positions change
+both sets. Two change only the requested set. Another thirteen
+keep the same pair and change only the admitted set. The
+remaining 93 keep both sets.
+
+In window 1 at position 15, only expert 2 runs in either
+case. Its rejected partner changes from expert 0 to expert 1.
+The surviving gate changes from $s_2/(s_2+s_0)$ to
+$s_2/(s_2+s_1)$. The admitted set alone cannot tell us
+the prediction.
+
+The \emph{router} logits $H$ depend only on $Z$ and $W$.
+Their full-softmax entropy stays at $1.03005$ nats. The
+\emph{vocabulary} logits depend on the expert contributions.
+Their largest absolute change is about $1.53$.
+
+The reset gives a lower mean loss in
+Table~\ref{tab:ch09-chapter-summary-and-handoff}.
+Would you accept it as a successful restart? A restart
+must reproduce the predictions and subsequent updates of
+the uninterrupted run. The reset fails that test.
+
+\paragraph{Reconstruct a whole row.}
+Return to the two admitted experts from Section~9.3. With
+the residual $u=[2,3]$ and shared output $S(z)=[1,-1]$,
+calculate the final state. Then follow the two additions in
+Figure~\ref{fig:ch09-bias-balanced-layer-summary}.
+\input{equations/ch09/eq-chapter-summary-and-handoff}
+\input{figures/ch09/fig-bias-balanced-layer-summary}
+\input{listings/ch09/lst-step-06-06}
+
+Run \texttt{python step\_06\_resume.py}. Look for the final
+vector and a nonzero change in the vocabulary logits after
+resetting the bias. The scalar check below uses the two
+explicit expert outputs and reads the saved adjustment at
+the join from the training records.
+\input{listings/ch09/out-check_6}
+
+\paragraph{Reproduce the comparison.}
+Run \texttt{python experiments.py}.
+This independent calculation differentiates the two gates explicitly, repeats the
+split run and evaluates the reset. The following transcript
+comes from that calculation.
+\input{listings/ch09/out-experiments}
+
+From the companion root, \texttt{python tools/run\_chapter.py 9}
+runs the PyTorch programs and compares their three trajectories
+with the supplied reference. If the first discrepancy is a
+count, inspect the ranking and the state number. If all counts
+agree, compare the ordered IDs, gates and admission masks before
+looking for a difference in the loss calculation.
+
+\paragraph{Follow a place in the queue.}
+Inspect the first validation window in
+Figure~\ref{fig:ch09-reset-admissions}. Number input positions
+from zero. At position 12, both versions of the router request
+experts 1 and 3 in that order. Both use the same two gates.
+Before looking at the outcome, count how many places remain
+in the queue for expert 1.
+\input{figures/ch09/fig-reset-admissions}
+
+With the saved adjustment, position 12 takes place seven.
+After the reset, positions 2 and 3 also request expert 1.
+Position 11 takes the last place, so position 12 loses that
+contribution. Expert 3 has received five earlier requests
+in both runs and can serve position 12 in either case.
+At this target the loss rises from $0.04715$ to $0.13466$ nats
+after the reset, even though the mean loss falls.
+
+If a token's output changes despite identical IDs and gates,
+compare the earlier requests in its window. Keep the entire
+prefix in this test. Running a token alone would empty the
+queues and change its attention context.
+
+\paragraph{Which targets account for the lower mean?}
+Pair the two losses for each of the 128 targets. Define
+$d_n=\ell_n^{\rm saved}-\ell_n^{\rm reset}$, so a positive
+number favors the reset. At position 12 in window 0,
+$d_n\approx-0.08751$ nats. This one target contributes
+$-0.08751/128\approx-6.84\times10^{-4}$ nats to the mean
+difference.
+
+Group the targets by whether their requested and admitted
+sets changed. Ignore slot order. For each group $G$ compute
+$\sum_{n\in G}d_n/128$. The common denominator lets us add
+the four contributions in Table~\ref{tab:ch09-reset-losses}
+to recover the overall change.
+\input{tables/ch09/tab-reset-losses}
+
+\clearpage
+\paragraph{Check the sign and the scale.}
+The reset lowers the loss on 18 targets, raises it on 17
+and leaves 93 unchanged. The twenty targets where both
+sets change contribute more than the entire net improvement.
+The thirteen with only an admission change offset some of
+that gain. In fact, position 12 in window 0 contributes
+$-0.684$ in the table's units, while its whole group
+contributes about $-0.510$. The other twelve targets in
+that group favor the reset on balance.
+
+Multiply the last row by $10^{-3}$ to recover
+$0.0026212$ nats per target. Check this against the two
+means in Table~\ref{tab:ch09-chapter-summary-and-handoff}.
+The means there are rounded separately. The group sums use
+the original losses.
+
+These groups describe what changed in two runs. They do
+not isolate the effect of an extra admission. The same reset
+can change one token's pair and a later token's place in a
+queue. To inspect every pair of losses, run
+\texttt{python scripts/compare\_reset\_losses.py} from the
+root of the cumulative source project.
+
+\paragraph{From one layer to a model.}
+We now have a branch that can report its requests without
+changing its own routing state. The caller can collect them
+and update the bias after the training batch. In Chapter~10
+we will assemble MiniDeepSeekMoE. When several layers route
+the same tokens, which counts belong to which adjustment?
+The answer determines what the model must return to its
+training loop.
+
+\subsection*{Practice}
+
+\begin{exercise}[The duplicated state]\label{ex:ch09-14}
+Save at state 10 and resume through state 20. Each segment logs both splits at every state, including its two endpoints. How many rows does each contain? How many remain after joining them?
+\par\hyperref[sol:ch09-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Does the next batch see the same router?]\label{ex:ch09-15}
+Restore $W$ and $b$ at state 10 but forget the saved quota. Suppose you use the Chapter~8 quota of 16 places instead of eight. Each of the 16 positions selects two distinct IDs. What happens to the IDs, rejections and next updates of $b$ and $W$?
+\par\hyperref[sol:ch09-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

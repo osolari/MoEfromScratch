@@ -1,0 +1,9 @@
+\begin{equation}
+\label{eq:ch02-causal-self-attention-as-the-context-path}
+\begin{aligned}
+S^{(j)}_{btu}&=\frac{q^{(j)}_{bt}\cdot k^{(j)}_{bu}}{\sqrt{d_h}}+m_{tu},
+& m_{tu}&=\begin{cases}0&u\le t,\\-\infty&u>t,\end{cases}\\[3pt]
+A^{(j)}_{btu}&=\frac{\exp S^{(j)}_{btu}}{\sum_{w=0}^{T-1}\exp S^{(j)}_{btw}},
+& c^{(j)}_{bt}&=\sum_{u=0}^{t} A^{(j)}_{btu}\,v^{(j)}_{bu}.
+\end{aligned}
+\end{equation}

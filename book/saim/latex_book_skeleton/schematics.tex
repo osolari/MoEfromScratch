@@ -1,0 +1,470 @@
+% SAIM technical-book entrypoint (pdfLaTeX).
+\documentclass[11pt,oneside,openany]{book}
+\input{shared/metadata.tex}
+
+% Book-facing aliases of the project identity (consumed by saim-book.sty).
+\newcommand{\BookTitle}{\ProjectTitle}
+\newcommand{\BookSubtitle}{\ProjectSubtitle}
+\newcommand{\BookTagline}{\ProjectTagline}
+\newcommand{\BookSeriesLabel}{\ProjectSeriesLabel}
+\newcommand{\BookAuthor}{\ProjectAuthorsDisplay}
+\newcommand{\BookAuthorPDF}{\ProjectAuthorsPDF}
+\newcommand{\BookAffiliation}{\ProjectAffiliationsDisplay}
+\newcommand{\BookContact}{\ProjectEmailsPlainDisplay}
+\newcommand{\BookDate}{\ProjectDate}
+\newcommand{\BookVersion}{\ProjectVersion}
+\newcommand{\BookShortTitle}{\ProjectShortTitle}
+\newcommand{\BookDescription}{\ProjectDescription}
+
+\usepackage{saim-book}
+\input{shared/components/math.tex}
+\input{styles/moe-integration.tex}
+\graphicspath{{figures/}{shared/figures/}{shared/brand/logos/}}
+
+% Short companion to main.tex. Use the same TikZ wrappers and book numbering.
+\hypersetup{pdftitle={MoE Models from Scratch / Fifty-two worked diagrams}}
+\newcommand{\diagramtopic}[3]{%
+  \clearpage\markboth{Worked diagrams}{Worked diagrams}%
+  \pdfbookmark[1]{#2}{topic#1}%
+  \saimbookeyebrow{Worked diagrams\quad #1 / 26}\par
+  {\bfseries\color{PrimaryDark}\fontsize{19}{23}\selectfont #2\par}
+  \vspace{2pt}#3\par\medskip}
+\newcommand{\bookdiagram}[2]{%
+  \renewcommand{\thefigure}{#1}%
+  \input{figures/#2}}
+\newcommand{\takeaway}[1]{\par\medskip\noindent\textcolor{PrimaryDark}{\bfseries Check your reasoning.}\enspace #1\par}
+\begin{document}
+\diagramtopic{01}{When does a score change the output?}{%
+Suppose two experts return scalar outputs 2 and 6. The router keeps the largest
+$K$ scores and divides each by their sum. Follow the same change in score
+$s_0$ on both graphs. At $s_0=0.6$, would a small increase affect the
+prediction?}
+\bookdiagram{I.3}{intro/fig-router-sensitivity}
+\paragraph{From a scalar to a vector.}
+The same geometry holds for several features. For the token
+\texttt{cat}, experts 0 and 2 receive scores $0.9$ and $0.8$.
+The two gates are $9/17$ and $8/17$. Find the point just to the left
+of the midpoint.
+\bookdiagram{1.13}{ch01/fig-tiny-routing-weighted-combine}
+\takeaway{At $s_0=0.6$ the top-1 slope is zero. The top-2 slope
+is $(2-3)/(0.6+0.2)=-1.25$. Giving the smaller output more weight
+decreases the mixture.}
+
+\diagramtopic{02}{What has to travel with a token?}{%
+A batch contains four token rows, each sent to two experts. To process all
+calls to one expert together, regroup the eight assignments. The pair
+$(t,j)$ identifies the original token position $t$ and selected slot $j$.
+Both start at one here. Expert IDs start at zero.}
+\bookdiagram{1.12}{ch01/fig-tiny-routing-dispatch-ledger}
+\paragraph{Reverse the order.}
+For \texttt{cat}, expert 0 receives weight $9/17$ and expert 2 receives
+$8/17$. What if their results arrive in the opposite order?
+\bookdiagram{1.17}{ch01/fig-from-scratch-reproduction-loop}
+\takeaway{The two gates sum to one in every case. A test of that sum
+cannot detect a gate attached to the wrong output. Reconstruct the
+ID--gate pairs and check the first coordinate against $66/17$.}
+
+\diagramtopic{03}{Which numbers should the gate multiply?}{%
+A two-feature token visits two experts. Their outputs form the rows of a
+$2\times2$ matrix. A pair of gates therefore fits either axis. Write out
+the products before summing, keeping the common denominator of 17 aside.}
+\bookdiagram{1.14}{ch01/fig-tiny-routing-broadcast-axis}
+\paragraph{Which scores should supply the gates?}
+A second mistake happens earlier. In the planned model a bias can change
+which expert gets a slot. Follow the dashed arrows from the adjusted
+ranking to the columns of the original score row.
+\bookdiagram{1.20}{ch01/fig-selection-bias}
+\takeaway{Keep the selected IDs fixed at $[0,1]$. Raise the bias of
+expert 1 from $0.65$ to $0.66$. Its gate must stay at $2/11$. A changing
+coefficient would expose the use of adjusted scores in the mixture.}
+
+\diagramtopic{04}{Why can two copies of a letter differ?}{%
+In the prefix \texttt{ada}, both copies of \texttt{a} select the same
+learned token row. Each also receives a vector from a different position
+row. Subtract the first decoder input from the third, one coordinate at
+a time.}
+\bookdiagram{2.5}{ch02/fig-embedding-row-lookup}
+\paragraph{Slide the context by one character.}
+For a context limit of three, a fourth character forces the next call to
+drop the oldest one. Follow \texttt{d} in the generation panel. The token
+ID is unchanged, but its position index changes.
+\bookdiagram{2.16}{ch02/fig-training-and-generation-loop}
+\takeaway{The input for \texttt{d} changes from $E_6+P_1$ to
+$E_6+P_0$. The prefix available to attention also changes. These are two
+distinct reasons why its hidden state may differ.}
+
+\diagramtopic{05}{Which weights have to sum to one?}{%
+Attention assigns each query a probability distribution over its available
+keys. With four zero scores, softmax assigns $1/4$ to each key. What goes
+wrong if we erase the future entries only after this step?}
+\bookdiagram{2.9}{ch02/fig-attention-causal-mask}
+\paragraph{Now look inside the feed-forward network.}
+In a SwiGLU layer the gate acts on each hidden feature. The SiLU function
+maps $a$ to $a/(1+\exp(-a))$. Multiply its output by the corresponding
+entry of the other projection.
+\bookdiagram{2.12}{ch02/fig-dense-ffn-gated-or-basic}
+\takeaway{With all values equal to 2, query 2 should return 2.
+The incorrect attention row returns $1.5$. Inside SwiGLU a product of
+$-0.538$ is valid because feature modulation imposes no probability
+constraint.}
+
+\diagramtopic{06}{What stays fixed when work is matched?}{%
+Count one multiply-accumulate (MAC) per projection weight used for a
+token. First keep the expert bank fixed. Each of its four experts stores
+512 weights. Compare two batches with four tokens and two calls per token.}
+\bookdiagram{1.8}{ch01/fig-conditional-compute-cost-ledger}
+\paragraph{Change the bank width.}
+Now use the Chapter 2 decoder with model width $D=32$. A SwiGLU branch
+of hidden width $H$ stores $3DH$ projection weights. Compare one dense
+branch with two alternative banks.
+\bookdiagram{2.20}{ch02/fig-baseline-comparison-controls}
+\takeaway{To match a dense width of 64 with two active experts, choose
+$64/2=32$ hidden features per expert. To match storage across four experts,
+choose $64/4=16$. Neither comparison measures elapsed time.}
+
+\diagramtopic{07}{Can a tiny score change move the output?}{%
+Four experts compete for two places. The router applies sigmoid
+to each logit, then divides each selected score by the sum of the pair.
+At row 2, which two experts tie for the last available place?}
+\bookdiagram{3.7}{ch03/fig-top-k-selection-without-dispatch}
+\paragraph{Hold the input fixed.}
+The first feature of expert $e$ on row 2 equals $(e+1)\sigma(1)$.
+Now vary only the logit of expert 1. Follow the gate in the second
+slot and the identity of the expert that receives it.
+\bookdiagram{3.9}{ch03/fig-topk-selection-boundary}
+\takeaway{At the tie, the lower ID wins. Just above it, expert 1
+takes the place of expert 0. The gate tends to $0.45355$ from both
+sides. The output jumps by about $0.45355\,\sigma(1)\approx0.33157$.}
+
+\diagramtopic{08}{Who receives the gradient?}{%
+A row with input $[1,0]$ selects experts 0 and 2. Write $p$ for
+the first gate. Hold the experts fixed and reduce a single feature
+of their mixture with one unit step of gradient descent on the router.}
+\bookdiagram{3.16}{ch03/fig-gate-step}
+\paragraph{Now give the experts identical weights.}
+The mixture no longer changes with $p$. Each independent copy can
+still receive a different gradient. Suppose the first two rows
+contribute $+2$ and $-1$ to one dense parameter. Follow the second
+choice of both tokens.
+\bookdiagram{3.20}{ch03/fig-clone-gradients}
+\takeaway{The two contributions to copy 2 have opposite signs and
+sum to $q$. The four copies recover the original dense gradient
+$2p-p+q=1$. This equality holds at the instant of copying.}
+
+\diagramtopic{09}{Can a losing logit change the output?}{%
+Row 0 has logits $[2,-1,1,-2]$. Expert 0 wins. Increase the logit
+of expert 2 from $1$ to $1.01$ and hold the expert outputs fixed.
+Does the winning probability rise or fall?}
+\bookdiagram{4.1}{ch04/fig-why-top-1-routing-is-the-simplest-sparse-case}
+\paragraph{Predict the change before computing it.}
+The first feature is $p_0u$, where $u$ is the first feature of
+expert 0 and $p_0$ is its softmax probability. Find the derivative
+for logit 2 below. Multiply it by $0.01$ to estimate the change.
+What happens if the gate is divided by itself?
+\bookdiagram{4.3}{ch04/fig-top1-gating-gradient}
+\takeaway{Expert 0 still wins. Increasing a competing logit makes the
+softmax denominator larger, so $p_0$ falls. The predicted change
+is $-0.13042\cdot0.01\approx-0.00130$. Recomputing the softmax
+gives a first feature of about $0.50779$. With the unit gate the
+feature stays at $0.73106$.}
+
+\diagramtopic{10}{Which row loses its FFN contribution?}{%
+Each of four experts accepts its first two requests in token order.
+Six rows compete for eight places. Can a row still lose its place?
+Trace the three requests to expert 1 and compare their gates.}
+\bookdiagram{4.10}{ch04/fig-capacity-and-dropped-tokens}
+\paragraph{Follow the rejected row.}
+Let $U_5$ be the state of row 5 after the attention residual.
+The FFN branch normally adds a vector $F_5$ to that state.
+Predict the block output when the request fails. If each row has a
+next-character target, how many targets should enter the mean loss?
+\bookdiagram{4.12}{ch04/fig-dropped-token-residual}
+\takeaway{Row 5 arrives third. Its larger gate cannot displace row 1
+under this rule. Five rows receive expert outputs, and three places
+at other experts remain empty. Row 5 retains $U_5$. All six targets
+still count, so dividing the summed loss by five would overstate
+the mean by a factor of $6/5$.}
+
+\diagramtopic{11}{Does a rejected path cost a row?}{%
+Keep four tokens in their original order. Each expert serves its first
+two requests. In both runs expert 1 rejects one request. Identify the
+token. In which panel does its ID also appear at another expert?}
+\bookdiagram{5.13}{ch05/fig-comparing-top-1-and-top-2-diagnostics}
+\paragraph{Count the rows that still have an answer.}
+Row 3 has gates $[0.7,0.3]$ in the top-2 run.
+Suppose expert 3 returns 4 for one feature. Leave the surviving
+gate unchanged. What reaches that feature of the branch?
+\bookdiagram{5.12}{ch05/fig-topk-load-vs-unique-tokens}
+\takeaway{Top-1 loses one of four paths and leaves row 3 empty.
+Top-2 loses one of eight paths and covers every row. Expert 3
+contributes $0.3\cdot4=1.2$ on row 3. Rescaling the surviving gate
+to one would give 4, changing the layer even though the same
+experts ran.}
+
+\diagramtopic{12}{Does the logit gap determine the gates?}{%
+Fix two selected IDs. Shift their logits by the same amount.
+Softmax on the pair preserves its weights. What if we normalize
+sigmoid affinities instead? Start with a pair far below zero.}
+\bookdiagram{5.15}{ch05/fig-numerical-stability-in-top-k-gates}
+\paragraph{Shift the pair to $[2,1]$.}
+Keep the two expert values fixed. Read the gates below and use
+them to predict the first feature. Would using the earlier pair
+of gates reproduce it?
+\bookdiagram{5.20}{ch05/fig-top2-summary}
+\takeaway{The first gate falls from about $0.73106$ to $0.54645$.
+Both sigmoid affinities approach one as their logits grow, so their
+ratio approaches one too. With the same experts, the earlier gates
+give about $1.12428$ and the shifted pair gives $1.39420$. The second
+expert returns the larger value and now has more weight.}
+
+
+\diagramtopic{13}{Can equal counts hide an error?}{%
+Two windows contain three tokens each. Rows 0, 1 and 2 belong to
+window 0. Rows 3, 4 and 5 belong to window 1. Each expert has one
+place per window. Expert 1 receives four requests. Which rows trade
+places if the two quotas are pooled?}
+\bookdiagram{6.4}{ch06/fig-expert-batch-construction}
+\paragraph{Keep the quotas separate and change only the order.}
+In window 1, rows 3 and 4 send requests 6 and 8 to expert 1.
+For feature 1, that expert returns $2u$ on either row, where
+$u=\sigma(1)$. The gates are $0.7$ on row 3 and $0.9$ on row 4.
+Their other paths already contribute $1.2u$ and $0.1u$ respectively.
+Which row should get the contribution from expert 1?
+\bookdiagram{6.17}{ch06/fig-naive-vectorized-oracle}
+\takeaway{Pooling admits row 2 at the expense of row 3. Reversing
+the order within window 1 causes a different error. Row 3 loses
+$0.7\cdot2u=1.4u$ and row 4 gains $0.9\cdot2u=1.8u$.
+Checking the number of admissions would miss both errors.
+Compare the accepted request IDs in each window.}
+
+\diagramtopic{14}{How does a packed row find its gate?}{%
+A token at row 4 chooses experts 1 and 0 with weights $0.9$ and
+$0.1$. Expert 1 has already used its only place. Expert 0 is free.
+Read the decisions for the two slots. What fraction of the original
+gate weight survives?}
+\bookdiagram{6.10}{ch06/fig-overflow-policy-branches}
+\paragraph{Track three different indices.}
+The batch has four experts. With one place per expert, the first
+packed row of window 1 has address 4. Its feature 1 equals
+$u=\sigma(1)$. Recover the original token and slot from request
+$r$ by dividing by two. What if we divide the packed address by two
+instead? Row 2 has gates $[0.51,0.49]$ and both of its paths fail.
+\bookdiagram{6.12}{ch06/fig-unpacking-and-weighted-combine}
+\takeaway{Request 9 gives quotient 4 and remainder 1. This puts
+$0.1u$ on row 4. The accidental equality of the packed address
+and token number can hide the distinction. Treating address 4
+as a request gives quotient 2 and remainder 0, directing the
+answer to the wrong token. Its first gate would contribute $0.51u$
+to a row that should receive nothing.}
+
+\diagramtopic{15}{Can the router learn about an idle expert?}{%
+Four tokens all choose experts 0 and 1. Experts 2 and 3 receive
+no requests. Compare the three rows below. Where can you still see
+the scores of the two idle experts?}
+\bookdiagram{7.3}{ch07/fig-load-versus-score-mass}
+\paragraph{Trace the effect of the third logit.}
+The softmax assigns expert 2 a probability of $1/8$ on each token.
+Increase its logit on a single token by a small amount. The selected
+pair stays fixed. Which of the three distributions changes, and
+which way would a gradient step move this logit?
+\bookdiagram{7.6}{ch07/fig-aux-loss-gradient-path}
+\takeaway{The mean of the request shares under this token's softmax
+is $3/8$. There are four experts and four tokens, so $E/N=1$.
+The auxiliary derivative for expert 2 is $(1/8)(0-3/8)=-3/64$.
+Only the full softmax changes. A descent step on that logit alone
+would raise it. This gradient reaches the router. The idle expert's
+own weights receive no task gradient.}
+
+\diagramtopic{16}{Who gains a place when a route changes?}{%
+An expert's quota measures service within one window. First compare
+the two arrangements below. Each uses the same total number of
+requests for each expert. Can the batch totals predict the number
+of rejections?}
+\bookdiagram{7.14}{ch07/fig-routing-dashboards-and-training-logs}
+\paragraph{Follow one expert across an update.}
+Return to the saved decoder with a quota of eight. The window below
+comes from the training run with the balancing term. Read the token
+positions in expert 1's queue. What happens to position 12 when
+position 4 chooses expert 0 instead of expert 1?
+\bookdiagram{7.20}{ch07/fig-switch-trace}
+\takeaway{The small example gives eight rejections or none at
+identical batch counts. In the decoder, position 12 keeps its chosen
+pair but moves from ninth to eighth in the queue. Its second path
+now runs. Its loss rises by about 0.03706 nats, accounting for most
+of the effect of the changed decisions.}
+
+\diagramtopic{17}{Which scores determine the gates?}{%
+One token can visit two experts. Increase expert 2's ranking
+score by $0.2$. Which expert loses a place? Which two numbers
+should sum to one after normalization?}
+\bookdiagram{8.7}{ch08/fig-the-minideepseekmoe-layer-contract}
+\paragraph{Follow the adjustment to the output.}
+Both requests are served. The two routed outputs are $[4,0]$ and
+$[0,8]$. Add the shared contribution $S$ and then the residual
+$U=[2,3]$. How would the result change if you normalized the
+adjusted scores?
+\bookdiagram{8.10}{ch08/fig-combining-shared-and-routed-outputs}
+\takeaway{Expert 2 replaces expert 1. The raw affinities give gates
+$[3/4,1/4]$, so $R=[3,2]$, $F=S+R=[4,1]$ and $U+F=[6,4]$.
+Using the ranking scores produces $[5.4,5.2]$. Both calculations
+pick the same experts. A check of the IDs alone misses the error.}
+
+\diagramtopic{18}{Can a routing map predict the loss?}{%
+Split a trained feedforward layer into three pieces. Keep $S$
+active for every token. Make two copies of $2A$ and two of $2B$.
+What weights on one copy of each recover $S+A+B$?}
+\bookdiagram{8.17}{ch08/fig-chapter-summary-and-handoff}
+\paragraph{Read a gate in the second slot.}
+At position 2 in the first window the router selects $[2,1]$.
+The first gate is $0.54255$. Find the coefficient of $A$, then
+exchange the functions assigned to the IDs and recompute it.
+\bookdiagram{8.18}{ch08/fig-deepseekmoe-summary}
+\takeaway{Half weights recover the dense layer. Here $g=0.45745$,
+so the coefficient of $A$ changes from $0.91490$ to $1.08510$.
+The two branch vectors average to the dense vector. Across 128
+targets the two mean losses average to $0.2814494$ nats. The
+dense loss is $0.2812544$. The operations after the branch are
+nonlinear, so the equality need not carry through to the loss.}
+
+\diagramtopic{19}{Can the first choice get less weight?}{%
+Start with four affinities $[0.60,0.50,0.40,0.20]$. Subtract $d$
+from the first and add $d$ to the third for ranking. At $d=0.12$,
+read the two winning IDs in order. Which expert gets the larger gate?}
+\bookdiagram{9.9}{ch09/fig-biased-selection-worked-example}
+\paragraph{Change the bias and predict one feature.}
+Increase $d$ to $0.14$. Expert 2 returns 9 on the first feature
+and expert 1 returns 0. Both requests are served. Does the routed
+sum change? Would testing that the gates sum to one catch an error?
+\bookdiagram{9.10}{ch09/fig-bias-invariant-test}
+\takeaway{Expert 1 ranks second but receives $5/9$ of the weight.
+Expert 2 contributes $9\cdot4/9=4$ at both settings.
+Normalizing the ranking scores would change its contribution
+from $9\cdot26/51$ to $9\cdot27/52$. Both incorrect gate pairs
+still sum to one.}
+
+\diagramtopic{20}{What can a balanced total hide?}{%
+Twelve tokens choose one expert each. The target is three requests
+per expert. Inspect the first two queues. If you counted only
+admissions, which bias would you raise by mistake?}
+\bookdiagram{9.12}{ch09/fig-dynamic-bias-update-from-expert-load}
+\paragraph{Change the time interval.}
+Now two tokens compete for two experts. Each token prefers expert 0
+by $0.02$. After each call, lower the bias of the busier expert by
+$0.02$ and raise the other by $0.02$. Which expert wins the next
+call? Compare peak demand divided by mean demand before and
+after pooling two calls.
+\bookdiagram{9.14}{ch09/fig-bias-update-timing}
+\takeaway{Expert 0 serves only two tokens but receives eight
+requests, so its bias should fall. In the second example the
+adjustment changes the gap by $0.04$. All the work moves to
+expert 1 and then back to expert 0. Each call has a ratio of
+$2/1=2$. Pooling the first two gives $2/2=1$.}
+
+\diagramtopic{21}{What fraction of the bank is active?}{%
+The $16{\times}2$ decoder selects two of sixteen routed experts.
+Two shared experts also run. If both requests are admitted, four
+of eighteen experts are active. Does $4/18$ also give the fraction
+of expert projection weights in use?}
+\bookdiagram{10.3}{ch10/fig-reference-model-config-accounting}
+\paragraph{Count the calls across the stack.}
+Follow one token through six blocks. Each sparse block has its own
+bank. How many routed requests and shared expert calls does the
+token make? For width $D=512$, how many projection weights does
+it use in the experts of one sparse block?
+\bookdiagram{10.5}{ch10/fig-decoder-layer-stack}
+\takeaway{Each shared expert is twice as wide as a routed expert.
+The active fraction is $3072/10\,240=3/10$. The five sparse
+blocks issue ten routed requests and make ten shared calls.
+Within one sparse block, the active expert projections use
+$3\cdot512\cdot3072=4\,718\,592$ weights. This count excludes
+the router, attention and the dense prefix.}
+
+\diagramtopic{22}{What does a second route double?}{%
+Follow one coordinate through a block. After attention its value
+is 3. The shared expert contributes $-1$. The two routed paths
+contribute 0 and 5 after weighting. Where should the 3 enter
+the sum? What happens if both routed requests are rejected?}
+\bookdiagram{10.6}{ch10/fig-decoder-block-residual-paths}
+\paragraph{Count positions before counting routes.}
+The Smoke decoder reads two windows of eight characters. Each
+position selects two experts. Count the requests, the logits
+and the next-character targets. Does a rejected request remove
+a target from the loss?
+\bookdiagram{10.8}{ch10/fig-model-forward-shape-map}
+\takeaway{The second sum gives $3+(-1+0+5)=7$.
+With both routes rejected, the feature is still $3-1=2$.
+Two choices double the request count to 32. The decoder emits
+$16\cdot29=464$ logits. The mean loss still uses all 16 targets.}
+
+\diagramtopic{23}{What does an equal budget buy?}{%
+Dense and Bias both use hidden width 64 in the last feedforward
+branch when all requests succeed. Each unit touches three
+vectors of length 16. How much extra storage does Bias need?
+What changes when you count its router?}
+\bookdiagram{11.3}{ch11/fig-measurement-budget-map}
+\paragraph{Match the data too.}
+Each name and verb pair yields four sentences. Hold out the
+noun in the grid and train on the others. With 12 targets per
+sentence, how many targets does each run see in four epochs?
+How many does one validation check use?
+\bookdiagram{11.5}{ch11/fig-dataset-split-lineage}
+\takeaway{The projections use 3\,072 weights per token.
+Bias stores $4\,608-3\,072=1\,536$ extra projection weights.
+Its router adds 64 to both the active and stored counts.
+Both runs train on $48\cdot12\cdot4=2\,304$ targets and
+score $16\cdot12=192$ targets per check.}
+
+\diagramtopic{24}{Where did six requests go?}{%
+In this small example each position asks for two experts.
+Each expert has two slots per window. Compare the fraction
+of requests rejected in A with the fraction of positions
+that lose all their routes.}
+\bookdiagram{11.7}{ch11/fig-loss-curves-and-routing-dashboards}
+\paragraph{Reset the quota.}
+Window B requests $(2,3)$ three times, followed by $(3,1)$.
+Count the positions losing both routes across A and B.
+Could you infer the number of rejections from the four
+pooled request counts alone?
+\bookdiagram{11.9}{ch11/fig-aggregation-denominators}
+\takeaway{In A, $3/8$ of requests fail and $1/4$ of
+positions lose both routes. B gives the same fractions.
+Across both windows, six of sixteen requests fail and two
+of eight positions lose both routes. Four pooled requests
+per expert could also arise from two requests per expert
+in each window. In that case all sixteen would succeed.}
+
+\diagramtopic{25}{Why keep counters with the cache?}{%
+Start with \texttt{ada sees} and a space. Predict four more
+characters. How many input rows does the decoder process if
+you feed it the entire prefix each time? How many does it
+process if you save the keys and values?}
+\bookdiagram{12.2}{ch12/fig-prefill-vs-decode}
+\paragraph{Keep the same quota.}
+Expert 0 has used five of its six slots by the end of prefill.
+The next two inputs, \texttt{d} and \texttt{o}, both request
+expert 0. Which one gets the last slot? What would change if
+you reset the counts before processing \texttt{o}?
+\bookdiagram{12.3}{ch12/fig-inference-state-freeze}
+\takeaway{Full prefixes cost $9+10+11+12=42$ input rows.
+With a cache, the ninth row already predicts \texttt{d}, so
+$9+1+1+1=12$ rows suffice. The letter \texttt{d} fills the
+last slot at expert~0. A reset would admit both requests for
+the letter \texttt{o}. Only expert 2 should run on the routed path.}
+
+\diagramtopic{26}{Which gate belongs to this output?}{%
+Four sequences reach position 10. Each requests two experts.
+Apply the quotas separately, then count how many rows each
+expert receives. Which expert can skip this step?}
+\bookdiagram{12.4}{ch12/fig-batching-routed-tokens-at-inference}
+\paragraph{Recover the original gate.}
+Sequence 2 requests experts 2 and 3 with gates near 0.576
+and 0.424. Suppose expert 3 returns 10 in one coordinate.
+Which slot receives it? How much does it add to that coordinate
+before the shared and residual contributions?
+\bookdiagram{12.5}{ch12/fig-inference-batch-grouping}
+\takeaway{The expert batches contain $[1,0,3,2]$ rows.
+Expert 1 sits out. For sequence 2 the first choice fails,
+so slot 0 contributes zero. Expert 3 sends 10 to slot 1.
+Its original gate gives about $0.424\cdot10=4.24$.
+Renormalizing the survivor would give 10.}
+\end{document}

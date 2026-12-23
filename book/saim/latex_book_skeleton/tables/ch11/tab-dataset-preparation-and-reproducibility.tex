@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\caption[How much text does one run use?]{A sentence occupies 13 bytes on disk and supplies twelve targets each time the model reads it. The last column includes repeated visits.}
+\label{tab:ch11-dataset-preparation-and-reproducibility}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Split & Rows & Bytes & Visits per row & Target evaluations \\
+\midrule
+Training & 48 & 624 & 4 & 2,304 \\
+Validation & 16 & 208 & 5 & 960 \\
+\bottomrule
+\end{tabularx}
+\end{table}

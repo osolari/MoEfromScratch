@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.66) {Requests for expert 1 in two windows};
+\node[pub note,anchor=east] at (14.38,4.66) {16 tokens each};
+\draw[pub rule] (0,4.35)--(14.38,4.35);
+\node[pub note] at (5.35,3.90) {Window A};
+\node[pub note] at (9.40,3.90) {Window B};
+\node[pub note] at (12.98,3.90) {Accepted in B};
+\foreach \y/\titletext/\subtext in {3.06/{Separate}/{4 per window},1.74/{Pooled}/{8 across both}}{
+    \node[pub label,anchor=west] at (0,{\y+.18}) {\titletext};
+    \node[pub note,anchor=west] at (0,{\y-.23}) {\subtext};
+    \MoEMatrix{3.01}{\y-.405}{6}{1}{.78}{.81}
+    \MoEMatrix{7.84}{\y-.405}{4}{1}{.78}{.81}
+    \foreach \j in {0,...,5}
+      \node[pub label] at ({3.40+.78*\j},\y) {$A_{\j}$};
+    \foreach \j in {0,...,3}
+      \node[pub label] at ({8.23+.78*\j},\y) {$B_{\j}$};}
+\draw[pub trunk] (3.01,2.655) rectangle ++(3.12,.81);
+\draw[pub focus] (7.84,2.655) rectangle ++(3.12,.81);
+\draw[pub trunk] (3.01,1.335) rectangle ++(4.68,.81);
+\draw[pub focus] (7.84,1.335) rectangle ++(1.56,.81);
+\node[pub label] at (12.98,3.06) {4 of 4};
+\node[pub emphasis] at (12.98,1.74) {2 of 4};
+\draw[pub rule] (0,.97)--(14.38,.97);
+\node[pub note,anchor=west] at (0,.48) {Subscripts count requests to this expert within each window, starting at zero.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Why the decoder resets capacity for each window]{Suppose expert 1 receives six requests in window A and four in B. With separate capacity limits, all four requests in B succeed. Pooling both windows and processing A first would let A take two of B's places. The outlines enclose admitted requests.}
+\label{fig:ch04-chapter-summary-and-handoff}
+\end{figure}

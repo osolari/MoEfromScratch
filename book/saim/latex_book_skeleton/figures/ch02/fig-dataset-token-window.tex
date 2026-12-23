@@ -1,0 +1,28 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,1.02) {Window};
+\node[pub title] at (9.55,1.02) {Slice of the window};
+\draw[pub rule] (0,.77)--(8.95,.77);
+\draw[pub rule] (9.55,.77)--(13.95,.77);
+\foreach \y/\name in {0/{Character},-.82/{ID},-1.95/{Input $X$},-2.93/{Target $Y$}}
+  \node[pub label,anchor=west] at (0,\y) {\name};
+\MoEMatrix{2.65}{-1.23}{4}{2}{1.45}{.82}
+\foreach \i/\ch/\id in {0/a/3,1/d/6,2/a/3,3/{\textvisiblespace}/0}{
+  \node[pub label] at ({3.375+1.45*\i},0) {\texttt{\ch}};
+  \node[pub label] at ({3.375+1.45*\i},-.82) {$\id$};}
+\MoEMatrix{2.65}{-2.36}{3}{1}{1.45}{.82}
+\MoEMatrix{4.10}{-3.34}{3}{1}{1.45}{.82}
+\draw[pub focus] (4.10,-3.34) rectangle (8.45,-2.52);
+\foreach \i/\xval/\yval in {0/3/6,1/6/3,2/3/0}{
+  \node[pub label] at ({3.375+1.45*\i},-1.95) {$\xval$};
+  \node[pub label] at ({4.825+1.45*\i},-2.93) {$\yval$};}
+\node[pub note,anchor=west] at (9.55,-.41) {Four consecutive IDs};
+\node[pub label,anchor=west] at (9.55,-1.95) {Columns 0 through 2};
+\node[pub emphasis,anchor=west] at (9.55,-2.93) {Columns 1 through 3};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A one-character shift]{A window from \texttt{ada sees} with $T=3$. The target starts one column to the right. The space after the second \texttt{a} has ID~0.}
+\label{fig:ch02-dataset-token-window}
+\end{figure}

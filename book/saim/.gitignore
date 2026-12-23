@@ -1,0 +1,14 @@
+# Local environments, interpreter/test caches, and generated outputs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+runs/
+*.egg-info/
+.DS_Store
+.ipynb_checkpoints/
+# Future data/checkpoints are local unless explicitly provided as fixtures.
+data/
+checkpoints/

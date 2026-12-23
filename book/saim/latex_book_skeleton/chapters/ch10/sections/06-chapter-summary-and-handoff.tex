@@ -1,0 +1,191 @@
+\section{Counting stored and active parameters}
+\label{sec:ch10-chapter-summary-and-handoff}
+
+Smoke uses 512 hidden units in its last block when both requests
+succeed. That matches the dense model. Why does Smoke still have
+512 more active parameters? Follow the subtractions in
+Figure~\ref{fig:ch10-chapter-summary-and-handoff}. What does each occurrence of 512 count?
+\input{figures/ch10/fig-chapter-summary-and-handoff}
+
+\paragraph{Account for everything outside the bank.}
+Use $P_0$ for the trainable entries that remain after removing
+every routed block's feedforward branch, including its router.
+The token table and untied head cost $VD$ each. The position
+table costs $CD$. The final normalization adds $2D$. In each
+block, the query, key, value and output matrices cost $4D^2$
+and the two affine normalizations add $4D$. The $P$ dense
+branches each cost $3DH$.
+
+Now put the sparse branches back. Charge each one for its
+$DE$ router weights, all shared projections and $n$ routed
+experts. Write $P(n)$ for the model-wide count. The bare
+symbol $P$ still denotes the dense prefix length.
+\input{equations/ch10/eq-chapter-summary-and-handoff}
+
+Set $n=E$ for storage and $n=K$ for the active budget.
+Both counts include the full input tables. A single token
+looks up only one row from each, so subtract $(V-1)D$ token
+entries and $(C-1)D$ position entries. Keep the entire
+output head because we compute every vocabulary score.
+\input{equations/ch10/eq-budgets}
+
+This last convention counts the projections for one token at
+each depth. It excludes the work of producing earlier tokens'
+keys and values. It assumes all choices succeed. If one request
+fails, its expert contributes no vector for this token. Other
+tokens in the same batch may still use every one of that
+expert's weights.
+
+\paragraph{Locate the extra 512 weights.}
+Smoke stores two more routed experts than one token can use.
+Removing their $2(3)(128)(128)=98{,}304$ weights leaves
+541,696. Both small models then lose the same 11,648 unused
+lookup entries. The remaining gap in Table~\ref{tab:ch10-chapter-summary-and-handoff} is the
+router's $128(4)$ weights. Its four bias entries are buffers.
+\input{tables/ch10/tab-chapter-summary-and-handoff}
+
+Open \texttt{step\_06\_compare.py}. Use the same preset factories
+as the training code so the calculation always has access to
+the configured widths.
+\input{listings/ch10/lst-step-06-01}
+
+The earlier \texttt{budget} function counts one bank and its
+router. Multiply by the number of routed blocks. The dense
+preset makes this multiplier zero.
+\input{listings/ch10/lst-chapter-summary-and-handoff}
+\input{listings/ch10/out-check_6}
+
+\paragraph{Separate capacity from work.}
+For one routed block let $m_{be}$ count requests in window $b$
+for expert $e$. Let $Q$ count admitted requests. A single
+multiply followed by an accumulation is one MAC. For the three
+routed projections alone, $W_{\rm useful}$ counts MACs for the
+admitted tokens and $W_{\rm packed}$ counts MACs for a kernel
+that evaluates every packed slot.
+\input{equations/ch10/eq-work}
+
+At $c=4$ the final bias model admits 24 requests into 32
+slots. Each slot costs $3(128)(128)=49{,}152$ projection
+MACs. Of the $1{,}572{,}864$ MACs in a full packed execution,
+$1{,}179{,}648$ contribute to admitted requests. This calculation
+excludes attention, routing, the shared expert, the activation
+and the cost of moving data.
+
+Keep the weights and selection bias fixed and vary the quota.
+Figure~\ref{fig:ch10-work} uses the same 16 targets at every
+point. With only one routed block its incoming vectors cannot
+depend on its own quota. We also checked the requested IDs
+directly. In a deeper stack an earlier rejection can change
+a later router's input.
+\input{figures/ch10/fig-work}
+
+Seven places per expert suffice on these two windows.
+Raising the quota from seven to 32 raises the packed size
+from 56 to 256 slots with identical logits on this batch.
+The smallest measured loss, $1.64315$ nats per target, occurs
+at three places, with 13 rejected requests. Increasing the quota
+can add an expert output that lowers the probability of the
+correct character. We held the trained weights fixed throughout.
+
+\paragraph{Compare like quantities.}
+For each model record the loss on the same targets before
+another update changes the weights. The file reserves four
+count and bias columns for the small bank. In a dense row
+their zeros mark fields that do not apply.
+\input{listings/ch10/lst-step-06-03}
+
+Build the two small architectures. Counting actual parameter
+entries checks the storage formula independently of the
+active convention. The dense run changes the branch and also
+changes the initial prediction. The two sparse runs provide
+the cleaner comparison of training rules.
+\input{listings/ch10/lst-step-06-04}
+
+Record state zero and both post-update states. The third
+measurement ends the loop without a third step.
+\input{listings/ch10/lst-step-06-05}
+
+Figure~\ref{fig:ch10-training} shows how close the three task
+losses become. In the bias run the second step reduces task
+loss again even as the number of rejections rises from seven
+to eight. Neither statistic determines the other.
+\input{figures/ch10/fig-training}
+
+For the large preset we instantiate only its configuration.
+No matrices are allocated for it. The output file is opened
+in exclusive mode so that two runs cannot silently overwrite
+one another.
+\input{listings/ch10/lst-step-06-06}
+\input{listings/ch10/lst-step-06-07}
+
+Run \texttt{python step\_06\_compare.py} to write
+\texttt{runs.csv}. From the companion root, use
+\texttt{tools/compare\_model.py} to compare the new records
+with \texttt{reference/ch10/runs.csv}.
+It checks the integer fields exactly and allows $10^{-9}$
+absolute error in floating-point comparisons. If a mismatch
+first appears in state 1, compare the state 0 objective and
+the counts used for the first bias update.
+
+\paragraph{What the two steps establish.}
+Trace one last token in Figure~\ref{fig:ch10-assembled-model-summary}.
+At each split you can now name a quantity to inspect, from
+the gate denominator to the number of admitted rows.
+The small run shows that the assembled reference model can
+reduce loss on a repeated batch and preserve its predictions
+through a reload.
+\input{figures/ch10/fig-assembled-model-summary}
+
+\paragraph{Follow the two occurrences of \texttt{e}.}
+Run \texttt{python experiments.py --output study} with a new
+output directory. Compare \texttt{final\_ids} and
+\texttt{final\_served} in \texttt{study/checks.json}.
+In window 0 the first \texttt{e} in \texttt{sees} requests IDs
+$[0,1]$ at position 5 after both queues have filled. The second
+requests $[0,2]$ and gets expert 2. Both retain the shared
+contribution and residual. Both supply a training target.
+
+\paragraph{Why do eight requests fail?}
+The final demand in Table~\ref{tab:ch10-training-and-sampling-scripts}
+is $[8,11,7,6]$. Pool the two quotas and only expert 1 appears
+overloaded, by three requests. Now read the two windows in
+Table~\ref{tab:ch10-window-admissions} separately.
+\input{tables/ch10/tab-window-admissions}
+
+Expert 0 receives seven requests in window 0 and one in
+window 1. Three requests fail in the first window even as
+three places sit empty in the second. The eight rejections
+across all experts cost $8/32=25\%$ of requests. Only two
+tokens lose both choices, so $2/16=12.5\%$ of tokens lose
+their entire routed contribution.
+
+\paragraph{Compare losses on the same targets.}
+The first window loses five requests and averages $1.79122$
+nats per target. The second loses three and averages $1.52155$.
+Can we attribute that difference to two extra rejections?
+The windows also start with different names. They therefore
+supply different targets and different contexts for the same
+ending. To test a change in quota, evaluate each window at
+both settings, as in Figure~\ref{fig:ch10-work}.
+
+Both windows still belong to the training batch. Chapter~11
+will hold out complete sentences and repeat each comparison
+across several initializations.
+
+\subsection*{Practice}
+
+\begin{exercise}[What is in the tables?]\label{ex:ch10-13}
+For Smoke, subtract the unused token and position rows from the active budget of $541{,}696$ parameters. If we tie the token table to the output head, how many stored entries do we save? How many distinct entries does one token use now?
+\par\hyperref[sol:ch10-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A padded execution]\label{ex:ch10-14}
+For two windows, four experts and quota four, how many packed slots are there? If eight of 32 requests fail, how many slots are empty? Count the routed projection MACs spent on those empty slots in Smoke.
+\par\hyperref[sol:ch10-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Widen the bank]\label{ex:ch10-15}
+Double the number of routed experts from 4 to 8 in Smoke. Keep $K=2$, all widths and one routed block. Give the changes in stored parameters, active budget and packed slots for $B=2$ and $c=4$.
+\par\hyperref[sol:ch10-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

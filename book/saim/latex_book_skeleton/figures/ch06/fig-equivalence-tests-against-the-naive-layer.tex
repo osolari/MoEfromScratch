@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.670) {Change the implementation, hold the requests fixed};
+\draw[pub rule] (0.000,4.370)--(14.300,4.370);
+\node[pub label,anchor=west] at (0.040,3.560) {Token loop};
+\node[pub op,minimum width=40mm,minimum height=8mm] at (4.750,3.560) {Admit in each window};
+\draw[pub arrow] (6.800,3.560)--(7.360,3.560);
+\node[pub op,minimum width=38mm,minimum height=8mm] at (9.310,3.560) {Evaluate one path};
+\draw[pub arrow] (11.250,3.560)--(11.700,3.560);
+\node[pub op,minimum width=25mm,minimum height=8mm] at (13.000,3.560) {Sum by token};
+\node[pub label,anchor=west] at (0.040,2.360) {Packed path};
+\node[pub op,minimum width=40mm,minimum height=8mm] at (4.750,2.360) {Rank within groups};
+\draw[pub arrow] (6.800,2.360)--(7.360,2.360);
+\node[pub op,minimum width=38mm,minimum height=8mm] at (9.310,2.360) {Evaluate the grid};
+\draw[pub arrow] (11.250,2.360)--(11.700,2.360);
+\node[pub op,minimum width=25mm,minimum height=8mm] at (13.000,2.360) {Gather and add};
+\draw[pub accent] (4.750,1.860)--(4.750,1.400);
+\draw[pub accent] (9.310,1.860)--(9.310,1.400);
+\draw[pub accent] (13.000,1.860)--(13.000,1.400);
+\node[pub emphasis] at (4.750,1.050) {Exact mask};
+\node[pub emphasis] at (9.310,1.050) {Same expert weights};
+\node[pub emphasis] at (13.000,1.050) {$|\Delta F|\le 10^{-10}$};
+\node[pub note,anchor=west] at (0.040,1.050) {Checks};
+\draw[pub rule] (0.000,0.640)--(14.300,0.640);
+\node[pub note] at (7.130,0.160) {Use the same input, IDs, gates and capacity for both paths};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[What to hold fixed in an equivalence test]{The reference loop counts arrivals directly. The packed implementation obtains the same decisions from local ranks. Compare the Boolean masks exactly before checking floating-point outputs. Test both overflow and full admission.}
+\label{fig:ch06-equivalence-tests-against-the-naive-layer}
+\end{figure}

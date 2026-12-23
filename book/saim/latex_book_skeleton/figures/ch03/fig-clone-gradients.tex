@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.72) {One parameter coordinate at the instant of copying};
+\node[pub note,anchor=east] at (14.37,4.72) {$p\approx0.54645$, $q=1-p$};
+\draw[pub rule] (0,4.33)--(14.37,4.33);
+\node[pub note,anchor=west] at (0,3.88) {Token};
+\node[pub note] at (2.15,3.88) {IDs};
+\foreach \e/\xx in {0/4.02,1/6.27,2/8.52,3/10.77}
+  \node[pub note] at (\xx,3.88) {Copy $\e$};
+\node[pub note] at (13.51,3.88) {Row sum};
+\MoEMatrix{2.895}{1.72}{4}{2}{2.25}{.86}
+\foreach \n/\yy/\ids/\v in {0/3.01/{0,2}/{+2},1/2.15/{1,2}/{-1}}{
+  \node[pub label] at (.51,\yy) {$\n$};
+  \node[pub label] at (2.15,\yy) {$[\ids]$};
+  \draw[pub arrow] (12.05,\yy)--(12.66,\yy);
+  \node[pub label] at (13.51,\yy) {$\v$};
+}
+\node[pub label] at (4.02,3.01) {$2p$};
+\node[pub label] at (6.27,2.15) {$-p$};
+\node[pub label] at (8.52,3.01) {$2q$};
+\node[pub label] at (8.52,2.15) {$-q$};
+\foreach \xx/\yy in {4.02/2.15,6.27/3.01,10.77/3.01,10.77/2.15}
+  \node[pub note] at (\xx,\yy) {---};
+\draw[pub focus] (7.47,1.79) rectangle (9.57,3.37);
+\foreach \xx/\val in {4.02/{2p},6.27/{-p},8.52/{q},10.77/{0},13.51/{1}}{
+  \draw[pub arrow] (\xx,1.61)--(\xx,1.18);
+  \node[pub label] at (\xx,.78) {$\val$};
+}
+\node[pub label,anchor=west] at (0,.78) {Column sum};
+\draw[pub focus] (12.97,.46) rectangle (14.05,1.10);
+\draw[pub accent] (2.895,.34)--(11.895,.34)--(12.96,.78);
+\node[pub emphasis] at (7.395,-.045) {$2p-p+q+0=p+q=1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Adding the gradients of independent copies]{Suppose two tokens contribute $+2$ and $-1$ to one dense weight gradient. The small router sends both tokens to copy 2, where their contributions partially cancel. A dash means no call. Copy 3 has gradient \texttt{None} and contributes zero to the sum.}
+\label{fig:ch03-clone-gradients}
+\end{figure}

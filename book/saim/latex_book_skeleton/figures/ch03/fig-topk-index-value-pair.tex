@@ -1,0 +1,35 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.83) {Row 2 in expert order};
+\node[pub title] at (7.60,2.83) {Row 2 in slot order};
+\draw[pub rule] (0,2.53)--(6.49,2.53);
+\draw[pub rule] (7.60,2.53)--(14.38,2.53);
+\MoEMatrix{0}{.99}{4}{1}{1.62}{.90}
+\foreach \e/\v in {0/0.7311,1/0.7311,2/0.8808,3/0.0025}{
+  \node[pub note] at ({.81+1.62*\e},2.21) {ID $\e$};
+  \node[pub label] at ({.81+1.62*\e},1.44) {$\v$};}
+\draw[pub focus] (3.24,.99) rectangle ++(1.62,.90);
+\draw[pub trunk] (0,.99) rectangle ++(1.62,.90);
+\node[pub note] at (.81,.60) {Slot 1};
+\node[pub emphasis] at (4.05,.60) {Slot 0};
+\draw[pub route] (6.65,1.44)--(7.45,1.44);
+\foreach \x/\txt in {8.18/{Slot $j$},9.54/{ID $I$},11.27/{Value $V$},13.33/{Gate $G$}}
+  \node[pub note] at (\x,2.21) {\txt};
+\foreach \y/\slot/\id/\score/\gate in {1.44/0/2/0.8808/0.5464,.54/1/0/0.7311/0.4536}{
+  \node[pub label] at (8.18,\y) {$\slot$};
+  \node[pub label] at (9.54,\y) {$\id$};
+  \node[pub label] at (11.27,\y) {$\score$};
+  \node[pub label] at (13.33,\y) {$\gate$};}
+\foreach \x in {8.88,10.20,12.35}
+  \draw[pub grid] (\x,.09)--++(0,1.80);
+\draw[pub trunk] (7.60,.09) rectangle ++(6.78,.90);
+\draw[pub focus] (7.60,.99) rectangle ++(6.78,.90);
+\node[pub note,anchor=west] at (0,-.38) {Gather by ID, starting with column 2.};
+\node[pub note,anchor=west] at (7.52,-.38) {Divide each value by $V_{2,0}+V_{2,1}\approx 1.6119$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From expert columns to ordered slots]{The largest affinity is in column 2, so slot 0 belongs to expert 2. Reading selected values from left to right while keeping IDs in rank order would swap the two gates.}
+\label{fig:ch03-topk-index-value-pair}
+\end{figure}

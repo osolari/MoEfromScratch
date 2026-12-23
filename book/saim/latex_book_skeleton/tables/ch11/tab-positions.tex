@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Where the loss difference comes from]{Validation loss in nats per target. The space preceding the noun predicts its first letter. The eleven other targets carry a combined weight of $11/12$. Differences use unrounded means.}
+\label{tab:ch11-positions}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Model & First letter & Other targets & All targets \\
+\midrule
+Dense & 2.48030 & 1.06643 & 1.18425 \\
+Shared & 2.50502 & 1.13038 & 1.24493 \\
+Bias & 2.49550 & 1.13852 & 1.25160 \\
+Bias minus Shared & $-0.00952$ & $+0.00814$ & $+0.00667$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.41) {First feature of row 0};
+\node[pub note,anchor=west] at (0,2.74) {Slot 0};
+\node[pub note,anchor=west] at (0,1.93) {Slot 1};
+\node[pub label] at (2.83,2.74) {$0.54645\times0.73106$};
+\node[pub label] at (2.83,1.93) {$0.45355\times2.19318$};
+\node[pub label] at (5.28,2.74) {$\approx 0.3995$};
+\node[pub label] at (5.28,1.93) {$\approx 0.9947$};
+\draw[pub rule] (0,1.49)--(6.33,1.49);
+\node[pub label,anchor=west] at (0,.99) {Add both terms};
+\node[pub label,anchor=west] at (0,.21) {Overwrite with slot 1};
+\node[pub op,pub focus node,minimum height=6.7mm,minimum width=19mm] (sum) at (5.28,.99) {$1.3942$};
+\node[pub label] at (5.28,.21) {$0.9947$};
+\node[pub title] at (7.62,3.41) {Restore $(b,t)$ for feature 0};
+\MoEMatrix{8.37}{.55}{2}{2}{2.15}{.9}
+\node[pub note] at (9.445,2.78) {$t=0$};
+\node[pub note] at (11.595,2.78) {$t=1$};
+\node[pub note] at (13.52,1.90) {$b=0$};
+\node[pub note] at (13.52,1.00) {$b=1$};
+\foreach \x/\y/\v in {9.445/1.90/1.3942,11.595/1.90/0,9.445/1.00/1.5300,11.595/1.00/0.6305}
+  \node[pub label] at (\x,\y) {$\v$};
+\draw[pub focus] (8.37,1.45) rectangle (10.52,2.35);
+\draw[pub accent] (sum.east)--(7.29,.99)--(7.29,1.90)--(8.37,1.90);
+\node[pub note] at (10.52,.10) {$n=2b+t$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Adding both contributions to the same row]{The first two calls contribute to row 0. Replacing the running sum with the second contribution loses $0.3995$ in feature 0. Both implementations can still return a tensor of shape $(2,2,2)$.}
+\label{fig:ch03-naive-combine-dataflow}
+\end{figure}

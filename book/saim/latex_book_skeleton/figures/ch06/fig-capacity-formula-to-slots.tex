@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.320) {From a capacity factor to allocated work};
+\node[pub note,anchor=east] at (14.300,4.320) {$TK/E=12\cdot2/4=6$};
+\draw[pub rule] (0.000,4.020)--(14.300,4.020);
+\node[pub note] at (0.830,3.480) {Factor};
+\node[pub note] at (3.300,3.480) {$\alpha TK/E$};
+\node[pub note] at (5.850,3.480) {Ceiling $c$};
+\node[pub note] at (8.730,3.480) {Reserved rows};
+\node[pub note] at (12.480,3.480) {Rows used and unused};
+\node[pub op,minimum width=15mm,minimum height=8mm] at (0.830,2.680) {$1$};
+\node[pub op,minimum width=17mm,minimum height=8mm] at (3.300,2.680) {$6$};
+\node[pub op,minimum width=16mm,minimum height=8mm] at (5.850,2.680) {$6$};
+\node[pub op,minimum width=24mm,minimum height=8mm] at (8.730,2.680) {$24$};
+\draw[pub arrow] (1.650,2.680)--(2.390,2.680);
+\draw[pub arrow] (4.210,2.680)--(4.980,2.680);
+\draw[pub arrow] (6.710,2.680)--(7.460,2.680);
+\draw[pub arrow] (9.990,2.680)--(10.520,2.680);
+\node[pub label] at (12.420,2.680) {$24=20+4$};
+\node[pub op,minimum width=15mm,minimum height=8mm] at (0.830,1.500) {$1.25$};
+\node[pub op,minimum width=17mm,minimum height=8mm] at (3.300,1.500) {$7.5$};
+\node[pub op,minimum width=16mm,minimum height=8mm,pub focus node] at (5.850,1.500) {$8$};
+\node[pub op,minimum width=24mm,minimum height=8mm] at (8.730,1.500) {$32$};
+\draw[pub arrow] (1.650,1.500)--(2.390,1.500);
+\draw[pub accent] (4.210,1.500)--(4.980,1.500);
+\draw[pub arrow] (6.710,1.500)--(7.460,1.500);
+\draw[pub arrow] (9.990,1.500)--(10.520,1.500);
+\node[pub label] at (12.420,1.500) {$32=22+10$};
+\draw[pub rule] (0.000,0.860)--(14.300,0.860);
+\node[pub emphasis] at (7.150,0.390) {$8$ additional rows allocated $\;=\;$ $2$ more admissions $+\;6$ more unused rows};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A fractional quota and its integer cost]{Round up the quota of each expert before multiplying by the four experts. At $\alpha=1.25$, the nominal $30$ places become $32$. The demand vector is unchanged, so the number of admitted requests rises from 20 to 22.}
+\label{fig:ch06-capacity-formula-to-slots}
+\end{figure}

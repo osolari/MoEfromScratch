@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.08) {Computing a single preactivation};
+  \draw[pub rule] (0,2.81)--(15.5,2.81);
+  \node[pub note,anchor=east] at (1.85,2.08) {Token row};
+  \node[pub note,anchor=east] at (1.85,1.01) {Weight row};
+  \node[pub note,anchor=east] at (1.85,.02) {Products};
+  \foreach \i in {1,...,8}{
+    \pgfmathsetmacro{\xx}{2.45+.99*(\i-1)}
+    \node[pub token,minimum width=8.5mm,minimum height=6mm,inner sep=1pt] at (\xx,2.08) {$x_{t\i}$};
+    \node[pub dense,minimum width=8.5mm,minimum height=6mm,inner sep=1pt] at (\xx,1.01) {$w_{j\i}$};
+    \node[pub note] at (\xx,1.545) {$\times$};
+    \node[pub note,text=MoEInk,font=\sffamily\footnotesize] (p\i) at (\xx,.02) {$p_{\i}$};
+    \draw[pub residual] (\xx,.66)--(p\i.north);
+  }
+  \draw[draw=MoESecondary,line width=.55pt] (1.97,-.23)--(1.97,-.36)--(9.81,-.36)--(9.81,-.23);
+  
+  \node[pub dense,pub focus node,minimum width=18mm,minimum height=9mm] (sum) at (11.75,.02) {$\sum_{i=1}^{8}p_i$};
+  \node[pub output,minimum width=18mm,minimum height=9mm] (z) at (14.02,.02) {$z_{tj}$};
+  \draw[pub arrow] (9.81,-.36)--(10.28,-.36)|-(sum.west);
+  \draw[pub accent] (sum.east)--(z.west);
+  \node[pub note] at (12.9,1.65) {Repeat for every $j$\\and every token $t$};
+  \node[pub note,anchor=west] at (1.97,-.73) {Eight terms $p_i=x_{ti}w_{ji}$ give eight MACs.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One output coordinate and MAC accounting]{The dot product of token row $t$ and row $j$ of $W_1$ gives a single preactivation $z_{tj}$. The expansion sums $D=8$ products per coordinate. The contraction sums $H=32$ for the example shown in Figure~\ref{fig:ch01-dense-ffn-tensor-flow}.}
+\label{fig:ch01-dense-ffn-dot-product}
+\end{figure}

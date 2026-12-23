@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Why pooled demand understates rejections]{The bias model after two updates, with four places per expert per window. The vectors follow expert ID order. The last three columns count tokens that retain both, one or neither of their routed contributions.}
+\label{tab:ch10-window-admissions}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xccrrrr@{}}
+\toprule
+Window & Requests & Admitted & Rejected & Both & One & Neither \\
+\midrule
+\texttt{ada sees} & $[7,6,3,0]$ & $[4,4,3,0]$ & 5 & 4 & 3 & 1 \\
+\texttt{ben sees} & $[1,5,4,6]$ & $[1,4,4,4]$ & 3 & 6 & 1 & 1 \\
+\midrule
+Total & $[8,11,7,6]$ & $[5,8,7,4]$ & 8 & 10 & 4 & 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}

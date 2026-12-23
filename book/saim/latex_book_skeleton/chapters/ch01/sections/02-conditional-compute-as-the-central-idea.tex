@@ -1,0 +1,199 @@
+\section{Choosing which experts run}
+\label{sec:ch01-conditional-compute-as-the-central-idea}
+\raggedbottom
+
+Suppose we keep the hidden width at 32 and build four FFNs with separate
+weights. A sparse mixture-of-experts (MoE) layer chooses which of these
+FFNs, or \emph{experts}, to evaluate for each token \citep{shazeer2017moe}.
+The layer still maps a vector of width $D$ to another vector of width $D$,
+so we can leave the attention branch unchanged.
+
+In Figure~\ref{fig:ch01-conditional-compute-as-the-central-idea}, the
+\emph{router} chooses two experts for the first token. Both receive the
+same input features. We combine their outputs into one vector that the
+decoder can add to the residual state. The remaining experts are
+available to other tokens.
+
+\input{figures/ch01/fig-conditional-compute-as-the-central-idea}
+
+\paragraph{Choose two experts for each token.}
+Use the four input rows from Section~1.1. Flattening the input $X$ of
+shape $(B,T,D)=(1,4,8)$ gives $X_{\mathrm{flat}}$ of shape $(N,D)=(4,8)$,
+where $N=BT$. We number token rows $x_t$ from 1 to $N$. Let $E=4$ be the
+size of the expert bank and $K=2$ the number of experts selected per token.
+Expert IDs run from 0 to $E-1$ to match Python indexing.
+
+A router assigns each token a score for each expert. In this example we
+supply the scores by hand in a matrix $S\in\mathbb{R}^{N\times E}$. We
+use $S_{te}$ to rank expert $e$ for token $t$. Only the ordering matters here. The top-$K$ operation returns the IDs of the $K$
+largest entries in each row. Stacking the IDs gives an integer matrix
+$I$ of shape $(N,K)=(4,2)$. For the first row, $[0.9,0.2,0.8,0.1]$,
+the selected IDs are $[0,2]$.
+Figure~\ref{fig:ch01-conditional-compute-token-paths} shows all eight
+assignments. There are no ties within a row.
+
+\input{figures/ch01/fig-conditional-compute-token-paths}
+
+Each expert $g_e$ is a bias-free ReLU FFN with $D=8$ and $H=32$.
+Write $I_{tj}$ for the expert ID in slot $j$ of row $t$. For now we
+average the selected output vectors,
+$f_t=K^{-1}\sum_{j=1}^{K}g_{I_{tj}}(x_t)$.
+For the first row this gives $f_1=(g_0(x_1)+g_2(x_1))/2$.
+Stack the $D$-dimensional vectors $f_t$ into
+$F_{\mathrm{flat}}\in\mathbb{R}^{N\times D}$, then reshape to
+$(B,T,D)$ to obtain the branch output $F$. Every selected assignment
+runs, regardless of how many tokens choose the same expert.
+
+\paragraph{Separate storage from arithmetic.}
+Each expert has $p=2DH=512$ projection weights. Let $P_{\mathrm{bank}}$
+count the weights stored across all experts and $P_{\mathrm{active}}$
+count the distinct expert weights used by one token. Their active
+fraction is $\rho_{\mathrm{expert}}=P_{\mathrm{active}}/P_{\mathrm{bank}}$.
+The forward projection costs $C_{\mathrm{token}}^{\mathrm{expert}}$ and
+$C_{\mathrm{batch}}^{\mathrm{expert}}$ count MACs for one token and for
+all $N$ tokens, respectively.
+Equation~\ref{eq:ch01-conditional-compute-as-the-central-idea} assumes
+equal-sized experts with separate weights and exactly $K$ distinct
+expert IDs per token.
+
+\input{equations/ch01/eq-conditional-compute-as-the-central-idea}
+
+Four experts store $4\times512=2{,}048$ weights. Each token uses
+$2\times512=1{,}024$ of them. The batch makes $4\times2=8$ calls,
+requiring $4{,}096$ expert MACs. How many distinct weights does the
+whole batch use? Take the union of the IDs across all rows. In this
+case the union is $\{0,1,2,3\}$, so the batch uses all $2{,}048$ weights
+(Figure~\ref{fig:ch01-conditional-compute-cost-ledger}). If every token
+selected the same pair, the batch would use only $1{,}024$ distinct
+weights for the same $4{,}096$ MACs.
+
+\input{figures/ch01/fig-conditional-compute-cost-ledger}
+
+\paragraph{What happens when the bank grows?}
+Keep $D$, $H$ and $K$ fixed and increase $E$ from four to sixteen.
+Storage quadruples to $8{,}192$ weights. Each token still uses
+$1{,}024$ expert weights and performs $1{,}024$ expert MACs.
+The active fraction falls from $2/4=50\%$ to $2/16=12.5\%$
+(Figure~\ref{fig:ch01-conditional-compute-active-fractions}).
+Whether the extra weights improve predictions depends on how the
+model learns to use them.
+
+\input{figures/ch01/fig-conditional-compute-active-fractions}
+
+\begin{notebox}
+The fraction $K/E$ applies only to the equal-sized routed experts.
+A bias-free linear router with weights $W_r$ of shape $(E,D)$ computes
+logits $L=X_{\mathrm{flat}}W_r^{\mathsf T}$ of shape $(N,E)$.
+The router can rank these logits directly or transform them into
+affinities. Its projection adds $DE$ weights and $DE$ MACs per token
+regardless of $K$. Scoring, selecting experts, moving tokens and combining
+outputs incur additional costs. Equation~\ref{eq:ch01-conditional-compute-as-the-central-idea}
+also excludes attention and shared experts. A small active fraction alone
+cannot predict peak memory use or execution time.
+\end{notebox}
+
+\paragraph{Build the expert bank in PyTorch.}
+Create \texttt{step\_02\_experts.py} in the chapter directory.
+Listing~\ref{lst:ch01-step-02-bank} imports the input generator, FFN
+constructor and cost estimator from the first script.
+Each call to \texttt{make\_ffn} creates fresh weights.
+Repeating a reference to a single FFN would make the experts share
+parameters. An \texttt{nn.ModuleList} registers the individual modules
+and their parameters with PyTorch.
+
+The function \texttt{example\_scores} supplies the four rows in the
+figure. For a larger bank it appends negative scores. The extra experts
+therefore rank below the original four in every row. We will use this
+property to test what happens when the bank grows but the selected
+experts stay fixed.
+
+\input{listings/ch01/lst-step-02-bank}
+
+\paragraph{Select IDs and run the experts.}
+Listing~\ref{lst:ch01-conditional-compute-as-the-central-idea} checks
+that \texttt{scores} is a finite floating-point matrix and $1\leq K\leq E$.
+Calling \texttt{topk} along \texttt{dim=-1} ranks the experts separately
+for each token. Its \texttt{indices} field holds the selected IDs.
+
+\input{listings/ch01/lst-conditional-compute-as-the-central-idea}
+
+Listing~\ref{lst:ch01-step-02-dispatch} checks for duplicate or invalid
+IDs before indexing the bank. The outer loop visits flattened tokens.
+The inner list comprehension calls the experts named in that token's
+ID row. Stacking the $K$ vectors gives a $(K,D)$ tensor for one token.
+Stacking all $N$ such tensors gives $U$ of shape $(N,K,D)$.
+In \texttt{equal\_mix}, the call to \texttt{mean(dim=1)} averages over
+the selected experts. Finally, \texttt{reshape\_as(x)} restores the batch
+and sequence axes.
+
+\input{listings/ch01/lst-step-02-dispatch}
+
+\paragraph{Run the same tokens with a larger bank.}
+Listing~\ref{lst:ch01-step-02-run} uses the input and initialization
+seed from Section~1.1. Run the four-expert bank, then append twelve
+experts to the existing modules. Before running the larger bank, predict
+which of the printed quantities will change. The original weights and
+the selected IDs stay fixed, so both branch outputs must agree.
+
+\input{listings/ch01/lst-step-02-run}
+
+\input{listings/ch01/out-step_02_experts}
+
+Read the ID pairs row by row. Experts 0 and 2 produce the first output,
+which begins with $(-0.01958,0.07846)$. Experts 1 and 3 produce the second.
+The branch retains shape $(1,4,8)$. The last two lines show that the
+stored count rises from 2,048 to 8,192 while the estimated expert work
+stays at 4,096 MACs per batch. The estimate uses the number of selected
+IDs. We can check it by counting calls.
+
+\paragraph{Count expert calls.}
+Run \texttt{python diagnose\_conditional\_compute.py}.
+This independent diagnostic uses seed 17 and records each expert call
+with a forward hook. It derives MAC counts from tensor dimensions.
+With $K=2$, the first four experts each receive two calls in both banks.
+The other twelve experts in the larger bank receive none.
+
+For comparison the diagnostic also evaluates every expert, gathers the
+selected outputs and averages them. The maximum absolute difference
+between the sparse and exhaustive calculations is below $10^{-6}$
+in the reference CPU float32 run. The exhaustive calculation checks the
+values. The hooks check that the sparse path skips unselected experts.
+
+Table~\ref{tab:ch01-conditional-compute-as-the-central-idea} compares
+two dense FFNs with the expert banks. A dense FFN with $H=64$ matches
+the selected experts' projection MACs in both cases. A dense FFN with
+$H=32$ requires half as many. These comparisons exclude the router and
+the cost of combining outputs.
+
+\input{tables/ch01/tab-conditional-compute-as-the-central-idea}
+
+\begin{checkpointbox}
+Predict the active fraction and expert MACs when $K=4$. Run the
+diagnostic again with \texttt{--k 4}. In the four-expert bank each
+token now uses every expert, so the active fraction is 100\% and the
+batch requires $8{,}192$ expert MACs. In the sixteen-expert bank the
+same work uses only 25\% of the bank per token. The negative scores
+keep the twelve extra experts out of the selected set in both runs.
+\end{checkpointbox}
+
+So far the scores have determined which experts run. Next we use the
+selected scores to decide how much each expert contributes.
+
+\subsection*{Practice}
+\begin{exercise}[Include the router]\label{ex:ch01-router-cost}
+For $D=8$, $H=32$ and $K=2$, compare banks of $E=4$ and $E=16$.
+Include a bias-free linear router in the stored projection weights and
+MACs per token. Verify the router parameter counts with
+\texttt{nn.Linear(8, E, bias=False)}. Which part of the work stays fixed?
+\par\hyperref[sol:ch01-router-cost]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Balanced and concentrated assignments]\label{ex:ch01-load-counts}
+Flatten the selected IDs and count them with \texttt{torch.bincount}
+using \texttt{minlength=4}. Repeat the first score row four times,
+select the top two experts per row and count again. Compare the totals
+and the busiest expert's load. If each expert runs on a separate device,
+why might one batch take longer?
+\par\hyperref[sol:ch01-load-counts]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,33 @@
+\chapter[From dense compute to conditional compute]{From dense compute\\to conditional compute}
+\label{ch:ch01-from-dense-compute-to-conditional-compute}
+
+\chapterpromise[Dense FFNs $\rightarrow$ routed FFNs]{Build a bank of feed-forward networks and trace the experts, weights and arithmetic used by four tokens.}
+
+\begin{objectives}
+\begin{itemize}
+  \item Count the weights and projection work of a dense feed-forward network.
+  \item Separate the weights stored in an expert bank from those used by one token or a batch.
+  \item Check a weighted mixture by hand and in PyTorch, then identify where it fits in a decoder.
+\end{itemize}
+\end{objectives}
+
+\raggedbottom
+
+Can we quadruple the number of weights available to a decoder without
+quadrupling the work it does for each token? Start with a single
+feed-forward network (FFN). Once we know what one evaluation costs,
+we can replace it with several FFNs, choose two for each token and count
+exactly which operations run. The answer depends on which operations
+we include in the count.
+
+Each section adds a runnable Python file. Follow the setup in the preface,
+then keep the six files in the same chapter directory so that later
+examples can import the functions you have already written. We will
+use the CPU throughout this chapter.
+
+\input{chapters/ch01/sections/01-the-dense-ffn-bottleneck}
+\input{chapters/ch01/sections/02-conditional-compute-as-the-central-idea}
+\input{chapters/ch01/sections/03-a-tiny-routing-story}
+\input{chapters/ch01/sections/04-what-from-scratch-means-for-this-book}
+\input{chapters/ch01/sections/05-the-minideepseekmoe-build-ladder}
+\input{chapters/ch01/sections/06-chapter-summary-and-handoff}

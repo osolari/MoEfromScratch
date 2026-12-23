@@ -1,0 +1,15 @@
+4.1: losing_logit PASS
+4.2: losing_gradients PASS
+4.3: rounded_tie PASS
+4.4: damaged_mask PASS
+4.5: inverse_order PASS
+4.6: misplaced_gate PASS
+4.7: gate_adjoint PASS
+4.8: capacity_threshold PASS
+4.9: swap_requests PASS
+4.10: residual_gradient PASS
+4.11: equal_peaks PASS
+4.12: equal_means PASS
+4.13: group_boundaries PASS
+4.14: window_isolation PASS
+4.15: retained_targets PASS

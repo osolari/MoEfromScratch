@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.880) {Can the gates move while both IDs stay fixed?};
+\node[pub note,anchor=east] at (14.300,4.880) {Two bias settings};
+\draw[pub rule] (0.000,4.580)--(14.300,4.580);
+\node[pub note] at (1.090,4.050) {Bias size};
+\node[pub note] at (3.450,4.050) {Selected IDs};
+\node[pub note] at (6.170,4.050) {Raw values};
+\node[pub note] at (9.190,4.050) {Correct gates};
+\node[pub note] at (12.620,4.050) {Wrong gates};
+\node[pub label] at (1.090,3.090) {$d=0.12$};
+\MoEMatrix{2.510}{2.720}{2}{1}{0.94}{0.74}
+\node[pub label] at (2.980,3.090) {$2$};
+\node[pub label] at (3.920,3.090) {$1$};
+\node[pub label] at (6.170,3.090) {$[0.40,0.50]$};
+\draw[pub arrow] (4.470,3.090)--(4.980,3.090);
+\draw[pub arrow] (7.420,3.090)--(7.910,3.090);
+\node[pub op,minimum width=22mm,minimum height=8mm,pub focus node] (g0) at (9.190,3.090) {$[4/9,5/9]$};
+\node[pub label] at (12.620,3.090) {$[26/51,25/51]$};
+\node[pub label] at (1.090,1.640) {$d=0.14$};
+\MoEMatrix{2.510}{1.270}{2}{1}{0.94}{0.74}
+\node[pub label] at (2.980,1.640) {$2$};
+\node[pub label] at (3.920,1.640) {$1$};
+\node[pub label] at (6.170,1.640) {$[0.40,0.50]$};
+\draw[pub arrow] (4.470,1.640)--(4.980,1.640);
+\draw[pub arrow] (7.420,1.640)--(7.910,1.640);
+\node[pub op,minimum width=22mm,minimum height=8mm,pub focus node] (g1) at (9.190,1.640) {$[4/9,5/9]$};
+\node[pub label] at (12.620,1.640) {$[27/52,25/52]$};
+\draw[pub rule] (10.750,0.420)--(10.750,4.190);
+\node[pub emphasis] at (9.190,0.620) {Same};
+\node[pub note] at (12.620,0.620) {Different};
+\node[pub note] at (3.450,0.620) {Same order};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Changing only the bias]{Increase $d$ without crossing another boundary. The correct gates remain fixed. The last column deliberately divides the adjusted values by their sum. Both rows there sum to one, so checking only the sum misses the error.}
+\label{fig:ch09-bias-invariant-test}
+\end{figure}

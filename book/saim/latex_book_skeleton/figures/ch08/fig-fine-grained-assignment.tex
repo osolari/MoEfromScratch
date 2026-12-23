@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.760) {Which pairs can a split expert produce?};
+\node[pub note,anchor=east] at (14.300,4.760) {Four pieces, two choices};
+\draw[pub rule] (0.000,4.460)--(14.300,4.460);
+\node[pub note] at (3.430,3.980) {Select a parent and run both pieces};
+\node[pub note] at (10.730,3.980) {Select any two pieces directly};
+\draw[pub rule] (7.080,0.210)--(7.080,3.670);
+\node[pub op,minimum width=25mm,minimum height=8mm] (parent0) at (1.640,2.970) {Parent 0};
+\draw[pub arrow] (3.000,2.970)--(3.830,2.970);
+\MoEMatrix{3.980}{2.555}{2}{1}{1.17}{0.83}
+\node[pub label] at (4.565,2.970) {$0$};
+\node[pub label] at (5.735,2.970) {$1$};
+\node[pub op,minimum width=25mm,minimum height=8mm] (parent1) at (1.640,1.710) {Parent 1};
+\draw[pub arrow] (3.000,1.710)--(3.830,1.710);
+\MoEMatrix{3.980}{1.295}{2}{1}{1.17}{0.83}
+\node[pub label] at (4.565,1.710) {$2$};
+\node[pub label] at (5.735,1.710) {$3$};
+\draw[pub trunk] (7.545,2.535) rectangle ++(1.910,0.870);
+\node[pub label] at (8.500,2.970) {$[0,1]$};
+\draw[pub focus] (9.765,2.535) rectangle ++(1.910,0.870);
+\node[pub label] at (10.720,2.970) {$[0,2]$};
+\draw[pub focus] (11.985,2.535) rectangle ++(1.910,0.870);
+\node[pub label] at (12.940,2.970) {$[0,3]$};
+\draw[pub trunk] (7.545,1.275) rectangle ++(1.910,0.870);
+\node[pub label] at (8.500,1.710) {$[2,3]$};
+\draw[pub focus] (9.765,1.275) rectangle ++(1.910,0.870);
+\node[pub label] at (10.720,1.710) {$[1,2]$};
+\draw[pub focus] (11.985,1.275) rectangle ++(1.910,0.870);
+\node[pub label] at (12.940,1.710) {$[1,3]$};
+\node[pub note] at (3.430,0.590) {Two sibling pairs};
+\node[pub note] at (8.500,0.590) {Siblings};
+\node[pub emphasis] at (11.860,0.590) {Four mixed pairs};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two sibling pairs and four mixed pairs]{When the router selects a parent, both pieces of that parent run together. A top-2 router over the four pieces can also mix parents. Count unordered pairs of distinct IDs. The extra choices are available even if the router never uses them.}
+\label{fig:ch08-fine-grained-assignment}
+\end{figure}

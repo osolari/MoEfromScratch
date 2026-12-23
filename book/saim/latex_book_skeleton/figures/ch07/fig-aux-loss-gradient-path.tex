@@ -1,0 +1,56 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.310) {A gradient for an unselected logit};
+\node[pub note,anchor=east] at (14.300,4.310) {One repeated row, $E/N=1$};
+\draw[pub rule] (0.000,4.010)--(14.300,4.010);
+\node[pub note] at (1.130,3.590) {Expert};
+\node[pub label] at (1.130,3.050) {$e$};
+\node[pub note] at (3.380,3.590) {Probability};
+\node[pub label] at (3.380,3.050) {$p_{ne}$};
+\node[pub note] at (6.860,3.590) {Centered fraction};
+\node[pub label] at (6.860,3.050) {$f_e-3/8$};
+\node[pub note] at (10.180,3.590) {Derivative};
+\node[pub label] at (10.180,3.050) {$\partial A/\partial L_{ne}$};
+\node[pub note] at (13.140,3.590) {Descent};
+\node[pub label] at (13.140,3.050) {Logit change};
+\draw[pub rule] (0.000,2.660)--(14.300,2.660);
+\node[pub label] at (1.130,2.260) {$0$};
+\node[pub label] at (3.380,2.260) {$1/2$};
+\node[pub label] at (4.860,2.260) {$\times$};
+\node[pub label] at (6.860,2.260) {$1/8$};
+\node[pub label] at (8.580,2.260) {$=$};
+\node[pub label] at (10.180,2.260) {$1/16$};
+\draw[pub arrow] (11.370,2.260)--(12.040,2.260);
+\node[pub label] at (13.140,2.260) {Down};
+\node[pub label] at (1.130,1.650) {$1$};
+\node[pub label] at (3.380,1.650) {$1/4$};
+\node[pub label] at (4.860,1.650) {$\times$};
+\node[pub label] at (6.860,1.650) {$1/8$};
+\node[pub label] at (8.580,1.650) {$=$};
+\node[pub label] at (10.180,1.650) {$1/32$};
+\draw[pub arrow] (11.370,1.650)--(12.040,1.650);
+\node[pub label] at (13.140,1.650) {Down};
+\node[pub label] at (1.130,1.040) {$2$};
+\node[pub label] at (3.380,1.040) {$1/8$};
+\node[pub label] at (4.860,1.040) {$\times$};
+\node[pub label] at (6.860,1.040) {$-3/8$};
+\node[pub label] at (8.580,1.040) {$=$};
+\node[pub label] at (10.180,1.040) {$-3/64$};
+\draw[pub accent] (11.370,1.040)--(12.040,1.040);
+\node[pub emphasis] at (13.140,1.040) {Up};
+\node[pub label] at (1.130,0.430) {$3$};
+\node[pub label] at (3.380,0.430) {$1/8$};
+\node[pub label] at (4.860,0.430) {$\times$};
+\node[pub label] at (6.860,0.430) {$-3/8$};
+\node[pub label] at (8.580,0.430) {$=$};
+\node[pub label] at (10.180,0.430) {$-3/64$};
+\draw[pub arrow] (11.370,0.430)--(12.040,0.430);
+\node[pub label] at (13.140,0.430) {Up};
+\draw[pub focus] (0.080,0.745) rectangle ++(14.140,0.590);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[An unselected logit can rise]{For each row, the probability-weighted average of the fixed request fractions is $3/8$. Expert 2 falls below this average. Its derivative is negative, so a descent step on the logits alone raises its logit. A shared router matrix couples the steps across rows.}
+\label{fig:ch07-aux-loss-gradient-path}
+\end{figure}

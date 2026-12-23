@@ -1,0 +1,29 @@
+\chapter[A dense Transformer baseline from scratch]{A dense Transformer\\baseline from scratch}
+\label{ch:ch02-a-dense-transformer-baseline-from-scratch}
+\chapterpromise[From characters to logits]{Train a small causal decoder, verify its predictions after reloading the weights and identify the branch that an expert layer will replace.}
+\begin{objectives}
+\begin{itemize}
+  \item Build input and target tensors from a local corpus of 512 sentences.
+  \item Implement causal attention and a gated feed-forward network in PyTorch.
+  \item Train the decoder and measure its loss, parameter count and matrix operations.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+In Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute},
+we chose experts using fixed scores. How will we tell whether a learned
+router improves a language model? First we need a model that can learn
+the same task with a dense feed-forward network (FFN). We can then change
+the FFN while keeping the data, attention and evaluation procedure fixed.
+
+Work in \texttt{ch02/01\_main-chapter-code/} in the companion repository.
+The six files build on one another. Keep them in this directory and run
+each one after its last listing. The model trains on a CPU. All the
+examples use zero-based indexing, including the positions in a sequence.
+
+\input{chapters/ch02/sections/01-dataset-and-token-batches}
+\input{chapters/ch02/sections/02-token-and-position-embeddings}
+\input{chapters/ch02/sections/03-causal-self-attention-as-the-context-path}
+\input{chapters/ch02/sections/04-dense-feed-forward-block-as-the-replacement-target}
+\input{chapters/ch02/sections/05-training-loop-and-sampling-baseline}
+\input{chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots}

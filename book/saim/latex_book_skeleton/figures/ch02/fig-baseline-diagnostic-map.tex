@@ -1,0 +1,25 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.61) {Evidence};
+\node[pub title] at (4.81,2.61) {Independent check};
+\node[pub title] at (10.05,2.61) {Expected result};
+\foreach \x/\w in {0/3.92,4.81/4.36,10.05/4.13}{\draw[pub rule] (\x,2.34)--++(\w,0);}
+\node[pub op,minimum width=38mm] (p) at (1.96,1.51) {Two sequences\\with a shared prefix};
+\node[pub op,minimum width=38mm] (w) at (1.96,0) {Parameter tensors};
+\node[pub op,minimum width=38mm] (m) at (1.96,-1.51) {Saved weights\\and split};
+\node[pub op,minimum width=42mm] (pc) at (6.99,1.51) {Compare prefix logits};
+\node[pub op,minimum width=42mm] (wc) at (6.99,0) {Count learned scalars};
+\node[pub op,minimum width=42mm] (mc) at (6.99,-1.51) {Reload and evaluate};
+\node[pub label] (po) at (12.13,1.51) {Same logits within\\numerical tolerance};
+\node[pub label] (wo) at (12.13,0) {$23{,}168$ parameters};
+\node[pub emphasis] (mo) at (12.13,-1.51) {NLL within $10^{-6}$\\of the saved value};
+\foreach \a in {p,w,m}{
+ \draw[pub arrow] (\a.east)--(\a c.west);
+ \draw[pub arrow] (\a c.east)--(\a o.west);}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Three checks on the dense baseline]{Each check tests a different claim. Changing only the suffix should leave prefix logits unchanged. Parameter counts should agree with the formula. Reloading the checkpoint should reproduce the recorded validation loss.}
+\label{fig:ch02-baseline-diagnostic-map}
+\end{figure}

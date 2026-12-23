@@ -1,0 +1,58 @@
+{
+  "config": {
+    "vocab": 29,
+    "context": 16,
+    "width": 32,
+    "heads": 4,
+    "hidden": 64,
+    "layers": 2
+  },
+  "alphabet": " .\nabcdefghijklmnopqrstuvwxyz",
+  "steps": 200,
+  "batch_size": 16,
+  "lr": 0.003,
+  "weight_decay": 0.01,
+  "seed": 21,
+  "batch_seed": 22,
+  "split_seed": 17,
+  "sample_seed": 23,
+  "train_windows": 2301,
+  "valid_windows": 643,
+  "train_documents": 400,
+  "valid_documents": 112,
+  "split_sha256": "6c5c06be0004e7dcbd994894b069a2834865d1cdf14f1b13860e4f999aac9b9b",
+  "history": [
+    {
+      "step": 0,
+      "train_nll": 3.6728805283368646,
+      "valid_nll": 3.684665003608953,
+      "sample": "ada hvgrlttuuwwsxqfqean\nno.o"
+    },
+    {
+      "step": 50,
+      "train_nll": 0.8148074757270531,
+      "valid_nll": 0.8142548263721852,
+      "sample": "ada holulueue biray bay nox."
+    },
+    {
+      "step": 100,
+      "train_nll": 0.397799929967397,
+      "valid_nll": 0.4012712361653151,
+      "sample": "ada holds a ue fox.q.\nrdnox."
+    },
+    {
+      "step": 150,
+      "train_nll": 0.31942776875203716,
+      "valid_nll": 0.32517774572268615,
+      "sample": "ada holds a ue birdq.\nrdnog."
+    },
+    {
+      "step": 200,
+      "train_nll": 0.2988686775031788,
+      "valid_nll": 0.30195929798330895,
+      "sample": "ada holds a ue fox.\nrdog.\nrd"
+    }
+  ],
+  "torch": "2.10.0+cpu",
+  "update_seconds": 0.798738010998477
+}

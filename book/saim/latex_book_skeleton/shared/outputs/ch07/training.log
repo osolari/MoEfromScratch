@@ -1,0 +1,10 @@
+Run      split  step  LM          peak     dropped  z
+task     train    0  2.92168e-01 1.406e+00   34    3.8517e+00
+task     valid    0  2.90223e-01 1.359e+00   38    3.5874e+00
+task     train   20  2.92101e-01 1.406e+00   34    3.8442e+00
+task     valid   20  2.90229e-01 1.359e+00   38    3.5836e+00
+balance  train   20  2.92400e-01 1.375e+00   32    3.8289e+00
+balance  valid   20  2.91603e-01 1.344e+00   37    3.5740e+00
+both     train   20  2.92326e-01 1.359e+00   31    3.3846e+00
+both     valid   20  2.90939e-01 1.328e+00   36    3.2155e+00
+Coordinates 128  max absolute error 7.97e-11

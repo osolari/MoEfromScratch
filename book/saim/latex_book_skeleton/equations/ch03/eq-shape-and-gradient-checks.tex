@@ -1,0 +1,13 @@
+\begin{equation}
+\label{eq:ch03-shape-and-gradient-checks}
+\begin{aligned}
+ \frac{\partial f}{\partial s_i}
+ &=\frac{u_i A-\sum_{q\in\mathcal I}s_q u_q}{A^2}
+   =\frac{u_i-f}{A}, \qquad i\in\mathcal I,\\[3pt]
+ \frac{\partial f}{\partial \ell_i}
+ &=\begin{cases}
+ \displaystyle s_i(1-s_i)\frac{u_i-f}{A},&i\in\mathcal I,\\[4pt]
+ 0,&i\notin\mathcal I .
+ \end{cases}
+\end{aligned}
+\end{equation}

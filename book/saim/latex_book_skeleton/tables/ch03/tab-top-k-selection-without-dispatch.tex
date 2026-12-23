@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[How the cutoff changes the mixture]{Vary only $L_{2,1}$. The coefficient of expert 1 is zero until it wins slot 1. The final column gives feature 0 of the weighted sum on row 2. All entries use unrounded scores.}
+\label{tab:ch03-top-k-selection-without-dispatch}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{$L_{2,1}$} & \textbf{IDs} & \textbf{Slot 1 gate} & \textbf{Expert 1 weight} & \textbf{Feature 0} \\
+\midrule
+$0.99$ & $[2,0]$ & $0.45355$ & $0$ & $1.53003$ \\
+$1.00$ & $[2,0]$ & $0.45355$ & $0$ & $1.53003$ \\
+$1.01$ & $[2,1]$ & $0.45422$ & $0.45422$ & $1.86112$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

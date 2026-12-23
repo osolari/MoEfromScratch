@@ -1,0 +1,44 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\t in {0/3.07/{Input $X$},3.73/4.00/{Logits $L$},8.72/2.53/{Winner},11.86/2.54/{Gate}}{
+  \node[pub title] at (\x,5.32) {\t};
+  \draw[pub rule] (\x,5.02)--++(\w,0);}
+\MoEMatrix{1.07}{.41}{2}{6}{1}{.64}
+\MoEMatrix{3.73}{.41}{4}{6}{1}{.64}
+\node[pub note] at (.44,4.64) {Row};
+\node[pub note] at (1.57,4.64) {$d=0$};
+\node[pub note] at (2.57,4.64) {$1$};
+\foreach \e in {0,1,2,3}
+  \node[pub note] at ({4.23+\e},4.64) {$e=\e$};
+\node[pub note] at (9.98,4.64) {Expert ID $i_n$};
+\node[pub note] at (13.13,4.64) {$P_{n,i_n}$};
+\foreach \n/\a/\b/\vzero/\vone/\vtwo/\vthree/\win/\gate in {
+0/1/0/2/-1/1/-2/0/.69639,
+1/0/1/-1/2/1/-4/1/.70415,
+2/1/1/1/1/2/-6/2/.57601,
+3/-1/1/-3/3/0/-2/1/.94428,
+4/2/0/4/-2/2/-4/0/.87862,
+5/0/2/-2/4/2/-8/1/.87887}{
+  \pgfmathsetmacro{\yy}{3.93-.64*\n}
+  \node[pub note] at (.44,\yy) {$\n$};
+  \node[pub label] at (1.57,\yy) {$\a$};
+  \node[pub label] at (2.57,\yy) {$\b$};
+  \foreach \id/\val in {0/\vzero,1/\vone,2/\vtwo,3/\vthree}
+    \node[pub label] at ({4.23+\id},\yy) {$\val$};
+  \draw[pub focus] ({3.79+\win},{\yy-.264}) rectangle ++(.88,.528);
+  \draw[pub route] (7.90,\yy)--(8.66,\yy);
+  \node[pub label] at (9.98,\yy) {$\win$};
+  \node[pub label] at (13.13,\yy) {$0\gate$};}
+\draw[pub rule] (11.55,.41)--(11.55,4.25);
+\draw[pub rule] (8.72,.41)--(14.40,.41);
+\node[pub note,anchor=west] at (0,-.03) {One row per token};
+\node[pub note] at (5.73,-.03) {Scores for all four IDs};
+\node[pub note] at (9.98,-.03) {Six choices};
+\node[pub note] at (13.13,-.03) {Six scalars};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Six winners and their gate values]{Each box marks a row maximum. Row 4 doubles the input of row 0. The winning ID stays fixed, but its gate increases. Three experts share the six requests.}
+\label{fig:ch04-top1-assignment-grid}
+\end{figure}

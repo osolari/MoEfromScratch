@@ -1,0 +1,46 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.570) {What the scalar loss conceals};
+\node[pub note,anchor=east] at (14.300,4.570) {Each entry is $4f_eP_e$};
+\draw[pub rule] (0.000,4.270)--(14.300,4.270);
+\node[pub note] at (4.480,3.870) {Expert 0};
+\node[pub note] at (6.470,3.870) {Expert 1};
+\node[pub note] at (8.460,3.870) {Expert 2};
+\node[pub note] at (10.450,3.870) {Expert 3};
+\node[pub note] at (13.210,3.870) {Sum $A$};
+\node[pub label,anchor=west] at (0.030,3.310) {Repeated};
+\node[pub note,anchor=west] at (0.030,2.930) {$m=(4,4,0,0)$};
+\MoEMatrix{3.485}{2.770}{4}{1}{1.99}{0.76}
+\node[pub label] at (4.480,3.150) {$1$};
+\node[pub label] at (6.470,3.150) {$1/2$};
+\node[pub label] at (8.460,3.150) {$0$};
+\node[pub label] at (10.450,3.150) {$0$};
+\draw[pub arrow] (11.540,3.150)--(12.310,3.150);
+\node[pub label] at (13.210,3.150) {$1.5$};
+\node[pub label,anchor=west] at (0.030,2.200) {Rotated};
+\node[pub note,anchor=west] at (0.030,1.820) {$m=(2,2,2,2)$};
+\MoEMatrix{3.485}{1.660}{4}{1}{1.99}{0.76}
+\node[pub label] at (4.480,2.040) {$1/4$};
+\node[pub label] at (6.470,2.040) {$1/4$};
+\node[pub label] at (8.460,2.040) {$1/4$};
+\node[pub label] at (10.450,2.040) {$1/4$};
+\draw[pub arrow] (11.540,2.040)--(12.310,2.040);
+\node[pub label] at (13.210,2.040) {$1$};
+\node[pub label,anchor=west] at (0.030,1.090) {All logits tied};
+\node[pub note,anchor=west] at (0.030,0.710) {$m=(4,4,0,0)$};
+\MoEMatrix{3.485}{0.550}{4}{1}{1.99}{0.76}
+\node[pub label] at (4.480,0.930) {$1/2$};
+\node[pub label] at (6.470,0.930) {$1/2$};
+\node[pub label] at (8.460,0.930) {$0$};
+\node[pub label] at (10.450,0.930) {$0$};
+\draw[pub arrow] (11.540,0.930)--(12.310,0.930);
+\node[pub label] at (13.210,0.930) {$1$};
+\draw[pub focus] (12.430,0.550) rectangle ++(1.560,1.870);
+\node[pub emphasis] at (13.210,0.200) {Equal losses};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Equal losses with unequal demand]{The last two cases both give $A=1$. Rotating the four rows gives every expert the same number of requests. Tying all logits yields uniform softmax probabilities, but the tie rule sends every request to one of the two lowest IDs.}
+\label{fig:ch07-aux-loss-computation}
+\end{figure}

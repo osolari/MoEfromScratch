@@ -1,0 +1,22 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.65) {Reference model construction (Chapters 2--10)};
+  \draw[pub rule] (0,4.37)--(15,4.37);
+  \node[pub dense,minimum width=39mm,minimum height=10mm] (m2) at (2.12,3.57) {\textbf{2} Dense decoder\\Data, attention, FFN};
+  \node[pub expert,minimum width=39mm,minimum height=10mm] (m3) at (7.5,3.57) {\textbf{3} First MoE\\Expert bank and router};
+  \node[pub selected,minimum width=39mm,minimum height=10mm] (m4) at (12.88,3.57) {\textbf{4} Top-1\\One selected path};
+  \node[pub selected,minimum width=39mm,minimum height=10mm] (m5) at (12.88,2.08) {\textbf{5} Top-2\\Weighted combination};
+  \node[pub capacity,minimum width=39mm,minimum height=10mm] (m6) at (7.5,2.08) {\textbf{6} Dispatch\\Grouping and capacity};
+  \node[pub router,minimum width=39mm,minimum height=10mm] (m7) at (2.12,2.08) {\textbf{7} Train the router\\Auxiliary losses};
+  \node[pub expert,minimum width=39mm,minimum height=10mm] (m8) at (2.12,.59) {\textbf{8} Shared experts\\Fine-grained routing};
+  \node[pub router,minimum width=39mm,minimum height=10mm] (m9) at (7.5,.59) {\textbf{9} Dynamic bias\\Selection-only balancing};
+  \node[pub output,pub focus node,minimum width=39mm,minimum height=10mm] (m10) at (12.88,.59) {\textbf{10} MiniDeepSeekMoE\\Integrated language model};
+  \foreach \a/\b in {m2/m3,m3/m4,m4/m5,m5/m6,m6/m7,m7/m8,m8/m9,m9/m10}{\draw[pub arrow] (\a)--(\b);}
+  \node[pub note,anchor=west] at (0,-.34) {Chapter 11 compares variants. Chapter 12 examines inference and scaling.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Model development sequence]{Each chapter adds one part of the language model. Keep earlier variants for comparison, including the intermediate capacity and balancing policies.}
+\label{fig:ch01-the-minideepseekmoe-build-ladder}
+\end{figure}

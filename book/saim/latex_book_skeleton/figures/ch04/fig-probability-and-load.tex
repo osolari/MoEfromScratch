@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.29) {One probability row, repeated six times};
+\node[pub title] at (8.03,4.29) {Fraction of requests};
+\draw[pub rule] (0,3.98)--(6.56,3.98);
+\draw[pub rule] (8.03,3.98)--(14.38,3.98);
+\foreach \i in {0,1,2,3}{
+    \pgfmathsetmacro{\xx}{.82+1.64*\i}
+    \pgfmathsetmacro{\xxb}{8.825+1.59*\i}
+    \node[pub note] at (\xx,3.54) {$e=\i$};
+    \node[pub note] at (\xxb,3.54) {$e=\i$};
+    \node[pub label] at (\xx,2.65) {$1/4$};
+    \node[pub label] at (\xxb,2.65) {\ifnum\i=0 $1$\else $0$\fi};}
+\MoEMatrix{0}{2.18}{4}{1}{1.64}{.94}
+\MoEMatrix{8.03}{2.18}{4}{1}{1.59}{.94}
+\draw[pub focus] (.07,2.25) rectangle ++(1.50,.80);
+\draw[pub focus] (8.10,2.25) rectangle ++(1.45,.80);
+\draw[pub arrow] (6.72,2.65)--(7.89,2.65);
+\node[pub note] at (7.30,3.08) {Top 1};
+\node[pub note,anchor=west] at (0,1.58) {All four values tie on every row.};
+\node[pub emphasis,anchor=west] at (8.03,1.58) {Smallest ID wins all six ties.};
+\draw[pub rule] (0,1.08)--(14.38,1.08);
+\node[pub label,anchor=west] at (0,.53) {Expert 0};
+\node[pub label] at (4.32,.53) {$\displaystyle\frac{1}{6}\sum_n P_{n0}=\frac14$};
+\node[pub label] at (11.22,.53) {$\displaystyle f_0=\frac{a_0}{6}=\frac{6}{6}=1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Uniform probabilities, concentrated requests]{Give all four experts the same logit on each of six rows. The mean probability is $1/4$ for every expert. The tie rule assigns all six requests to expert 0. These counts describe demand before capacity is applied.}
+\label{fig:ch04-probability-and-load}
+\end{figure}

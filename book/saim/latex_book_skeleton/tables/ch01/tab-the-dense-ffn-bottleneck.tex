@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\caption[Weights and work in a decoder block]{Weights and forward work for $B=1$, $T=4$ and $D=8$. The hook measurements check the three FFN rows. The attention and residual counts follow from their dimensions.}
+\label{tab:ch01-the-dense-ffn-bottleneck}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c r r r@{}}
+\toprule
+\textbf{Operation} & \textbf{Output shape} & \textbf{Weights} & \textbf{MACs/token} & \textbf{MACs/batch} \\
+\midrule
+Attention projections & $(1,4,8)$ each & 256 & 256 & 1,024 \\
+Residual addition & $(1,4,8)$ & 0 & 0 & 0 \\
+\midrule
+Dense FFN ($H=16$) & $(1,4,8)$ & 256 & 256 & 1,024 \\
+\textcolor{MoEAccent}{Dense FFN ($H=32$)} & $(1,4,8)$ & 512 & 512 & 2,048 \\
+Dense FFN ($H=64$) & $(1,4,8)$ & 1,024 & 1,024 & 4,096 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+The four attention projections together use $4D^2$ weights.
+The MAC counts exclude attention scores, value aggregation, ReLU and
+biases. A residual addition requires $BTD=32$ scalar additions and
+no multiplications. Each FFN projects back to width 8.
+\end{minipage}
+\end{table}

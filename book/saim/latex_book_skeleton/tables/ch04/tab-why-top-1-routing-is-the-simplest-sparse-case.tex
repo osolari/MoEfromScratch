@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[One winner under three gate rules]{On row 0, all three rules choose expert 0. The last column differentiates feature 0 with respect to the winning logit while the winner stays fixed.}
+\label{tab:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{Coefficient} & \textbf{Gate} & \textbf{Feature 0} & \textbf{Derivative} \\
+\midrule
+Renormalized singleton & $1.00000$ & $0.73106$ & $0$  \\
+Retained sigmoid & $0.88080$ & $0.64391$ & $0.07676$ \\
+Retained softmax & $0.69639$ & $0.50910$ & $0.15457$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

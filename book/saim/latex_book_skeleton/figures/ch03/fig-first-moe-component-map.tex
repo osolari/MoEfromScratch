@@ -1,0 +1,35 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.33) {Last FFN in the trained decoder};
+\node[pub title] at (7.55,4.33) {First feature in the small example};
+\draw[pub rule] (7.10,.00)--(7.10,4.51);
+\node[pub note,anchor=west] at (0,3.70) {All four copies return the same $f(z)$.};
+\node[pub note,anchor=west] at (7.52,3.70) {Fix IDs $[0,2]$ and exchange just the gates.};
+\foreach \i in {0,1,2,3}{
+  \node[pub op,minimum width=14mm] at ({.80+1.67*\i},2.90) {$f(z)$};
+  \node[pub note] at ({.80+1.67*\i},2.12) {ID $\i$};
+}
+\node[pub label] at (3.29,1.27) {$a f(z)+(1-a) f(z)=f(z)$};
+\node[pub label] at (3.29,.64) {$(1-a) f(z)+a f(z)=f(z)$};
+\node[pub note] at (3.29,.02) {Either gate order gives the same output.};
+\node[pub note] at (8.51,3.02) {Gate for 0};
+\node[pub note] at (10.85,3.02) {Gate for 2};
+\node[pub note] at (13.20,3.02) {Output};
+\foreach \y/\a/\b/\c in {2.36/0.5464/0.4536/1.3942,.95/0.4536/0.5464/1.5300}{
+  \node[pub label] at (8.51,\y) {$\a$};
+  \node[pub label] at (10.85,\y) {$\b$};
+  \node[pub label] at (13.20,\y) {$\c$};
+}
+\draw[pub arrow] (11.83,2.36)--(12.28,2.36);
+\draw[pub arrow] (11.83,.95)--(12.28,.95);
+\draw[pub residual] (8.51,2.06)--(10.85,1.25);
+\draw[pub residual] (10.85,2.06)--(8.51,1.25);
+\draw[pub focus] (12.35,.58) rectangle (14.05,1.32);
+\node[pub emphasis,anchor=west] at (7.52,.02) {The swap changes the output by $+0.1358$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[What the cloned experts can hide]{Copy the last dense FFN into four independent experts. For any two selected copies, exchanging gates $a$ and $1-a$ preserves the result. The distinct experts in the small example expose that error.}
+\label{fig:ch03-first-moe-component-map}
+\end{figure}

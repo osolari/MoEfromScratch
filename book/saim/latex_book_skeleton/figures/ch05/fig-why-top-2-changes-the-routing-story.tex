@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\wid/\labeltext in {0/2.44/{Input},2.98/4.50/{Expert outputs},8.02/2.73/{Gates},11.29/3.11/{Combined row}}{
+  \node[pub title] at (\x,4.50) {\labeltext};
+  \draw[pub rule] (\x,4.20)--++(\wid,0);}
+\node[pub op,minimum width=17mm] (x) at (.89,2.10) {$[1,0]$};
+\node[pub note] at (.89,1.34) {Row $0$};
+\coordinate (fork) at (2.36,2.10);
+\draw[pub trunk] (x.east)--(fork);
+\draw[pub trunk] (fork) circle (.031);
+\node[pub sum,minimum size=8mm,pub focus node] (plus) at (11.61,2.10) {$+$};
+\foreach \k/\yy/\id/\factor/\gate/\part in {a/3.25/1/2/0.8/1.6,b/.95/3/4/0.2/0.8}{
+  \node[pub expert,minimum width=21mm] (e\k) at (4.04,\yy) {Expert $\id$};
+  \node[pub label] (v\k) at (6.75,\yy) {$[\factor u,0]$};
+  \node[pub op,minimum width=17mm] (w\k) at (8.93,\yy) {$\times\,\gate$};
+  \node[pub label] (y\k) at (11.61,\yy) {$[\part u,0]$};
+  \draw[pub arrow] (fork)|-(e\k.west);
+  \draw[pub arrow] (e\k.east)--(v\k.west);
+  \draw[pub arrow] (v\k.east)--(w\k.west);
+  \draw[pub arrow] (w\k.east)--(y\k.west);
+  \draw[pub accent] (y\k)--(plus);}
+\node[pub label,anchor=east] (f) at (14.40,2.10) {$[2.4u,0]$};
+\draw[pub arrow] (plus.east)--(f.west);
+\node[pub note,anchor=west] at (2.98,.10) {$u=\sigma(1)\approx 0.73106$};
+\node[pub note,anchor=east] at (14.40,.10) {Both paths use all input features.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two expert paths for one token]{Send row 0 to experts 1 and 3. Each returns a vector of width two. Multiply each vector by its own gate and add the results feature by feature. The FFN branch still returns just one vector of width two.}
+\label{fig:ch05-why-top-2-changes-the-routing-story}
+\end{figure}

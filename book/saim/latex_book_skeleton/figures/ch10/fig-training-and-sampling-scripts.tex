@@ -1,0 +1,43 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.080) {Which state crosses the script boundary?};
+\node[pub note,anchor=east] at (14.300,5.080) {Smoke, two updates};
+\draw[pub rule] (0.000,4.780)--(14.300,4.780);
+\draw[pub rule] (0.150,4.120)--(5.370,4.120);
+\draw[pub rule] (0.150,4.120)--(0.150,4.040);
+\draw[pub rule] (5.370,4.120)--(5.370,4.040);
+\node[pub note] at (2.760,4.390) {\texttt{train.py}};
+\draw[pub rule] (6.000,4.120)--(8.880,4.120);
+\draw[pub rule] (6.000,4.120)--(6.000,4.040);
+\draw[pub rule] (8.880,4.120)--(8.880,4.040);
+\node[pub note] at (7.440,4.390) {Checkpoint};
+\draw[pub rule] (9.470,4.120)--(14.150,4.120);
+\draw[pub rule] (9.470,4.120)--(9.470,4.040);
+\draw[pub rule] (14.150,4.120)--(14.150,4.040);
+\node[pub note] at (11.810,4.390) {\texttt{sample.py}};
+\node[pub op,minimum width=21mm,minimum height=8mm] (ids) at (1.230,3.340) {Two rows};
+\node[pub op,minimum width=20mm,minimum height=8mm] (step) at (4.070,3.340) {SGD};
+\node[pub op,minimum width=21mm,minimum height=8mm,pub focus node] (bias) at (4.070,1.580) {Bias step};
+\node[pub op,minimum width=28mm,minimum height=23mm] (save) at (7.440,2.460) {Config\\Weights\\Buffers\\Step};
+\node[pub op,minimum width=21mm,minimum height=8mm] (load) at (10.630,3.340) {Restore};
+\node[pub op,minimum width=20mm,minimum height=8mm] (predict) at (13.140,3.340) {Predict};
+\node[pub op,minimum width=20mm,minimum height=8mm] (str) at (13.140,1.580) {Append};
+\draw[pub arrow] (ids)--(step);
+\draw[pub accent] (step)--(bias);
+\draw[pub arrow] (bias.east)--(5.64,1.58)|-(save.west);
+\draw[pub arrow] (save.east)--(9.26,2.46)|-(load.west);
+\draw[pub arrow] (load)--(predict);
+\draw[pub arrow] (predict)--(str);
+\node[pub note] at (1.230,2.530) {$T=8$};
+\node[pub note,anchor=east] at (3.840,2.460) {Then};
+\node[pub emphasis] at (4.070,0.700) {Once per batch};
+\node[pub note] at (7.440,0.700) {Includes the bias};
+\node[pub note] at (10.630,1.580) {Frozen};
+\node[pub note] at (13.140,0.700) {Four times};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Training and sampling from a saved state]{After each SGD step, update the bias from requests made before the step. Save the resulting model and its configuration. The sampling script restores that state and appends four characters without changing the weights or bias.}
+\label{fig:ch10-training-and-sampling-scripts}
+\end{figure}

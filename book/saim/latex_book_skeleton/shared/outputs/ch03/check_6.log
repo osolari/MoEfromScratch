@@ -1,0 +1,5 @@
+Dense parameters: 23168   Converted: 41728
+Last FFN weights: 6144   Expert bank: 24576
+Router weights: 128   Selected FFN MACs/token: 12288
+Example clone gradients: [1.093e+00, -5.464e-01, 4.536e-01, 0.000e+00]
+Sum: 1.000e+00   Dense: 1.000e+00

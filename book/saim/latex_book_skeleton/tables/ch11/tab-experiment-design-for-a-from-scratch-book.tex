@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[The seven feedforward branches]{Each row replaces the last feedforward branch. A dash indicates that the operation is absent. The last two columns count projection weights before any rejection. Each routed model also uses 64 router weights.}
+\label{tab:ch11-experiment-design-for-a-from-scratch-book}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrlrr@{}}
+\toprule
+Model & $K$ & $R$ & $S$ & Balancing & Stored & Chosen \\
+\midrule
+Dense & -- & -- & -- & -- & 3,072 & 3,072 \\
+One & 1 & 32 & 0 & None & 6,144 & 1,536 \\
+Two & 2 & 32 & 0 & None & 6,144 & 3,072 \\
+Thin & 2 & 16 & 0 & None & 3,072 & 1,536 \\
+Shared & 2 & 16 & 32 & None & 4,608 & 3,072 \\
+Aux & 2 & 16 & 32 & Penalty & 4,608 & 3,072 \\
+Bias & 2 & 16 & 32 & Feedback & 4,608 & 3,072 \\
+\bottomrule
+\end{tabularx}
+\end{table}

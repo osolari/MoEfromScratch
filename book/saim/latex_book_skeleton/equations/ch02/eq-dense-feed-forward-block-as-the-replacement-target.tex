@@ -1,0 +1,9 @@
+\begin{equation}
+\label{eq:ch02-dense-feed-forward-block-as-the-replacement-target}
+\begin{aligned}
+U &= R + \operatorname{Attn}(\operatorname{LN}_1(R)),\\
+Z &= \operatorname{LN}_2(U),\\
+F &= \big[\operatorname{SiLU}(ZW_g^\top)\odot (ZW_u^\top)\big] W_d^\top,\\
+R' &= U + F .
+\end{aligned}
+\end{equation}

@@ -1,0 +1,2 @@
+# Direct dependency pins for the currently developed chapter(s).
+-r ch01/01_main-chapter-code/requirements.txt

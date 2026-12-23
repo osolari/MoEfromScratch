@@ -1,0 +1,126 @@
+\section{Grouping requests by window and expert}
+\label{sec:ch06-expert-batch-construction}
+
+Can a single sort replace the searches through the ID table?
+Look at the two admissions to expert 1 in
+Figure~\ref{fig:ch06-expert-batch-construction}. A correct ordering must
+preserve who arrived first \emph{within each window}.
+
+\input{figures/ch06/fig-expert-batch-construction}
+
+\paragraph{Choose the key and the tie rule.}
+Write $g_r$ for the group of request $r$, with $n,j,b$
+decoded as in Section~6.1. Let $a_g$ be the demand for group $g$.
+If all requests are arranged in increasing group order, the
+first position for group $g$ is the sum $s_g$ of all earlier
+group counts.
+
+\input{equations/ch06/eq-expert-batch-construction}
+
+For the example, Equation~\ref{eq:ch06-expert-batch-construction} gives eight groups.
+Groups 1 and 5 represent the same expert in different windows.
+Using only the expert ID as the group key would pool the two quotas. Sorting by
+the pair $(b,e)$ is equivalent to sorting by $bE+e$ because
+$0\le e<E$.
+
+There is a second choice. In which order should two requests
+with the same key appear? A stable sort preserves their input
+order. Our input is in increasing $r$, so a smaller position
+$t$ in the window wins a tie. Distinct choices within a token
+ensure that two requests from the same token never compete
+in one group.
+
+\input{figures/ch06/fig-sort-by-expert}
+
+\paragraph{Count from the start of each group.}
+Let $p$ denote a position after sorting and let $\pi_p$ be the
+request ID at that position. Figure~\ref{fig:ch06-sort-by-expert}
+shows a row of request IDs above their local ranks. Consider
+request 8. It lands at position 8 in group 5, which starts at
+position 7. Its rank $q_8$ is one. To check which index belongs
+on $q$, try request 2. It comes first, so its rank is
+$q_0=0$. Reading $q_2=1$ would give the rank of request 4.
+
+\input{equations/ch06/eq-rank}
+
+Why does the second equality in Equation~\ref{eq:ch06-rank}
+hold? Sorting places every request with the same key in one
+contiguous run. The interval from the start of the run up to
+position $p$, excluding $p$, contains exactly $p-s_{g_{\pi_p}}$
+requests. Stability ensures these are precisely the earlier
+requests to the same group in the original order. Thus a single
+subtraction gives the counter that the Chapter~5 loop had
+just before considering this request.
+
+\input{tables/ch06/tab-expert-batch-construction}
+
+Use Table~\ref{tab:ch06-expert-batch-construction} when reading the code. The vector of
+counts needs one entry for every group, including an expert
+that receives no requests. Which group owns a position when
+two groups have the same start?
+
+\input{figures/ch06/fig-empty-group-boundary}
+
+Read the intervals in Figure~\ref{fig:ch06-empty-group-boundary}
+as $[s_g,s_g+a_g)$. Include the left endpoint and exclude
+the right. Group 1 has no requests, so its interval $[2,2)$
+contains no positions. Group 2 owns position 2. A final group
+with no requests would start at $NK$, just beyond the array.
+
+\paragraph{Construct the permutation.}
+Start \texttt{step\_02\_groups.py}. Return the arrays together
+so their different meanings remain visible at the call site.
+
+\input{listings/ch06/lst-step-02-01}
+
+Use \verb|bincount| on the unsorted keys. Its result has
+$BE$ entries even if the final expert is idle. The cumulative
+sum includes the current group. Subtract that group's count
+to obtain the exclusive prefix sum $s$.
+
+\input{listings/ch06/lst-expert-batch-construction}
+
+The indexing in \verb|start[g[order]]| performs two lookups.
+At sorted position $p$, first find the key belonging to request
+$\pi_p$. Then read the start of that key's run. Subtract
+from the sorted position, never from the request ID.
+
+\input{figures/ch06/fig-expert-batch-padding}
+
+In Figure~\ref{fig:ch06-expert-batch-padding} we give every
+group two places. Rank zero occupies its first place and
+rank one its second. All requests fit. Four of the sixteen
+places are unused. We can identify the occupied places from
+the group counts and quota, even if some admitted rows are zero.
+
+\paragraph{Check the inverse before removing anything.}
+A permutation contains every request ID exactly once. Sorting
+its entries returns the positions of IDs $0,1,\ldots,NK-1$.
+That is the inverse map from request to sorted position.
+Use it on both the IDs and the gates.
+
+\input{listings/ch06/lst-step-02-03}
+
+Run \verb|python step_02_groups.py|. Independently, the scalar
+check counts the earlier occurrences of each group by looking
+back through the unsorted list.
+
+\input{listings/ch06/out-check_2}
+
+The two permutations differ. For instance, position 6 holds
+request 9, while request 6 occupies position 7. The inverse is
+complete for now. Reducing the quota will leave some requests
+with no place to return from.
+
+\subsection*{Practice}
+
+\begin{exercise}[Recover the inverse]\label{ex:ch06-03}
+Read the sorted order for the two windows. At which positions are requests 8 and 9? Where does an output at sorted position 6 belong? Which array answers each question?
+\par\hyperref[sol:ch06-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An absent expert]\label{ex:ch06-04}
+In one window use IDs $[[2,0],[0,2],[2,3]]$ with $E=4$. Compute counts, group starts, sorted requests and ranks. With $c=2$, which request fails?
+\par\hyperref[sol:ch06-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

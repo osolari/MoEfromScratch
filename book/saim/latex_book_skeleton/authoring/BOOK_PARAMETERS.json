@@ -1,0 +1,917 @@
+{
+  "version": "C027",
+  "book_title": "MoE Models from Scratch",
+  "chapters": 12,
+  "sections_per_chapter": 6,
+  "developed_chapters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "approval_unit": "complete chapter",
+  "renderer": "SAIM 1.2",
+  "engine": "pdfLaTeX + BibTeX",
+  "geometry_mm": {
+    "paper": [
+      210,
+      297
+    ],
+    "inner": 22,
+    "outer": 39,
+    "top": 23,
+    "bottom": 25,
+    "marginparwidth": 29,
+    "marginparsep": 5,
+    "text": [
+      149,
+      249
+    ]
+  },
+  "body_pt": 11,
+  "stretch": 1.06,
+  "fonts": [
+    "Computer Modern Sans",
+    "Computer Modern Typewriter",
+    "Computer Modern / AMS"
+  ],
+  "diagram_hex": {
+    "MoEInk": "171717",
+    "MoESecondary": "595959",
+    "MoEHairline": "B8B8B8",
+    "MoEAccent": "A61E3C"
+  },
+  "diagram_pt": {
+    "pub op": 0.9,
+    "pub arrow": 0.7,
+    "pub route": 0.65,
+    "pub residual": 0.55,
+    "pub grid": 0.45,
+    "pub focus": 1.05,
+    "pub accent": 0.95
+  },
+  "arrow_tip_mm": [
+    1.65,
+    1.15
+  ],
+  "node_and_cell_fill": "none",
+  "planned_sparse": {
+    "DEFAULT": {
+      "n_layer": 6,
+      "n_head": 8,
+      "d_model": 512,
+      "block_size": 256,
+      "dense_prefix_layers": 1,
+      "n_routed_experts": 16,
+      "n_shared_experts": 2,
+      "routed_experts_per_token": 2,
+      "routed_expert_hidden_dim": 512,
+      "shared_expert_hidden_dim": 1024
+    },
+    "SMOKE": {
+      "n_layer": 2,
+      "n_head": 4,
+      "d_model": 128,
+      "block_size": 64,
+      "dense_prefix_layers": 1,
+      "n_routed_experts": 4,
+      "n_shared_experts": 1,
+      "routed_experts_per_token": 2,
+      "routed_expert_hidden_dim": 128,
+      "shared_expert_hidden_dim": 256
+    }
+  },
+  "full_model_decisions": {
+    "scope": "Chapter 10 fixes the integration model. Chapter 11 uses a smaller decoder for matched training runs. Chapter 12 evaluates the final Bias states from Chapter 11.",
+    "tokenizer": "Character IDs using the Chapter 2 alphabet.",
+    "alphabet": " .\nabcdefghijklmnopqrstuvwxyz",
+    "vocab_size": 29,
+    "normalization": "Pre-LayerNorm with learned scale and shift, followed by a final LayerNorm.",
+    "layer_norm_epsilon": 1e-05,
+    "positions": "Learned absolute position embeddings.",
+    "dense_prefix_hidden_width": {
+      "SMOKE": 512,
+      "DEFAULT": 3072
+    },
+    "tie_lm_head": false,
+    "dropout": 0,
+    "feedforward": "Gated SiLU with bias-free projections.",
+    "attention": "Bias-free causal multi-head self-attention.",
+    "routing": "Stable top-2 over sigmoid scores plus bias. Normalize the two original affinities before admission.",
+    "capacity": "Per expert and window in position order. Keep the surviving gates unchanged.",
+    "feedback": "Use pre-admission training counts once per routed block after the optimizer step.",
+    "corpus": null,
+    "training_budget": null
+  },
+  "chapter1": {
+    "dense_width": 8,
+    "dense_hidden": 32,
+    "bank_sizes": [
+      4,
+      16
+    ],
+    "K": 2,
+    "weighted_width": 2,
+    "first_ids": [
+      0,
+      2
+    ],
+    "first_gates": [
+      "9/17",
+      "8/17"
+    ],
+    "first_branch": [
+      "66/17",
+      "26/17"
+    ],
+    "first_residual": [
+      "100/17",
+      "43/17"
+    ]
+  },
+  "chapter2": {
+    "config": {
+      "vocab": 29,
+      "context": 16,
+      "width": 32,
+      "heads": 4,
+      "hidden": 64,
+      "layers": 2
+    },
+    "alphabet": " .\nabcdefghijklmnopqrstuvwxyz",
+    "steps": 200,
+    "batch_size": 16,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "seed": 21,
+    "batch_seed": 22,
+    "split_seed": 17,
+    "sample_seed": 23,
+    "train_windows": 2301,
+    "valid_windows": 643,
+    "train_documents": 400,
+    "valid_documents": 112,
+    "split_sha256": "6c5c06be0004e7dcbd994894b069a2834865d1cdf14f1b13860e4f999aac9b9b",
+    "torch": "2.10.0+cpu"
+  },
+  "c014_final": {
+    "step": 200,
+    "train_nll": 0.2988686775031788,
+    "valid_nll": 0.30195929798330895,
+    "sample": "ada holds a ue fox.\nrdog.\nrd"
+  },
+  "validation_occurrences_in_train_pool": 411,
+  "valid_nll_tolerance": 1e-06,
+  "counts": {
+    "schematics": 226,
+    "plots": 29,
+    "tables": 78,
+    "equations": 151,
+    "reader_listings": 364,
+    "transcripts": 96,
+    "exercises": 180,
+    "solutions": 180,
+    "references": 13
+  },
+  "template_sha256": "3e018c783fcfea734e85d8f8d4d970d88f67344274b04457034cc74b4c4b1389",
+  "environment": {
+    "name": "moefs",
+    "setup": "bash setup_env.sh",
+    "python": "3.13.5",
+    "torch": "2.10.0",
+    "pytest": "9.0.2",
+    "backend": "PyTorch CPU"
+  },
+  "console": {
+    "float_format": "scientific",
+    "decimal_places": {
+      "exact_demo_gradients": 1,
+      "errors": 2,
+      "feature_vectors_and_gates": 3,
+      "loss_progress": 4,
+      "valid_nll": 5,
+      "valid_perplexity": 6,
+      "router_derivatives_and_updates": 5
+    },
+    "record_precision": "full"
+  },
+  "chapter3": {
+    "B": 2,
+    "T": 2,
+    "D": 2,
+    "H": 2,
+    "E": 4,
+    "K": 2,
+    "rows": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        1
+      ]
+    ],
+    "router": [
+      [
+        2,
+        -1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        -4
+      ]
+    ],
+    "ids": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "calls": [
+      2,
+      2,
+      4,
+      0
+    ],
+    "row0_first": 1.394203126589409,
+    "row0_logit_derivatives": [
+      -0.0431961282920157,
+      0,
+      0.09745757858502686,
+      0
+    ],
+    "ties": "stable descending sigmoid, smaller ID first",
+    "cloned_decoder": {
+      "block": 1,
+      "parameters": 41728,
+      "prompt": "ada ",
+      "seed": 31,
+      "atol": 1e-10,
+      "rtol": 0,
+      "hidden": 64,
+      "model_width": 32,
+      "branch_macs": 12416,
+      "model_macs_at_T16": 29728
+    },
+    "console_source": "Independent scalar checks in check_math.py and exercise_solutions.py",
+    "router_step": {
+      "learning_rate": 1,
+      "ids": [
+        0,
+        2
+      ],
+      "gates": [
+        0.5544195406675343,
+        0.4455804593324657
+      ],
+      "objective": 1.382549413159799
+    },
+    "shifted_gate": 0.5195751544086155,
+    "row2_jump": 0.3315722739797021,
+    "clone_example": [
+      2,
+      -1
+    ]
+  },
+  "chapter4": {
+    "B": 1,
+    "T": 6,
+    "D": 2,
+    "H": 2,
+    "E": 4,
+    "K": 1,
+    "rows": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "ids": [
+      0,
+      1,
+      2,
+      1,
+      0,
+      1
+    ],
+    "gate": "retained full softmax probability",
+    "tie": "lowest ID among logits",
+    "factor": 1.0,
+    "capacity": 2,
+    "order": "increasing token index, no retry",
+    "attempted": [
+      2,
+      3,
+      1,
+      0
+    ],
+    "accepted": [
+      2,
+      2,
+      1,
+      0
+    ],
+    "dropped_rows": [
+      5
+    ],
+    "slot": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      2
+    ],
+    "warning": "max attempted / mean attempted > 2",
+    "occupancy": {
+      "sequences": 4096,
+      "num_overflow": 2656,
+      "counts_c2": [
+        1440,
+        1920,
+        660,
+        72,
+        4
+      ]
+    },
+    "decoder_capacity": 4,
+    "decoder_group": "single window",
+    "valid_targets": 10288,
+    "decoder_logits": [
+      "z0",
+      "-z0",
+      "z1",
+      "-z1"
+    ],
+    "unit_nll_tol": 1e-10,
+    "decoder_cases": [
+      "dense",
+      "unit",
+      "retained",
+      "capped"
+    ],
+    "console_source": "Independent scalar calculations, exhaustive enumeration and exercise answers"
+  },
+  "chapter5": {
+    "ids": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "scores_hundredths": [
+      [
+        10,
+        80,
+        15,
+        20
+      ],
+      [
+        60,
+        10,
+        40,
+        20
+      ],
+      [
+        10,
+        51,
+        49,
+        20
+      ],
+      [
+        10,
+        70,
+        20,
+        30
+      ]
+    ],
+    "order_counts": [
+      24,
+      24
+    ],
+    "targets": 10288,
+    "gates": "Selected nonnegative affinities divided by their selected sum. A rejected path contributes zero. No survivor renormalization.",
+    "trainable_router": "Stable descending raw logit order. Gather, log-sigmoid, softmax across slots. Lower ID breaks ties.",
+    "capacities": [
+      1,
+      2
+    ],
+    "sample_seed": 17,
+    "shift_grid": {
+      "first": -12,
+      "last": 12,
+      "step": 0.25,
+      "points": 97
+    },
+    "decoder": {
+      "controls": [
+        "full",
+        8,
+        4
+      ],
+      "window": 16,
+      "requests": 20576,
+      "parameters": 41728,
+      "uncapped_atol": 1e-10
+    }
+  },
+  "chapter6": {
+    "B": 2,
+    "T": 3,
+    "D": 4,
+    "H": 4,
+    "E": 4,
+    "K": 2,
+    "ids": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "gates_hundredths": [
+      [
+        80,
+        20
+      ],
+      [
+        60,
+        40
+      ],
+      [
+        51,
+        49
+      ],
+      [
+        70,
+        30
+      ],
+      [
+        90,
+        10
+      ],
+      [
+        60,
+        40
+      ]
+    ],
+    "stable_order": [
+      2,
+      0,
+      4,
+      3,
+      5,
+      1,
+      9,
+      6,
+      8,
+      11,
+      7,
+      10
+    ],
+    "kept_at_one": [
+      2,
+      0,
+      3,
+      1,
+      9,
+      6,
+      11,
+      7
+    ],
+    "loads_twelve": [
+      10,
+      6,
+      5,
+      3
+    ],
+    "paired_windows": 46656,
+    "same_total_changed_mask": 28302,
+    "decoder": {
+      "capacities": [
+        16,
+        8,
+        4
+      ],
+      "window": 16,
+      "targets": 10288,
+      "logits": 298352,
+      "atol": 1e-10,
+      "nll_atol": 1e-09
+    }
+  },
+  "chapter7": {
+    "E": 4,
+    "K": 2,
+    "B": 8,
+    "T": 16,
+    "capacity": 8,
+    "scales": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "steps": 20,
+    "lr": 0.1,
+    "indices": [
+      0,
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77
+    ],
+    "runs": {
+      "task": [
+        0,
+        0
+      ],
+      "balance": [
+        0.1,
+        0
+      ],
+      "both": [
+        0.1,
+        0.01
+      ]
+    },
+    "objective": "Mean task NLL plus alpha times E f dot P plus beta times the mean squared log partition. Count requests before capacity, use full softmax for P, and normalized selected sigmoid affinities for the actual gate."
+  },
+  "chapter8": {
+    "D": 32,
+    "M": 1,
+    "Hs": 32,
+    "E": 4,
+    "K": 2,
+    "Hr": 16,
+    "B": 8,
+    "T": 16,
+    "capacity": 16,
+    "indices": [
+      0,
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77
+    ],
+    "slices": [
+      0,
+      32,
+      48,
+      64
+    ],
+    "copies": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "routed_down_scale": 2,
+    "seed": 23,
+    "shuffles": 999,
+    "grid": [
+      -1,
+      1,
+      0.125
+    ],
+    "convention": "Rank sigmoid affinities plus a nontrainable adjustment. Normalize only the selected original affinities. No renormalization after dropping. Add shared outputs unweighted and the residual once outside the branch."
+  },
+  "chapter9": {
+    "D": 32,
+    "M": 1,
+    "Hs": 32,
+    "E": 4,
+    "K": 2,
+    "Hr": 16,
+    "B": 8,
+    "T": 16,
+    "capacity": 8,
+    "indices": [
+      0,
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77
+    ],
+    "seed": 17,
+    "steps": 20,
+    "lr": 0.1,
+    "alpha": 0.1,
+    "gamma": 0.01,
+    "rates": [
+      0,
+      0.001,
+      0.005,
+      0.01,
+      0.02,
+      0.05
+    ],
+    "resume": 10,
+    "convention": "Freeze all but the last router matrix. Compare task alone, auxiliary alone with the task, and demand feedback with the task. Update the bias after the training batch using counts before admission. Save it with the model. Hold it fixed for validation."
+  },
+  "chapter10": {
+    "B": 2,
+    "T": 8,
+    "V": 29,
+    "D": 128,
+    "H": 512,
+    "E": 4,
+    "K": 2,
+    "L": 2,
+    "P": 1,
+    "C": 64,
+    "capacity": 4,
+    "preset_capacity": 32,
+    "seed": 17,
+    "steps": 2,
+    "lr": 0.02,
+    "alpha": 0.1,
+    "gamma": 0.01,
+    "stored": [
+      541184,
+      640000,
+      89868288
+    ],
+    "active": [
+      541184,
+      541696,
+      34818048
+    ],
+    "touched": [
+      529536,
+      530048,
+      34673152
+    ],
+    "prompts": [
+      "ada sees ",
+      "ben sees "
+    ]
+  },
+  "chapter11": {
+    "alpha": 0.1,
+    "alphabet": "Chapter 2",
+    "arms": [
+      {
+        "k": 0,
+        "mode": "none",
+        "name": "dense",
+        "r": 0,
+        "s": 0
+      },
+      {
+        "k": 1,
+        "mode": "none",
+        "name": "one",
+        "r": 32,
+        "s": 0
+      },
+      {
+        "k": 2,
+        "mode": "none",
+        "name": "two",
+        "r": 32,
+        "s": 0
+      },
+      {
+        "k": 2,
+        "mode": "none",
+        "name": "thin",
+        "r": 16,
+        "s": 0
+      },
+      {
+        "k": 2,
+        "mode": "none",
+        "name": "shared",
+        "r": 16,
+        "s": 32
+      },
+      {
+        "k": 2,
+        "mode": "aux",
+        "name": "aux",
+        "r": 16,
+        "s": 32
+      },
+      {
+        "k": 2,
+        "mode": "bias",
+        "name": "bias",
+        "r": 16,
+        "s": 32
+      }
+    ],
+    "batch": 4,
+    "context": 12,
+    "epochs": 4,
+    "eval_every": 12,
+    "experts": 4,
+    "gamma": 0.01,
+    "heads": 2,
+    "hidden": 64,
+    "initialization": "seed/name/rows/cols",
+    "layers": 2,
+    "learning_rate": 0.05,
+    "optimizer": "SGD",
+    "order_seeds": [
+      101,
+      102,
+      103,
+      104
+    ],
+    "quota": 6,
+    "seeds": [
+      17,
+      29,
+      43,
+      61,
+      83
+    ],
+    "updates": 48,
+    "width": 16,
+    "vocab_size": 29,
+    "dense_prefix": 1,
+    "train_sentences": 48,
+    "valid_sentences": 16,
+    "train_targets_per_run": 2304,
+    "validation_targets": 192,
+    "validation_rule": "k = (i + j) mod 4",
+    "primary_contrast": [
+      "bias",
+      "shared"
+    ],
+    "probe_positions": [
+      8,
+      9
+    ],
+    "frozen_quotas": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "reference_backend": "scalar",
+    "study_release": "C026"
+  },
+  "chapter12": {
+    "arm": "bias",
+    "seed": 17,
+    "step": 48,
+    "check_seeds": [
+      17,
+      29,
+      43,
+      61,
+      83
+    ],
+    "prompt": "ada sees ",
+    "prompt_length": 9,
+    "context": 12,
+    "prompts": "Validation order, first nine characters",
+    "batches": [
+      1,
+      4,
+      16
+    ],
+    "emissions": [
+      4,
+      6
+    ],
+    "sampling": "greedy, lowest ID on ties",
+    "bias": [
+      -0.02,
+      -0.06,
+      0.07,
+      0.08
+    ],
+    "quota": 6,
+    "state": "Retain keys, values and admitted counts for each sequence. Freeze selection biases. Rebuild at the context boundary.",
+    "stored": 11072,
+    "active": 9536,
+    "touched": 8912,
+    "bytes_per_scalar": 2,
+    "primary_placement": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "device_assignment": "Sequence ID modulo two",
+    "benchmark_backend": "scalar",
+    "warmups": 2,
+    "timed_pairs": 11,
+    "reference_positions": [
+      42,
+      66
+    ],
+    "cached_positions": [
+      12,
+      36
+    ]
+  }
+}

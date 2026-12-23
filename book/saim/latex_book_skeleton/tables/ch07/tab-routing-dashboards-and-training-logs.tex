@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Which values to collect before the update]{These fields refer to one layer and one evaluation panel at one optimizer state. The last column gives a consistency check on the saved record.}
+\label{tab:ch07-routing-dashboards-and-training-logs}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Fields & Reduction & Check \\
+\midrule
+$m_0,\ldots,m_3$ & Sum requests by ID & Sum is 256 \\
+Peak, idle & Use the raw counts & Peak is $\max m_e/64$ \\
+Drops & Count false mask entries & At least $\sum_e\max(0,m_e-64)$ \\
+Entropy & Average over positions & Between 0 and $\log 4$ \\
+Loss terms & Keep each mean & Reconstruct $J$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

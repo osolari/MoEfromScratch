@@ -1,0 +1,44 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\txt in {0/3.24/{Flat input},4.31/4.45/{Router $W_r^{\mathsf T}$},9.89/4.45/{Logits $L$}}{
+  \node[pub title] at (\x,4.35) {\txt};
+  \draw[pub rule] (\x,4.06)--++(\w,0);}
+\MoEMatrix{1.04}{.04}{2}{4}{1.10}{.83}
+\MoEMatrix{4.32}{.87}{4}{2}{1.11}{.83}
+\MoEMatrix{9.90}{.04}{4}{4}{1.11}{.83}
+\node[pub label] at (3.78,1.70) {$\times$};
+\node[pub label] at (9.33,1.70) {$=$};
+\foreach \n/\x/\v/\a/\b/\c/\d in {
+  0/1/0/2/-1/1/-2,
+  1/0/1/-1/2/1/-4,
+  2/1/1/1/1/2/-6,
+  3/-1/1/-3/3/0/-2}{
+  \pgfmathsetmacro{\yy}{2.945-.83*\n}
+  \node[pub note] at (.48,\yy) {$n=\n$};
+  \node[pub label] at (1.59,\yy) {$\x$};
+  \node[pub label] at (2.69,\yy) {$\v$};
+  \foreach \id/\val in {0/\a,1/\b,2/\c,3/\d}
+    \node[pub label] at ({10.455+1.11*\id},\yy) {$\val$};}
+\foreach \id/\x/\v in {0/2/-1,1/-1/2,2/1/1,3/-2/-4}{
+  \pgfmathsetmacro{\xx}{4.875+\id*1.11}
+  \node[pub label] at (\xx,2.115) {$\x$};
+  \node[pub label] at (\xx,1.285) {$\v$};
+  \node[pub note] at (\xx,2.945) {$e=\id$};
+  \node[pub note] at ({\xx+5.58},3.71) {$e=\id$};}
+\foreach \j in {0,1}
+  \node[pub note] at ({1.59+1.10*\j},3.71) {$d=\j$};
+\draw[pub focus] (1.04,.04) rectangle ++(2.20,.83);
+\draw[pub focus] (4.32,.87) rectangle ++(1.11,1.66);
+\draw[pub focus] (9.90,.04) rectangle ++(1.11,.83);
+\node[pub note] at (6.54,.39) {One column per expert};
+\draw[pub rule] (0,-.25)--(14.34,-.25);
+\node[pub emphasis,anchor=west] at (0,-.64) {Token 3, expert 0};
+\node[pub label] at (7.23,-.64) {$L_{3,0}=(-1)\cdot 2+1\cdot(-1)=-3$};
+\node[pub note,anchor=east] at (14.34,-.64) {$L_{0,3}=-2$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One token against one router row]{Row 0 of $W_r$ becomes column 0 of $W_r^{\mathsf T}$. Taking a dot product with each token gives column 0 of $L$. Transposing the logit matrix would preserve its $4\times4$ shape but exchange $L_{3,0}$ and $L_{0,3}$.}
+\label{fig:ch03-router-projection-shapes}
+\end{figure}

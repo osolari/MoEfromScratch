@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.780) {Which requests affect the next bias?};
+\node[pub note,anchor=east] at (14.300,4.780) {One update interval};
+\draw[pub rule] (0.000,4.480)--(14.300,4.480);
+\node[pub op,minimum width=20mm,minimum height=8mm] (b) at (1.130,2.260) {$b$ now};
+\node[pub op,minimum width=24mm,minimum height=8mm] (t) at (4.590,3.280) {Training};
+\node[pub op,minimum width=24mm,minimum height=8mm] (v) at (4.590,1.210) {Validation};
+\node[pub op,minimum width=24mm,minimum height=8mm] (m) at (8.250,3.280) {Requests};
+\node[pub op,minimum width=24mm,minimum height=8mm] (log) at (8.250,1.210) {Metrics};
+\node[pub op,minimum width=32mm,minimum height=8mm,pub focus node] (next) at (12.350,3.280) {Write next $b$};
+\draw[pub route] (b.east)--(2.66,2.26)|-(t.west);
+\draw[pub route] (2.66,2.26)|-(v.west);
+\fill[MoEInk] (2.66,2.26) circle (.035);
+\draw[pub arrow] (t)--(m);
+\draw[pub arrow] (v)--(log);
+\draw[pub route] (2.66,2.26)--(12.35,2.26)--(next.south);
+\draw[pub accent] (m)--(next);
+\node[pub note] at (4.590,4.000) {Read};
+\node[pub note] at (4.590,0.480) {Read};
+\node[pub note] at (8.250,4.000) {Count};
+\node[pub emphasis] at (12.350,4.000) {After the step};
+\node[pub note] at (12.350,1.210) {No feedback};
+\draw[pub trunk] (9.550,1.210)--(10.360,1.210);
+\draw[pub trunk] (10.360,0.990)--(10.360,1.430);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A read in each forward pass]{Training and validation use the same adjustment. The dashed paths carry its current value. Only training requests feed the separate update, which also reads the old $b$. Validation measures the current model without modifying it.}
+\label{fig:ch09-bias-state-forward-read}
+\end{figure}

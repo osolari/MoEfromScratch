@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.76) {What can a local test establish?};
+\node[pub note,anchor=east] at (14.3,5.76) {Limits of the comparison};
+\draw[pub rule] (0,5.46)--(14.3,5.46);
+\node[pub note] at (2.36,4.96) {Local test};
+\node[pub note] at (7.09,4.96) {What it checks};
+\node[pub note] at (12.25,4.96) {Still unmeasured};
+\node[pub label] at (2.36,4.12) {Cached generation};
+\draw[pub arrow] (4.33,4.12)--(4.99,4.12);
+\node[pub op,minimum width=39.2mm,minimum height=9.1mm] (evidence0) at (7.09,4.12) {Agreement of logits};
+\node[pub label] at (12.25,4.12) {GPU decode time};
+\node[pub label] at (2.36,2.93) {Grouped experts};
+\draw[pub arrow] (4.33,2.93)--(4.99,2.93);
+\node[pub op,minimum width=39.2mm,minimum height=9.1mm] (evidence1) at (7.09,2.93) {Slot restoration};
+\node[pub label] at (12.25,2.93) {Device throughput};
+\node[pub label] at (2.36,1.74) {Two-device simulation};
+\draw[pub arrow] (4.33,1.74)--(4.99,1.74);
+\node[pub op,minimum width=39.2mm,minimum height=9.1mm] (evidence2) at (7.09,1.74) {Payload in bytes};
+\node[pub label] at (12.25,1.74) {Network latency};
+\draw[pub idle] (9.87,1.17)--(9.87,4.6);
+\draw[pub rule] (0,1)--(14.3,1);
+\node[pub note] at (7.15,0.5) {An estimate of transmitted bytes alone cannot predict how long a transfer takes.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Evidence from a local implementation]{Trace one claim across each row. A test of the traffic estimate can pass without transferring any activations between physical devices.}
+\label{fig:ch12-teaching-vs-production-scope}
+\end{figure}

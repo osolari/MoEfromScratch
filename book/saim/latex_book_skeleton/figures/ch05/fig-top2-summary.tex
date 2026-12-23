@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.57) {Input $[1,0]$};
+\node[pub note,anchor=east] at (14.36,4.57) {First feature, example weights};
+\draw[pub rule] (0,4.24)--(14.36,4.24);
+\foreach \x/\txt in {.46/{ID},1.87/{Logit},3.75/{Sigmoid},6.27/{Gate},8.91/{Expert value},11.48/{Product}}
+  \node[pub note] at (\x,3.79) {\txt};
+\foreach \y/\id/\ell/\aff/\gate/\value/\prod in {3.05/0/2/0.88080/0.54645/0.73106/0.39949,1.81/2/1/0.73106/0.45355/2.19318/0.99472}{
+  \node[pub label] at (.46,\y) {$\id$};
+  \node[pub label] at (1.87,\y) {$\ell$};
+  \node[pub label] at (3.75,\y) {$\aff$};
+  \node[pub label] at (6.27,\y) {$\gate$};
+  \node[pub label] at (7.59,\y) {$\times$};
+  \node[pub label] at (8.91,\y) {$\value$};
+  \node[pub label] at (10.20,\y) {$=$};
+  \node[pub label] (p\id) at (11.48,\y) {$\prod$};}
+\draw[pub grid] (.03,1.29) rectangle (4.76,3.55);
+\draw[pub grid] (1.00,1.29)--(1.00,3.55) (2.69,1.29)--(2.69,3.55)
+                (.03,2.43)--(4.76,2.43);
+\draw[pub focus] (5.26,1.29) rectangle (7.28,3.55);
+\draw[pub grid] (5.26,2.43)--(7.28,2.43);
+\draw[pub accent] (4.76,2.43)--(5.26,2.43);
+\node[pub sum] (plus) at (13.53,2.43) {$+$};
+\draw[pub arrow] (p0.east)-|(plus.north);
+\draw[pub arrow] (p2.east)-|(plus.south);
+\node[pub note] at (3.75,.80) {Sum $1.61186$};
+\node[pub emphasis] at (6.27,.80) {Sum $1$};
+\node[pub note,anchor=west] at (.03,.15) {Divide both affinities by their sum};
+\node[pub op,pub focus node,minimum height=7mm,minimum width=32mm] (f) at (10.75,.42) {$F_{0,0}\approx1.39420$};
+\draw[pub accent] (plus.east)--(14.30,2.43)|-(f.east);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two products for feature 0]{Use the example weights on input $[1,0]$ with both paths admitted. The largest logits in $[2,-1,1,-2]$ belong to experts 0 and 2. Normalize their sigmoid affinities, multiply by the first output feature of each expert and add before rounding. Feature 1 is zero on both paths.}
+\label{fig:ch05-top2-summary}
+\end{figure}

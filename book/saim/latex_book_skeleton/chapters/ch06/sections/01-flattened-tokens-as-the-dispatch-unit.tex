@@ -1,0 +1,137 @@
+\section{Tokens, slots and request IDs}
+\label{sec:ch06-flattened-tokens-as-the-dispatch-unit}
+
+One input row can appear in two expert batches. How do we
+identify which copy comes back? Start in
+Figure~\ref{fig:ch06-flattened-tokens-as-the-dispatch-unit} by locating the middle token
+of the second window. We will follow it through the chapter.
+
+\input{figures/ch06/fig-flattened-tokens-as-the-dispatch-unit}
+
+\paragraph{Give each input a row number.}
+Let $Z$ have shape $(B,T,D)$, where $B$ is the number of
+windows, $T$ the number of positions in each window and $D$ the
+feature width. Number windows by $b$ and positions by $t$,
+starting at zero. Flatten the first two axes in that order
+to form the $N$ by $D$ matrix $X$. Window 0 occupies rows
+$0$ through $T-1$. Window 1 starts at row $T$.
+
+Each row asks for $K$ distinct experts from a bank of $E$.
+We use $r$ for a request ID in this chapter. In Chapter~5,
+$r_{nj}$ counted earlier requests to the same expert. We will
+call that count a local rank and denote it by $q$.
+The arrays of expert IDs $i$ and gates $w$
+have shape $(N,K)$. Slot $j$ identifies one column in both
+arrays. Number the requests in row order, visiting all the
+slots of a token before moving to the next token.
+
+\input{equations/ch06/eq-flattened-tokens-as-the-dispatch-unit}
+
+Equation~\ref{eq:ch06-flattened-tokens-as-the-dispatch-unit} gives two addresses. Row $n$ tells us
+which vector to read. Request $r$ tells us which entry to
+read in each flattened routing array. When $K=1$ these
+numbers coincide. A program that confuses the two addresses
+can pass every top-1 test.
+
+\input{figures/ch06/fig-flattening-index-map}
+
+Read Figure~\ref{fig:ch06-flattening-index-map} in reverse.
+For our two windows of length three, row 4 is one complete
+window and one additional position from the start. Python's
+\verb|divmod| returns the quotient and remainder together.
+Apply it twice to decode a request.
+
+\input{equations/ch06/eq-decode}
+
+For request 9, Equation~\ref{eq:ch06-decode} first gives
+$(n,j)=(4,1)$ and then $(b,t)=(1,1)$. The two remainders
+happen to agree. Request 8 gives the same window and position
+but selects slot 0. The slot is a rank among a token's
+choices. It does not identify the expert.
+
+\paragraph{Give the rows recognizable values.}
+Set $B=2$, $T=3$, $D=4$, $E=4$ and $K=2$. Make feature 0
+of $X_n$ equal to $n+1$ so that a misplaced row is
+easy to spot. Hold feature 1 at one to isolate differences
+between the mixtures. The remaining two features test zero
+and negative inputs. Table~\ref{tab:ch06-flattened-tokens-as-the-dispatch-unit} supplies the decisions
+directly. There is no learned router in this calculation.
+
+\input{tables/ch06/tab-flattened-tokens-as-the-dispatch-unit}
+
+The first four pairs of IDs and gates are familiar from
+Chapter~5. The inputs are wider now, and row 3 starts a new
+window. Identical decisions need not lead to identical
+admissions when the window boundaries change.
+
+\input{figures/ch06/fig-flatten-assignment-expansion}
+
+In Figure~\ref{fig:ch06-flatten-assignment-expansion} the two
+requests of row 4 refer to the same four numbers. Keep a single table
+$X$ while constructing the addresses. We will gather the
+rows only after we know which requests can run.
+
+\paragraph{Prepare the example.}
+Begin \texttt{step\_01\_requests.py} by importing the reference
+functions through Chapter~5. Its decoder conversion is called
+\verb|previous| here so we can later compare the two versions
+in the same process.
+
+\input{listings/ch06/lst-step-01-01}
+
+Construct the arrays in Table~\ref{tab:ch06-flattened-tokens-as-the-dispatch-unit}. The ID tensor has
+integer entries. The inputs and gates use double precision.
+The integers in the first input feature also make a useful
+test for a noncontiguous input. Check what each row contains
+after a reshape, regardless of whether the reshape copied any
+storage.
+
+\input{listings/ch06/lst-step-01-02}
+
+Keep the hidden width $H$ equal to $D$ in the hand calculation.
+Initialize the gate and up projections of each SwiGLU expert to
+the identity. Give the down projection of expert $e$ the matrix
+$(e+1)I$. The coordinate map is again
+$(e+1)x^2\sigma(x)$. We can distinguish experts by a single
+feature even when they receive the same input.
+
+\input{listings/ch06/lst-step-01-03}
+
+\paragraph{Give each window its own queue.}
+The weights of expert 1 are shared across both windows. Its
+quota starts over in each window. We can represent a queue by
+an integer that counts all $E$ experts of each earlier window
+and then the expert's ID in this window. The next function
+computes these integers for the entire request array.
+
+\input{listings/ch06/lst-flattened-tokens-as-the-dispatch-unit}
+
+Reject an incomplete window or an out-of-range ID. The temporary
+sort across slots checks for duplicate IDs. It leaves the actual
+slot order intact. The two integer divisions turn each request
+number into its window number.
+
+\input{listings/ch06/lst-step-01-05}
+
+Run \verb|python step_01_requests.py|. The scalar check below
+rebuilds the group IDs by visiting the windows in order. It
+also tests the reverse mapping on every request.
+
+\input{listings/ch06/out-check_1}
+
+The final six entries are all at least four. A value below
+four in that half would put a request from the second window
+into the first window's queue.
+
+\subsection*{Practice}
+
+\begin{exercise}[Recover a token from a request]\label{ex:ch06-01}
+Let $B=3$, $T=5$, $E=4$ and $K=2$. Request 23 selects expert 2. Recover the token row, window, position, slot and group. Which request shares its input?
+\par\hyperref[sol:ch06-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Find a false round trip]\label{ex:ch06-02}
+A programmer swaps the window and position axes of $Z$ before flattening. For the six-row input, list the original row numbers in the new order. What does request 8 read if its ID table stays fixed? Would a reshape followed by its inverse detect the problem?
+\par\hyperref[sol:ch06-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,25 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.47) {MoE mechanisms};
+  \node[pub title] at (5.15,3.47) {Default model};
+  \node[pub title] at (10.30,3.47) {Outside the model};
+  \foreach \x in {0,5.15,10.30}{\draw[pub rule] (\x,3.19)--++(4.63,0);}
+  \node[pub selected,minimum width=43mm] at (2.315,2.50) {Sparse routed experts};
+  \node[pub dense,minimum width=43mm] at (2.315,1.42) {Always-on shared experts};
+  \node[pub router,pub focus node,minimum width=43mm] at (2.315,.34) {Selection-only bias};
+  \node[pub op,minimum width=43mm] at (7.465,2.50) {16 routed, top-2};
+  \node[pub op,minimum width=43mm] at (7.465,1.42) {2 shared experts};
+  \node[pub op,minimum width=43mm] at (7.465,.34) {Causal attention};
+  \node[pub capacity,pub idle,minimum width=43mm] at (12.615,2.50) {Multi-token prediction};
+  \node[pub capacity,pub idle,minimum width=43mm] at (12.615,1.42) {Latent attention};
+  \node[pub capacity,pub idle,minimum width=43mm] at (12.615,.34) {Distributed kernel stack};
+  \node[pub note] at (2.315,-.35) {Chapters~3--9};
+  \node[pub note] at (7.465,-.35) {Chapter~10};
+  \node[pub note] at (12.615,-.35) {Beyond the core build};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Scope of MiniDeepSeekMoE]{The default model runs two shared experts alongside the two routed experts selected for each token. The bias changes which experts run. The gates use their original affinities. The decoder uses causal multi-head attention and learned position embeddings.}
+\label{fig:ch01-build-ladder-reference-mapping}
+\end{figure}

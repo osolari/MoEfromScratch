@@ -1,0 +1,72 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.150) {How many hidden units does one token use?};
+\node[pub note,anchor=east] at (14.300,5.150) {One $16{\times}2$ block};
+\draw[pub rule] (0.000,4.850)--(14.300,4.850);
+\draw[pub rule] (0.150,4.170)--(9.430,4.170);
+\draw[pub rule] (0.150,4.170)--(0.150,4.090);
+\draw[pub rule] (9.430,4.170)--(9.430,4.090);
+\node[pub note] at (4.790,4.440) {Sixteen routed experts of width $512$};
+\draw[pub rule] (10.000,4.170)--(14.150,4.170);
+\draw[pub rule] (10.000,4.170)--(10.000,4.090);
+\draw[pub rule] (14.150,4.170)--(14.150,4.090);
+\node[pub note] at (12.075,4.440) {Two shared experts};
+\draw[pub idle] (0.170,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (0.440,3.690) {$0$};
+\draw[pub idle] (0.750,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (1.020,3.690) {$1$};
+\draw[pub idle] (1.330,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (1.600,3.690) {$2$};
+\draw[pub focus] (1.910,3.340) rectangle ++(0.540,0.700);
+\node[pub emphasis] at (2.180,3.690) {$3$};
+\draw[pub idle] (2.490,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (2.760,3.690) {$4$};
+\draw[pub idle] (3.070,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (3.340,3.690) {$5$};
+\draw[pub idle] (3.650,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (3.920,3.690) {$6$};
+\draw[pub idle] (4.230,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (4.500,3.690) {$7$};
+\draw[pub idle] (4.810,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (5.080,3.690) {$8$};
+\draw[pub idle] (5.390,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (5.660,3.690) {$9$};
+\draw[pub idle] (5.970,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (6.240,3.690) {$10$};
+\draw[pub idle] (6.550,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (6.820,3.690) {$11$};
+\draw[pub focus] (7.130,3.340) rectangle ++(0.540,0.700);
+\node[pub emphasis] at (7.400,3.690) {$12$};
+\draw[pub idle] (7.710,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (7.980,3.690) {$13$};
+\draw[pub idle] (8.290,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (8.560,3.690) {$14$};
+\draw[pub idle] (8.870,3.340) rectangle ++(0.540,0.700);
+\node[pub note] at (9.140,3.690) {$15$};
+\node[pub op,minimum width=15mm,minimum height=7mm,pub focus node] (sh0) at (11.040,3.690) {$1024$};
+\node[pub op,minimum width=15mm,minimum height=7mm,pub focus node] (sh1) at (13.110,3.690) {$1024$};
+\draw[pub accent] (2.180,3.280)--(2.180,2.740);
+\node[pub op,minimum width=17mm,minimum height=7mm,pub focus node] (ch2) at (2.180,2.310) {$512$};
+\draw[pub accent] (7.400,3.280)--(7.400,2.740);
+\node[pub op,minimum width=17mm,minimum height=7mm,pub focus node] (ch7) at (7.400,2.310) {$512$};
+\node[pub op,minimum width=15mm,minimum height=7mm,pub focus node] (used0) at (11.040,2.310) {$1024$};
+\draw[pub accent] (sh0)--(used0);
+\node[pub op,minimum width=15mm,minimum height=7mm,pub focus node] (used1) at (13.110,2.310) {$1024$};
+\draw[pub accent] (sh1)--(used1);
+\node[pub label] at (4.790,2.310) {$+$};
+\node[pub label] at (9.080,2.310) {$+$};
+\node[pub label] at (12.070,2.310) {$+$};
+\draw[pub rule] (0.140,1.680)--(14.160,1.680);
+\node[pub note,anchor=west] at (0.180,1.270) {Stored width};
+\node[pub label] at (7.440,1.270) {$16\cdot512+2\cdot1024$};
+\node[pub label] at (12.140,1.270) {$10\,240$};
+\node[pub emphasis,anchor=west] at (0.180,0.580) {Active width};
+\node[pub label] at (7.440,0.580) {$2\cdot512+2\cdot1024$};
+\node[pub emphasis] at (12.140,0.580) {$3\,072$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Stored and active expert widths]{Suppose a token selects IDs 3 and 12 and both requests are admitted. Four experts are active. Each shared expert contributes twice the hidden width of a routed expert. Multiplying either total width by $3D$ counts the corresponding SwiGLU projection weights.}
+\label{fig:ch10-reference-model-config-accounting}
+\end{figure}

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Exact results for four routed tokens]{The gate order follows the expert IDs in each row. The float64 calculation on the reference CPU agrees with these exact fractions to within $10^{-12}$.}
+\label{tab:ch01-a-tiny-routing-story}
+\small
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c r@{}}
+\toprule
+\textbf{Token} & \textbf{Input $x_t$} & \textbf{IDs $I_t$} & \textbf{Gates $\alpha_t$} & \textbf{Combined output $f_t$} \\
+\midrule
+\textbf{\texttt{cat}} & $[2,1]$ & $[0,2]$ & $[9/17,8/17]$ & $[66/17,26/17]$ \\
+\texttt{sat} & $[1,2]$ & $[1,3]$ & $[9/17,8/17]$ & $[26/17,66/17]$ \\
+\texttt{code} & $[3,1]$ & $[0,1]$ & $[8/15,7/15]$ & $[66/15,23/15]$ \\
+\texttt{runs} & $[1,3]$ & $[2,3]$ & $[9/16,7/16]$ & $[34/16,90/16]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

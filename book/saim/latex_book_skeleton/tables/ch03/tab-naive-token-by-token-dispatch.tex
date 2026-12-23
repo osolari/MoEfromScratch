@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Counting the calls in a forward pass]{Projection work for the four positions. Both evaluations score the same router. The all-expert calculation discards unselected outputs after evaluating them.}
+\label{tab:ch03-naive-token-by-token-dispatch}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+\textbf{Quantity} & \textbf{Selected only} & \textbf{All experts} \\
+\midrule
+Router MACs, $NDE$ & 32 & 32 \\
+Row--expert evaluations & 8 & 16 \\
+Expert MACs at 12 per evaluation & 96 & 192 \\
+Total projection MACs & 128 & 224 \\
+Distinct expert weights read & 36 & 48 \\
+Stored weights including the router & 56 & 56 \\
+\bottomrule
+\end{tabularx}
+\end{table}

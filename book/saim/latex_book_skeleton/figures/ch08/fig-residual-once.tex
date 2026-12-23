@@ -1,0 +1,65 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.900) {When the second request fails};
+\node[pub note,anchor=east] at (14.300,4.900) {Only the admission mask changes};
+\draw[pub rule] (0.000,4.600)--(14.300,4.600);
+\node[pub note] at (1.470,4.100) {Admission};
+\node[pub note] at (4.030,4.100) {Routed $R$};
+\node[pub note] at (7.550,4.100) {Branch $F$};
+\node[pub note] at (11.020,4.100) {Final $Y$};
+\node[pub label,anchor=west] at (0.020,3.210) {Both pass};
+\MoEMatrix{3.020}{2.805}{2}{1}{1.01}{0.81}
+\node[pub label] at (3.525,3.210) {$3$};
+\node[pub label] at (4.535,3.210) {$2$};
+\MoEMatrix{6.540}{2.805}{2}{1}{1.01}{0.81}
+\node[pub label] at (7.045,3.210) {$4$};
+\node[pub label] at (8.055,3.210) {$1$};
+\MoEMatrix{10.010}{2.805}{2}{1}{1.01}{0.81}
+\node[pub label] at (10.515,3.210) {$6$};
+\node[pub label] at (11.525,3.210) {$4$};
+\draw[pub arrow] (5.100,3.210)--(6.470,3.210);
+\node[pub note] at (5.790,3.530) {$+S$};
+\draw[pub arrow] (8.630,3.210)--(9.930,3.210);
+\node[pub note] at (9.280,3.530) {$+U$};
+\node[pub label,anchor=west] at (0.020,2.070) {Only ID 0};
+\MoEMatrix{3.020}{1.665}{2}{1}{1.01}{0.81}
+\node[pub label] at (3.525,2.070) {$3$};
+\draw[pub focus] (4.070,1.705) rectangle ++(0.930,0.730);
+\node[pub emphasis] at (4.535,2.070) {$0$};
+\MoEMatrix{6.540}{1.665}{2}{1}{1.01}{0.81}
+\node[pub label] at (7.045,2.070) {$4$};
+\draw[pub focus] (7.590,1.705) rectangle ++(0.930,0.730);
+\node[pub emphasis] at (8.055,2.070) {$-1$};
+\MoEMatrix{10.010}{1.665}{2}{1}{1.01}{0.81}
+\node[pub label] at (10.515,2.070) {$6$};
+\draw[pub focus] (11.060,1.705) rectangle ++(0.930,0.730);
+\node[pub emphasis] at (11.525,2.070) {$2$};
+\draw[pub arrow] (5.100,2.070)--(6.470,2.070);
+\node[pub note] at (5.790,2.390) {$+S$};
+\draw[pub arrow] (8.630,2.070)--(9.930,2.070);
+\node[pub note] at (9.280,2.390) {$+U$};
+\node[pub label,anchor=west] at (0.020,0.930) {Neither};
+\MoEMatrix{3.020}{0.525}{2}{1}{1.01}{0.81}
+\node[pub label] at (3.525,0.930) {$0$};
+\node[pub label] at (4.535,0.930) {$0$};
+\MoEMatrix{6.540}{0.525}{2}{1}{1.01}{0.81}
+\node[pub label] at (7.045,0.930) {$1$};
+\node[pub label] at (8.055,0.930) {$-1$};
+\MoEMatrix{10.010}{0.525}{2}{1}{1.01}{0.81}
+\node[pub label] at (10.515,0.930) {$3$};
+\node[pub label] at (11.525,0.930) {$2$};
+\draw[pub arrow] (5.100,0.930)--(6.470,0.930);
+\node[pub note] at (5.790,1.250) {$+S$};
+\draw[pub arrow] (8.630,0.930)--(9.930,0.930);
+\node[pub note] at (9.280,1.250) {$+U$};
+\node[pub emphasis] at (13.250,2.070) {$-2$};
+\node[pub note] at (13.270,4.100) {$\Delta Y_1$};
+\node[pub label] at (13.270,3.210) {$0$};
+\node[pub note] at (13.270,0.930) {$-2$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Removing a contribution before the residual]{$\Delta Y_1$ compares coordinate 1 of the final vector with the top row. Rejecting expert 2 removes its contribution of 2. Expert 0 keeps its original coefficient. Even with both requests rejected, the decoder receives the shared vector and adds its residual once.}
+\label{fig:ch08-residual-once}
+\end{figure}

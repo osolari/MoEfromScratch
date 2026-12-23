@@ -1,0 +1,26 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.87) {Language model};
+\node[pub op,minimum width=20mm] (ids) at (1.05,2.95) {Token IDs};
+\node[pub op,minimum width=25mm] (emb) at (4.02,2.95) {Token + position\\embeddings};
+\node[pub op,minimum width=25mm] (layers) at (7.29,2.95) {Decoder\\blocks};
+\node[pub op,minimum width=23mm] (head) at (10.46,2.95) {Vocabulary\\projection};
+\node[pub op,minimum width=20mm] (sm) at (13.44,2.95) {Softmax};
+\foreach \a/\b in {ids/emb,emb/layers,layers/head,head/sm}{\draw[pub arrow] (\a.east)--(\b.west);}
+\draw[pub rule] (0,2.16)--(14.49,2.16);
+\node[pub title] at (0,1.78) {Inside each decoder block};
+\node[pub op,minimum width=20mm] (x) at (1.05,.84) {Input $X$};
+\node[pub op,minimum width=33mm] (att) at (4.48,.84) {Causal attention\\+ residual};
+\node[pub op,pub focus node,minimum width=33mm] (ffn) at (9.98,.84) {Dense or routed FFN\\+ residual};
+\node[pub op,minimum width=20mm] (y) at (13.44,.84) {Output $Y$};
+\draw[pub arrow] (x.east)--(att.west);
+\draw[pub arrow] (att.east)--(ffn.west) node[midway,above=3pt,pub label] {$X'$};
+\draw[pub arrow] (ffn.east)--(y.west);
+\node[pub note] at (7.25,-.03) {All three states have shape $B\times T\times D$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The language model and its FFN boundary]{A decoder converts a prefix into a distribution over the next token. Each block first mixes positions, then applies a feed-forward network to each row. Replacing this FFN leaves the two residual additions intact. Normalization is omitted.}
+\label{fig:intro-model-boundary}
+\end{figure}

@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Which way does expert 1 move?]{Three ways to process the same twelve requests. Only the first row supplies the intended feedback. A zero means no change.}
+\label{tab:ch09-dynamic-bias-update-from-expert-load}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+Counts used & Target & Direction for ID 0 & ID 1 \\
+\midrule
+Requests $[8,2,1,1]$ & $3$ & $-1$ & $+1$ \\
+Admitted $[2,2,1,1]$ & $3$ & $+1$ & $+1$ \\
+Admitted $[2,2,1,1]$ & $1.5$ & $-1$ & $-1$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

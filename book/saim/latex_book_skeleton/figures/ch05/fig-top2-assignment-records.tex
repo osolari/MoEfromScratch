@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.93) {One column per request};
+\node[pub note,anchor=east] at (14.40,5.93) {Capacity $c=2$ per expert};
+\draw[pub rule] (0,5.61)--(14.40,5.61);
+\foreach \n in {0,1,2,3}{
+  \node[pub note] at ({4.56+2.80*\n},5.20) {Token $\n$};
+  \draw[pub trunk] ({3.23+2.80*\n},4.91)--++(2.66,0);}
+\MoEMatrix{3.16}{1.45}{8}{5}{1.40}{.67}
+\foreach \yy/\hdr in {4.465/{Row $n$},3.795/{Slot $j$},3.125/{Expert ID},2.455/{Gate},1.785/{Earlier requests},1.03/{Decision}}{
+  \node[pub label,anchor=west] at (0,\yy) {\hdr};}
+\foreach \i/\n/\j/\e/\w/\rank in {
+  0/0/0/1/0.80/0,1/0/1/3/0.20/0,2/1/0/0/0.60/0,3/1/1/2/0.40/0,
+  4/2/0/1/0.51/1,5/2/1/2/0.49/1,6/3/0/1/0.70/2,7/3/1/3/0.30/1}{
+  \pgfmathsetmacro{\xx}{3.86+1.40*\i}
+  \node[pub label] at (\xx,4.465) {$\n$};
+  \node[pub label] at (\xx,3.795) {$\j$};
+  \node[pub label] at (\xx,3.125) {$\e$};
+  \node[pub label] at (\xx,2.455) {$\w$};
+  \node[pub label] at (\xx,1.785) {$\rank$};
+  \ifnum\e=1
+    \draw[pub focus] ({\xx-.627},2.858) rectangle ++(1.254,.534);
+  \fi
+  \ifnum\rank=2
+    \node[pub emphasis] at (\xx,1.03) {Reject};
+  \else
+    \node[pub note] at (\xx,1.03) {Keep};
+  \fi}
+\draw[pub rule] (0,.66)--(14.40,.66);
+\node[pub note,anchor=west] at (0,.26) {Count earlier requests for the same expert.};
+\node[pub note,anchor=east] at (14.40,.26) {Row 3 keeps only the gate of $0.30$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Which of the two requests survives?]{Read left to right. Expert 1 receives requests from rows 0, 2 and 3. Its third request fails. Row 3 still reaches expert 3 through slot 1, with its original weight of $0.30$.}
+\label{fig:ch05-top2-assignment-records}
+\end{figure}

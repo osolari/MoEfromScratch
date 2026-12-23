@@ -1,0 +1,79 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.750) {A gradient from a row with no routed output};
+\node[pub note,anchor=east] at (14.300,5.750) {Two places per routed expert};
+\draw[pub rule] (0.000,5.450)--(14.300,5.450);
+\node[pub note] at (1.100,4.940) {Input $z_n$};
+\node[pub note] at (4.000,4.940) {Shared output};
+\node[pub note] at (7.280,4.940) {Routed requests};
+\node[pub note] at (10.690,4.940) {$\partial\ell_n/\partial W_d$};
+\node[pub note] at (13.390,4.940) {Norm};
+\MoEMatrix{0.080}{3.610}{2}{1}{1.02}{0.78}
+\node[pub label] at (0.590,4.000) {$1$};
+\node[pub label] at (1.610,4.000) {$0$};
+\draw[pub arrow] (2.220,4.000)--(2.860,4.000);
+\MoEMatrix{2.980}{3.610}{2}{1}{1.02}{0.78}
+\node[pub label] at (3.490,4.000) {$u$};
+\node[pub label] at (4.510,4.000) {$0$};
+\draw[pub trunk] (6.000,3.645) rectangle ++(1.160,0.710);
+\node[pub note] at (6.580,4.000) {ID 0};
+\draw[pub trunk] (7.390,3.645) rectangle ++(1.160,0.710);
+\node[pub note] at (7.970,4.000) {ID 1};
+\MoEMatrix{9.72}{3.4699999999999998}{2}{2}{0.97}{0.53}
+\node[pub label] at (10.205,3.735) {$u$};
+\node[pub label] at (11.175,3.735) {$0$};
+\node[pub label] at (10.205,4.265) {$u$};
+\node[pub label] at (11.175,4.265) {$0$};
+\node[pub label] at (13.370,4.000) {$\sqrt{2}\,u$};
+\MoEMatrix{0.080}{2.270}{2}{1}{1.02}{0.78}
+\node[pub label] at (0.590,2.660) {$0$};
+\node[pub label] at (1.610,2.660) {$1$};
+\draw[pub arrow] (2.220,2.660)--(2.860,2.660);
+\MoEMatrix{2.980}{2.270}{2}{1}{1.02}{0.78}
+\node[pub label] at (3.490,2.660) {$0$};
+\node[pub label] at (4.510,2.660) {$u$};
+\draw[pub trunk] (6.000,2.305) rectangle ++(1.160,0.710);
+\node[pub note] at (6.580,2.660) {ID 0};
+\draw[pub trunk] (7.390,2.305) rectangle ++(1.160,0.710);
+\node[pub note] at (7.970,2.660) {ID 1};
+\MoEMatrix{9.72}{2.13}{2}{2}{0.97}{0.53}
+\node[pub label] at (10.205,2.395) {$0$};
+\node[pub label] at (11.175,2.395) {$u$};
+\node[pub label] at (10.205,2.925) {$0$};
+\node[pub label] at (11.175,2.925) {$u$};
+\node[pub label] at (13.370,2.660) {$\sqrt{2}\,u$};
+\MoEMatrix{0.080}{0.930}{2}{1}{1.02}{0.78}
+\node[pub label] at (0.590,1.320) {$1$};
+\node[pub label] at (1.610,1.320) {$1$};
+\draw[pub accent] (2.220,1.320)--(2.860,1.320);
+\MoEMatrix{2.980}{0.930}{2}{1}{1.02}{0.78}
+\node[pub label] at (3.490,1.320) {$u$};
+\node[pub label] at (4.510,1.320) {$u$};
+\draw[pub idle] (6.000,0.965) rectangle ++(1.160,0.710);
+\node[pub note] at (6.580,1.320) {ID 0};
+\draw[pub accent trunk] (6.110,1.050)--(7.050,1.590);
+\draw[pub idle] (7.390,0.965) rectangle ++(1.160,0.710);
+\node[pub note] at (7.970,1.320) {ID 1};
+\draw[pub accent trunk] (7.500,1.050)--(8.440,1.590);
+\MoEMatrix{9.72}{0.7899999999999998}{2}{2}{0.97}{0.53}
+\node[pub label] at (10.205,1.055) {$u$};
+\node[pub label] at (11.175,1.055) {$u$};
+\node[pub label] at (10.205,1.585) {$u$};
+\node[pub label] at (11.175,1.585) {$u$};
+\node[pub label] at (13.370,1.320) {$2u$};
+\draw[pub focus] (2.925,0.885) rectangle ++(2.150,0.870);
+\draw[pub focus] (9.675,0.745) rectangle ++(2.030,1.150);
+\draw[pub rule] (5.480,0.150)--(5.480,4.600);
+\draw[pub rule] (9.020,0.150)--(9.020,4.600);
+\node[pub note] at (1.110,0.300) {Three rows};
+\node[pub emphasis] at (4.000,0.300) {Still active};
+\node[pub note] at (7.280,0.300) {Both rejected};
+\node[pub emphasis] at (10.690,0.300) {All entries nonzero};
+\node[pub note] at (13.370,0.300) {Largest};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A row that loses both requests]{With identity matrices and $u=\sigma(1)$, let $\ell_n$ be the sum of the two coordinates of the shared output on row $n$. Each matrix on the right gives the derivative of one such sum with respect to the shared down projection $W_d$. The row that loses both routed paths gives the largest gradient norm in this example.}
+\label{fig:ch08-shared-routed-branches}
+\end{figure}

@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.050) {Three runs from the same state};
+\node[pub note,anchor=east] at (14.300,5.050) {One router, 20 updates};
+\draw[pub rule] (0.000,4.750)--(14.300,4.750);
+\node[pub op,minimum width=28mm,minimum height=12mm] (initial) at (1.590,2.350) {Same $W$\\and $b=0$};
+\node[pub note] at (5.190,4.310) {Run};
+\node[pub note] at (8.980,4.310) {Objective};
+\node[pub note] at (12.660,4.310) {Bias step};
+\node[pub op,minimum width=24mm,minimum height=8mm] (method0) at (5.190,3.560) {Task};
+\node[pub op,minimum width=34mm,minimum height=8mm] (obj0) at (8.980,3.560) {$\mathcal L_{\rm LM}$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (gain0) at (12.660,3.560) {$\gamma=0$};
+\draw[pub arrow] (method0)--(obj0);
+\draw[pub arrow] (3.48,2.35)|-(method0.west);
+\node[pub op,minimum width=24mm,minimum height=8mm] (method1) at (5.190,2.350) {Auxiliary};
+\node[pub op,minimum width=34mm,minimum height=8mm,pub focus node] (obj1) at (8.980,2.350) {$\mathcal L_{\rm LM}+0.1 A$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (gain1) at (12.660,2.350) {$\gamma=0$};
+\draw[pub arrow] (method1)--(obj1);
+\draw[pub arrow] (initial)--(method1);
+\node[pub op,minimum width=24mm,minimum height=8mm] (method2) at (5.190,1.140) {Bias};
+\node[pub op,minimum width=34mm,minimum height=8mm] (obj2) at (8.980,1.140) {$\mathcal L_{\rm LM}$};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] (gain2) at (12.660,1.140) {$\gamma=0.01$};
+\draw[pub arrow] (method2)--(obj2);
+\draw[pub arrow] (3.48,2.35)|-(method2.west);
+\fill[MoEInk] (3.48,2.35) circle (.035);
+\draw[pub rule] (11.090,0.610)--(11.090,4.350);
+\node[pub note] at (1.590,1.220) {Same windows};
+\node[pub note] at (1.590,0.650) {Quota $c=8$};
+\node[pub emphasis] at (8.980,0.360) {Penalty $0.1A$ in one run};
+\node[pub emphasis] at (12.660,0.360) {One run adjusts $b$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Controls for the three training runs]{All three runs update the final router matrix using the same examples, learning rate and quota. The auxiliary run changes the objective. The bias run keeps the task objective and makes a separate signed adjustment after each training batch.}
+\label{fig:ch09-balancing-method-matrix}
+\end{figure}

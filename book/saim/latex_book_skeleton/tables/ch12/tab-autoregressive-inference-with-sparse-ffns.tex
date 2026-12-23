@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Four predictions from a nine-character prompt]{The last input in each call and the next character it predicts. Counts include that input. A space ends the prompt.}
+\label{tab:ch12-autoregressive-inference-with-sparse-ffns}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlllll@{}}
+\toprule
+$t$ & Input & Requested & Admitted & Used slots & Next \\
+\midrule
+8 & space & $[3,2]$ & $[3,2]$ & $(5,6,4,3)$ & \texttt{d} \\
+9 & \texttt{d} & $[3,0]$ & $[3,0]$ & $(6,6,4,4)$ & \texttt{o} \\
+10 & \texttt{o} & $[2,0]$ & $[2]$ & $(6,6,5,4)$ & \texttt{g} \\
+11 & \texttt{g} & $[3,0]$ & $[3]$ & $(6,6,5,5)$ & \texttt{.} \\
+\bottomrule
+\end{tabular*}
+\end{table}

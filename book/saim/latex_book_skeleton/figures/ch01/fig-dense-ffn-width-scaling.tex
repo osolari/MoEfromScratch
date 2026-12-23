@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.85) {Hidden width};
+  \node[pub title] at (3.05,2.85) {Feature groups};
+  \node[pub title] at (10.15,2.85) {Weights};
+  \node[pub title] at (13.0,2.85) {Batch MACs};
+  \draw[pub rule] (0,2.58)--(15.5,2.58);
+  \foreach \h/\g/\y/\p/\c in {16/2/1.99/256/{1,024},32/4/1.13/512/{2,048},64/8/.27/{1,024}/{4,096}}{
+    \ifnum\h=32
+      \draw[pub focus] (0,\y+.36) rectangle (15.5,\y-.36);
+    \fi
+    \node[pub label,anchor=west] at (.14,\y) {$H=\h$};
+    \foreach \i in {1,...,\g}{
+      \draw[pub grid,draw=MoEInk] ({3.05+.80*(\i-1)},\y-.22) rectangle ++(.73,.44);
+      \foreach \k in {1,...,7}{
+        \draw[pub grid] ({3.05+.80*(\i-1)+.73*\k/8},\y-.22)--++(0,.44);
+      }
+    }
+    \node[pub label,anchor=east] at (11.9,\y) {\p};
+    \node[pub label,anchor=east] at (15.34,\y) {\c};
+  }
+  \draw[pub rule] (0,-.18)--(15.5,-.18);
+  \node[pub note,anchor=west] at (0,-.53) {Each group contains eight hidden features. Each token uses every group.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[FFN width and arithmetic]{With $D=8$ and four tokens, doubling $H$ doubles the number of weights in the two projections and the MAC count for the batch. The outlined row gives the running example.}
+\label{fig:ch01-dense-ffn-width-scaling}
+\end{figure}

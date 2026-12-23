@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[What each normalization measures]{Three calculations on the same four repeated rows. The selected weights are shown before the quota. Zeros in the last row mark experts outside the pair.}
+\label{tab:ch07-auxiliary-load-balancing-loss}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Quantity & Expert 0 & Expert 1 & Expert 2 & Expert 3 \\
+\midrule
+Request share $f_e$ & $1/2$ & $1/2$ & 0 & 0 \\
+Mean probability $P_e$ & $1/2$ & $1/4$ & $1/8$ & $1/8$ \\
+Weight on one row & $6/11$ & $5/11$ & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}

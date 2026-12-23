@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\caption[Two sizes of the sparse branch]{Counts for a single branch. Stored and active columns include the shared experts. The router is separate. $K=2$ in both cases. The adjustment buffer has one entry per routed expert.}
+\label{tab:ch08-the-minideepseekmoe-layer-contract}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrrr@{}}
+\toprule
+Layer & $D$ & $E$ & $M$ & $H_r$ & $H_s$ & Stored & Active & Router \\
+\midrule
+Smoke & 128 & 4 & 1 & 128 & 256 & 294,912 & 196,608 & 512 \\
+Default & 512 & 16 & 2 & 512 & 1,024 & 15,728,640 & 4,718,592 & 8,192 \\
+\bottomrule
+\end{tabularx}
+\end{table}

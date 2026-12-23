@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Return values with targets]{Read the values for a batch of two windows of length eight. In bias mode a checkpoint also carries a vector of four selection biases for block 1. The loss dictionary does not own that state.}
+\label{tab:ch10-forward-pass-outputs-and-loss-dictionary}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Field & Meaning & Smoke shape or keys \\
+\midrule
+\texttt{logits} & Scores for each next character & $(2,8,29)$ \\
+\texttt{lm\_loss} & Mean over all targets & Scalar \\
+\texttt{router\_metrics} & One record per routed block & $\{1\}$ \\
+\texttt{aux\_loss} & Mean penalty in auxiliary mode only & Scalar \\
+\texttt{total\_loss} & Objective for backpropagation & Scalar \\
+\bottomrule
+\end{tabularx}
+\end{table}

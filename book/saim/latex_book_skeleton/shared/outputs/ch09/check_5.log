@@ -1,0 +1,4 @@
+task   [41, 87, 77, 51]  pooled 36  extra 2
+aux    [41, 87, 77, 51]  pooled 36  extra 2
+bias   [62, 66, 76, 52]  pooled 14  extra 8
+Bias minus task  LM +2.558374e-03  reject rate -6.2500e-02

@@ -1,0 +1,48 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,7.59) {Inside the last block};
+\node[pub note,anchor=east] at (14.37,7.59) {$Z=\mathrm{LN}_2(U)$};
+\draw[pub rule] (0,7.29)--(14.37,7.29);
+\node[pub label] (z) at (.31,4.40) {$Z_n$};
+\node[pub op,minimum width=23mm] (pick) at (2.85,5.96) {Top 1};
+\node[pub op,minimum width=28mm] (admit) at (6.71,5.96) {Check slot};
+\node[pub op,minimum width=34mm] (e) at (6.71,4.40) {Call $g$ if kept};
+\node[pub sum] (weight) at (10.04,4.40) {$\times$};
+\node[pub sum] (add) at (12.28,4.40) {$+$};
+\node[pub label] (out) at (13.91,4.40) {$R'_n$};
+\draw[pub arrow] (z.east)--(e.west);
+\draw[pub arrow] (1.04,4.40)|-(pick.west);
+\draw[pub route] (pick.east)--(admit.west);
+\draw[pub route] (admit.south)--(e.north);
+\draw[pub arrow] (e.east)--(weight.west);
+\draw[pub arrow] (pick.north)--(2.85,6.94)--(10.04,6.94)--(weight.north);
+\draw[pub arrow] (weight.east)--(add.west);
+\draw[pub arrow] (add.east)--(out.west);
+\node[pub note] at (4.65,6.23) {$i_n$};
+\node[pub note,anchor=west] at (6.89,5.18) {$i_n,m_n$};
+\node[pub note] at (11.13,4.72) {$F_n$};
+\node[pub note,anchor=east] at (9.81,6.15) {Gate};
+\node[pub note] at (2.86,4.10) {Token features};
+\node[pub label] (u) at (12.28,5.96) {$U_n$};
+\draw[pub residual] (u.south)--(add.north);
+\draw[pub rule] (0,3.64)--(14.37,3.64);
+\foreach \x/\txt in {1.15/{Decoder},4.83/{Gate},8.33/{Capacity},12.26/{FFN contribution $F_n$}}
+    \node[pub note] at (\x,3.26) {\txt};
+\draw[pub rule] (0,2.94)--(14.37,2.94);
+\foreach \y/\kind/\gate/\capval/\term in {
+  2.57/{Dense}/{---}/{---}/{$g(Z_n)$},
+  1.90/{Unit}/{1}/{None}/{$g(Z_n)$},
+  1.23/{Probability}/{$p_n$}/{None}/{$p_n\,g(Z_n)$},
+  .56/{Limited}/{$p_n$}/{4 per expert}/{$m_n\,p_n\,g(Z_n)$}}{
+  \node[pub label] at (1.15,\y) {\kind};
+  \node[pub label] at (4.83,\y) {\gate};
+  \node[pub label] at (8.33,\y) {\capval};
+  \node[pub label] at (12.26,\y) {\term};}
+\draw[pub focus] (10.56,1.60) rectangle ++(3.4,1.27);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four checks of the same decoder branch]{The diagram shows the routed branch. Each copy computes the original function $g$ at initialization. The uncapped unit gate preserves the branch exactly in real arithmetic. Retaining the winning probability scales it. Overflow sets the contribution to zero.}
+\label{fig:ch04-switch-style-summary}
+\end{figure}

@@ -1,0 +1,10 @@
+c=1  orders 24  empty=1 14  empty=2 10
+Lost mass  min 4.7750e-01  mean 5.0875e-01  max 5.7250e-01
+c=2  orders 24  empty=1 0  empty=2 0
+Lost mass  min 1.2750e-01  mean 1.6750e-01  max 2.0000e-01
+Shift grid: 97 points  max slope error < 1e-09
+t -12  gate 7.31058e-01  softmax 7.31059e-01  slope -7.6361e-07
+t  -6  gate 7.30751e-01  softmax 7.31059e-01  slope -3.0725e-04
+t   0  gate 6.50245e-01  softmax 7.31059e-01  slope -5.2549e-02
+t   6  gate 5.01060e-01  softmax 7.31059e-01  slope -1.0551e-03
+t  12  gate 5.00003e-01  softmax 7.31059e-01  slope -2.6393e-06

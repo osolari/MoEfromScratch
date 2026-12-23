@@ -1,0 +1,48 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.460) {Where do the extra weights enter?};
+\node[pub note,anchor=east] at (14.300,5.460) {Smoke decoder};
+\draw[pub rule] (0.000,5.160)--(14.300,5.160);
+\node[pub op,minimum width=16mm,minimum height=8mm] (ids) at (1.150,3.950) {IDs};
+\node[pub op,minimum width=22mm,minimum height=8mm] (embed) at (3.670,3.950) {Embed};
+\node[pub op,minimum width=21mm,minimum height=8mm] (zero) at (6.620,3.950) {Dense};
+\node[pub op,minimum width=21mm,minimum height=8mm,pub focus node] (one) at (9.530,3.950) {MoE};
+\node[pub op,minimum width=24mm,minimum height=8mm] (head) at (12.940,3.950) {Readout};
+\draw[pub arrow] (ids)--(embed);
+\draw[pub arrow] (embed)--(zero);
+\draw[pub arrow] (zero)--(one);
+\draw[pub arrow] (one)--(head);
+\node[pub note] at (1.150,4.700) {Input};
+\node[pub note] at (3.670,4.700) {Token + position};
+\node[pub note] at (6.620,4.700) {Block 0};
+\node[pub note] at (9.530,4.700) {Block 1};
+\node[pub note] at (12.940,4.700) {Norm + head};
+\node[pub note] at (12.940,3.260) {$29$ logits};
+\node[pub note] at (3.670,3.260) {$128$ features};
+\draw[pub rule] (9.530,3.490)--(9.530,2.940);
+\draw[pub rule] (0.280,2.940)--(14.070,2.940);
+\node[pub op,minimum width=16mm,minimum height=8mm] (z) at (1.150,1.150) {$Z$};
+\node[pub op,minimum width=22mm,minimum height=8mm,pub focus node] (router) at (4.010,1.150) {Router};
+\node[pub op,minimum width=30mm,minimum height=8mm] (shared) at (8.120,2.330) {Shared expert};
+\node[pub op,minimum width=30mm,minimum height=8mm] (blend) at (8.120,1.150) {Routed sum};
+\node[pub sum] (sum) at (10.770,1.150) {$+$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (f) at (13.100,1.150) {$F(Z)$};
+\draw[pub accent] (z)--(router);
+\draw[pub route] (router)--(blend);
+\draw[pub arrow] (blend)--(sum);
+\draw[pub arrow] (sum)--(f);
+\draw[pub arrow] (2.40,1.15)|-(shared.west);
+\fill[MoEInk] (2.4,1.15) circle (.037);
+\draw[pub arrow] (2.40,1.15)--(2.40,.34)-|(blend.south);
+\draw[pub arrow] (shared.east)-|(sum.north);
+\node[pub emphasis] at (4.010,1.810) {$4\times128$ weights};
+\node[pub note] at (5.930,1.550) {IDs};
+\node[pub note] at (5.930,0.760) {Gates};
+\node[pub note] at (12.920,2.300) {Branch output};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The router inside the assembled decoder]{Both blocks include causal attention and residual connections. Follow the three paths from the normalized input $Z$ in block 1. The router chooses the IDs and gates. Combine the admitted expert outputs with those gates, then add the shared contribution. The decoder adds the residual.}
+\label{fig:ch10-assembled-model-summary}
+\end{figure}

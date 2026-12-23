@@ -1,0 +1,113 @@
+\section{Selecting with bias and weighting without it}
+\label{sec:ch09-biased-selection-and-unbiased-combine}
+
+Can the second-ranked expert receive the larger weight? Start
+with four affinities $s=[0.60,0.50,0.40,0.20]$ and add
+$b=[-d,0,d,0]$. Increase $d$ from zero to $0.20$.
+Watch expert 1 in Figure~\ref{fig:ch09-biased-selection-and-unbiased-combine}. Its own score never moves.
+\input{figures/ch09/fig-biased-selection-and-unbiased-combine}
+
+\paragraph{Keep two arrays.}
+For one normalized row $z$, use $i_1,\ldots,i_K$ for the
+selected expert IDs in descending order of adjusted score.
+We count slots from one in the equations. Expert IDs start at
+zero, as in the code. Write $a_j=1$ for an admitted request
+and $a_j=0$ for a rejected one. The vector $G_e(z)$ is the
+output of routed expert $e$.
+\input{equations/ch09/eq-biased-selection-and-unbiased-combine}
+
+In Figure~\ref{fig:ch09-selection-versus-combine-split}, rank
+the entries of $r$ and break ties by lower ID. Use those IDs
+to gather entries of $s$. Their sum must be positive and finite.
+Normalize first, then apply the admission mask. A surviving
+expert keeps its original gate.
+\input{figures/ch09/fig-selection-versus-combine-split}
+
+\paragraph{Locate the switch.}
+Compare both moving scores with the stationary value $r_1=0.50$.
+\input{equations/ch09/eq-boundary}
+
+For $d<0.10$ expert 0 beats expert 1 and expert 2 trails it.
+At equality all three tie. The stable ordering retains IDs 0 and
+1. For $d>0.10$ expert 2 takes the lead. Expert 3 stays outside
+the pair throughout this interval. In Table~\ref{tab:ch09-biased-selection-and-unbiased-combine},
+compare the tie row with the next row.
+\input{tables/ch09/tab-biased-selection-and-unbiased-combine}
+
+At $d=0.12$ the leaders have ranking scores $0.52$ and $0.50$.
+Read their original values in that same order in
+Figure~\ref{fig:ch09-biased-selection-worked-example}.
+\input{figures/ch09/fig-biased-selection-worked-example}
+
+Dividing $[0.40,0.50]$ by $0.90$ gives $[4/9,5/9]$.
+Expert 1 receives more weight despite finishing second.
+Across the switch its numerator stays at $0.50$. Its partner
+changes the denominator from $1.10$ to $0.90$.
+\input{equations/ch09/eq-gates}
+
+\paragraph{Test the gather.}
+Start \texttt{step\_03\_ranking.py}. The example begins with
+affinities. Convert them to logits because the existing
+\texttt{choose} function applies its own sigmoid. In a real
+forward pass the matrix multiplication supplies those logits.
+\input{listings/ch09/lst-step-03-01}
+
+Independently gather along the expert axis of the original
+scores. Keep the sum as a column so it broadcasts across the
+two slots of each token.
+\input{listings/ch09/lst-biased-selection-and-unbiased-combine}
+
+Use $G_2(z)=[9,0]$ and $G_1(z)=[0,9]$. With both requests
+admitted, the two coordinates expose the gates in order.
+The routed answer is $[4,5]$. Swapping just the coefficients
+gives $[5,4]$. Checking the sum alone would miss the error.
+\input{listings/ch09/lst-step-03-03}
+
+Run two cases on each side of the tie. The conversion
+through logarithms and exponentials may perturb a decimal tie
+by a rounding unit. The separate scalar calculation below uses
+fractions to test the boundary itself.
+\input{listings/ch09/lst-step-03-04}
+
+\paragraph{Test which scores enter the gates.}
+If you normalize $[0.52,0.50]$, you obtain $[26/51,25/51]$.
+Both entries are positive and sum to one. Now raise $d$ to
+$0.14$. The IDs remain $[2,1]$.
+In Figure~\ref{fig:ch09-bias-invariant-test}, the incorrect
+weight on ID 1 falls from $25/51$ to $25/52$. The correct
+weight stays at $5/9$.
+\input{figures/ch09/fig-bias-invariant-test}
+\input{listings/ch09/lst-step-03-05}
+
+Run \texttt{python step\_03\_ranking.py}. Check the routed vector
+and the two rows with the same IDs. In the scalar check below, the column headed
+\texttt{wrong} deliberately uses adjusted scores.
+\input{listings/ch09/out-check_3}
+\input{figures/ch09/fig-thresholds}
+
+The horizontal segments in Figure~\ref{fig:ch09-thresholds}
+give a useful test for any number of experts. Freeze the input
+and router weights. Perturb the bias while preserving the set
+of selected IDs. Compare the gates \emph{by ID}, since slots
+can exchange order. Each selected numerator and the entire
+denominator must stay fixed. This is a statement about the
+gates before the quota. Requests from earlier tokens can still
+change whether a later contribution reaches the output.
+
+\subsection*{Practice}
+
+\begin{exercise}[A tie you can represent]\label{ex:ch09-05}
+Use raw scores $[5/8,4/8,3/8,1/8]$ and $b=[-d,0,d,0]$. Give the top two IDs and normalized gates at $d=1/8$ and $d=3/16$.
+\par\hyperref[sol:ch09-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A common offset]\label{ex:ch09-06}
+Return to the section's original affinities. At $d=0.12$ add $0.20$ to all four biases. Compute the correct gate on ID 1 and the gate from normalizing the adjusted values. Which one changes?
+\par\hyperref[sol:ch09-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An expert loses its place]\label{ex:ch09-07}
+In the worked example at $d=0.12$, only expert 1 is admitted. What are the routed vector and final state for $S=[1,-1]$ and $U=[2,3]$?
+\par\hyperref[sol:ch09-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

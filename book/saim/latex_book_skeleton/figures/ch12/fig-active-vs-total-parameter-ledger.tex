@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.14) {Where does the work go on one decode step?};
+\node[pub note,anchor=east] at (14.3,6.14) {One sequence, $t=10$};
+\draw[pub rule] (0,5.84)--(14.3,5.84);
+\node[pub note] at (1.7,5.37) {Operation};
+\node[pub note] at (6.06,5.37) {Matrix products};
+\node[pub note] at (11,5.37) {MACs};
+\node[pub note] at (13.37,5.37) {Share};
+\node[pub label,anchor=west] at (0.14,4.78) {Attention};
+\node[pub label] at (6.06,4.78) {$4LD^2+2LDn$};
+\node[pub label,anchor=east] at (11.61,4.78) {$2\,752$};
+\draw[pub grid] (12.46,4.665) rectangle ++(1.84,0.23);
+\draw[pub trunk] (12.46,4.665) rectangle ++(0.585,0.23);
+\node[pub label,anchor=west] at (0.14,4.11) {Dense FFN};
+\node[pub label] at (6.06,4.11) {$3DH$};
+\node[pub label,anchor=east] at (11.61,4.11) {$3\,072$};
+\draw[pub grid] (12.46,3.995) rectangle ++(1.84,0.23);
+\draw[pub trunk] (12.46,3.995) rectangle ++(0.653,0.23);
+\node[pub label,anchor=west] at (0.14,3.44) {Router};
+\node[pub label] at (6.06,3.44) {$DE$};
+\node[pub label,anchor=east] at (11.61,3.44) {$64$};
+\draw[pub grid] (12.46,3.325) rectangle ++(1.84,0.23);
+\draw[pub trunk] (12.46,3.325) rectangle ++(0.014,0.23);
+\node[pub label,anchor=west] at (0.14,2.77) {Shared expert};
+\node[pub label] at (6.06,2.77) {$3DS$};
+\node[pub label,anchor=east] at (11.61,2.77) {$1\,536$};
+\draw[pub grid] (12.46,2.655) rectangle ++(1.84,0.23);
+\draw[pub trunk] (12.46,2.655) rectangle ++(0.327,0.23);
+\node[pub label,anchor=west] at (0.14,2.1) {Routed expert};
+\node[pub label] at (6.06,2.1) {$3DR$};
+\node[pub label,anchor=east] at (11.61,2.1) {$768$};
+\draw[pub grid] (12.46,1.985) rectangle ++(1.84,0.23);
+\draw[pub focus] (12.46,1.985) rectangle ++(0.163,0.23);
+\node[pub label,anchor=west] at (0.14,1.43) {Output head};
+\node[pub label] at (6.06,1.43) {$VD$};
+\node[pub label,anchor=east] at (11.61,1.43) {$464$};
+\draw[pub grid] (12.46,1.315) rectangle ++(1.84,0.23);
+\draw[pub trunk] (12.46,1.315) rectangle ++(0.099,0.23);
+\draw[pub focus] (9.68,1.79) rectangle ++(2.26,0.6);
+\draw[pub rule] (0,0.94)--(14.3,0.94);
+\node[pub note] at (7.15,0.47) {$n=11$ rows including the new key and value \qquad One admitted expert \qquad $8\,656$ MACs};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Matrix work at the letter o]{Use two blocks of width 16. The new query reads eleven rows in each block. Sequence 0 runs the shared expert and routed expert 2. The bars show fractions of total matrix work. Lookups and elementwise operations are omitted.}
+\label{fig:ch12-active-vs-total-parameter-ledger}
+\end{figure}

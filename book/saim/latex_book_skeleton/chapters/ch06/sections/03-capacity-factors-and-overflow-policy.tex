@@ -1,0 +1,173 @@
+\section{Capacity, overflow and unused slots}
+\label{sec:ch06-capacity-factors-and-overflow-policy}
+
+Suppose a window makes 24 requests and the bank offers 24
+places. Can we pack every request? Figure~\ref{fig:ch06-capacity-factors-and-overflow-policy}
+shows the four queues that settle the question.
+
+\input{figures/ch06/fig-capacity-factors-and-overflow-policy}
+
+\paragraph{Compute capacity at the boundary where it applies.}
+For this calculation take one window of $T=12$ tokens, $K=2$
+choices and $E=4$ experts. The first five tokens choose $(0,1)$,
+the next three $(0,2)$ and the next two $(0,3)$. The last two
+pairs are $(1,2)$ and $(2,3)$. Expert 0 receives ten requests
+and expert 3 receives only three.
+
+Let the positive capacity factor $\alpha$ multiply the mean
+demand $TK/E$ per expert in a window. Round up to an integer
+$c$. Number the places in a group from zero. A request fits
+when its rank is strictly less than $c$. For each admitted
+request we can now compute a unique address $\ell$ in the
+padded buffer.
+
+\input{equations/ch06/eq-capacity-factors-and-overflow-policy}
+
+In Equation~\ref{eq:ch06-capacity-factors-and-overflow-policy}, $m$ records the decision in
+\emph{request order}. The rank $q$ is in \emph{sorted order}.
+Each group's base address is $cg$.
+Within one group no two requests have the same rank, and the
+intervals of addresses for distinct groups are disjoint.
+This is why the pack operation can use a single write per
+destination.
+
+What if the program writes a rejected request at rank $c$?
+Its address would be $cg+c=c(g+1)$, the first place of
+the next group or beyond the buffer for the last group. Clamping the rank to $c-1$ would overwrite
+the last admitted request instead. Filter before writing.
+
+\input{figures/ch06/fig-capacity-formula-to-slots}
+
+\paragraph{Account for every place.}
+At $\alpha=1$, Figure~\ref{fig:ch06-capacity-formula-to-slots}
+gives six places per expert. At $\alpha=1.25$ the mean times
+the factor is $7.5$. The bank allocates eight places per
+expert, giving 32 places in all. The factor names a target
+before rounding. The actual ratio of reserved places to requests
+is $32/24=4/3$.
+
+Let $A$ count admissions, $R$ rejections and $P$ unused
+places in a batch of $B$ windows. Each group serves the smaller
+of its demand and its quota. Count the two sides of the mapping.
+
+\input{equations/ch06/eq-occupancy}
+
+At six places, Equation~\ref{eq:ch06-occupancy} gives
+$A=6+6+5+3=20$. The four rejected requests and four unused
+places occur at different experts. At eight places we gain
+two admissions but pay for eight additional rows. The unused
+count rises to ten. When $BEc=NK$, the identity $P=R$ holds
+for \emph{any} routing pattern. It says nothing about how large
+either number is.
+
+\paragraph{Construct the padded input.}
+Return to the two length-three windows. In
+\texttt{step\_03\_pack.py} compute the ceiling from the decimal
+spelling of the supplied factor. This avoids rounding a product
+just above an integer when the intended decimal product is
+exact. To compare a prefix with the same positions in a longer
+sequence, fix $c$ for both calls. Recomputing $c$ from the
+prefix length could change an earlier admission even with the
+same requests.
+
+\input{listings/ch06/lst-step-03-01}
+
+Keep the accepted request IDs and their addresses in matching
+one-dimensional arrays. Their common length is $A$. The
+Boolean mask has the shape of the original ID table.
+Table~\ref{tab:ch06-capacity-factors-and-overflow-policy} shows how three of these entries change when
+we change the quota.
+
+\input{tables/ch06/tab-capacity-factors-and-overflow-policy}
+
+The rank of request 9 stays at zero, yet its address doubles.
+A plan belongs to a specific grouping and quota. Regenerate it
+if either changes. At $c=1$ the address is $4(1)+0=4$.
+At $c=2$ it is $4(2)+0=8$.
+
+\input{listings/ch06/lst-capacity-factors-and-overflow-policy}
+
+Gather the $A$ real inputs by token row, allocate $BEc$ zero
+rows and copy the gathered inputs to their unique destinations.
+Reshape to $(B,E,c,D)$. Selecting a single window leaves
+$(E,c,D)$, an ordinary batch of $c$ rows for each expert.
+
+\input{listings/ch06/lst-step-03-03}
+
+\input{figures/ch06/fig-overflow-policy-branches}
+
+Check the two branches in Figure~\ref{fig:ch06-overflow-policy-branches}.
+At $c=1$, request 8 never enters the buffer. Request 9 still
+reads row 4 and carries the gate $0.10$. No second choice
+inherits weight from a rejected first choice.
+
+\input{listings/ch06/lst-step-03-04}
+
+Run \verb|python step_03_pack.py|. The first four lines of
+the scalar calculation refer to the short windows. The last
+two refer to the twelve-token window.
+
+\input{listings/ch06/out-check_3}
+
+\paragraph{Where does the extra work go?}
+Keep the twelve pairs fixed. Give each expert hidden width
+$H=4$ and input width $D=4$. Processing a slot with three
+dense projections costs $3DH=48$ multiply--accumulates.
+The padded layout processes every slot. Call the part spent
+on admitted requests \emph{useful} work.
+
+\input{figures/ch06/fig-capacity}
+
+Figure~\ref{fig:ch06-capacity} sweeps the integer quota from
+one to twelve. At ten all requests fit. Adding another place
+per expert beyond that point buys no further coverage.
+For any quota $c$, raising it to $c+1$ helps exactly
+the groups with $a_g>c$. Each such group admits one more
+request, but all $BE$ groups reserve a new place. At $c=8$ only
+expert 0 still has a queue. The next four places therefore buy
+one admission. Whether a regular batch runs
+faster than smaller irregular batches requires a timing
+measurement on a specified machine.
+
+\paragraph{Can pooling be detected from the total?}
+Consider the two short windows again. Each of the six tokens
+can choose any of six unordered pairs of experts. Swapping
+the two slots of a token cannot change admission at either
+distinct expert. We can therefore enumerate all $6^6$ pair
+lists for this question.
+
+Give each expert one place per window, then repeat with two
+places shared across the batch, taking the first window
+first. Call an admission \emph{displaced} if a request
+from the second window succeeds with separate quotas and
+fails under pooling. Run \verb|python experiments.py|.
+
+\input{listings/ch06/out-experiments}
+
+The total agrees in 28,302 cases, and every one of those cases
+has a different mask. To see why, notice that the first window
+alone makes six requests to four experts. Some expert receives
+at least two. Pooling lets that expert serve one more request
+from the first window. If the total stays fixed, the second
+window must lose at least one place. The enumeration also
+counts cases where the total rises while the second window
+loses a path. The frequency describes this finite set of pair
+lists. It need not describe a trained router.
+
+\subsection*{Practice}
+
+\begin{exercise}[One extra place per expert]\label{ex:ch06-05}
+Use the twelve-token example. Raise $c$ from 7 to 8. How many extra requests run, how many new places go unused and how many extra expert MACs does the padded layout require at $D=H=4$?
+\par\hyperref[sol:ch06-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Find the threshold]\label{ex:ch06-06}
+For $T=12$, $K=2$ and $E=4$, find the full interval of positive factors giving $c=8$. What happens at the lower endpoint?
+\par\hyperref[sol:ch06-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A quota shared by mistake]\label{ex:ch06-07}
+For the six rows use one place per expert per window. Then pool the windows and give each expert two places. List the accepted request IDs in ascending order. How many requests move from accepted to rejected?
+\par\hyperref[sol:ch06-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

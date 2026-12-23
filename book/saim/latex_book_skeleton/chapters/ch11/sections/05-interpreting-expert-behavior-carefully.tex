@@ -1,0 +1,117 @@
+\section{What does an expert prefer?}
+\label{sec:ch11-interpreting-expert-behavior-carefully}
+
+Does a noun request the same experts after different verbs?
+Three trained Bias models score 45 out of 48 for agreement.
+In one of them, every shuffle of noun labels within verbs still
+scores 45. How much can that score tell us?
+
+\paragraph{Start with one sentence.}
+Read the highlighted position in Figure~\ref{fig:ch11-interpreting-expert-behavior-carefully}. At seed 17,
+the \texttt{f} in \texttt{fox} takes expert 0's last place.
+The next two letters also request expert 0. Counting admissions
+alone would hide both of those requests. The change reflects
+capacity, even though the router kept selecting this expert.
+\input{figures/ch11/fig-interpreting-expert-behavior-carefully}
+Use the requests before admission. The file \texttt{probes.jsonl}
+contains $6(5)(2)=60$ traces. Select one by model, seed and
+update count. Compare expert IDs within a run. A new initialization
+can assign a different function to expert 0.
+\input{listings/ch11/lst-step-05-01}
+\input{listings/ch11/lst-step-05-02}
+
+\paragraph{Hold the input position fixed.}
+At $t=9$ the model has seen the first letter of the noun.
+For each verb $j$ and noun $k$, there is exactly one validation
+sentence. Put its requested set $Q_{jk}$ in a four-by-four grid.
+Position $t$ of sentence $i$ occupies entry $12i+t$ in the trace.
+Discard the ordering of IDs for this question. The ordered choices
+$[0,3]$ and $[3,0]$ then agree completely.
+\input{listings/ch11/lst-interpreting-expert-behavior-carefully}
+Count how many of the four verbs send each noun to each expert.
+A noun can contribute at most four requests to a single expert.
+Two choices per cell give eight requests in each noun column.
+\input{listings/ch11/lst-step-05-04}
+For a more direct measure of agreement, compare every pair of verbs
+for the same noun. Add one point for each shared ID. Call the sum
+over the four nouns $S_{\mathrm{obs}}$.
+\input{equations/ch11/eq-interpreting-expert-behavior-carefully}
+In Figure~\ref{fig:ch11-expert-behavior-probe}, switch to seed 29.
+For \texttt{cat}, three verbs request the same two IDs. Their three
+pairwise comparisons contribute six points. Each comparison with
+\texttt{gets} adds one more. That gives nine for \texttt{cat} and
+twelve apiece for the other nouns.
+\input{figures/ch11/fig-expert-behavior-probe}
+\input{listings/ch11/lst-step-05-05}
+
+\paragraph{Build a comparison that preserves traffic.}
+What score would we expect if each verb retained its four requested
+sets but we broke the alignment of nouns across verbs? Fix the first
+row. Independently permute the four columns of each of the remaining
+three rows. A common permutation of all rows would only rename
+the columns, so fixing one loses no relative alignment. Each
+remaining row has $4!=24$ permutations, for $24^3=13{,}824$
+alignments. Swapping two identical sets counts as a distinct
+assignment of labels even though the score stays the same.
+
+Figure~\ref{fig:ch11-specialization-confounders} gives one such
+rearrangement. The number of times a verb requests an expert is
+unchanged. Its agreement with the other verbs can change sharply.
+\input{figures/ch11/fig-specialization-confounders}
+Let $n_{je}$ count sets in verb row $j$ containing expert $e$.
+For rows $j$ and $l$, each of the $n_{je}$ occurrences has chance
+$n_{le}/4$ of meeting the same expert in the aligned column. Summing
+gives the mean below. The fraction $F_{\ge}$ counts ties in the
+upper tail. The program computes both quantities by enumeration.
+\input{equations/ch11/eq-null}
+\input{listings/ch11/lst-step-05-06}
+\input{listings/ch11/lst-step-05-07}
+\input{listings/ch11/out-check_5}
+
+\paragraph{Explain the tie.}
+Each line gives the update count, input position, observed score,
+permutation mean, tail count and total. At seed 17 the score at
+$t=9$ rises from 35 to 45, but its excess over the reference mean
+falls from seven to zero. Compare this with seed 29 in Table~\ref{tab:ch11-interpreting-expert-behavior-carefully}.
+Only eight assignments there reach at least 45. Even before training,
+only 64 assignments reached or exceeded the initial score of 41.
+Part of the alignment was present in the random network.
+\input{tables/ch11/tab-interpreting-expert-behavior-carefully}
+Figure~\ref{fig:ch11-usage} shows exactly why every reassignment
+ties at seed 17. Fifteen cells request $\{0,3\}$. The remaining cell
+requests $\{0,2\}$. Wherever we put the exception, it costs one point
+against each of three other rows. Seed 83 gives a third outcome
+at score 45, with 192 alignments in the upper tail.
+\input{figures/ch11/fig-usage}
+
+\paragraph{Ask what the model could see.}
+Repeat at the space, $t=8$, before the noun appears. Seed 29 now
+scores 48 after training, and every reassignment ties. The prefix
+still identifies the held-out noun through the split rule. At $t=9$
+each noun also has a distinct first letter. Even a small tail fraction
+describes an alignment under this relabeling scheme. It cannot
+establish that an expert learned a semantic category.
+
+To probe that claim, cross the same prefixes with several nouns
+per category and vary the initials within each category. Compare
+routes after enough letters distinguish the words. Then replace
+a selected expert at fixed gates and measure the change in loss. Our present traces
+can answer a narrower question. How much of the loss difference
+comes from predicting the noun before its first letter appears?
+\subsection*{Practice}
+
+\begin{exercise}[Locate the exception]\label{ex:ch11-11}
+Build the final Bias grid at $t=9$ for seed 17. Find the only request set other than $\{0,3\}$ and derive the overlap score without enumerating permutations.
+\par\hyperref[sol:ch11-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Equal scores]\label{ex:ch11-12}
+At $t=9$ the final Bias grids for seeds 17 and 29 both score 45 of 48. Run \texttt{reference} on each. Why do their upper tails differ?
+\par\hyperref[sol:ch11-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Hold the prefix fixed]\label{ex:ch11-13}
+Reload the final Bias model at seed 17. Compare \texttt{ada sees fox.} with \texttt{ada sees dog.} at positions 8 and 9. Do the ordered requests and the sets tell the same story?
+\par\hyperref[sol:ch11-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

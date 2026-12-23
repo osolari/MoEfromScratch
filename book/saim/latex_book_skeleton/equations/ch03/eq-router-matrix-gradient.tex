@@ -1,0 +1,12 @@
+\begin{equation}
+\label{eq:ch03-router-matrix-gradient}
+\begin{aligned}
+R_{ni}=\frac{\partial\mathcal L}{\partial L_{ni}}
+&=\begin{cases}
+\displaystyle\frac{S_{ni}(1-S_{ni})}{A_n}
+\big\langle\delta_n,\,g_i(X_{n,:})-F_n\big\rangle,&i\in\mathcal I_n,\\[5pt]
+0,&i\notin\mathcal I_n,
+\end{cases}\\[4pt]
+\frac{\partial\mathcal L}{\partial W_r}&=R^{\mathsf T}X .
+\end{aligned}
+\end{equation}

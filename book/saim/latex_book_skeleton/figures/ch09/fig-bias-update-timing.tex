@@ -1,0 +1,45 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.990) {Two steps restore the starting bias};
+\node[pub note,anchor=east] at (14.300,4.990) {Two identical tokens, top-1};
+\draw[pub rule] (0.000,4.690)--(14.300,4.690);
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (4.290,4.160) {Start};
+\node[pub label] at (4.290,3.450) {$[0,0]$};
+\MoEMatrix{2.850}{2.110}{2}{1}{1.44}{0.76}
+\draw[pub focus] (2.890,2.150) rectangle ++(1.360,0.680);
+\node[pub emphasis] at (3.570,2.490) {$0.51$};
+\node[pub label] at (5.010,2.490) {$0.49$};
+\MoEMatrix{2.850}{1.010}{2}{1}{1.44}{0.76}
+\node[pub label] at (3.570,1.390) {$2$};
+\node[pub label] at (5.010,1.390) {$0$};
+\draw[pub route] (5.76,1.39)--(6.3,1.39)--(6.3,3.45)--(6.85,3.45);
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (8.320,4.160) {After one step};
+\node[pub label] at (8.320,3.450) {$[-0.02,+0.02]$};
+\MoEMatrix{6.880}{2.110}{2}{1}{1.44}{0.76}
+\node[pub label] at (7.600,2.490) {$0.49$};
+\draw[pub focus] (8.360,2.150) rectangle ++(1.360,0.680);
+\node[pub emphasis] at (9.040,2.490) {$0.51$};
+\MoEMatrix{6.880}{1.010}{2}{1}{1.44}{0.76}
+\node[pub label] at (7.600,1.390) {$0$};
+\node[pub label] at (9.040,1.390) {$2$};
+\draw[pub route] (9.790000000000001,1.39)--(10.33,1.39)--(10.33,3.45)--(10.88,3.45);
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (12.350,4.160) {After two steps};
+\node[pub label] at (12.350,3.450) {$[0,0]$};
+\MoEMatrix{10.910}{2.110}{2}{1}{1.44}{0.76}
+\draw[pub focus] (10.950,2.150) rectangle ++(1.360,0.680);
+\node[pub emphasis] at (11.630,2.490) {$0.51$};
+\node[pub label] at (13.070,2.490) {$0.49$};
+\MoEMatrix{10.910}{1.010}{2}{1}{1.44}{0.76}
+\node[pub label] at (11.630,1.390) {$2$};
+\node[pub label] at (13.070,1.390) {$0$};
+\node[pub note,anchor=west] at (0.000,3.450) {Bias $b$};
+\node[pub note,anchor=west] at (0.000,2.490) {Scores $s+b$};
+\node[pub note,anchor=west] at (0.000,1.390) {Requests};
+\node[pub emphasis] at (6.280,0.520) {Each expert receives two requests across the first two calls};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A balanced total can hide a cycle]{Both tokens have affinities $[0.51,0.49]$. A step of $0.02$ lowers one score and raises the other by the same amount. Both tokens switch together. The peak divided by mean demand is two on every call and one across the first two calls.}
+\label{fig:ch09-bias-update-timing}
+\end{figure}

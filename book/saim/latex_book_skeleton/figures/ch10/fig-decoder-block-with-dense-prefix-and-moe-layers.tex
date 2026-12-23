@@ -1,0 +1,44 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.100) {A common width across two blocks};
+\node[pub note,anchor=east] at (14.300,5.100) {Smoke};
+\draw[pub rule] (0.000,4.800)--(14.300,4.800);
+\draw[pub rule] (0.200,4.190)--(6.720,4.190);
+\draw[pub rule] (0.200,4.190)--(0.200,4.110);
+\draw[pub rule] (6.720,4.190)--(6.720,4.110);
+\node[pub note] at (3.460,4.460) {Block 0};
+\draw[pub rule] (7.420,4.190)--(14.070,4.190);
+\draw[pub rule] (7.420,4.190)--(7.420,4.110);
+\draw[pub rule] (14.070,4.190)--(14.070,4.110);
+\node[pub note] at (10.745,4.460) {Block 1};
+\node[pub op,minimum width=26mm,minimum height=8mm] (x0) at (1.550,3.500) {Attention};
+\node[pub note] at (1.550,2.710) {$4$ heads};
+\node[pub op,minimum width=26mm,minimum height=8mm] (x1) at (5.250,3.500) {Dense};
+\draw[pub arrow] (x0)--(x1);
+\node[pub note] at (5.250,2.710) {Width $512$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (x2) at (8.950,3.500) {Attention};
+\draw[pub arrow] (x1)--(x2);
+\node[pub note] at (8.950,2.710) {$4$ heads};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] (x3) at (12.650,3.500) {MoE};
+\draw[pub arrow] (x2)--(x3);
+\draw[pub rule] (12.650,3.050)--(12.650,2.470);
+\draw[pub rule] (6.550,2.470)--(14.050,2.470);
+\node[pub note] at (7.480,2.100) {Shared};
+\node[pub op,minimum width=21mm,minimum height=7mm] (v0) at (7.480,1.470) {$1\times256$};
+\node[pub note] at (10.150,2.100) {Routed};
+\node[pub op,minimum width=21mm,minimum height=7mm] (v1) at (10.150,1.470) {$2\times128$};
+\node[pub note] at (12.830,2.100) {Sum};
+\node[pub op,minimum width=21mm,minimum height=7mm,pub focus node] (v2) at (12.830,1.470) {$512$};
+\node[pub label] at (8.840,1.470) {$+$};
+\node[pub label] at (11.510,1.470) {$=$};
+\node[pub note] at (2.990,1.950) {Both blocks return};
+\node[pub emphasis] at (2.990,1.420) {$128$ features per position};
+\draw[pub rule] (5.860,0.700)--(5.860,2.410);
+\node[pub note] at (10.160,0.590) {Hidden widths when both requests run};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two branches with matching active width]{Each box on the top row includes its residual addition. The lower calculation expands the MoE branch. It adds hidden widths to compare projection work. The three expert outputs have 128 coordinates each. Weight the two routed vectors and add the shared vector.}
+\label{fig:ch10-decoder-block-with-dense-prefix-and-moe-layers}
+\end{figure}

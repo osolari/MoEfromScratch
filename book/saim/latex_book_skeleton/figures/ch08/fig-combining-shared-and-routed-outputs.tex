@@ -1,0 +1,53 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.200) {Combine two coordinates separately};
+\node[pub note,anchor=east] at (14.300,5.200) {One shared expert};
+\draw[pub rule] (0.000,4.900)--(14.300,4.900);
+\node[pub note] at (1.250,4.460) {Routed output};
+\node[pub note] at (4.120,4.460) {Gate};
+\node[pub note] at (7.000,4.460) {Contribution};
+\node[pub note] at (10.030,4.460) {Sum $R$};
+\node[pub note] at (13.150,4.460) {Branch $F$};
+\MoEMatrix{0.140}{3.140}{2}{1}{1.1}{0.84}
+\node[pub label] at (0.690,3.560) {$4$};
+\node[pub label] at (1.790,3.560) {$0$};
+\node[pub label] at (2.970,3.560) {$\times$};
+\node[pub label] at (4.120,3.560) {$3/4$};
+\node[pub label] at (5.250,3.560) {$=$};
+\MoEMatrix{5.910}{3.140}{2}{1}{1.1}{0.84}
+\draw[pub focus] (5.950,3.180) rectangle ++(1.020,0.760);
+\node[pub emphasis] at (6.460,3.560) {$3$};
+\node[pub label] at (7.560,3.560) {$0$};
+\node[pub note] at (1.240,2.880) {Expert 0};
+\MoEMatrix{0.140}{1.660}{2}{1}{1.1}{0.84}
+\node[pub label] at (0.690,2.080) {$0$};
+\node[pub label] at (1.790,2.080) {$8$};
+\node[pub label] at (2.970,2.080) {$\times$};
+\node[pub label] at (4.120,2.080) {$1/4$};
+\node[pub label] at (5.250,2.080) {$=$};
+\MoEMatrix{5.910}{1.660}{2}{1}{1.1}{0.84}
+\node[pub label] at (6.460,2.080) {$0$};
+\draw[pub focus] (7.050,1.700) rectangle ++(1.020,0.760);
+\node[pub emphasis] at (7.560,2.080) {$2$};
+\node[pub note] at (1.240,1.400) {Expert 2};
+\node[pub sum] (both) at (8.920,2.820) {$+$};
+\draw[pub arrow] (8.17,3.56)-|(both.north);
+\draw[pub arrow] (8.17,2.08)-|(both.south);
+\node[pub label] (total) at (10.15,2.82) {$[3,2]$};
+\draw[pub trunk] (both.east)--(total.west);
+\node[pub sum] (joined) at (11.500,2.820) {$+$};
+\draw[pub arrow] (total.east)--(joined.west);
+\MoEMatrix{12.220}{2.400}{2}{1}{0.93}{0.84}
+\node[pub label] at (12.685,2.820) {$4$};
+\node[pub label] at (13.615,2.820) {$1$};
+\draw[pub accent] (joined.east)--(12.15,2.82);
+\node[pub op,minimum width=32mm,minimum height=8mm,pub focus node] (shared) at (11.500,0.850) {$S=[1,-1]$};
+\draw[pub accent] (shared)--(joined);
+\node[pub emphasis] at (5.980,0.640) {Only routed values carry gates};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two gates and a shared vector]{Expert 0 contributes 3 to the first coordinate and expert 2 contributes 2 to the second. The shared vector enters with coefficient one. It raises the first coordinate by one and lowers the second by one.}
+\label{fig:ch08-combining-shared-and-routed-outputs}
+\end{figure}

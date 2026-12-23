@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.890) {Recover the branch vectors by subtraction};
+\node[pub note,anchor=east] at (14.300,4.890) {Residual held fixed};
+\draw[pub rule] (0.000,4.590)--(14.300,4.590);
+\node[pub op,minimum width=28mm,minimum height=8mm] (case0) at (2.280,1.000) {$[2,3]$};
+\node[pub note] at (2.280,0.300) {Neither};
+\node[pub op,minimum width=28mm,minimum height=8mm] (case1) at (11.950,1.000) {$[5,5]$};
+\node[pub note] at (11.950,0.300) {Routed only};
+\node[pub op,minimum width=28mm,minimum height=8mm] (case2) at (2.280,3.330) {$[3,2]$};
+\node[pub note] at (2.280,4.030) {Shared only};
+\node[pub op,minimum width=28mm,minimum height=8mm,pub focus node] (case3) at (11.950,3.330) {$[6,4]$};
+\node[pub note] at (11.950,4.030) {Both};
+\draw[pub arrow] (case0)--(case1);
+\node[pub label] at (7.090,1.420) {Add $R=[3,2]$};
+\draw[pub accent] (case0.north)--(case2.south);
+\node[pub emphasis] at (3.240,2.150) {Add $S$};
+\draw[pub arrow] (case2)--(case3);
+\node[pub label] at (7.090,3.750) {Add $R=[3,2]$};
+\draw[pub accent] (case1.north)--(case3.south);
+\node[pub emphasis] at (12.910,2.150) {Add $S$};
+\node[pub label] at (7.090,2.150) {$S=[1,-1]$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four tests at the decoder boundary]{Every box shows the final state $Y$ with the same residual $[2,3]$. Subtract left from right to recover the routed vector. Subtract bottom from top to recover the shared vector. Either order of addition reaches the same final state.}
+\label{fig:ch08-shared-routed-combine}
+\end{figure}

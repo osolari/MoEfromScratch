@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Scaling and shifting one logit row]{Let $\ell=(\log 4,\log 2,0,0)$. All four tokens use the same row and select experts 0 and 1. Values are rounded after calculation.}
+\label{tab:ch07-router-score-scale-and-z-loss}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Logits & $p_0$ & $w_0$ & $A$ & $Z_{\rm loss}$ \\
+\midrule
+$\ell$ & 0.500000 & 0.545455 & 1.50000 & 4.32408 \\
+$\ell-\log 8$ & 0.500000 & 0.625000 & 1.50000 & 0 \\
+$20\ell$ & 0.999999 & 0.500000 & 2.00000 & 768.725 \\
+\bottomrule
+\end{tabularx}
+\end{table}

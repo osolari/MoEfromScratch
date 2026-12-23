@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.910) {A shuffle that keeps every pair intact};
+\node[pub note,anchor=east] at (14.300,4.910) {Four positions in one window};
+\draw[pub rule] (0.000,4.610)--(14.300,4.610);
+\node[pub note] at (4.290,4.110) {Position 0};
+\node[pub op,minimum width=17mm,minimum height=8mm] (pair0) at (4.290,3.380) {$[0,1]$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (orig0) at (4.290,2.260) {$A$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (new0) at (4.290,0.680) {$A$};
+\node[pub note] at (6.410,4.110) {Position 1};
+\node[pub op,minimum width=17mm,minimum height=8mm] (pair1) at (6.410,3.380) {$[0,1]$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (orig1) at (6.410,2.260) {$A$};
+\node[pub op,minimum width=17mm,minimum height=7mm,pub focus node] (new1) at (6.410,0.680) {$B$};
+\node[pub note] at (8.530,4.110) {Position 2};
+\node[pub op,minimum width=17mm,minimum height=8mm] (pair2) at (8.530,3.380) {$[2,3]$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (orig2) at (8.530,2.260) {$B$};
+\node[pub op,minimum width=17mm,minimum height=7mm,pub focus node] (new2) at (8.530,0.680) {$A$};
+\node[pub note] at (10.650,4.110) {Position 3};
+\node[pub op,minimum width=17mm,minimum height=8mm] (pair3) at (10.650,3.380) {$[2,3]$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (orig3) at (10.650,2.260) {$B$};
+\node[pub op,minimum width=17mm,minimum height=7mm] (new3) at (10.650,0.680) {$B$};
+\node[pub label,anchor=west] at (0.040,3.380) {Expert IDs};
+\node[pub note] at (13.220,3.380) {Distance};
+\node[pub label,anchor=west] at (0.040,2.260) {Group labels};
+\node[pub note] at (13.220,2.260) {$1/2$};
+\node[pub label,anchor=west] at (0.040,0.680) {After shuffle};
+\node[pub note] at (13.220,0.680) {$0$};
+\draw[pub arrow] (orig0.south)--(new0.north);
+\draw[pub accent] (orig1.south)--(new2.north);
+\draw[pub accent] (orig2.south)--(new1.north);
+\draw[pub arrow] (orig3.south)--(new3.north);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Shuffling labels in one window]{Exchange the labels of positions 1 and 2. All four selected pairs stay fixed, and each group still has two tokens. In this shuffle each group acquires the batch distribution. Other shuffles can leave the distance unchanged.}
+\label{fig:ch08-specialization-null-comparison}
+\end{figure}

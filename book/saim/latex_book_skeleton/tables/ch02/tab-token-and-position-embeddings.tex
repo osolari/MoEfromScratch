@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[Embedding tables and lookup results]{Only the two learned tables contribute parameters. The lookup and sum produce activations.}
+\label{tab:ch02-token-and-position-embeddings}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Object} & \textbf{Shape} & \textbf{Stored parameters or operation} \\
+\midrule
+Token table $E$ & $(V,D)$ & $VD$ learned entries \\
+Position table $P$ & $(C,D)$ & $CD$ learned entries \\
+$E[X]$ & $(B,T,D)$ & Select one row per character \\
+$P[0{:}T]$ & $(T,D)$ & Select the first $T$ position rows \\
+$H^{(0)}$ & $(B,T,D)$ & Add the results at each position \\
+\bottomrule
+\end{tabularx}
+\end{table}

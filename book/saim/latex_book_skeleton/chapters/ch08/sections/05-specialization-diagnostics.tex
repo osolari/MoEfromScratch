@@ -1,0 +1,130 @@
+\section{What can a routing heatmap tell us?}
+\label{sec:ch08-specialization-diagnostics}
+
+Four experts receive two requests each. Can the chosen pair
+tell us which group the token belongs to? Look at the two batches
+in Figure~\ref{fig:ch08-specialization-diagnostics}. Read only the totals first. Then uncover
+the group labels.
+\input{figures/ch08/fig-specialization-diagnostics}
+
+In the first batch a request for expert 0 identifies a token
+in group $A$. In the second, one such request comes from each
+group. These totals measure demand before admission. To see
+which tokens generate that demand, retain a label for each
+input position when we count requests.
+
+\paragraph{Use the right denominator.}
+Here $c$ indexes input groups. Let $c_n$ be the group of token
+$n$ and $N_c$ the number of tokens with label $c$. In the
+ID array $I$, count requests from group $c$ to expert $e$ in
+$m_{ce}$. For each nonempty group, divide by $KN_c$ to get
+its distribution. The batch uses all $NK$ requests.
+\input{equations/ch08/eq-specialization-diagnostics}
+
+In Equation~\ref{eq:ch08-specialization-diagnostics}, $p_{e\mid c}$ is the fraction of the
+group's \emph{requests} that go to $e$. To find the fraction
+of tokens that choose $e$, divide $m_{ce}$ by $N_c$ instead.
+Each token chooses $K$ distinct IDs, so the second fraction is
+$K p_{e\mid c}$. For an absent group the conditional distribution
+is undefined. We leave a zero row in the array and skip that
+group in the calculation.
+
+\paragraph{Measure the difference.}
+Figure~\ref{fig:ch08-specialization-probe-design} follows the
+first group in the first batch. Its row is $[1/2,1/2,0,0]$.
+The batch distribution is uniform. Moving a quarter of the
+mass from each of the first two columns fills the last two.
+\input{figures/ch08/fig-specialization-probe-design}
+
+Total variation (TV) measures how much probability mass must
+move. Summing absolute differences counts both the sources
+and the destinations, so divide by two. Weight each group's
+distance by its fraction of the tokens.
+\input{equations/ch08/eq-tv}
+
+In Equation~\ref{eq:ch08-tv} both groups in the first batch
+give $d_c=1/2$, so $D_{\rm TV}=1/2$. Both groups in the
+second batch match the whole batch and give zero. A zero
+distance concerns the frequency of individual experts.
+Different groups could still favor different \emph{pairs}.
+
+\paragraph{Build a count matrix.}
+For the decoder probe use three labels based on the character
+at the input position. Label a space 0, a vowel 1 and any
+other character 2. The Chapter~2 alphabet starts with space,
+period and newline. The five lowercase vowel IDs therefore
+start with 3 for \texttt{a} and end with 23 for \texttt{u}.
+Start \texttt{step\_05\_usage.py}.
+\input{listings/ch08/lst-step-05-01}
+\input{listings/ch08/lst-step-05-02}
+
+The call to \texttt{requests} treats the batch as one group
+of windows solely to obtain flattened expert IDs. To count
+a pair $(c,e)$ in a one-dimensional array, use the key
+$cE+e$. With four experts, a vowel selecting experts 1 and
+3 increments cells 5 and 7. Reshaping the counts places
+both increments on the vowel row.
+\input{listings/ch08/lst-specialization-diagnostics}
+\input{listings/ch08/lst-step-05-04}
+
+Run \texttt{python step\_05\_usage.py}. The two-group test
+leaves the third row empty. Clamping the divisor to one keeps
+the empty row finite. Its token weight is zero, so it does
+not change the final average.
+\input{listings/ch08/out-check_5}
+
+\paragraph{Keep the routes and shuffle the labels.}
+Before applying the statistic to real decoder states, choose
+what a comparison should preserve. In the four-row example
+of Figure~\ref{fig:ch08-specialization-null-comparison},
+exchange only two group labels. Each pair stays at its
+original position.
+\input{figures/ch08/fig-specialization-null-comparison}
+
+Now use the eight validation windows from Chapter~7. Reset
+the router to its initial weights. The next section will
+construct the expert bank, but we can already count the
+requests. They depend on the normalized inputs and the router,
+both available before the experts run. Table~\ref{tab:ch08-specialization-diagnostics} gives
+the counts from the independent decoder calculation.
+\input{tables/ch08/tab-specialization-diagnostics}
+
+Of 27 spaces, 26 request expert 1. That expert gets $26/54$ of
+all requests from spaces, about $0.48$, compared with $87/256$,
+about $0.34$, overall. For a different question, take the same
+numerator and read down the column. Of all requests received by
+expert 1, just $26/87$, about $0.30$, come from spaces.
+Figure~\ref{fig:ch08-usage} uses row shares.
+\input{figures/ch08/fig-usage}
+
+The control shuffles the 16 group labels separately within
+each window, with seed 23. It preserves the number of spaces,
+vowels and other inputs in each window, every selected pair
+and the entire load histogram. Across 999 shuffles the median
+weighted distance was $0.04565$. None reached the observed
+$0.17102$.
+
+This result needs careful interpretation. The router has not
+been trained for these groups. Its inputs already contain
+character and position information. Shuffling labels also
+breaks their association with position. This small panel also
+reuses familiar text. Even identical expert functions could
+have different request shares. The counts alone cannot tell
+us whether expert 1 learned how to process spaces.
+
+To see the distinction directly, we can leave every cell of
+the heatmap unchanged and exchange the functions behind the
+expert IDs. Will the character predictions stay the same?
+\subsection*{Practice}
+
+\begin{exercise}[Count spaces two ways]\label{ex:ch08-11}
+From the decoder counts, what fraction of spaces select expert 1? What fraction of requests from spaces go to that expert?
+\par\hyperref[sol:ch08-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A missing association]\label{ex:ch08-12}
+Take two groups with two tokens apiece. Use pairs $[0,1],[2,3]$ in the first and $[0,2],[1,3]$ in the second. Compute the weighted TV. Can the pair still identify the group?
+\par\hyperref[sol:ch08-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier
+\clearpage

@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\width/\lab in {0/2.18/Scores,3.10/2.05/Weights,5.89/3.72/Contributions,11.51/2.48/Head output}{
+  \node[pub title] at (\x,2.06) {\lab};
+  \draw[pub rule] (\x,1.77)--++(\width,0);}
+\node[pub label,minimum width=19mm] (s) at (1.04,.75) {$0$};
+\node[pub label,minimum width=19mm] (t) at (1.04,-.75) {$\log 3$};
+\node[pub label,minimum width=13mm] (u) at (4.06,.75) {$1/4$};
+\node[pub label,minimum width=13mm] (v) at (4.06,-.75) {$3/4$};
+\foreach \a in {.36,3.38}{
+  \MoEMatrix{\a}{-1.50}{1}{2}{1.36}{1.50}}
+\draw[pub arrow] (1.83,0)--(3.26,0);
+\node[pub note] at (2.56,.37) {softmax};
+\node[pub op,minimum width=35mm] (w) at (7.77,.75) {$\tfrac14\times 2=0.5$};
+\node[pub op,minimum width=35mm] (x) at (7.77,-.75) {$\tfrac34\times 6=4.5$};
+\draw[pub arrow] (u)--(w);
+\draw[pub arrow] (v)--(x);
+\node[pub sum] (add) at (10.60,0) {$+$};
+\draw[pub arrow] (w.east)-|(add.north);
+\draw[pub arrow] (x.east)-|(add.south);
+\node[pub op,pub focus node,minimum width=19mm] (y) at (12.70,0) {$5$};
+\draw[pub accent] (add)--(y);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One head with two scalar values]{A single query attends to two keys. Softmax turns scores $0$ and $\log 3$ into weights $1/4$ and $3/4$. Their weighted contributions sum to~5.}
+\label{fig:ch02-attention-context-combine}
+\end{figure}

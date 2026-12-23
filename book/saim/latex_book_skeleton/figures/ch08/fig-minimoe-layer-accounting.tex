@@ -1,0 +1,64 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.830) {How much of the bank does one row use?};
+\node[pub note,anchor=east] at (14.300,4.830) {Default layer};
+\draw[pub rule] (0.000,4.530)--(14.300,4.530);
+\node[pub note] at (3.940,4.080) {2 shared};
+\node[pub note] at (9.550,4.080) {16 routed};
+\draw[pub rule] (2.920,3.750)--(4.980,3.750);
+\draw[pub rule] (5.160,3.750)--(13.950,3.750);
+\node[pub label,anchor=west] at (0.020,3.200) {Stored};
+\draw[pub trunk] (2.895,2.820) rectangle ++(1.030,0.760);
+\draw[pub rule] (3.410,2.820)--(3.410,3.580);
+\draw[pub trunk] (3.975,2.820) rectangle ++(1.030,0.760);
+\draw[pub rule] (4.490,2.820)--(4.490,3.580);
+\draw[pub trunk] (5.175,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (5.725,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (6.275,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (6.825,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (7.375,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (7.925,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (8.475,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (9.025,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (9.575,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (10.125,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (10.675,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (11.225,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (11.775,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (12.325,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (12.875,2.820) rectangle ++(0.480,0.760);
+\draw[pub trunk] (13.425,2.820) rectangle ++(0.480,0.760);
+\node[pub label,anchor=west] at (0.020,2.040) {Active};
+\draw[pub focus] (2.895,1.660) rectangle ++(1.030,0.760);
+\draw[pub rule] (3.410,1.660)--(3.410,2.420);
+\draw[pub focus] (3.975,1.660) rectangle ++(1.030,0.760);
+\draw[pub rule] (4.490,1.660)--(4.490,2.420);
+\draw[pub idle] (5.175,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (5.725,1.660) rectangle ++(0.480,0.760);
+\draw[pub focus] (6.275,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (6.825,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (7.375,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (7.925,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (8.475,1.660) rectangle ++(0.480,0.760);
+\draw[pub focus] (9.025,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (9.575,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (10.125,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (10.675,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (11.225,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (11.775,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (12.325,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (12.875,1.660) rectangle ++(0.480,0.760);
+\draw[pub idle] (13.425,1.660) rectangle ++(0.480,0.760);
+\node[pub emphasis] at (3.940,1.270) {4 units};
+\node[pub emphasis] at (9.550,1.270) {2 units};
+\draw[pub rule] (0.000,0.900)--(14.300,0.900);
+\node[pub note,anchor=west] at (0.020,0.430) {One unit $=3\cdot512^2$ weights};
+\node[pub note] at (7.530,0.430) {Router adds $8{,}192$};
+\node[pub note,anchor=east] at (14.280,0.430) {Residual adds none};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A parameter count in routed expert units]{One shared expert is twice as wide as a routed expert. The bank stores 20 units and a row uses six when both selected paths run. Add the router projection separately. The adjustment buffer has 16 entries and no trainable weights.}
+\label{fig:ch08-minimoe-layer-accounting}
+\end{figure}

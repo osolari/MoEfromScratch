@@ -1,0 +1,11 @@
+Reconstruction max error 1.78e-15
+baseline  2.8125444e-01
+equal     2.8125444e-01
+both      2.8250239e-01
+shared    3.0870227e-01
+routed    3.2231398e-01
+neither   4.5135127e-01
+swapped   2.8039632e-01
+Requests [[1, 26, 2, 25], [17, 22, 34, 5], [23, 39, 41, 21]]
+TV 1.710205e-01  shuffled median 4.565430e-02
+At least observed 0 of 999

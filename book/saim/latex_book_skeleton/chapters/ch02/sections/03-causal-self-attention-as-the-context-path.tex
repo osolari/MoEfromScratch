@@ -1,0 +1,130 @@
+\section{Causal self-attention}
+\label{sec:ch02-causal-self-attention-as-the-context-path}
+
+The target at position $t$ is also the input at $t+1$ whenever that
+position exists. A model that can read one position ahead could simply
+copy the answer. Causal self-attention lets each position draw information
+from its own and earlier rows while excluding all later rows.
+
+We will implement scaled dot-product attention \citep{vaswani2017} with
+explicit matrix operations. Figure~\ref{fig:ch02-causal-self-attention-as-the-context-path}
+separates the feature projections from the operation that mixes positions.
+The entire attention path will stay in place when we introduce routed FFNs.
+
+\input{figures/ch02/fig-causal-self-attention-as-the-context-path}
+
+\paragraph{Project the features and split the heads.}
+Write $R$ for the real-valued input to this attention call, of shape
+$(B,T,D)$. Each row produces a query, a key and a value. A query scores
+the keys to determine how much each corresponding value will contribute
+to the output. We compute all three projections with one bias-free
+weight matrix of shape $(3D,D)$, then split its output along the feature
+axis into three tensors of shape $(B,T,D)$.
+
+For $h$ heads, choose $D$ divisible by $h$ and write $d_h=D/h$.
+Reshape each tensor to $(B,T,h,d_h)$ and transpose the two middle axes.
+Figure~\ref{fig:ch02-attention-qkv-shapes} shows the result. Every head
+sees the same positions with its own projected features.
+
+\input{figures/ch02/fig-attention-qkv-shapes}
+
+\paragraph{Exclude future keys before normalization.}
+In batch element $b$ and head $j$, let $q^{(j)}_{bt}$ be the query at
+position $t$. At position $u$, let $k^{(j)}_{bu}$ and $v^{(j)}_{bu}$ be
+the key and value. Each vector has $d_h$ components. If the components
+of both queries and keys were mutually independent, with zero mean and
+unit variance, their dot product would have variance $d_h$. Dividing by
+$\sqrt{d_h}$ gives unit variance under those assumptions. This motivates
+the scale factor even though learned features can be correlated.
+
+In Equation~\ref{eq:ch02-causal-self-attention-as-the-context-path}, the
+additive mask $m$ sets forbidden scores to $-\infty$. We apply softmax
+to the masked scores $S$ over the key positions, indexed by $w$ in the
+denominator. The resulting weights $A$ multiply the values to produce
+the head output $c$ at the query position.
+
+\input{equations/ch02/eq-causal-self-attention-as-the-context-path}
+
+The diagonal is always available. For finite unmasked scores, every row
+therefore has a positive normalization denominator. The exponential of a
+masked score is zero. Figure~\ref{fig:ch02-attention-causal-mask} shows
+what happens when all allowed scores are zero. Query 2 has three allowed
+keys, so its row is $(1/3,1/3,1/3,0)$. Multiplying by a mask \emph{after}
+softmax would discard probability mass unless we normalized again.
+
+\input{figures/ch02/fig-attention-causal-mask}
+
+\paragraph{Combine the values.}
+For two available scores $0$ and $\log 3$, the exponentials are $1$ and
+$3$. Dividing by their sum gives weights $1/4$ and $3/4$. With scalar
+values $2$ and $6$, the result is $2/4+18/4=5$
+(Figure~\ref{fig:ch02-attention-context-combine}). For $d_h>1$, each
+weight multiplies every component of its value vector.
+
+\input{figures/ch02/fig-attention-context-combine}
+
+Concatenate the $h$ head outputs at each position to recover $D$
+features, then apply the output projection. In
+Table~\ref{tab:ch02-causal-self-attention-as-the-context-path}, $V$ in
+the triple $Q,K,V$ denotes the tensor of values. Elsewhere the scalar
+$V$ denotes the vocabulary size.
+
+\input{tables/ch02/tab-causal-self-attention-as-the-context-path}
+
+\paragraph{Implement the masked operation.}
+Create \texttt{step\_03\_attention.py}. The code represents allowed
+positions by a lower triangular Boolean matrix. Registering it as a
+buffer lets it move with the module. Setting \texttt{persistent=False}
+omits it from the saved state dictionary because the constructor can
+recreate it from the context length.
+
+\input{listings/ch02/lst-step-03-01}
+
+The product of queries with transposed keys has shape $(B,h,T,T)$.
+Slice the mask to the current $T$ and broadcast it across batches and
+heads. The expression \texttt{softmax(dim=-1)} normalizes each query
+row over its keys. After multiplying by the values, transpose the axes
+back and use \texttt{reshape} to join the heads. This operation can copy
+data if the transposed layout requires it.
+
+\input{listings/ch02/lst-causal-self-attention-as-the-context-path}
+
+\paragraph{Test causality directly.}
+With four inputs, add 10 to every feature of the last row. If any
+of the first three outputs changes beyond rounding tolerance, the
+implementation has allowed information to flow backward in the sequence.
+
+\input{listings/ch02/lst-step-03-03}
+\input{listings/ch02/out-step_03_attention}
+
+The largest absolute weight above the diagonal is zero. That check
+alone would also pass for the incorrect mask in
+Figure~\ref{fig:ch02-attention-causal-mask}. Each row of the first head sums
+to one to the displayed precision. The companion tests also remove the
+mask as a negative control. On that example, changing the final input
+does change earlier outputs. A separate test compares the implementation
+with a loop that constructs each head one query at a time using only the
+available prefix.
+
+\subsection*{Practice}
+\begin{exercise}[Compute one attention output]\label{ex:ch02-05}
+Reproduce Figure~\ref{fig:ch02-attention-context-combine} with a
+two-element tensor of scores $[0,\log 3]$ and scalar values $[2,6]$.
+Check both softmax weights and the weighted sum.
+\par\hyperref[sol:ch02-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Find the softmax axis]\label{ex:ch02-06}
+For a sequence of four positions, check that all weights strictly
+above the diagonal are zero and every row sums to one. Would normalizing
+over the query axis give the same result?
+\par\hyperref[sol:ch02-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Differentiate a prefix output]\label{ex:ch02-07}
+Sum the attention output features at position 1 of a four-position
+sequence. Differentiate this scalar with respect to the input tensor.
+Predict and check the gradients at positions 2 and 3.
+\par\hyperref[sol:ch02-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,5 @@
+d 0.00e+00  IDs [0, 1]  ID 1 gate 4.54545e-01  wrong 4.54545e-01
+d 8.00e-02  IDs [0, 1]  ID 1 gate 4.54545e-01  wrong 4.90196e-01
+d 1.00e-01  IDs [0, 1]  ID 1 gate 4.54545e-01  wrong 5.00000e-01
+d 1.20e-01  IDs [2, 1]  ID 1 gate 5.55556e-01  wrong 4.90196e-01
+d 1.40e-01  IDs [2, 1]  ID 1 gate 5.55556e-01  wrong 4.80769e-01

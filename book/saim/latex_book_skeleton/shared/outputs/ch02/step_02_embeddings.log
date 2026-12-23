@@ -1,0 +1,5 @@
+IDs: [3, 6, 3, 0, 3, 6, 3, 1]
+Embedding shape: (1, 8, 4)
+Token a gradient: [4.0e+00, 4.0e+00, 4.0e+00, 4.0e+00]
+Position 0 gradient: [1.0e+00, 1.0e+00, 1.0e+00, 1.0e+00]
+Same token, different position: True

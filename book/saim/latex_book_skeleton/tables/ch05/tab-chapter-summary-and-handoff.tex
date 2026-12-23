@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Capacity and loss on the saved decoder]{Independent double-precision calculation on 643 windows. Rejections count requests. Partial and empty counts refer to target positions. Lost mass and negative log likelihood (NLL, in nats) are means over 10,288 positions.}
+\label{tab:ch05-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Quota $c$ & Rejected & Partial & Empty & Lost mass & NLL \\
+\midrule
+16 (unlimited) & 0 & 0 & 0 & 0.00000 & 0.3019593 \\
+8 & 3,126 & 2,126 & 500 & 0.15151 & 0.3161176 \\
+4 & 10,478 & 2,548 & 3,965 & 0.50967 & 0.3720021 \\
+\bottomrule
+\end{tabular*}
+\end{table}

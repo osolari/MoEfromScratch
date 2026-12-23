@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Four ways a branch can go wrong]{The correct output with both paths is $[6,4]$. For the last row only, reject expert 2. The correct result there is $[6,2]$.}
+\label{tab:ch08-combining-shared-and-routed-outputs}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Change one operation & Incorrect $Y$ & First quantity to check \\
+\midrule
+Use adjusted gates $[0.6,0.4]$ & $[5.4,5.2]$ & Selected affinities \\
+Multiply $S$ by $0.75$ & $[5.75,4.25]$ & Shared coefficient \\
+Add $U$ twice & $[8,7]$ & Output with both paths off \\
+Give the survivor weight one & $[7,2]$ & Gate before admission \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\caption[Two steps from one starting point]{One descent step with learning rate $0.1$. The last column uses the local linear task model. A positive entry means a worse prediction loss.}
+\label{tab:ch09-the-limitation-of-auxiliary-balancing}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+$\alpha$ & $J_\alpha$ & Slope & $\Delta x$ & $\Delta L$ \\
+\midrule
+$0$ & $0.40$ & $-0.0200$ & $+0.00200$ & $-0.000040$ \\
+$0.1$ & $0.55$ & $+0.0175$ & $-0.00175$ & $+0.000035$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

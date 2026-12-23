@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\caption[Dense baseline and controls for a routed model]{The dense results use $T=16$. The last column specifies what to compare in a future run.}
+\label{tab:ch02-baseline-diagnostics-and-comparison-slots}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Dense model} & \textbf{Routed comparison} \\
+\midrule
+Stored parameters & 23,168 & Include the router and all experts \\
+Linear MACs/token & 21,408 & Count executed projections \\
+Matrix MACs/token & 23,456 & Include the same attention products \\
+Training targets & 51,200 & Hold the number of occurrences fixed \\
+Held-out NLL & 0.301959 & Use the same windows and weighting \\
+Window perplexity & 1.352506 & Exponentiate the mean NLL \\
+Loads and drops & Inapplicable & Count assignments and overflows \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,98 @@
+\section{Generating one character at a time}
+\label{sec:ch12-autoregressive-inference-with-sparse-ffns}
+
+The simplest decoder runs the whole prefix again after every choice.
+When the first prediction is \texttt{d}, we would read the nine
+prompt characters a second time before processing that letter.
+Which of those calculations can change?
+
+\paragraph{Keep the old keys and values.}
+In a causal block the old queries cannot see the new input.
+Normalization acts within a row, and the feedforward layer accepts
+requests in chronological order within each sequence. A later request
+cannot displace an earlier one. As long as positions stay fixed, the
+old outputs of block 0 are unchanged. Apply the same argument to
+block 1. Both blocks can reuse their old keys and values.
+Figure~\ref{fig:ch12-autoregressive-inference-with-sparse-ffns} follows the new row through the second block.
+\input{figures/ch12/fig-autoregressive-inference-with-sparse-ffns}
+For one head of width $h=8$, let $q_t$ be the query at position $t$.
+Write $k_j,v_j$ for the key and value at position $j$. The weight
+$\alpha_j$ tells us how much of $v_j$ enters the head output $a_t$.
+\input{equations/ch12/eq-autoregressive-inference-with-sparse-ffns}
+We need only one new query. Store a separate list of pairs for each
+block and sequence. The lists all start empty. The integer
+\texttt{n} counts positions already processed by \emph{both} blocks.
+\input{listings/ch12/lst-step-01-01}
+Split the projected row into three width-$D$ vectors, where $D=16$.
+Append before taking dot products. The current position belongs
+to its own causal past, including the diagonal.
+\input{listings/ch12/lst-step-01-02}
+Slice each vector into two heads. For each column of the values,
+take its dot product with the attention probabilities. Concatenating
+the two results restores the width expected by the output projection.
+\input{listings/ch12/lst-step-01-03}
+
+\paragraph{Count inputs and predictions separately.}
+Processing the prompt is called \emph{prefill}. Its last row
+already predicts the first character. A \emph{decode step} processes
+the character just chosen. Figure~\ref{fig:ch12-prefill-vs-decode}
+shows why four predictions require only three such steps.
+\input{figures/ch12/fig-prefill-vs-decode}
+Let $P$ denote prompt length, $T=12$ the context limit and $g$
+the number of characters emitted so far, starting at zero. The next
+prediction uses $n_g$ input positions. With reuse, we process $w_g$
+of them on this call.
+\input{equations/ch12/eq-prefix}
+For $P+g=T$, one new position still fits when $g>0$. On the
+\emph{next} call we keep the last twelve characters and start
+their learned position indices at zero. Moving a cached key from
+index one to index zero would leave its old position encoded in it.
+Deeper layers could also retain information from the discarded
+character. Rebuild the window, including the counters.
+\input{listings/ch12/lst-step-01-04}
+Give all prompts the same length so a single integer describes every
+cache. The adapter in \texttt{decoder.py} reuses the projections,
+normalizations and expert functions from Chapter~11. Its
+\texttt{push} method consumes one input ID per sequence, calls
+\texttt{attend} once per row in each block, applies the grouping
+routine developed next and finally advances \texttt{n}.
+\input{listings/ch12/lst-autoregressive-inference-with-sparse-ffns}
+Each output row contains 29 logits. Choose the largest, breaking
+ties by the smallest character ID. Save only the last row of each
+prefix for inspection. Earlier prefill rows still affect the result.
+\input{listings/ch12/lst-step-01-06}
+
+\paragraph{Watch the last free slot.}
+The function \texttt{checkpoint()} in \texttt{source.py} reads
+the saved weights and offsets. Call it once. Follow the changing
+counters in Figure~\ref{fig:ch12-inference-state-freeze}.
+\input{figures/ch12/fig-inference-state-freeze}
+\input{listings/ch12/lst-step-01-07}
+Before running the program, predict which expert must turn away
+the request from \texttt{o}. In Table~\ref{tab:ch12-autoregressive-inference-with-sparse-ffns}, read the counts
+at the end of the \emph{previous} row to decide.
+\input{tables/ch12/tab-autoregressive-inference-with-sparse-ffns}
+\input{listings/ch12/out-check_1}
+The program returns thirteen characters, but its final cache holds
+twelve positions. The period is a prediction. We would process it
+only if we wanted the next prediction. The generated noun makes
+a useful test of the decoder. A single completion gives us little
+evidence about how well it predicts unseen sentences.
+
+\subsection*{Practice}
+
+\begin{exercise}[A fifth character]\label{ex:ch12-01}
+Start from nine characters. List the window lengths and the number of new input positions processed at each of five prediction steps, with and without reuse. When is the first rebuild after prefill?
+\par\hyperref[sol:ch12-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Rank and gate]\label{ex:ch12-02}
+At the last space in the first prompt, expert 3 ranks ahead of 2 but receives the smaller gate. Given offsets $b_3=0.08$ and $b_2=0.07$, bound the difference $s_2-s_3$ of the original sigmoid scores.
+\par\hyperref[sol:ch12-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[One place left]\label{ex:ch12-03}
+For \texttt{ada sees} followed by a space, the counters after prefill are $(5,6,4,3)$. The next inputs request $[3,0]$, $[2,0]$ and $[3,0]$. Which requests succeed? Give the final counters.
+\par\hyperref[sol:ch12-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

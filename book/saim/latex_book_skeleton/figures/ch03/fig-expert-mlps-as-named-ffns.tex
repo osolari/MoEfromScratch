@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.88) {Dense branch};
+\node[pub title] at (7.16,3.88) {One call to the expert bank};
+\draw[pub rule] (0,3.57)--(6.48,3.57);
+\draw[pub rule] (7.16,3.57)--(14.42,3.57);
+\draw[pub rule] (6.82,3.95)--(6.82,-.30);
+\node[pub op,minimum width=23mm,minimum height=13mm] (ff) at (3.24,1.17)
+  {SwiGLU\\$D\to H\to D$};
+\node[pub label,anchor=west] (din) at (0,1.17) {$z$};
+\node[pub label,anchor=east] (dout) at (6.48,1.17) {$g(z)$};
+\draw[pub arrow] (din.east)--(ff.west);
+\draw[pub arrow] (ff.east)--(dout.west);
+\node[pub note] at (3.24,2.68) {Every row uses the same weights.};
+\node[pub note] at (3.24,.10) {One input row, one output row};
+\foreach \e in {0,1,2,3}{
+  \pgfmathsetmacro{\yy}{3.01-.92*\e}
+  \ifnum\e=2 \tikzset{bank edge/.style={pub focus node}}\else\tikzset{bank edge/.style={}}\fi
+  \node[pub expert,bank edge,minimum height=7mm,minimum width=34mm] (ex\e) at (10.78,\yy)
+    {$g_{\e}\quad D\to H\to D$};}
+
+\node[pub label,anchor=west] (zin) at (7.16,1.17) {$z$};
+\node[pub label,anchor=east] (zout) at (14.42,1.17) {$g_2(z)$};
+\draw[pub accent] (zin.east)--(ex2.west);
+\draw[pub accent] (ex2.east)--(zout.west);
+\node[pub emphasis,anchor=west] at (7.16,1.62) {ID 2};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From one FFN to four experts]{Each expert has the dense FFN's input and output width $D$ and hidden width $H$. Following one call by ID shows which weights act on the row. A second call can use the same row with another expert.}
+\label{fig:ch03-expert-mlps-as-named-ffns}
+\end{figure}

@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Conditional request counts on the decoder]{Count the two choices at each of 128 input positions before admission. The last column counts requests. A token contributes at most once to each expert column.}
+\label{tab:ch08-specialization-diagnostics}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+Input group & Tokens & Expert 0 & Expert 1 & Expert 2 & Expert 3 & Requests \\
+\midrule
+Space & 27 & 1 & 26 & 2 & 25 & 54 \\
+Vowel & 39 & 17 & 22 & 34 & 5 & 78 \\
+Other & 62 & 23 & 39 & 41 & 21 & 124 \\
+All & 128 & 41 & 87 & 77 & 51 & 256 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.53) {Which comparison would reveal the error?};
+\node[pub note,anchor=east] at (14.3,6.53) {From a dense decoder to generation};
+\draw[pub rule] (0,6.23)--(14.3,6.23);
+\node[pub note] at (2.3,5.78) {Build};
+\node[pub note] at (7.19,5.78) {Change one thing};
+\node[pub note] at (12.08,5.78) {Inspect};
+\node[pub op,minimum width=38.6mm,minimum height=8mm] (step0) at (2.3,5.01) {Dense model};
+\node[pub label] at (7.19,5.01) {Copy the final FFN};
+\draw[pub arrow] (9.28,5.01)--(9.99,5.01);
+\node[pub label] at (12.08,5.01) {All logits};
+\node[pub op,minimum width=38.6mm,minimum height=8mm] (step1) at (2.3,3.86) {Expert dispatch};
+\node[pub label] at (7.19,3.86) {Group by expert};
+\draw[pub arrow] (9.28,3.86)--(9.99,3.86);
+\node[pub label] at (12.08,3.86) {Token and slot order};
+\draw[pub route] (step0.south)--(step1.north);
+\node[pub op,minimum width=38.6mm,minimum height=8mm] (step2) at (2.3,2.71) {Feedback};
+\node[pub label] at (7.19,2.71) {Reset the saved bias};
+\draw[pub arrow] (9.28,2.71)--(9.99,2.71);
+\node[pub label] at (12.08,2.71) {Requested IDs};
+\draw[pub route] (step1.south)--(step2.north);
+\node[pub op,minimum width=38.6mm,minimum height=8mm] (step3) at (2.3,1.56) {Generation};
+\node[pub label] at (7.19,1.56) {Reuse prior rows};
+\draw[pub accent] (9.28,1.56)--(9.99,1.56);
+\node[pub label] at (12.08,1.56) {Prefix predictions};
+\draw[pub route] (step2.south)--(step3.north);
+\draw[pub focus] (10.07,1.14) rectangle ++(4.02,0.86);
+\draw[pub rule] (0,0.94)--(14.3,0.94);
+\node[pub note] at (7.15,0.47) {For a new device, repeat the output checks before interpreting its timings.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Tests that connect the chapters]{A copied bank with full admission, regrouping and valid cache reuse should preserve predictions within tolerance. Resetting a learned selection bias can change the model. Test that intervention separately.}
+\label{fig:ch12-book-final-build-map}
+\end{figure}

@@ -1,0 +1,38 @@
+\chapter[Assembling MiniDeepSeekMoE end to end]{Assembling MiniDeepSeekMoE\\end to end}
+\label{ch:ch10-assembling-minideepseekmoe-end-to-end}
+\chapterpromise[Can the decoder see the future?]{Build a language model from the pieces in the preceding chapters. Then change four characters at the end of a window and check every prediction that should stay the same.}
+\begin{objectives}
+\begin{itemize}
+\item Assemble dense and routed blocks behind the same next-character prediction interface.
+\item Train all the weights, save the routing state and continue a prompt from the saved model.
+\item Find a leak in a decoder with a correct attention mask and account for the cost of preventing dropped routes.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+After reading \texttt{ada} and a space, a decoder predicts the
+next character. Suppose we replace everything after that space.
+The model has seen exactly the same four characters. Can its
+prediction change?
+
+The attention mask hides the future. But during training
+the router sees a whole window at once. Give each expert four
+places and fill them from the end of the window. A character
+the decoder has yet to read can take the last place. We will
+trace the effect on the prediction after the space.
+
+In Chapter~9 we trained one router while the rest of the decoder
+stood still. Here we train every layer, including the embeddings. Start in
+\texttt{ch10/01\_main-chapter-code/} with the previous chapter
+directories alongside \texttt{ch10}. The numbered files build
+the PyTorch model. A second implementation uses ordinary Python
+arithmetic for the measurements printed here.
+
+\input{chapters/ch10/sections/01-configuration-objects-and-model-variants}
+\input{chapters/ch10/sections/02-decoder-block-with-dense-prefix-and-moe-layers}
+\clearpage
+\input{chapters/ch10/sections/03-forward-pass-outputs-and-loss-dictionary}
+\input{chapters/ch10/sections/04-training-and-sampling-scripts}
+\clearpage
+\input{chapters/ch10/sections/05-full-model-smoke-tests}
+\input{chapters/ch10/sections/06-chapter-summary-and-handoff}

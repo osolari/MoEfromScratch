@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Validation after 48 updates]{Each row gives the mean of five final validation records. Loss is in nats per target. Rejection uses requests, while the last two columns use tokens. Dense has no routing record.}
+\label{tab:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+Model & Loss & Peak/mean & Entropy & Rejected & No route & Lost weight \\
+\midrule
+Dense & 1.18425 & -- & -- & -- & -- & -- \\
+One & 1.28362 & 1.771 & 0.845 & 3.02\% & 3.02\% & 0.0302 \\
+Two & 1.27656 & 1.467 & 0.934 & 21.46\% & 7.19\% & 0.2165 \\
+Thin & 1.26018 & 1.435 & 0.941 & 20.52\% & 7.08\% & 0.2057 \\
+Shared & 1.24493 & 1.548 & 0.932 & 21.15\% & 7.19\% & 0.2114 \\
+Aux & 1.25085 & 1.406 & 0.954 & 18.59\% & 6.67\% & 0.1837 \\
+Bias & 1.25160 & 1.175 & 0.983 & 11.67\% & 2.92\% & 0.1178 \\
+\bottomrule
+\end{tabularx}
+\end{table}

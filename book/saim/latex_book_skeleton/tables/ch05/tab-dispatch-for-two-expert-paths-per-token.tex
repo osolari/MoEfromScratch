@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Which index belongs to which array?]{Trace the surviving path of row 3 at capacity two. The batch index is implicit in the flat row number.}
+\label{tab:ch05-dispatch-for-two-expert-paths-per-token}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Array & Shape & Read or write \\
+\midrule
+Input $X$ & $(N,D)$ & Gather row 3 for expert 3. \\
+IDs $i$, gates $w$ & $(N,K)$ & Read ID 3 and gate 0.30 at $(3,1)$. \\
+Admission $m$ & $(N,K)$ & Skip $(3,0)$ and keep $(3,1)$. \\
+Expert 3 input & $(2,D)$ & The second row is $X_3$. \\
+Output $F$ & $(N,D)$ & Add the weighted result to row 3. \\
+\bottomrule
+\end{tabularx}
+\end{table}

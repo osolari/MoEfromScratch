@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Parameter counts for the three presets]{All figures count distinct trainable scalars. The last two columns assume all $K$ requests succeed in every routed block. The final row is an architectural calculation.}
+\label{tab:ch10-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Preset & Stored & Active budget & Touched by one token \\
+\midrule
+Dense & 541,184 & 541,184 & 529,536 \\
+Smoke & 640,000 & 541,696 & 530,048 \\
+$16\times2$ & 89,868,288 & 34,818,048 & 34,673,152 \\
+\bottomrule
+\end{tabularx}
+\end{table}

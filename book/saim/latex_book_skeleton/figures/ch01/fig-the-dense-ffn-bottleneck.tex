@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.22) {Context mixing};
+\node[pub title] at (7.0,3.22) {Per-token transformation};
+\draw[pub rule] (0,2.99)--(6.45,2.99);
+\draw[pub rule] (7,2.99)--(14.45,2.99);
+\node[pub op,minimum width=17mm] (x) at (.9,.88) {Token\\states};
+\node[pub op,minimum width=22mm] (a) at (3.55,.88) {Causal\\attention};
+\node[pub sum] (s1) at (5.8,.88) {$+$};
+\node[pub op,pub focus node,minimum width=25mm] (f) at (8.63,.88) {Dense FFN\\$D\to H\to D$};
+\node[pub sum] (s2) at (11.45,.88) {$+$};
+\node[pub op,minimum width=17mm] (y) at (13.62,.88) {Updated\\states};
+\coordinate (j1) at (2.08,.88); \coordinate (j2) at (6.7,.88);
+\draw[pub trunk] (x.east)--(j1); \draw[pub arrow] (j1)--(a.west);
+\draw[pub arrow] (a.east)--(s1.west); \draw[pub trunk] (s1.east)--(j2);
+\draw[pub arrow] (j2)--(f.west); \draw[pub arrow] (f.east)--(s2.west); \draw[pub arrow] (s2.east)--(y.west);
+\draw[pub residual] (j1)|-(2.08,2.33)-|(s1.north);
+\draw[pub residual] (j2)|-(6.7,2.33)-|(s2.north);
+\foreach \j in {j1,j2}{\fill[MoEInk] (\j) circle (1.15pt);}
+\node[pub note] at (3.94,2.62) {residual};
+\node[pub note] at (9.08,2.62) {residual};
+\node[pub note] at (.9,.07) {width $D$};
+\node[pub note] at (13.62,.07) {width $D$};
+\node[pub emphasis] at (8.63,.00) {One shared pair of matrices};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The FFN in a decoder block]{Causal attention mixes information from the current and preceding positions. The dense FFN transforms each resulting row with the same weights. Both residual sums preserve width $D$. Normalization is omitted.}
+\label{fig:ch01-the-dense-ffn-bottleneck}
+\end{figure}

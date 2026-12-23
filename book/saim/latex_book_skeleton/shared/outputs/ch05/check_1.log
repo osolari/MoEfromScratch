@@ -1,0 +1,4 @@
+K 1  loads [1, 3, 0, 0]  occupied experts 2
+K 2  loads [1, 3, 2, 2]  occupied experts 4
+Pairs: [[1, 3], [0, 2], [1, 2], [1, 3]]
+Expert projection MACs: 48 and 96

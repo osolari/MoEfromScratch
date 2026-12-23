@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.25) {Choose the columns};
+\node[pub note,anchor=east] at (14.37,4.25) {One row, four experts};
+\draw[pub rule] (0,3.95)--(14.37,3.95);
+\node[pub op,minimum width=28mm] (raw) at (1.45,3.15) {Input logits};
+\node[pub op,minimum width=26mm] (promote) at (5.00,3.15) {Promote};
+\node[pub op,minimum width=29mm] (order) at (8.68,3.15) {Rank logits};
+\node[pub op,minimum width=31mm] (ids) at (12.78,3.15) {Selected IDs};
+\draw[pub arrow] (raw.east)--(promote.west);
+\draw[pub arrow] (promote.east)--(order.west);
+\draw[pub arrow] (order.east)--(ids.west);
+\node[pub note] at (1.45,2.39) {Half or bfloat16};
+\node[pub note] at (5,2.39) {float32};
+\node[pub note] at (8.68,2.39) {Largest first};
+\draw[pub trunk] (6.73,3.15)--(6.73,1.97)--(11.88,1.97)--(11.88,1.63);
+\draw[pub arrow] (11.88,1.63)--(11.88,1.32);
+\draw[pub route] (13.52,2.70)--(13.52,1.32);
+\node[pub note] at (12.91,2.24) {IDs};
+\node[pub title] at (0,1.82) {Compute the gates};
+\node[pub op,minimum width=31mm] (gather) at (12.78,.84) {Gather};
+\node[pub op,minimum width=29mm] (logs) at (8.68,.84) {Log-sigmoid};
+\node[pub op,pub focus node,minimum width=26mm] (norm) at (5,.84) {Softmax};
+\node[pub op,minimum width=28mm] (gates) at (1.45,.84) {Two gates};
+\draw[pub arrow] (gather.west)--(logs.east);
+\draw[pub accent] (logs.west)--(norm.east);
+\draw[pub arrow] (norm.west)--(gates.east);
+\node[pub note] at (12.78,.07) {Two logits};
+\node[pub note] at (8.68,.07) {Two log affinities};
+\node[pub emphasis] at (5,.07) {Over slots};
+\node[pub note] at (1.45,.07) {Sum to one};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Ranking and weighting use the same selected columns]{Promote half and bfloat16 inputs to float32. Use the logits to rank the experts. Gather those logits in the same order as the two selected IDs. The final softmax runs along the two slots of each row. Promotion cannot recover a distinction that the input representation already lost.}
+\label{fig:ch05-stable-gate-pipeline}
+\end{figure}

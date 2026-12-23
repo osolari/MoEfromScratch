@@ -1,0 +1,90 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.440) {A stable sort by window and expert};
+\node[pub note,anchor=east] at (14.300,4.440) {$g=bE+e$};
+\draw[pub rule] (0.000,4.140)--(14.300,4.140);
+\node[pub note,anchor=west] at (0.000,3.700) {Position};
+\node[pub label] at (2.845,3.700) {$0$};
+\node[pub label] at (3.835,3.700) {$1$};
+\node[pub label] at (4.825,3.700) {$2$};
+\node[pub label] at (5.815,3.700) {$3$};
+\node[pub label] at (6.805,3.700) {$4$};
+\node[pub label] at (7.795,3.700) {$5$};
+\node[pub label] at (8.785,3.700) {$6$};
+\node[pub label] at (9.775,3.700) {$7$};
+\node[pub label] at (10.765,3.700) {$8$};
+\node[pub label] at (11.755,3.700) {$9$};
+\node[pub label] at (12.745,3.700) {$10$};
+\node[pub label] at (13.735,3.700) {$11$};
+\MoEMatrix{2.350}{2.725}{12}{1}{0.99}{0.65}
+\node[pub note,anchor=west] at (0.000,3.050) {Request $r$};
+\node[pub label] at (2.845,3.050) {$2$};
+\node[pub label] at (3.835,3.050) {$0$};
+\node[pub label] at (4.825,3.050) {$4$};
+\node[pub label] at (5.815,3.050) {$3$};
+\node[pub label] at (6.805,3.050) {$5$};
+\node[pub label] at (7.795,3.050) {$1$};
+\node[pub label] at (8.785,3.050) {$9$};
+\node[pub label] at (9.775,3.050) {$6$};
+\node[pub label] at (10.765,3.050) {$8$};
+\node[pub label] at (11.755,3.050) {$11$};
+\node[pub label] at (12.745,3.050) {$7$};
+\node[pub label] at (13.735,3.050) {$10$};
+\MoEMatrix{2.350}{2.075}{12}{1}{0.99}{0.65}
+\node[pub note,anchor=west] at (0.000,2.400) {Group $g$};
+\node[pub label] at (2.845,2.400) {$0$};
+\node[pub label] at (3.835,2.400) {$1$};
+\node[pub label] at (4.825,2.400) {$1$};
+\node[pub label] at (5.815,2.400) {$2$};
+\node[pub label] at (6.805,2.400) {$2$};
+\node[pub label] at (7.795,2.400) {$3$};
+\node[pub label] at (8.785,2.400) {$4$};
+\node[pub label] at (9.775,2.400) {$5$};
+\node[pub label] at (10.765,2.400) {$5$};
+\node[pub label] at (11.755,2.400) {$6$};
+\node[pub label] at (12.745,2.400) {$7$};
+\node[pub label] at (13.735,2.400) {$7$};
+\MoEMatrix{2.350}{1.425}{12}{1}{0.99}{0.65}
+\node[pub note,anchor=west] at (0.000,1.750) {Group start};
+\node[pub label] at (2.845,1.750) {$0$};
+\node[pub label] at (3.835,1.750) {$1$};
+\node[pub label] at (4.825,1.750) {$1$};
+\node[pub label] at (5.815,1.750) {$3$};
+\node[pub label] at (6.805,1.750) {$3$};
+\node[pub label] at (7.795,1.750) {$5$};
+\node[pub label] at (8.785,1.750) {$6$};
+\node[pub label] at (9.775,1.750) {$7$};
+\node[pub label] at (10.765,1.750) {$7$};
+\node[pub label] at (11.755,1.750) {$9$};
+\node[pub label] at (12.745,1.750) {$10$};
+\node[pub label] at (13.735,1.750) {$10$};
+\MoEMatrix{2.350}{0.775}{12}{1}{0.99}{0.65}
+\node[pub note,anchor=west] at (0.000,1.100) {Local rank};
+\node[pub label] at (2.845,1.100) {$0$};
+\node[pub label] at (3.835,1.100) {$0$};
+\node[pub label] at (4.825,1.100) {$1$};
+\node[pub label] at (5.815,1.100) {$0$};
+\node[pub label] at (6.805,1.100) {$1$};
+\node[pub label] at (7.795,1.100) {$0$};
+\node[pub label] at (8.785,1.100) {$0$};
+\node[pub label] at (9.775,1.100) {$0$};
+\node[pub label] at (10.765,1.100) {$1$};
+\node[pub label] at (11.755,1.100) {$0$};
+\node[pub label] at (12.745,1.100) {$0$};
+\node[pub label] at (13.735,1.100) {$1$};
+\draw[pub trunk] (3.340,0.775)--(3.340,3.375);
+\draw[pub trunk] (5.320,0.775)--(5.320,3.375);
+\draw[pub trunk] (7.300,0.775)--(7.300,3.375);
+\draw[pub trunk] (8.290,0.775)--(8.290,3.375);
+\draw[pub trunk] (9.280,0.775)--(9.280,3.375);
+\draw[pub trunk] (11.260,0.775)--(11.260,3.375);
+\draw[pub trunk] (12.250,0.775)--(12.250,3.375);
+\draw[pub focus] (10.320,0.830) rectangle ++(0.890,2.490);
+\node[pub emphasis] at (7.150,0.280) {At position 8, request 8 has rank $8-7=1$ in group 5};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Local rank from the start of a group]{The second row lists the original request IDs in sorted order. Within each group they increase. Subtract the first position of the group from the sorted position to recover the zero-based rank. A capacity of one admits only rank zero.}
+\label{fig:ch06-sort-by-expert}
+\end{figure}

@@ -1,0 +1,5 @@
+Attention weights: (1, 2, 4, 4)
+Output: (1, 4, 8)
+Max future weight: 0.00e+00
+Row sums: [1.0000e+00, 1.0000e+00, 1.0000e+00, 1.0000e+00]
+Prefix unchanged after altering future input

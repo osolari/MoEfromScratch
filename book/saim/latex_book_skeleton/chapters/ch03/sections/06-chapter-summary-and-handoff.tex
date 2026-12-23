@@ -1,0 +1,199 @@
+\section{Replacing the last FFN in the decoder}
+\label{sec:ch03-chapter-summary-and-handoff}
+
+We can now return to the opening question. If all selected experts
+return the same vector, any normalized mixture of them returns that
+vector. This gives us a way to test the wiring of an entire decoder
+before asking the experts to learn different functions.
+
+\paragraph{Locate the only replacement.}
+Use the two-block decoder trained in Chapter~2. Its model width is
+$D=32$, its FFN hidden width is $H=64$ and its vocabulary has 29
+characters. Keep the first block dense. In the second block, let $U$
+be the state after the attention residual and $Z=\operatorname{LN}_2(U)$
+the input to the old FFN. Write $R'$ for the second block's output. Figure~\ref{fig:ch03-chapter-summary-and-handoff}
+traces the two paths out of $U$.
+
+\input{figures/ch03/fig-chapter-summary-and-handoff}
+
+Call the trained function $g$ and give every expert an independent
+copy of its three matrices. With every assignment retained and the
+gates summing to one, factor the common vector out of the mixture.
+
+\input{equations/ch03/eq-chapter-summary-and-handoff}
+
+Equation~\ref{eq:ch03-chapter-summary-and-handoff} implies equality
+at every position in exact arithmetic. The unchanged final normalization
+and vocabulary projection then receive the same states. This predicts
+equality of \emph{all} vocabulary logits. Checking only the largest
+logit would miss changes to the rest of the distribution.
+
+\paragraph{Preserve the block's return type.}
+Our layer returns a pair so we can inspect its decisions. The Chapter~2
+block expects a tensor when it calls \texttt{self.ffn}. Start
+\texttt{step\_06\_decoder.py} with a small adapter that unpacks the
+pair and returns the branch output. The surrounding block still adds
+$U$ exactly once.
+
+\input{listings/ch03/lst-step-06-01}
+
+Adding $Z$ inside this adapter would produce $U+Z+F(Z)$.
+The tests deliberately make that change with a temporary hook and
+check that the change in the block output equals $Z$ up to roundoff.
+
+\paragraph{Start from the saved model.}
+Load the supplied state dictionary into the Chapter~2 architecture
+on the CPU. Convert the loaded model to double precision before
+comparing the two execution orders. This reduces rounding during the
+comparison. It cannot recover precision lost when the weights were saved.
+
+\input{listings/ch03/lst-step-06-02}
+
+Make the conversion on a separate copy. Move the new layer to the
+device and dtype of the old down projection. Loading the old state
+dictionary into each expert copies its values. The new router keeps
+its own initialization. In particular, we do not call the two-feature
+initialization helpers on this wider model.
+
+\input{listings/ch03/lst-chapter-summary-and-handoff}
+
+Returning the copy in the same mode as the original matters because
+newly constructed modules start in training mode. A no-gradient
+context controls graph recording separately from evaluation mode.
+
+\paragraph{Compare the complete output.}
+The prompt \verb|ada | includes a trailing space. Its IDs are
+$[3,6,3,0]$. The model returns one row of 29 logits at each of four
+positions, so the check compares 116 numbers. A seed fixes the
+new router immediately before conversion. This makes the routing
+decisions reproducible for a given implementation. The equality
+argument holds for any valid assignment from the router.
+
+\input{listings/ch03/lst-step-06-04}
+
+Run \verb|python step_06_decoder.py|. It reports the largest absolute
+logit discrepancy and requires it to be at most $10^{-10}$. This is a
+test tolerance. The separate arithmetic check at the end of the
+section evaluates counts and a two-token gradient example. Only the
+decoder run measures the discrepancy between vocabulary logits.
+
+\paragraph{Account for the extra parameters.}
+One existing FFN holds $3\cdot32\cdot64=6{,}144$ weights. Replacing it
+with four copies adds three times that count. The router adds another
+$32\cdot4=128$. Table~\ref{tab:ch03-chapter-summary-and-handoff}
+separates storage from active projection work. The two selected
+experts each retain the full dense width so that the copy is possible.
+
+\input{tables/ch03/tab-chapter-summary-and-handoff}
+
+Count the cost of the entire model as a second check. At sequence
+length 16, Chapter~2 counted $23{,}456$ matrix MACs per token.
+Remove the last FFN and insert the new branch. The result is
+$23{,}456-6{,}144+12{,}416=29{,}728$ MACs per token, including
+the unchanged attention products.
+
+To match the original FFN's projection work with two active experts,
+halve each expert's hidden width from 64 to 32. Now the experts cost
+$2\cdot3\cdot32\cdot32=6{,}144$ MACs per token. The router adds
+128, bringing the branch to $6{,}272$. This is also the cost of one
+full-width expert plus the router. The narrower matrices cannot
+directly accept the original width-64 weights.
+
+\paragraph{What could still be wrong?}
+Swap the two gates while leaving their expert outputs in place.
+The copied experts hide the mistake. The small experts reveal it
+immediately (Figure~\ref{fig:ch03-first-moe-component-map}).
+The decoder comparison and the earlier one-row test answer different
+questions. We need both.
+
+\input{figures/ch03/fig-first-moe-component-map}
+
+\Needspace{156pt}
+\paragraph{Check the backward pass too.}
+Before an update, the copies agree and the router has zero local
+signal through their mixture. The experts can nevertheless receive
+different gradients. Each receives only the contributions of the
+tokens it processed, scaled by their gates. If an update separates
+their outputs, subsequent tokens may supply a router gradient. The
+example stops before that update.
+
+We can make one more prediction at the instant of copying. Let $\theta$
+denote the parameters of the original FFN and $\theta_e$ those of
+copy $e$. Use the same input batch and the same next-character loss
+$\mathcal L$ in both models. Let $a_n$ be the gradient contribution of
+row $n$ to $\theta$ in the dense model. The corresponding contribution
+to an expert in slot $j$ is $G_{nj}a_n$. Summing the four parameter
+gradients therefore reconstructs the dense gradient.
+
+\input{equations/ch03/eq-gradient-sum}
+
+In Equation~\ref{eq:ch03-gradient-sum} the sum treats an unused expert
+as contributing zero. Each gate depends on the router and the input,
+independently of these FFN weights.
+
+\paragraph{Add one coordinate by hand.}
+Use the first two routes from the small example. Suppose two tokens
+contribute $+2$ and $-1$ to the same dense weight gradient. These
+are illustrative values. Each token sends $p\approx0.54645$ of
+its contribution to its first choice and $q=1-p$ to its second.
+Figure~\ref{fig:ch03-clone-gradients} follows each share.
+
+\input{figures/ch03/fig-clone-gradients}
+
+Copy 2 receives both second choices. Its contribution is $2q-q=q$.
+Summing over copies gives $2p-p+q+0=p+q=1$, just as the dense
+calculation gives $2-1=1$. The individual gradients differ even
+though the forward outputs agree.
+
+\input{listings/ch03/out-check-6}
+
+\paragraph{Test the identity on the trained weights.}
+The final test in \texttt{tests/test\_decoder.py} uses two sequences
+of five IDs. Each supplies four inputs and four next-character
+targets. With gradient recording enabled, it backpropagates the
+mean cross-entropy in each model, then sums the copies' gradients
+separately for the gate, up and down projections. It also checks
+that the router gradient is near zero. The identity concerns the
+gradients before an update. An adaptive optimizer can transform
+each copy's gradient differently.
+
+\Needspace{260pt}
+\subsection*{Practice}
+\begin{exercise}[Recover a gate by changing one copy]\label{ex:ch03-14}
+In \texttt{fixture(2)}, copy expert 0's state into the other experts
+with \texttt{load\_state\_dict}. Use only the first token $[1,0]$.
+Record expert 2's output and the output of \texttt{Branch(layer)}.
+Under \texttt{torch.no\_grad()}, add 1 to entry $(0,0)$ of expert 2's
+down matrix. Recover its gate from the changes in feature 0 and check
+it against the route. What if both branch outputs include the same
+residual?
+\par\hyperref[sol:ch03-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Give each expert one place]\label{ex:ch03-15}
+Use \texttt{fixture(1)} on \texttt{inputs()}. List the winning IDs and
+count requests per expert. Now suppose each expert accepts just its
+first request in flat row order. Which row overflows? Rank that row's
+four experts. Would retrying only its second choice use the spare
+place? What does a top-1 gate of one tell us about the alternatives?
+\par\hyperref[sol:ch03-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\paragraph{Check the chapter.}
+From the companion root, run \verb|python tools/run_chapter.py 3|.
+The tests compare the sparse loop with an independent calculation that
+evaluates every expert, inspect actual calls and compare input and
+parameter gradients. They also test the converted decoder on more
+than one input length. Begin with the first failing step in the run
+log. Table~\ref{tab:ch03-diagnosis} gives a second check for each
+symptom. Keep the inputs and weights fixed while narrowing the search.
+
+\input{tables/ch03/tab-diagnosis}
+
+\paragraph{What happens with only one slot?}
+An expert can receive too many requests at any $K$. With a single
+slot there is a second problem. Dividing the winning score by itself
+makes the gate constant, so the mixture gives the router no local
+gradient. Chapter~4 examines capacity and the choice of gate in
+the special case of top-1 routing.
+\FloatBarrier

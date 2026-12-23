@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.55) {Token};
+\node[pub title] at (1.55,3.55) {Supplied scores $S$};
+\node[pub title] at (5.9,3.55) {IDs};
+\node[pub title] at (8.15,3.55) {Expert outputs};
+\node[pub title] at (12.05,3.55) {Mean};
+\foreach \e in {0,1,2,3}{\node[pub note] at ({2.00+\e*.83},2.94) {$e_\e$};}
+\foreach \t/\sA/\sB/\sC/\sD/\i/\j in {1/0.9/0.2/0.8/0.1/0/2,2/0.1/0.9/0.2/0.8/1/3,3/0.8/0.7/0.3/0.2/0/1,4/0.2/0.1/0.9/0.7/2/3}{
+\pgfmathsetmacro{\yy}{2.33-(\t-1)*.88}
+\node[pub op,minimum width=12mm,minimum height=7mm] (x\t) at (.65,\yy) {$x_\t$};
+\foreach \v [count=\q from 0] in {\sA,\sB,\sC,\sD}{
+\pgfmathtruncatemacro{\hit}{or(\q==\i,\q==\j)}
+\ifnum\hit=1
+\node[pub chosen cell,minimum width=7.8mm,minimum height=7mm,inner sep=0pt,font=\sffamily\small\bfseries] (s\t\q) at ({2.0+\q*.83},\yy) {\v};
+\else
+\node[pub cell,minimum width=7.8mm,minimum height=7mm,inner sep=0pt] (s\t\q) at ({2.0+\q*.83},\yy) {\v};\fi}
+\node[pub op,minimum width=18mm,minimum height=7mm] (id\t) at (6.45,\yy) {$[\i,\j]$};
+\node[pub op,minimum width=35mm,minimum height=7mm] (call\t) at (9.9,\yy) {$g_\i(x_\t),\ g_\j(x_\t)$};
+\node[pub op,minimum width=13mm,minimum height=7mm] (out\t) at (13.05,\yy) {$f_\t$};
+\draw[pub route] (s\t3.east)--(id\t.west);
+\draw[pub route] (id\t.east)--(call\t.west);
+\draw[pub arrow] (call\t.east)--(out\t.west);
+}
+\node[pub note,anchor=west] at (1.55,-.94) {The two largest scores are outlined.};
+\node[pub note,anchor=west] at (8.15,-.94) {Each call receives the original $x_t$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Token selection and expert calls]{Bold cells mark the two highest scores in each row. The column indices give the zero-based expert IDs. The corresponding FFNs act on the same token row $x_t$, and their mean gives $f_t$.}
+\label{fig:ch01-conditional-compute-token-paths}
+\end{figure}

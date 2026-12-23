@@ -1,0 +1,26 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,1.64) {Split once};
+\node[pub title] at (6.07,1.64) {Process each split separately};
+\draw[pub rule] (0,1.38)--(5.68,1.38);
+\draw[pub rule] (6.07,1.38)--(14.31,1.38);
+\node[pub op,minimum width=21mm] (all) at (1.1,0) {512\\sentences};
+\node[pub op,minimum width=26mm] (tr) at (4.33,.63) {400 train};
+\node[pub op,minimum width=26mm] (va) at (4.33,-.63) {112 held out};
+\coordinate (split) at (2.60,0);
+\draw[pub trunk] (all.east)--(split);
+\draw[pub arrow] (split)|-(tr.west);
+\draw[pub arrow] (split)|-(va.west);
+\draw[pub rule,densely dashed] (5.87,1.1)--(5.87,-1.1);
+\node[pub op,minimum width=20mm] (id) at (7.15,0) {Encode\\characters};
+\node[pub op,pub focus node,minimum width=25mm] (win) at (10.08,0) {Windows\\$T+1$ IDs};
+\node[pub op,minimum width=22mm] (bat) at (13.1,0) {Batch\\$X,\ Y$};
+\draw[pub arrow] (id)--(win);
+\draw[pub arrow] (win)--(bat);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From documents to batches]{Split the 512 sentences before extracting windows. Each window stays inside one sentence and supplies both the input and its target.}
+\label{fig:ch02-dataset-and-token-batches}
+\end{figure}

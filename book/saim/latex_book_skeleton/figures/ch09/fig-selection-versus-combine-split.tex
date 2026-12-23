@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.820) {One row supplies two paths};
+\node[pub note,anchor=east] at (14.300,4.820) {Two selected IDs};
+\draw[pub rule] (0.000,4.520)--(14.300,4.520);
+\node[pub op,minimum width=17mm,minimum height=8mm] (raw) at (1.140,2.130) {$s$};
+\node[pub op,minimum width=16mm,minimum height=7mm,pub focus node] (bias) at (3.600,3.740) {$b$};
+\node[pub sum] (join) at (3.600,2.720) {$+$};
+\node[pub op,minimum width=22mm,minimum height=8mm] (select) at (6.350,2.720) {Top two};
+\node[pub op,minimum width=21mm,minimum height=8mm] (get) at (9.130,1.110) {Gather};
+\node[pub op,minimum width=28mm,minimum height=8mm] (divide) at (12.520,1.110) {Normalize};
+\draw[pub route] (bias)--(join);
+\draw[pub arrow] (raw.east)--(2.57,2.13)|-(join.west);
+\draw[pub accent] (2.57,2.13)--(2.57,1.11)--(get.west);
+\fill[MoEInk] (2.57,2.13) circle (.037);
+\draw[pub arrow] (join)--(select);
+\draw[pub route] (select.east)-|(get.north);
+\draw[pub accent] (get)--(divide);
+\node[pub emphasis] at (5.170,0.470) {Original affinities};
+\node[pub note] at (4.560,3.120) {$s+b$};
+\node[pub note] at (6.350,3.520) {Rank};
+\node[pub note] at (9.130,3.110) {Ordered IDs};
+\node[pub note] at (12.520,1.940) {Divide by their sum};
+\node[pub note] at (12.520,0.440) {Two gates};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Selecting IDs and gathering values]{The upper path ranks $s+b$. The dashed arrow carries the selected expert IDs to the gather operation. The lower path carries the numbers themselves. Only these original affinities enter the denominator.}
+\label{fig:ch09-selection-versus-combine-split}
+\end{figure}

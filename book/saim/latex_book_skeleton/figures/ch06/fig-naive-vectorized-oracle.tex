@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.540) {Which request takes the one available place?};
+\node[pub note,anchor=east] at (14.300,4.540) {Window 1, expert 1};
+\draw[pub rule] (0.000,4.240)--(14.300,4.240);
+\node[pub note] at (1.690,3.740) {Within-group order};
+\node[pub note] at (4.580,3.740) {Kept ID};
+\node[pub note] at (7.410,3.740) {Accepted paths};
+\node[pub note] at (10.340,3.740) {Row 3};
+\node[pub note] at (13.100,3.740) {Row 4};
+\MoEMatrix{0.330}{2.530}{2}{1}{1.36}{0.72}
+\draw[pub focus] (0.370,2.570) rectangle ++(1.280,0.640);
+\node[pub emphasis] at (1.010,2.890) {$6$};
+\node[pub label] at (2.370,2.890) {$8$};
+\draw[pub arrow] (3.140,2.890)--(3.900,2.890);
+\node[pub label] at (4.580,2.890) {$6$};
+\node[pub label] at (7.410,2.890) {$4$};
+\node[pub label] at (10.340,2.890) {$2.6u$};
+\node[pub label] at (13.100,2.890) {$0.1u$};
+\draw[pub grid] (9.195,2.540) rectangle ++(5.050,0.700);
+\MoEMatrix{0.330}{1.370}{2}{1}{1.36}{0.72}
+\draw[pub focus] (0.370,1.410) rectangle ++(1.280,0.640);
+\node[pub emphasis] at (1.010,1.730) {$8$};
+\node[pub label] at (2.370,1.730) {$6$};
+\draw[pub arrow] (3.140,1.730)--(3.900,1.730);
+\node[pub label] at (4.580,1.730) {$8$};
+\node[pub label] at (7.410,1.730) {$4$};
+\node[pub label] at (10.340,1.730) {$1.2u$};
+\node[pub label] at (13.100,1.730) {$1.9u$};
+\draw[pub grid] (9.195,1.380) rectangle ++(5.050,0.700);
+\draw[pub rule] (0.000,1.080)--(14.300,1.080);
+\node[pub note,anchor=west] at (0.020,0.580) {Only the first order preserves token priority};
+\node[pub emphasis] at (11.050,0.580) {The count misses the swap};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One reversed group and an unchanged count]{Keep $c=1$ and reverse only the two requests to expert 1 in window 1. Each order admits four paths in that window, but feature 1 changes on two rows. Here $u=\sigma(1)$. Compare by request ID to find the first discrepancy.}
+\label{fig:ch06-naive-vectorized-oracle}
+\end{figure}

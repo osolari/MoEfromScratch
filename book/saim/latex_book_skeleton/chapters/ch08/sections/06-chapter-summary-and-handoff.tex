@@ -1,0 +1,227 @@
+\section{Testing the layer in the decoder}
+\label{sec:ch08-chapter-summary-and-handoff}
+
+Can we change the structure of the last feedforward network
+and still recover its original predictions? Figure~\ref{fig:ch08-chapter-summary-and-handoff}
+divides its 64 hidden channels among the shared and routed
+experts. Follow one channel through each copy.
+\input{figures/ch08/fig-chapter-summary-and-handoff}
+
+\paragraph{Fix the comparison.}
+Load the saved Chapter~2 decoder in double precision. Use the
+same eight validation windows as in Chapter~7, in order. We
+number them 0 through 7 within this panel. Each contains 17
+character IDs, giving 16 input positions and 16 targets.
+Reset the Chapter~7 router to its initial projection and set
+its adjustment to zero. Replace the four scaled copies from
+that chapter with the slices below. Keep all weights fixed.
+
+In \texttt{step\_06\_split\_decoder.py}, the slice
+\texttt{0:78:11} selects validation windows $0,11,\ldots,77$.
+Window $b$ in this panel has index $11b$ in the original split.
+\input{listings/ch08/lst-step-06-01}
+
+Write $S$, $A$ and $B$ for the outputs of channels 0--31,
+32--47 and 48--63, respectively, before any scaling. Experts
+0 and 1 each compute $2A$. Experts 2 and 3 each compute $2B$.
+The copies have separate parameters.
+\input{listings/ch08/lst-chapter-summary-and-handoff}
+
+The new bank stores 96 channels but computes 64 useful channels
+per token. At $c=16$ no request fails. With Chapter~6's padded
+dispatcher, however, each window reserves $4(16)=64$ routed
+slots for 32 requests. The branch matches the dense network's
+useful expert projection count. Its padded projections and
+router still cost extra work.
+\input{listings/ch08/lst-step-06-03}
+
+\paragraph{Verify the selected families.}
+Let $z_0,z_1$ be the first two features of one normalized row.
+The logits are $[z_0,-z_0,z_1,-z_1]$. When both features are
+nonzero, each pair has one positive logit. Those two entries
+win in exact arithmetic because their sigmoid values exceed
+$1/2$. If both features are zero, the tie rule selects $[0,1]$.
+Both copies then return $2A$ and the router misses $B$.
+Check the selected families on every row.
+\input{listings/ch08/lst-step-06-04}
+
+Let $g$ be the gate on the selected ID from $\{0,1\}$.
+That ID can occupy either slot. The other gate is $1-g$.
+Write out the branches with a shared contribution and no drops.
+\input{equations/ch08/eq-chapter-summary-and-handoff}
+
+The last row of Equation~\ref{eq:ch08-chapter-summary-and-handoff} compares two interventions.
+Equal weights reverse the factor of two in the copies. Swapping
+replaces each $2A$ by $2B$ and vice versa without touching the
+router. Figure~\ref{fig:ch08-deepseekmoe-summary} shows why
+the two unequal mixtures lie on opposite sides of the original.
+\input{figures/ch08/fig-deepseekmoe-summary}
+
+For the first position of window 0 the IDs are $[1,2]$, so
+$g$ is the first gate. At position 2 the IDs are $[2,1]$.
+The first gate there is about $0.54255$, but $g$ is about
+$0.45745$. A comparison that always reads column zero as the
+weight on $A$ will silently exchange the functions on some rows.
+\input{listings/ch08/out-check_6}
+
+\paragraph{Reconnect the decoder.}
+The local function \texttt{head} takes the branch output
+before the residual addition. Keep one negative log likelihood
+(NLL) for each target. Averaging too early would prevent us
+from finding a single window responsible for a difference.
+\input{listings/ch08/lst-step-06-05}
+\input{listings/ch08/lst-step-06-06}
+
+Check the equal-weight reconstruction twice, with absolute
+tolerance $10^{-10}$. First compare the feedforward vectors.
+Then add the residual, apply the final normalization and vocabulary
+head, and compare logits with the original dense decoder.
+
+Now apply the two switches in Section~8.4 and run the exchanged
+bank. In the case with both paths, also compare the manually
+assembled logits with the complete converted decoder.
+\input{listings/ch08/lst-step-06-07}
+\input{listings/ch08/lst-step-06-08}
+
+The swapped call uses a fresh copy of the decoder. We check
+its IDs and gates against the first copy before comparing
+losses. This matters because changing the inputs to the router
+would change two mechanisms at once.
+\input{listings/ch08/lst-step-06-09}
+\input{listings/ch08/lst-step-06-10}
+
+Run \texttt{python step\_06\_split\_decoder.py} with a fresh
+output filename using \texttt{--output decoder.csv}. The
+column \texttt{gate} holds the weight on \texttt{first}.
+The seven loss columns on a row refer to the same target.
+
+\paragraph{Check with scalars.}
+With Python 3.12 or later, run \texttt{python experiments.py}.
+This calculation uses the same saved weights and sums the
+three slices directly. It also produces the counts and shuffles
+in Section~8.5. The first line reports the largest absolute
+error in the equal-weight vectors or logits. To keep the
+per-target records, add \texttt{--output study} with a new
+directory name.
+\input{listings/ch08/out-experiments}
+
+Table~\ref{tab:ch08-chapter-summary-and-handoff} presents the resulting means. Compare the
+first two rows before interpreting any of the others. If they
+differ appreciably, check the selected families, the copied
+columns and the factor of two.
+\input{tables/ch08/tab-chapter-summary-and-handoff}
+
+Both paths together give a lower mean loss than either path
+alone. Removing the shared contribution raises the loss from
+about $0.28250$ to $0.32231$. Removing the routed contribution
+raises it to $0.30870$. The changes do not add up to the loss
+increase when both are removed. Our subtraction identity holds
+at the branch output. The final normalization and the
+logarithm in the loss act after that addition.
+
+\paragraph{Move the gates continuously.}
+Removing a whole path can hide a smaller effect of the gates.
+Keep both selected pieces. Measure the gate on $A$ from
+$1/2$ and multiply that displacement by $t$.
+\input{equations/ch08/eq-gate-sweep}
+
+In Equation~\ref{eq:ch08-gate-sweep}, $t=0$ restores the dense
+answer. At $t=1$ we obtain the original gates. At $t=-1$ the
+gate on $A$ becomes $1-g$. This gives exactly the exchanged
+output, even though we have left the expert functions in
+place. Figure~\ref{fig:ch08-sweep} samples 17 settings.
+\input{figures/ch08/fig-sweep}
+
+The exchanged bank beats both the original routed assignment
+and the dense baseline on mean loss. Yet it raises the loss on
+82 of 128 targets relative to the dense decoder. The gains on
+the other 46 outweigh those increases.
+
+\paragraph{Find the window that matters.}
+For target $j$ in window $b$, let $\ell^{\rm both}_{bj}$ and
+$\ell^{\rm swap}_{bj}$ denote the two losses with both paths
+present, before and after exchanging the routed copies.
+Average their difference within each window. Then compute the
+overall difference and the mean after leaving out window $b$.
+\input{equations/ch08/eq-paired}
+
+All windows have the same length, so the eight window means
+receive equal weight in Equation~\ref{eq:ch08-paired}. A
+positive difference favors the exchanged functions. Before
+looking at the right panel of Figure~\ref{fig:ch08-windows},
+find the point on the left whose removal might reverse the sign.
+\input{figures/ch08/fig-windows}
+
+Across all eight windows, $\Delta$ is $+2.10607\times10^{-3}$
+nats per target. Window 6 alone gives $+2.10769\times10^{-2}$.
+Remove that window and the remaining mean becomes
+$-6.04050\times10^{-4}$. Does a single prediction explain
+the reversal?
+
+\paragraph{Follow one character.}
+Open \texttt{study/decoder.csv} at window 6, position 12.
+The input ends in \texttt{eli finds a g}. The next letter is
+\texttt{r}. Its loss falls from $1.66756$ to $1.42890$ nats
+with the exchange. Since the probability of the target is
+$\exp(-\ell)$, it rises from about $0.189$ to $0.240$.
+
+The improvement of $0.23866$ nats accounts for about $88.5\%$
+of the net difference $128\Delta$. Before reading
+Figure~\ref{fig:ch08-window-deletion}, predict whether deleting
+just this target will reverse the sign.
+\input{figures/ch08/fig-window-deletion}
+
+Omitting this target leaves a mean of $+2.43\times10^{-4}$
+nats per target. Could any other single omission reverse
+the sign? To make the numerator negative, we would need to
+remove a loss difference greater than $128\Delta$, or about
+$0.26958$ nats. Position 12 in window 6 already gives the
+largest difference among the 128 rows. No single target
+can reverse the result.
+
+The other 15 targets in window 6 contribute another
+$+0.09857$ nats between them. Together with position 12 they
+clear the threshold. Omitting the whole window reverses
+the sign even though omitting any one target leaves it intact.
+
+The two assignments give identical routing heatmaps and
+different predictions. We can attribute this difference to
+the choice of functions behind the IDs. We cannot infer which
+assignment would work better on new text. Seven of these eight
+windows also occur in the original dense training pool.
+
+\clearpage
+\paragraph{Run the chapter.}
+From the companion root, run \texttt{python tools/run\_chapter.py 8}.
+Compare the per-target records before studying their means.
+The run checks the IDs, the gates and all seven loss columns,
+and draws the three plots from the saved measurements.
+
+If you obtain a different result for Figure~\ref{fig:ch08-window-deletion},
+check the two loss columns first. Subtract \texttt{swapped}
+from \texttt{both} in each row. Subtracting it from
+\texttt{baseline} compares the exchange with the dense decoder,
+which changes both the weights on the pieces and their assignment.
+Only the first comparison holds the gates fixed.
+\subsection*{Practice}
+
+\begin{exercise}[The other slot]\label{ex:ch08-13}
+At position 2 of window 0, the IDs are $[2,1]$ and the first gate is about $0.54255$. Which coefficient multiplies $A$ after accounting for the doubled down matrix?
+\par\hyperref[sol:ch08-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[The midpoint test]\label{ex:ch08-14}
+Prove that averaging the original and exchanged branch vectors recovers the dense branch at any gate $g$. Would the mean of the two losses also have to equal the dense loss?
+\par\hyperref[sol:ch08-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[One influential window]\label{ex:ch08-15}
+Use $\Delta=0.002106069$ and $\delta_6=0.02107691$. Find the mean difference after omitting window 6. Which arrangement has lower loss in each comparison?
+\par\hyperref[sol:ch08-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+We set the adjustment by hand in Section~8.3. In Chapter~9
+we will use the requests in one batch to adjust the ranking
+for the next. Which counts should we use when quotas hide
+some of the demand?
+\FloatBarrier

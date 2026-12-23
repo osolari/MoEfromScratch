@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[Paired CPU measurements for complete calls]{Medians on one logical CPU. Times cover all $B$ sequences. The rate counts generated characters per second across the batch.}
+\label{tab:ch12-timing}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+$G$ & $B$ & Replay (ms) & Cache (ms) & Speedup & Rate \\
+\midrule
+4 & 1 & 8.93 & 2.54 & $3.53\times$ & 1,573 \\
+4 & 4 & 36.11 & 10.48 & $3.56\times$ & 1,526 \\
+4 & 16 & 149.16 & 42.02 & $3.61\times$ & 1,523 \\
+6 & 1 & 13.87 & 7.53 & $1.86\times$ & 797 \\
+6 & 4 & 53.44 & 30.09 & $1.75\times$ & 798 \\
+6 & 16 & 212.29 & 115.11 & $1.87\times$ & 834 \\
+\bottomrule
+\end{tabular*}
+\end{table}

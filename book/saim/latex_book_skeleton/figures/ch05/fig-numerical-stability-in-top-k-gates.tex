@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.45) {Direct sigmoid in float32};
+\node[pub title] at (7.49,4.45) {Log-sigmoid in float32};
+\draw[pub rule] (0,4.13)--(6.87,4.13);
+\draw[pub rule] (7.49,4.13)--(14.36,4.13);
+\draw[pub rule] (7.17,.06)--(7.17,4.61);
+\foreach \dx in {0,7.49}{
+  \begin{scope}[xshift=\dx cm]
+    \foreach \y/\txt in {3.56/{Logit},.44/{Gate}}
+      \node[pub note,anchor=west] at (0,\y) {\txt};
+    \foreach \x/\id in {3.54/1000,5.78/1001}
+      \node[pub op,minimum height=6mm,minimum width=20mm] at (\x,3.56) {$-\id$};
+  \end{scope}}
+\node[pub note,anchor=west] at (0,2.53) {Sigmoid};
+\node[pub note,anchor=west] at (0,1.48) {Sum};
+\foreach \x in {3.54,5.78}{
+  \node[pub op,minimum height=6mm,minimum width=20mm] at (\x,2.53) {$0$};
+  \draw[pub arrow] (\x,3.26)--(\x,2.84);
+  \draw[pub arrow] (\x,2.23)--(\x,1.79);}
+\node[pub op,minimum height=6mm,minimum width=42.4mm] at (4.66,1.48) {$0+0=0$};
+\foreach \x in {3.54,5.78}{
+  \node[pub op,minimum height=6mm,minimum width=20mm] at (\x,.44) {$0/0$};
+  \draw[pub arrow] (\x,1.18)--(\x,.75);}
+\node[pub note,anchor=west] at (7.49,2.53) {$\log\sigma$};
+\node[pub note,anchor=west] at (7.49,1.48) {Shift by max};
+\foreach \x/\id/\gap/\gate in {11.03/1000/0/0.73106,13.27/1001/-1/0.26894}{
+  \node[pub op,minimum height=6mm,minimum width=20mm] at (\x,2.53) {$-\id$};
+  \node[pub op,minimum height=6mm,minimum width=20mm] at (\x,1.48) {$\gap$};
+  \node[pub op,pub focus node,minimum height=6mm,minimum width=20mm] at (\x,.44) {$\gate$};
+  \draw[pub arrow] (\x,3.26)--(\x,2.84);
+  \draw[pub arrow] (\x,2.23)--(\x,1.79);
+  \draw[pub accent] (\x,1.18)--(\x,.75);}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Preserving a one-unit logit gap]{Start with the same selected pair $[-1000,-1001]$ in both calculations. In single precision, evaluating both sigmoids first loses the ratio. The log-sigmoids retain the gap. A softmax over these two log-sigmoids yields the normalized sigmoid gates.}
+\label{fig:ch05-numerical-stability-in-top-k-gates}
+\end{figure}

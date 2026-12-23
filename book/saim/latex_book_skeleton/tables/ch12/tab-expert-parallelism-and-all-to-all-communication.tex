@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[All six placements under two workloads]{Device loads and round-trip bytes. The left group covers four sequences at $t=10$. The right group sums the four predictions for sixteen sequences.}
+\label{tab:ch12-expert-parallelism-and-all-to-all-communication}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Experts on A & \multicolumn{3}{c}{Six assignments} & \multicolumn{3}{c}{103 assignments} \\\cmidrule(lr){2-4}\cmidrule(l){5-7}  & A & B & Bytes & A & B & Bytes \\
+\midrule
+$\{0,1\}$ & 1 & 5 & 192 & 20 & 83 & 3,072 \\
+$\{0,2\}$ & 4 & 2 & 256 & 47 & 56 & 3,264 \\
+$\{0,3\}$ & 3 & 3 & 192 & 74 & 29 & 3,072 \\
+$\{1,2\}$ & 3 & 3 & 192 & 29 & 74 & 3,520 \\
+$\{1,3\}$ & 2 & 4 & 128 & 56 & 47 & 3,328 \\
+$\{2,3\}$ & 5 & 1 & 192 & 83 & 20 & 3,520 \\
+\bottomrule
+\end{tabular*}
+\end{table}

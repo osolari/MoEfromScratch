@@ -1,0 +1,48 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.030) {Which experts get a larger bias?};
+\node[pub note,anchor=east] at (14.300,5.030) {$\gamma=0.02$};
+\draw[pub rule] (0.000,4.730)--(14.300,4.730);
+\node[pub note,anchor=west] at (0.000,3.590) {Requests};
+\MoEMatrix{4.100}{3.225}{4}{1}{1.57}{0.73}
+\node[pub label] at (4.885,3.590) {$8$};
+\node[pub label] at (6.455,3.590) {$2$};
+\node[pub label] at (8.025,3.590) {$1$};
+\node[pub label] at (9.595,3.590) {$1$};
+\node[pub label] at (12.550,3.590) {$m_e$};
+\node[pub note,anchor=west] at (0.000,2.680) {Target minus requests};
+\MoEMatrix{4.100}{2.315}{4}{1}{1.57}{0.73}
+\node[pub label] at (4.885,2.680) {$-5$};
+\node[pub label] at (6.455,2.680) {$1$};
+\node[pub label] at (8.025,2.680) {$2$};
+\node[pub label] at (9.595,2.680) {$2$};
+\node[pub label] at (12.550,2.680) {$3-m_e$};
+\node[pub note,anchor=west] at (0.000,1.770) {Direction};
+\MoEMatrix{4.100}{1.405}{4}{1}{1.57}{0.73}
+\draw[pub focus] (4.140,1.445) rectangle ++(1.490,0.650);
+\node[pub emphasis] at (4.885,1.770) {$-1$};
+\node[pub label] at (6.455,1.770) {$+1$};
+\node[pub label] at (8.025,1.770) {$+1$};
+\node[pub label] at (9.595,1.770) {$+1$};
+\node[pub label] at (12.550,1.770) {$\mathrm{sign}(3-m_e)$};
+\node[pub note,anchor=west] at (0.000,0.860) {New bias};
+\MoEMatrix{4.100}{0.495}{4}{1}{1.57}{0.73}
+\draw[pub focus] (4.140,0.535) rectangle ++(1.490,0.650);
+\node[pub emphasis] at (4.885,0.860) {$-0.02$};
+\node[pub label] at (6.455,0.860) {$+0.02$};
+\node[pub label] at (8.025,0.860) {$+0.02$};
+\node[pub label] at (9.595,0.860) {$+0.02$};
+\node[pub label] at (12.550,0.860) {$0+\gamma\,\mathrm{sign}(3-m_e)$};
+\node[pub note] at (4.885,4.320) {ID 0};
+\node[pub note] at (6.455,4.320) {ID 1};
+\node[pub note] at (8.025,4.320) {ID 2};
+\node[pub note] at (9.595,4.320) {ID 3};
+\draw[pub rule] (10.570,0.410)--(10.570,4.520);
+\node[pub note] at (12.550,4.320) {Target $12/4=3$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From counts to a signed step]{Start at zero. Expert 0 exceeds the target by five requests, so its bias falls by one step. Each other expert falls short and gains one step, regardless of the size of the shortfall. An expert at the target would stay fixed.}
+\label{fig:ch09-load-to-sign-update}
+\end{figure}

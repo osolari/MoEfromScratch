@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Demand and service for one window]{Each row of the table represents four tokens with two choices each. Each expert has two places. Count the idle experts before applying the quota.}
+\label{tab:ch07-expert-imbalance-as-a-training-problem}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xllrrr@{}}
+\toprule
+Rows & Requests $m$ & Admitted $a$ & $R$ & Idle & Drops \\
+\midrule
+Repeated & $[4,4,0,0]$ & $[2,2,0,0]$ & 2 & 2 & 4 \\
+Rotated & $[2,2,2,2]$ & $[2,2,2,2]$ & 1 & 0 & 0 \\
+Tied & $[4,4,0,0]$ & $[2,2,0,0]$ & 2 & 2 & 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Storage in the four-expert example]{Each expert owns three matrices. The example uses $D=H=2$. The router is counted separately.}
+\label{tab:ch03-expert-mlps-as-named-ffns}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlrr@{}}
+\toprule
+\textbf{Projection} & \textbf{Weight shape} & \textbf{One expert} & \textbf{Four experts} \\
+\midrule
+Gate $W_{g,e}$ & $(H,D)$ & 4 & 16 \\
+Up $W_{u,e}$ & $(H,D)$ & 4 & 16 \\
+Down $W_{d,e}$ & $(D,H)$ & 4 & 16 \\
+\midrule Total weights & $3DH$ per expert & 12 & 48 \\
+\bottomrule
+\end{tabularx}
+\end{table}

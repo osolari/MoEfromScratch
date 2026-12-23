@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.10) {Which total belongs in the denominator?};
+\node[pub note,anchor=east] at (14.38,4.10) {$N=6,\ E=4,\ c=2$};
+\draw[pub rule] (0,3.78)--(14.38,3.78);
+\node[pub label,anchor=west] at (0,2.87) {Requests};
+\node[pub label,anchor=west] at (0,1.05) {Slots};
+\MoEMatrix{2.25}{2.46}{6}{1}{1.06}{.82}
+\MoEMatrix{2.25}{.64}{8}{1}{1.06}{.82}
+\foreach \y in {2.87,1.05}{
+  \foreach \n in {0,...,4}
+      \node[pub label] at ({2.78+1.06*\n},\y) {$\n$};
+  \draw[pub focus] (2.32,{\y-.34}) rectangle ++(5.16,.68);}
+\node[pub label] at (8.08,2.87) {$5$};
+\foreach \i in {5,...,7}
+    \node[pub note] at ({2.78+1.06*\i},1.05) {Idle};
+\node[pub emphasis] at (4.90,1.96) {Five admitted rows};
+\node[pub note,anchor=west] at (8.84,2.87) {One rejected};
+\node[pub note] at (9.14,1.96) {Three idle};
+\draw[pub rule] (11.32,.34)--(11.32,3.51);
+\node[pub label] at (12.88,2.87) {$5/6$ admitted};
+\node[pub label] at (12.88,1.05) {$5/8$ used};
+\node[pub note,anchor=west] at (0,.09) {Numbers identify token rows. Occupied slots are grouped by token for counting.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One set of admissions, two denominators]{The same five token rows occupy both outlined spans. Divide by six to measure the share of requests admitted. Divide by eight to measure the share of slots used. Both fractions count assignments, even when one expert call processes several rows.}
+\label{fig:ch04-load-count-conservation}
+\end{figure}

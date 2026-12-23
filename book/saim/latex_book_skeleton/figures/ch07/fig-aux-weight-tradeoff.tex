@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.000) {When does an update reverse direction?};
+\node[pub note,anchor=east] at (14.300,4.000) {One weight, positive learning rate};
+\draw[pub rule] (0.000,3.700)--(14.300,3.700);
+\node[pub note] at (1.140,3.330) {Weight on $A$};
+\node[pub note] at (4.390,3.330) {Task plus penalty gradient};
+\node[pub note] at (8.200,3.330) {Total gradient};
+\node[pub note] at (12.140,3.330) {Weight after one step};
+\node[pub label] at (1.140,2.580) {$\alpha=0$};
+\node[pub label] at (4.390,2.580) {$-0.02+0\times0.4$};
+\node[pub label] at (6.860,2.580) {$=$};
+\node[pub label] at (8.200,2.580) {$-0.02$};
+\node[pub label] at (13.050,2.580) {Larger};
+\draw[pub rule] (9.730,2.580)--(11.850,2.580);
+\draw[pub trunk] (10.790,2.380)--(10.790,2.780);
+\draw[pub accent] (10.790,2.580)--(11.730,2.580);
+\node[pub label] at (1.140,1.610) {$\alpha=0.05$};
+\node[pub label] at (4.390,1.610) {$-0.02+0.05\times0.4$};
+\node[pub label] at (6.860,1.610) {$=$};
+\node[pub label] at (8.200,1.610) {$0$};
+\node[pub label] at (13.050,1.610) {Unchanged};
+\draw[pub rule] (9.730,1.610)--(11.850,1.610);
+\draw[pub trunk] (10.790,1.410)--(10.790,1.810);
+\draw[pub focus] (10.710,1.530) rectangle ++(0.160,0.160);
+\node[pub label] at (1.140,0.640) {$\alpha=0.10$};
+\node[pub label] at (4.390,0.640) {$-0.02+0.10\times0.4$};
+\node[pub label] at (6.860,0.640) {$=$};
+\node[pub label] at (8.200,0.640) {$+0.02$};
+\node[pub label] at (13.050,0.640) {Smaller};
+\draw[pub rule] (9.730,0.640)--(11.850,0.640);
+\draw[pub trunk] (10.790,0.440)--(10.790,0.840);
+\draw[pub accent] (10.790,0.640)--(9.850,0.640);
+\draw[pub focus] (0.060,1.220) rectangle ++(14.180,0.780);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Opposing gradients on one router weight]{Hold the example, parameters and routing decisions fixed. Suppose the task derivative is $-0.02$ and the auxiliary derivative is $0.4$. With the $z$ penalty off, the two cancel at $\alpha=0.05$. The arrows show the sign of the descent step.}
+\label{fig:ch07-aux-weight-tradeoff}
+\end{figure}

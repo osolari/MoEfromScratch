@@ -1,0 +1,26 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.04) {Selection and weighting};
+\node[pub op,minimum width=23mm] (s) at (1.22,3.09) {Scores $S$\\$(4,4)$};
+\node[pub op,minimum width=32mm] (id) at (5.5,3.09) {Top-2 IDs $I$, values $V$\\each $(4,2)$};
+\node[pub op,minimum width=28mm] (g) at (10.10,3.09) {Normalize $V$\\$G$ of shape $(4,2)$};
+\draw[pub route] (s.east)--(id.west);
+\draw[pub route] (id.east)--(g.west);
+\node[pub title] at (0,1.80) {Feature flow};
+\node[pub op,minimum width=23mm] (x) at (1.22,.84) {Input $X$\\$(1,4,2)$};
+\node[pub op,minimum width=32mm] (u) at (5.5,.84) {Expert outputs $U$\\$(4,2,2)$};
+\node[pub op,pub focus node,minimum width=28mm] (w) at (10.10,.84) {Weighted sum\\$(4,2)$};
+\node[pub op,minimum width=21mm] (f) at (13.48,.84) {Output $F$\\$(1,4,2)$};
+\draw[pub route] (id.south)--(u.north) node[midway,right=3pt,pub note] {IDs $I$};
+\draw[pub route] (g.south)--(w.north) node[midway,right=3pt,pub note] {gates $G$};
+\draw[pub arrow] (x.east)--(u.west);
+\draw[pub accent] (u.east)--(w.west);
+\draw[pub arrow] (w.east)--(f.west);
+\node[pub note,anchor=west] at (0,-.10) {$N=4$ tokens, $E=4$ experts, $K=2$ slots per token, $D=2$ features per output.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Routing tensor shapes]{Supplied scores determine the calls and their weights. Each gate scales both features of one expert output. Summing over the $K$ slots gives four rows of width two, then reshaping restores the batch and sequence axes.}
+\label{fig:ch01-chapter-summary-and-handoff}
+\end{figure}

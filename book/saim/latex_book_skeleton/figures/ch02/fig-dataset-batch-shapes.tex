@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.1) {Sampled rows};
+\node[pub title] at (8.50,2.1) {Aligned input and target};
+\draw[pub rule] (0,1.83)--(5.55,1.83);
+\draw[pub rule] (8.5,1.83)--(13.54,1.83);
+\MoEMatrix{.80}{-.74}{4}{2}{1.0}{.74}
+\node[pub note] at (2.8,1.13) {$B\times (T+1)$};
+\MoEMatrix{9.52}{.25}{3}{2}{.98}{.67}
+\MoEMatrix{9.52}{-1.59}{3}{2}{.98}{.67}
+\draw[pub focus] (9.52,-1.59) rectangle (12.46,-.25);
+\foreach \i/\a/\b in {0/3/8,1/6/14,2/3/17,3/0/0}{
+  \node[pub label] at ({1.30+\i},.37) {$\a$};
+  \node[pub label] at ({1.30+\i},-.37) {$\b$};}
+\foreach \i/\a/\b/\c/\d in {0/3/8/6/14,1/6/14/3/17,2/3/17/0/0}{
+  \node[pub label] at ({10.01+.98*\i},1.255) {$\a$};
+  \node[pub label] at ({10.01+.98*\i},.585) {$\b$};
+  \node[pub label] at ({10.01+.98*\i},-.585) {$\c$};
+  \node[pub label] at ({10.01+.98*\i},-1.255) {$\d$};}
+\draw[pub trunk] (4.86,0)--(5.39,0);
+\draw[pub arrow] (5.39,0)|-(9.42,.92) node[pos=.75,above=1.6pt,pub note] {First $T$ columns};
+\draw[pub accent] (5.39,0)|-(9.42,-.92) node[pos=.75,below=1.6pt,pub emphasis] {Last $T$ columns};
+\node[pub label,anchor=west] at (12.73,.92) {$X$};
+\node[pub label,anchor=west] at (12.73,-.92) {$Y$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Slicing a batch of sampled windows]{Two sampled windows with $B=2$ and $T=3$. The first three columns give $X$, the last three give $Y$, and both slices preserve the order of the rows.}
+\label{fig:ch02-dataset-batch-shapes}
+\end{figure}

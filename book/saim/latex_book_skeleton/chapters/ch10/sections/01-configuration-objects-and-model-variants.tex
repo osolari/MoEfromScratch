@@ -1,0 +1,118 @@
+\section{Three configurations for one decoder}
+\label{sec:ch10-configuration-objects-and-model-variants}
+
+What should we hold fixed when we replace a dense block with
+a routed one? We want the new block to accept the same token
+vectors, produce the same shape and use a comparable number
+of projection weights for a token that gets both of its choices.
+Start with the small specification in Figure~\ref{fig:ch10-configuration-objects-and-model-variants}.
+\input{figures/ch10/fig-configuration-objects-and-model-variants}
+
+\paragraph{Read the dimensions in pairs.}
+Each of the $B$ windows contains $T$ characters, with $T$ at most
+the context limit $C$. The decoder represents a character by $D$
+coordinates. Attention splits those coordinates evenly among $h$
+heads. The first $P$ of the $L$ blocks use a dense feedforward
+network of hidden width $H$. Every later block has $M$ shared
+experts of width $S$ and $E$ routed experts of width $R$.
+In each of those blocks, a token requests $K$ distinct routed
+experts. Every shared expert processes every token.
+
+Count hidden units across all experts in one such block to get
+$H_{\rm bank}$. Count only the shared experts and the requested
+ones to get $H_{\rm chosen}$. Each expert projects its answer
+back to $D$ coordinates, so we can always add the outputs.
+\input{equations/ch10/eq-configuration-objects-and-model-variants}
+
+For Smoke, $256+4(128)=768$ hidden units are available. One token
+chooses $256+2(128)=512$. Each hidden unit has two incoming
+vectors of length $D$ and one outgoing vector of length $D$.
+With $H=512$ both branches use $3(128)(512)=196{,}608$
+projection weights when both requests succeed. The sparse
+branch also computes router scores. Its execution cost depends
+on how we pack the requests.
+
+\paragraph{Follow one character through three models.}
+The alphabet from Chapter~2 gives ID 0 to the space, 1 to the
+period, 2 to the newline and 3 through 28 to the lowercase
+letters. All three models in Figure~\ref{fig:ch10-configuration-variant-map}
+predict a score for each of these $V=29$ characters. A larger
+model can keep that interface even when all its internal
+vectors grow.
+\input{figures/ch10/fig-configuration-variant-map}
+
+Table~\ref{tab:ch10-configuration-objects-and-model-variants} puts the small dense model beside its sparse
+counterpart. We call the latter Smoke because it is small enough
+to exercise a complete training step while debugging. The name
+$16\times2$ means that a router chooses two of sixteen experts.
+The two shared experts in that preset always run.
+\input{tables/ch10/tab-configuration-objects-and-model-variants}
+
+\paragraph{Reuse the earlier components.}
+Open \texttt{step\_01\_config.py}. The imports give us the
+attention and dense modules from Chapter~2, the shared and
+routed branches from Chapter~8 and the balancing operations
+from Chapter~9. The temporary search path lets us keep the
+earlier files in their original directories.
+\input{listings/ch10/lst-step-01-01}
+
+The dataclass below contains values needed to rebuild a model.
+Freezing the record prevents accidental edits between runs.
+Use \texttt{replace} to create a second record with a different
+quota. The constructor validates the new values again.
+\input{listings/ch10/lst-configuration-objects-and-model-variants}
+
+A width of 130 split across four equal heads fails immediately.
+So does a request for five distinct IDs from a bank of four.
+A prefix of length zero is legal. A prefix of length $L$
+leaves no router to balance.
+\input{listings/ch10/lst-step-01-03}
+
+The factory functions differ in only a few arguments. For the
+dense preset the expert fields allocate no matrices, and
+\texttt{balance} must be \texttt{none}. In a sparse model choose
+\texttt{none} for the task alone, \texttt{aux} for a balancing
+penalty or \texttt{bias} for a separate adjustment to selection.
+\input{listings/ch10/lst-step-01-04}
+
+\paragraph{Check the larger bank by hand.}
+In Figure~\ref{fig:ch10-reference-model-config-accounting},
+cover the unselected experts. Each remaining shared expert
+accounts for as many projection weights as two routed ones.
+The four widths sum to $2(1{,}024)+2(512)=3{,}072$.
+The shared branch supplies two thirds of this width.
+\input{figures/ch10/fig-reference-model-config-accounting}
+
+Run \texttt{python step\_01\_config.py} to check the matching
+condition for the presets. The assertion belongs to this
+comparison. Changing $K$ without changing $H$ is a useful
+experiment even though it breaks the match.
+\input{listings/ch10/lst-step-01-05}
+\input{listings/ch10/out-check_1}
+
+\paragraph{Size a queue for a window.}
+At one routed block, each expert has $c$ places in each window.
+Count the requests from all $N$ token rows before any rejection.
+Dividing this total by the $BE$ separate queues gives the mean
+demand per queue.
+\input{equations/ch10/eq-places}
+
+In a full Smoke window, $64(2)/4=32$ requests per expert would
+fill all queues if demand were uniform. In a window of length
+eight, each token can request a given expert at most once.
+A quota of 32 would never force a rejection. We lower it to
+$8(2)/4=4$ for the two-step run and keep the context limit
+at 64.
+
+\subsection*{Practice}
+
+\begin{exercise}[Change the fanout]\label{ex:ch10-01}
+Change Smoke from $K=2$ to $K=3$ with $E=4$. What dense width $H$ would restore the matched projection budget? If all choices succeed, how many additional routed weights does one token use?
+\par\hyperref[sol:ch10-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[How many places?]\label{ex:ch10-02}
+Use one window of length 256 in the $16\times2$ preset. Show that the total number of places equals the number of requests. Does this guarantee that all requests succeed?
+\par\hyperref[sol:ch10-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

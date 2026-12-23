@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Reading five validation records]{Bias at seed 17. Each evaluation has 192 targets and 384 requests. The last column is the mean rejected gate weight per token.}
+\label{tab:ch11-loss-curves-and-routing-dashboards}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+Updates & Loss & Peak/mean & Rejected & No route & Lost weight \\
+\midrule
+0 & 3.61739 & 1.219 & 74 & 14 & 0.1939 \\
+12 & 2.64632 & 1.156 & 54 & 7 & 0.1487 \\
+24 & 1.97775 & 1.167 & 31 & 4 & 0.0793 \\
+36 & 1.47164 & 1.073 & 22 & 1 & 0.0595 \\
+48 & 1.19142 & 1.156 & 28 & 3 & 0.0764 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,174 @@
+\section{Combining two expert outputs by hand}
+\label{sec:ch01-a-tiny-routing-story}
+\raggedbottom
+
+The score pairs $[0.9,0.1]$ and $[0.9,0.8]$ put the first expert ahead
+of the second. Equal averaging gives both experts half the weight in
+either case. If we divide each pair by its sum, the first expert gets
+$90\%$ in one case and about $53\%$ in the other.
+Figure~\ref{fig:ch01-a-tiny-routing-story} separates the decision about
+which experts run from the decision about how to weight their outputs.
+
+\input{figures/ch01/fig-a-tiny-routing-story}
+
+\paragraph{Four tokens, four experts.}
+Label the four positions \texttt{cat}, \texttt{sat}, \texttt{code} and
+\texttt{runs}. We choose the labels and features by hand so that we can
+follow one row at a time. With $B=1$, $T=4$ and $D=2$, flattening $X$
+gives the rows $[2,1]$, $[1,2]$, $[3,1]$ and $[1,3]$ in that order.
+Reducing the width from eight to two lets us check every entry by hand.
+
+Keep the four-expert score matrix $S$ from Section~1.2. We now treat
+its entries as nonnegative \emph{affinities}. Their relative magnitudes
+determine the combination weights. Each row still selects $K=2$ of
+$E=4$ experts. For \texttt{cat}, the row $[0.9,0.2,0.8,0.1]$ selects
+experts 0 and 2. Figure~\ref{fig:ch01-tiny-router-score-grid} shows all
+four rows.
+
+\input{figures/ch01/fig-tiny-router-score-grid}
+
+\paragraph{From scores to weights.}
+The matrix $I$ holds the selected IDs in descending score order.
+For token $t$ and selection slot $j=1,\ldots,K$, gather the affinity at
+column $I_{tj}$ into $V_{tj}$. Normalize each row of $V$ to obtain the
+\emph{gates} $G_{tj}=\alpha_{tj}$. The three matrices $I$, $V$ and $G$
+all have shape $(N,K)$. For \texttt{cat}, $[0.9,0.8]$ sums to 1.7,
+so the gates are $[9/17,8/17]$. Keep each gate paired with its ID even
+if you reorder the expert calls.
+
+Each expert $g_e$ maps $\mathbb{R}^D$ to $\mathbb{R}^D$.
+In Equation~\ref{eq:ch01-a-tiny-routing-story}, $u_{tj}$ is the output
+of the expert in slot $j$, and $f_t$ is the weighted sum for token $t$.
+Each gate multiplies the expert's output vector.
+
+\input{equations/ch01/eq-a-tiny-routing-story}
+
+The selected sum must be positive and finite. This rule divides
+nonnegative affinities by their sum. Softmax first exponentiates logits.
+Dividing signed logits directly by their sum can produce negative weights
+or divide by zero. When scores tie, the code should tolerate any valid
+ordering of the tied IDs.
+
+\paragraph{Compute the expert outputs.}
+Keep the two-projection ReLU architecture and set $D=H=2$. In each
+expert, set the first projection to the identity and the second to a
+diagonal matrix. For experts 0 through 3 the diagonals are $(1,2)$,
+$(2,1)$, $(3,1)$ and $(1,3)$, respectively. Every input in this example
+is positive, so ReLU leaves both features unchanged. For \texttt{cat},
+expert 0 maps $[2,1]$ to $[2,2]$, while expert 2 maps it to $[6,1]$.
+
+Figure~\ref{fig:ch01-tiny-routing-dispatch-ledger} groups all eight
+calls by expert for inspection. The code visits tokens in order. The
+token position and slot identify each result under either ordering.
+
+\input{figures/ch01/fig-tiny-routing-dispatch-ledger}
+
+For \texttt{cat}, the first feature is $(9\cdot2+8\cdot6)/17=66/17$.
+The second is $(9\cdot2+8\cdot1)/17=26/17$.
+Figure~\ref{fig:ch01-tiny-routing-weighted-combine} shows both
+contributions. Equal averaging would give $[4,1.5]$. Weighting expert 0
+more heavily moves the output toward $[2,2]$.
+
+\input{figures/ch01/fig-tiny-routing-weighted-combine}
+
+Repeat the same operations for the other rows. The collection of all
+selected outputs has logical shape $(N,K,D)=(4,2,2)$, and the weighted
+sum removes the middle, selection-slot axis, returning $(N,D)=(4,2)$.
+We restore the batch and sequence axes to obtain $F$ of shape $(1,4,2)$.
+This is the FFN branch output, before the residual addition.
+Table~\ref{tab:ch01-a-tiny-routing-story} contains the complete result.
+
+\input{tables/ch01/tab-a-tiny-routing-story}
+
+\paragraph{Set the weights.}
+Create \texttt{step\_03\_weighted.py}. Listing~\ref{lst:ch01-step-03-fixture}
+uses \texttt{make\_experts} to build four new width-two FFNs. Inside
+\texttt{torch.no\_grad()}, copy the identity and diagonal matrices into
+the weights so autograd skips the assignments. The features, affinities
+and weights use float64. The expert IDs remain integers.
+
+\input{listings/ch01/lst-step-03-fixture}
+
+\paragraph{Replace the mean with a weighted sum.}
+Listing~\ref{lst:ch01-a-tiny-routing-story} reuses the ID selection
+function. Calling \texttt{gather(1, ids)} retrieves the affinity at
+each selected ID. The row sums retain shape $(N,1)$ because we set
+\texttt{keepdim=True}, so each row divides by its own sum. The code
+rejects negative affinities, including the extra ranking scores in
+Section~1.2, and rejects nonpositive or nonfinite selected sums.
+
+\input{listings/ch01/lst-a-tiny-routing-story}
+
+Listing~\ref{lst:ch01-step-03-combine} reuses \texttt{selected\_outputs}.
+After checking gate shape, data type, device and normalization, multiply
+each selected output by its gate and sum over the selection axis.
+
+\input{listings/ch01/lst-step-03-combine}
+
+The expression \texttt{gates[..., None]} adds a singleton feature
+axis. Its shape $(N,K,1)$ lets each gate multiply all $D$ features
+of one output in $U$ of shape $(N,K,D)$. For a single token the gate
+column has shape $(K,1)$. A bare vector of shape $(K,)$ would align
+with the last axis of $(K,D)$, giving one weight per feature if $K=D$.
+Here $K=D=2$, so summing over slots still returns two numbers.
+Figure~\ref{fig:ch01-tiny-routing-broadcast-axis} shows why a shape
+check misses the error.
+
+\input{figures/ch01/fig-tiny-routing-broadcast-axis}
+
+\paragraph{Check every output against the hand calculation.}
+Listing~\ref{lst:ch01-step-03-run} stores the rational values from
+Table~\ref{tab:ch01-a-tiny-routing-story} as a reference tensor. It then
+executes the local branch and compares all four rows. The final lines
+calculate the incorrect broadcast explicitly and assert that it differs.
+
+\input{listings/ch01/lst-step-03-run}
+
+\input{listings/ch01/out-step_03_weighted}
+
+Read across the first line of values. For \texttt{cat}, the helper
+\texttt{sci} prints the two gates next to IDs $[0,2]$ and the
+branch row $[3.882,1.529]$ rounded to four significant digits.
+The incorrect calculation adds the unweighted outputs to get $[8,3]$
+and scales the two features by $9/17$ and $8/17$. This gives
+$[4.235,1.412]$ after rounding. The demonstration calls \texttt{selected\_outputs}
+a second time to expose this mistake.
+
+\paragraph{Check the route and the mixture.}
+Run \texttt{python diagnose\_tiny\_routing\_story.py}. The diagnostic
+records two calls per expert on the sparse path and checks the IDs and
+gates against the hand calculation. For a separate check, it evaluates
+every expert and places the known gates in an otherwise zero matrix of
+shape $(N,E)$. Summing the weighted outputs over all $E$ columns should
+reproduce the sparse result. On the reference CPU in float64, the maximum
+absolute error against either reference was below $10^{-12}$.
+
+\Needspace{110pt}
+\begin{checkpointbox}
+Suppose we divide the \texttt{cat} scores by the sum of all four
+affinities before keeping the best two. The selected pair retains only
+part of the total weight. Predict how this changes the output, then
+check your answer in the first exercise. The diagnostic includes this
+error as a negative test.
+\end{checkpointbox}
+
+Two checks remain. Are the gates paired with the right expert IDs?
+Does the decoder add the branch output exactly once? Section~1.4
+checks both on the same four rows.
+
+\subsection*{Practice}
+\begin{exercise}[Selected versus full normalization]\label{ex:ch01-lost-mass}
+For \texttt{cat}, normalize all four scores, keep experts 0 and 2, and do not renormalize. Compute the sum of the remaining gates and the resulting branch row. Explain why \texttt{weighted\_mix} rejects these gates. Compare with the correct branch row.
+\par\hyperref[sol:ch01-lost-mass]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Recover the equal mixture]\label{ex:ch01-equal-gates}
+Start with the original top-2 IDs. Create a score matrix of zeros and scatter a value of one into those selected locations. Recompute IDs and normalized weights. Compare \texttt{weighted\_mix} with \texttt{equal\_mix}. Do not assume a particular order for tied scores.
+\par\hyperref[sol:ch01-equal-gates]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Rescale a score row]\label{ex:ch01-score-scale}
+Multiply rows 1 through 4 of $S$ by 2, 3, 4 and 5, respectively. Recompute the selected IDs and gates. Prove that this operation leaves the normalized sparse mixture unchanged when the ranking is not affected.
+\par\hyperref[sol:ch01-score-scale]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

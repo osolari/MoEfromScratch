@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Three decoder configurations]{Dimensions of the three presets. A dash indicates that the constructor skips the expert bank. The two small models share the same attention dimensions and dense hidden width.}
+\label{tab:ch10-configuration-objects-and-model-variants}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Quantity & Dense & Smoke & $16\times2$ \\
+\midrule
+Context $C$ and width $D$ & $64,\ 128$ & $64,\ 128$ & $256,\ 512$ \\
+Heads $h$ and head width & $4,\ 32$ & $4,\ 32$ & $8,\ 64$ \\
+Blocks $L$ and dense prefix $P$ & $2,\ 2$ & $2,\ 1$ & $6,\ 1$ \\
+Dense hidden width $H$ & 512 & 512 & 3,072 \\
+Shared experts $M$ and width $S$ & --- & $1,\ 256$ & $2,\ 1{,}024$ \\
+Routed experts $E$ and width $R$ & --- & $4,\ 128$ & $16,\ 512$ \\
+Choices $K$ and quota $c$ & --- & $2,\ 32$ & $2,\ 32$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

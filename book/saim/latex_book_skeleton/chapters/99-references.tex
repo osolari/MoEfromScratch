@@ -1,0 +1,9 @@
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{%
+  \chapter*{\bibname}%
+  \markboth{\bibname}{\bibname}%
+  \addcontentsline{toc}{chapter}{\bibname}}
+% Keep DOI-only items as navigable as the URL entries in plainnat.
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\bibliographystyle{plainnat}
+\bibliography{shared/bibliography/references}

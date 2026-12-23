@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,3.740) {One input address};
+\draw[pub rule] (0.000,3.440)--(4.080,3.440);
+\node[pub title] at (5.040,3.740) {Two request addresses};
+\draw[pub rule] (5.040,3.440)--(14.300,3.440);
+\node[pub note] at (2.020,2.850) {Token $n=4$};
+\node[pub op,minimum width=39mm,minimum height=9mm] at (2.020,1.810) {$X_4=[5,1,0,-1]$};
+\node[pub note] at (5.830,2.850) {Slot $j$};
+\node[pub note] at (7.700,2.850) {Request $r$};
+\node[pub note] at (9.650,2.850) {Token $n$};
+\node[pub note] at (11.600,2.850) {Expert $e$};
+\node[pub note] at (13.430,2.850) {Gate $w$};
+\draw[pub arrow] (4.04,1.81)--(4.55,1.81)|-(5.04,2.18);
+\node[pub label] at (5.830,2.180) {$0$};
+\node[pub label] at (7.700,2.180) {$8$};
+\node[pub label] at (9.650,2.180) {$4$};
+\node[pub label] at (11.600,2.180) {$1$};
+\node[pub label] at (13.430,2.180) {$0.9$};
+\draw[pub accent] (4.04,1.81)--(4.55,1.81)|-(5.04,1.38);
+\node[pub label] at (5.830,1.380) {$1$};
+\node[pub label] at (7.700,1.380) {$9$};
+\node[pub label] at (9.650,1.380) {$4$};
+\node[pub label] at (11.600,1.380) {$0$};
+\node[pub label] at (13.430,1.380) {$0.1$};
+\draw[pub rule] (5.040,1.780)--(14.300,1.780);
+\draw[pub focus] (5.095,1.050) rectangle ++(9.150,0.660);
+\node[pub note] at (2.020,0.420) {Both paths read this row};
+\node[pub emphasis] at (9.640,0.420) {$r=4\cdot2+1=9$ carries the weight $0.1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A different request ID for each slot]{Both requests read row 4. Request 8 carries the gate for expert 1 and request 9 carries the gate for expert 0. Dividing the request ID by $K=2$ gives the common row and a different remainder for each slot.}
+\label{fig:ch06-flatten-assignment-expansion}
+\end{figure}

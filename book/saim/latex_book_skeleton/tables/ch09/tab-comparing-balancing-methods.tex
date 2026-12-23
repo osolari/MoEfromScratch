@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Validation after twenty updates]{The same 128 targets and 256 requests per method. Loss and entropy are in nats. Peak is the largest request count divided by 64. The final column counts rejected requests.}
+\label{tab:ch09-comparing-balancing-methods}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Method & Task loss & Entropy & Peak & Rejected \\
+\midrule
+Initial & $0.281241$ & $1.03229$ & $1.3594$ & $38$ \\
+Task only & $0.281171$ & $1.03047$ & $1.3594$ & $38$ \\
+Auxiliary & $0.282395$ & $1.03144$ & $1.3594$ & $38$ \\
+Bias & $0.283730$ & $1.03005$ & $1.1875$ & $22$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

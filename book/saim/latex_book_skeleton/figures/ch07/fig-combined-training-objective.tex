@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,3.920) {A lower total can hide a higher prediction loss};
+\node[pub note,anchor=east] at (14.300,3.920) {Illustration with $\alpha=0.1$ and $\beta=0$};
+\draw[pub rule] (0.000,3.620)--(14.300,3.620);
+\node[pub note] at (3.370,3.250) {Task $L_{\rm LM}$};
+\node[pub note] at (7.760,3.250) {Weighted penalty $\alpha A$};
+\node[pub note] at (12.220,3.250) {Total $J$};
+\node[pub label,anchor=west] at (0.050,2.530) {Case 1};
+\node[pub op,minimum width=25mm,minimum height=7mm] at (3.370,2.530) {$0.80$};
+\node[pub label] at (5.320,2.530) {$+$};
+\node[pub op,minimum width=32mm,minimum height=7mm] at (7.760,2.530) {$0.1\times 1.50$};
+\node[pub label] at (10.100,2.530) {$=$};
+\node[pub op,minimum width=25mm,minimum height=7mm] at (12.220,2.530) {$0.95$};
+\node[pub label,anchor=west] at (0.050,1.520) {Case 2};
+\node[pub op,minimum width=25mm,minimum height=7mm,pub focus node] at (3.370,1.520) {$0.83$};
+\node[pub label] at (5.320,1.520) {$+$};
+\node[pub op,minimum width=32mm,minimum height=7mm] at (7.760,1.520) {$0.1\times 1.00$};
+\node[pub label] at (10.100,1.520) {$=$};
+\node[pub op,minimum width=25mm,minimum height=7mm,pub focus node] at (12.220,1.520) {$0.93$};
+\draw[pub rule] (0.030,0.890)--(14.300,0.890);
+\node[pub note,anchor=west] at (0.030,0.480) {Change};
+\node[pub emphasis] at (3.370,0.480) {$+0.03$};
+\node[pub note] at (7.760,0.480) {$-0.05$};
+\node[pub emphasis] at (12.220,0.480) {$-0.02$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Comparing the two terms of the objective]{In this constructed comparison the penalty falls by $0.05$, more than the rise of $0.03$ in the average task loss. Keep the two unweighted losses in the log so that the improvement in the total can be explained.}
+\label{fig:ch07-combined-training-objective}
+\end{figure}

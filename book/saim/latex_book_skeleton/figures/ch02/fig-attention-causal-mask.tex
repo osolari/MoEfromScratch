@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \offset/\titletext/\wrong in {0/{Mask scores, then apply softmax}/0,7.55/{Apply softmax, then zero future weights}/1}{
+  \begin{scope}[xshift=\offset cm]
+    \node[pub title] at (0,2.46) {\titletext};
+    \draw[pub rule] (0,2.17)--(6.80,2.17);
+    \MoEMatrix{1.00}{-1.83}{4}{4}{1.09}{.82}
+    \foreach \j in {0,...,3}
+      \node[pub note] at ({1.545+1.09*\j},1.81) {$u=\j$};
+    \node[pub note] at (6.13,1.81) {Row sum};
+    \foreach \i/\sumval in {0/{1/4},1/{1/2},2/{3/4},3/1}{
+      \pgfmathsetmacro{\yy}{1.04-.82*\i}
+      \node[pub note] at (.43,\yy) {$t=\i$};
+      \ifnum\wrong=1
+        \node[pub label] at (6.13,\yy) {$\sumval$};
+      \else
+        \node[pub label] at (6.13,\yy) {$1$};
+      \fi
+      \foreach \j in {0,...,3}{
+        \pgfmathsetmacro{\xx}{1.545+1.09*\j}
+        \ifnum\j>\i
+          \node[pub note] at (\xx,\yy) {$0$};
+        \else
+          \pgfmathtruncatemacro{\den}{\wrong==1 ? 4 : \i+1}
+          \node[pub label] at (\xx,\yy) {$\ifnum\den=1 1\else 1/\den\fi$};
+        \fi}}
+    \draw[pub focus] (1.00,-1.01) rectangle (5.36,-.19);
+    \draw[pub focus] (5.60,-1.01) rectangle (6.66,-.19);
+    \ifnum\wrong=1
+      \node[pub note] at (3.40,-2.24) {Query 2 loses the share assigned to key 3.};
+    \else
+      \node[pub emphasis] at (3.40,-2.24) {Query 2 splits the mass among three keys.};
+    \fi
+  \end{scope}}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Permitted keys and normalized weights]{Every raw score is zero. Both methods give future keys zero weight. Checking row sums exposes the error on the right, where query 2 retains only $3/4$ of its probability mass.}
+\label{fig:ch02-attention-causal-mask}
+\end{figure}

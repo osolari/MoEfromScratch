@@ -1,0 +1,195 @@
+\section{Testing top-1 routing in the decoder}
+\label{sec:ch04-chapter-summary-and-handoff}
+
+The copied experts in Chapter~3 reproduced the original dense
+function. Will that test still pass now? A single winning probability
+can be below one. Capacity can also remove a contribution altogether.
+We need a comparison that changes one of those conditions at a time.
+
+\input{figures/ch04/fig-switch-style-summary}
+
+\paragraph{Start with a prediction for every position.}
+Figure~\ref{fig:ch04-switch-style-summary} locates the new branch
+in the final decoder block. Each input window is a separate group.
+For window $b$, let $i_t$, $p_t$ and $m_t$ denote the expert ID,
+winning probability and admission indicator at position $t$.
+The window index on those three quantities is implicit. The state
+$U$ already includes the attention residual.
+
+\input{equations/ch04/eq-chapter-summary-and-handoff}
+
+Equation~\ref{eq:ch04-chapter-summary-and-handoff} describes the
+capped branch. At the instant of copying, every $g_i$ is the same
+trained FFN $g$. Set $m_t=1$ to remove capacity. Also replace $p_t$
+by one to recover the dense block. Table~\ref{tab:ch04-chapter-summary-and-handoff}
+uses this observation to separate two changes.
+
+\input{tables/ch04/tab-chapter-summary-and-handoff}
+
+\paragraph{Check the controls on two small rows.}
+Before loading the decoder, make every small expert a copy of
+expert 0. Inspect feature 1 of rows 1 and 5. The inputs there
+are 1 and 2, so the common FFN returns $\sigma(1)$ and $4\sigma(2)$.
+Both request expert 1. Multiplication by the winning probability
+changes both features. Applying a two-slot limit then removes
+only the second of these two contributions, because row 3 also
+requested expert 1.
+
+\input{listings/ch04/out-check-6}
+
+The first two lines of numbers describe the small copies. The
+remaining counts use the Chapter~2 configuration. The trained
+model has two blocks of width 32, hidden width 64 and a vocabulary
+of 29 characters. Replacing the last FFN with four copies and a
+router adds $3\cdot6{,}144+128=18{,}560$ parameters. An admitted
+token uses $6{,}144+128=6{,}272$ projection MACs in the new branch.
+A rejected token still uses the 128 router MACs.
+
+\paragraph{Keep windows independent.}
+Two unrelated windows may happen to share a validation batch.
+Should changing the first window alter predictions in the second?
+Figure~\ref{fig:ch04-chapter-summary-and-handoff} gives one way
+this could happen. A single expert receives six requests from the
+first window and four from the second. Pooling eight slots serves
+the same number of requests as two separate limits of four.
+It serves different tokens.
+
+\input{figures/ch04/fig-chapter-summary-and-handoff}
+
+Use a fixed quota of four per expert for each length-16 window.
+This gives $\alpha=1$ at the evaluation length. At any position,
+the winning expert depends on a causal input and its slot depends
+on earlier winners in that window. A later token cannot revoke
+the admission. Ranking all requests by confidence could let a
+later token displace an earlier one.
+
+There is a further subtlety when testing shorter prefixes. Recomputing
+$c$ from the prefix length can change an earlier decision even if no
+future feature enters the router. With four experts, the quota at
+$\alpha=1$ grows from one to two as the length grows from four to
+five. If the first two tokens request the same expert, the second
+token suddenly fits. Hold $c$ fixed when testing prefix invariance.
+
+\paragraph{Load the trained state and replace one branch.}
+In \texttt{step\_06\_decoder.py}, use the Chapter~2 data generator
+and model class. Load the existing weights on the CPU and perform
+the comparisons in double precision. This evaluation makes no
+updates to any parameters.
+
+\input{listings/ch04/lst-step-06-01}
+
+\input{listings/ch04/lst-step-06-02}
+
+The layer in Section~4.4 treats every row passed to it as part of
+one group. Split the batch into one-window tensors before calling
+it, then concatenate their outputs along the batch axis. The
+adapter returns only the FFN result. The block adds $U$ once.
+
+\input{listings/ch04/lst-step-06-03}
+
+\paragraph{Use a router we can reconstruct by hand.}
+For an input $z$, set the logits to $[z_0,-z_0,z_1,-z_1]$.
+The larger absolute coordinate decides which pair contains the
+winner, and the sign chooses within that pair. An equal maximum
+goes to the lowest ID. This deterministic projection makes an
+independent test possible. We have no reason to expect it to
+specialize on particular characters.
+
+\input{listings/ch04/lst-chapter-summary-and-handoff}
+
+The dense model stays intact. The three routed copies have the
+same initial weights and see the same input to the last branch.
+They should therefore make exactly the same requests. Comparing
+histograms alone could miss two tokens trading experts. Save the
+winning IDs in window order and compare all three lists directly.
+
+\paragraph{Score every next-character target.}
+Chapter~2 produced $W=643$ validation windows, each with $T=16$
+predictions. Let $Q_{wt,v}$ be the model probability of character
+$v$ at position $t$ of window $w$ and $y_{wt}$ the next character's
+ID. This $Q$ describes the vocabulary. The router distribution $P$
+describes four experts. Average the negative log probability of
+the observed next character over all target occurrences.
+
+\input{equations/ch04/eq-loss}
+
+There is no admission indicator in Equation~\ref{eq:ch04-loss}.
+Removing the targets for rejected rows would change the evaluation
+set whenever a routing decision changed. Overlapping windows count
+each occurrence, as in the dense evaluation. The synthetic sentences
+also share a grammar across splits. This comparison tests the
+implementation on a known task.
+
+\input{listings/ch04/lst-step-06-05}
+
+A temporary hook captures the requests and admissions returned by
+the layer. The adapter continues to return just the branch tensor.
+When evaluating the dense model there is no hook and no expert
+load to report.
+
+\input{listings/ch04/lst-step-06-06}
+
+Use cross-entropy on the vocabulary logits directly. The first ten
+batches contain 64 windows each and the final batch contains three.
+Summing the losses and counting the target IDs gives each occurrence
+equal weight. Remove the hook even if evaluation raises an exception.
+
+\input{listings/ch04/lst-step-06-07}
+
+The number of hook calls must equal the number of windows. Each
+token requests one expert, so total demand must equal the number
+of targets. If the last batch were skipped, both totals
+would be short by 48. Check the expected count of 10,288 as well.
+
+\input{listings/ch04/lst-step-06-08}
+
+\input{listings/ch04/lst-step-06-09}
+
+The uncapped unit control should recover the dense loss to within
+the stated numerical tolerance. The uncapped probability case
+isolates the change in scale. Comparing it with the capped case
+isolates overflow. Neither of the last two comparisons has a
+predetermined sign.
+
+\input{listings/ch04/lst-step-06-10}
+
+Run \verb|python step_06_decoder.py|. Inspect the four loss values
+and the per-expert counts in \texttt{validation.json}. Use a new
+path with \verb|--output| on subsequent runs. For the capped model,
+the number of rejections should equal 10,288 minus the sum of the
+four admission counts. A disagreement in the unit control calls
+for a comparison of individual logits and the residual path before
+any interpretation of the other cases.
+
+\Needspace{288pt}
+\subsection*{Practice}
+\begin{exercise}[Test the boundary between sequences]\label{ex:ch04-14}
+Convert the saved decoder with $c=1$ and a unit gate. Call its last
+\texttt{ffn} directly on two identical three-row sequences. Each row
+is the first coordinate vector of width 32. Predict the admitted
+positions and express each branch output using the original dense
+FFN. Compare a batched call with two separate calls.
+\par\hyperref[sol:ch04-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Reverse an apparent loss advantage]\label{ex:ch04-15}
+A routed decoder gives probability $1/2$ to the correct target at
+five admitted positions and $1/8$ at one overflow position. A dense
+decoder gives $3/7$ at all six. Compute both mean negative log
+likelihoods with natural logs. Then omit the overflow position
+from the comparison. Which model appears better under each rule?
+\par\hyperref[sol:ch04-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\Needspace{118pt}
+\paragraph{Check the chapter.}
+From the companion root run \verb|python tools/run_chapter.py 4|.
+The tests compare the grouped computation and its gradients with
+a token loop. They also check prefix invariance and score an uneven
+last batch.
+
+A top-1 dispatch can write one answer straight into each admitted
+row. In Chapter~5 we will let two experts contribute to one row.
+What should happen to the first contribution when the second
+one arrives? What if only one of them gets a place?
+\FloatBarrier

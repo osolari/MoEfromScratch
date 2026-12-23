@@ -1,0 +1,54 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.050) {Which counts should drive the update?};
+\node[pub note,anchor=east] at (14.300,5.050) {Top-1, quota $c=2$};
+\draw[pub rule] (0.000,4.750)--(14.300,4.750);
+\node[pub note] at (0.700,4.240) {Expert};
+\node[pub note] at (2.850,4.240) {Served};
+\node[pub note] at (6.280,4.240) {Rejected};
+\node[pub note] at (9.620,4.240) {Admitted};
+\node[pub note] at (12.660,4.240) {Requested};
+\node[pub label] at (0.700,3.450) {$0$};
+\draw[pub trunk] (2.075,3.155) rectangle ++(0.730,0.590);
+\draw[pub trunk] (2.895,3.155) rectangle ++(0.730,0.590);
+\draw[pub idle] (3.715,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (3.780,3.220)--(4.380,3.680);
+\draw[pub idle] (4.535,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (4.600,3.220)--(5.200,3.680);
+\draw[pub idle] (5.355,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (5.420,3.220)--(6.020,3.680);
+\draw[pub idle] (6.175,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (6.240,3.220)--(6.840,3.680);
+\draw[pub idle] (6.995,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (7.060,3.220)--(7.660,3.680);
+\draw[pub idle] (7.815,3.155) rectangle ++(0.730,0.590);
+\draw[pub accent trunk] (7.880,3.220)--(8.480,3.680);
+\node[pub label] at (9.620,3.450) {$2$};
+\node[pub emphasis] at (12.660,3.450) {$8$};
+\node[pub label] at (0.700,2.670) {$1$};
+\draw[pub trunk] (2.075,2.375) rectangle ++(0.730,0.590);
+\draw[pub trunk] (2.895,2.375) rectangle ++(0.730,0.590);
+\node[pub label] at (9.620,2.670) {$2$};
+\node[pub label] at (12.660,2.670) {$2$};
+\node[pub label] at (0.700,1.890) {$2$};
+\draw[pub trunk] (2.075,1.595) rectangle ++(0.730,0.590);
+\node[pub label] at (9.620,1.890) {$1$};
+\node[pub label] at (12.660,1.890) {$1$};
+\node[pub label] at (0.700,1.110) {$3$};
+\draw[pub trunk] (2.075,0.815) rectangle ++(0.730,0.590);
+\node[pub label] at (9.620,1.110) {$1$};
+\node[pub label] at (12.660,1.110) {$1$};
+\draw[pub grid,densely dashed] (3.670,0.790)--(3.670,4.050);
+\draw[pub rule] (8.850,1.000)--(8.850,4.340);
+\draw[pub rule] (10.770,1.000)--(10.770,4.340);
+\draw[pub focus] (12.140,3.125) rectangle ++(1.040,0.650);
+\node[pub note] at (9.620,0.430) {Total $6$};
+\node[pub emphasis] at (12.660,0.430) {Total $12$};
+\node[pub note] at (5.970,0.430) {Each box is one request};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[When the quota conceals demand]{Each expert can serve two tokens. The first two experts both fill their places, yet expert 0 receives four times as many requests as expert 1. Count all the boxes, including the six marked with a slash, when computing the next bias.}
+\label{fig:ch09-dynamic-bias-update-from-expert-load}
+\end{figure}

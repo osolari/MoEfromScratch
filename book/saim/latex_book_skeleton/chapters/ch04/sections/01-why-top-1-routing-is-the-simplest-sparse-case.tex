@@ -1,0 +1,149 @@
+\section{Choosing one expert and its gate}
+\label{sec:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+
+Chapter~3 gave us a way to run one expert. Set $K=1$ and the selected
+affinity divides by itself. The resulting gate is one, however close
+the runner-up came. Could the expert still run alone while the router
+gets a derivative from the prediction loss?
+
+\paragraph{Keep the winning probability.}
+Figure~\ref{fig:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+shows the two paths from one input. All the logits enter the gate.
+Only the winning expert transforms the features.
+
+\input{figures/ch04/fig-why-top-1-routing-is-the-simplest-sparse-case}
+
+We adopt the top-1 weighting rule of Switch Transformers
+\citep[Sections 2.1--2.2]{fedus2022}. Compute a softmax over the
+entire expert bank and retain the probability of the winner. This
+chapter uses a single CPU, no router noise and no balancing loss.
+We will specify our own order for admitting requests and use variable
+numbers of rows in the expert calls.
+
+\paragraph{Read the winning index and the scale separately.}
+Flatten $Z$ of shape $(B,T,D)$ to $X$ of shape $(N,D)$ with
+$N=BT$ as before. We have no padding. A row of the router matrix
+$W_r\in\mathbb R^{E\times D}$ scores one expert. Write $L$ for
+the logits and $P$ for the probabilities, both of shape $(N,E)$.
+Let $i_n$ be the winning expert ID on row $n$ and $p_n$ its
+probability. All indices start at zero. Before capacity limits, the
+branch returns one row $F_n$ of width $D$ at every position.
+
+\input{equations/ch04/eq-why-top-1-routing-is-the-simplest-sparse-case}
+
+In Equation~\ref{eq:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+the minimum selects the smallest maximizing ID if logits tie. The
+ID and gate vectors each have length $N$. With finite logits, the
+largest probability lies between $1/E$ and one. Calling just one
+expert is compatible with a gate much smaller than one.
+
+\paragraph{Add two tokens to the previous example.}
+Take the four input rows from Chapter~3 in their original flat order.
+Append $[2,0]$ and $[0,2]$. Treat the result as one group with $B=1$,
+$T=6$, $D=H=2$ and $E=4$. Use the same scoring vectors $[2,-1]$,
+$[-1,2]$, $[1,1]$ and $[-2,-4]$. These are constructed inputs to
+the branch. No extra normalization precedes the projection.
+
+For row 0 the logits are $[2,-1,1,-2]$. Subtract 2 from all four
+before exponentiating. The winning probability is
+$1/(1+\exp(-3)+\exp(-1)+\exp(-4))\approx0.69639$.
+Compare rows 0 and 4 in Figure~\ref{fig:ch04-top1-assignment-grid}.
+Doubling the input doubles all four logits. It preserves the winner
+and widens each gap to a competitor.
+
+\input{figures/ch04/fig-top1-assignment-grid}
+
+\paragraph{Which logits get a derivative?}
+Use the first coordinate $u=\sigma(1)$ of expert 0 on row 0.
+The first coordinate of the branch is $J=p_0u$. Hold the expert
+output and winning ID fixed. Increasing a losing logit enlarges
+the softmax denominator. Increasing the winner enlarges both the
+numerator and denominator. Differentiating the ratio gives
+Equation~\ref{eq:ch04-gate-derivative}, where the indicator is one
+when $e$ wins and zero otherwise.
+
+\input{equations/ch04/eq-gate-derivative}
+
+For the losing expert 2 this gives $-0.50910\cdot0.25619$,
+or about $-0.13042$. Expert 2 ran no FFN for this token. Its
+\emph{router row} still influences the result. For this input
+$[1,0]$, the chain rule multiplies each logit derivative by
+$[1,0]$ to give the corresponding row of the weight gradient.
+Only the first column can change in a gradient step on this row.
+Figure~\ref{fig:ch04-top1-gating-gradient} gives two checks on
+the signs and their sum.
+
+\input{figures/ch04/fig-top1-gating-gradient}
+
+Adding a common constant to all logits leaves softmax unchanged,
+so the four derivatives sum to zero. In the unit-gate control every
+derivative is individually zero. Table~\ref{tab:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+also isolates a third possibility. Retaining one unnormalized sigmoid
+would give a derivative through the winner alone, because it has
+no shared denominator.
+
+\input{tables/ch04/tab-why-top-1-routing-is-the-simplest-sparse-case}
+
+\paragraph{Turn the calculation into a router.}
+Start \texttt{step\_01\_top1.py}. We reuse the earlier projection,
+expert class, decoder definition and example inputs. The imports
+create no trained model. The extra rows inherit the input dtype.
+
+\input{listings/ch04/lst-step-01-01}
+
+Select the winner from the original logits. In exact arithmetic,
+softmax gives the same ordering, but rounding the probabilities can
+turn a narrow lead into a tie. The call to \verb|argmax| returns the
+first maximizing column. The extra dimension in \verb|ids[:, None]|
+makes the gather index a matrix with one column. Squeeze only that
+axis so a one-token example keeps its row dimension.
+
+\input{listings/ch04/lst-why-top-1-routing-is-the-simplest-sparse-case}
+
+The inherited constructor creates the bias-free projection. Override
+the forward method to use the new probability rule. Keeping the old
+weight values makes the change in gates interpretable.
+
+\input{listings/ch04/lst-step-01-03}
+
+Finally, give the row-0 logits their own gradient history. This
+isolates the gate calculation from the expert and its inputs.
+Both derivative requests share the same forward computation.
+
+\input{listings/ch04/lst-step-01-04}
+
+Run \verb|python step_01_top1.py|. Compare the two derivative
+vectors with the separate scalar check below. Treat differences near
+machine precision in the unit control as roundoff.
+
+\input{listings/ch04/out-check-1}
+
+We have six individual requests. To process several requests in a
+single matrix multiplication, we need a list of the rows that
+selected each expert.
+
+\subsection*{Practice}
+\begin{exercise}[Move a losing logit]\label{ex:ch04-01}
+Call \texttt{choose} on a row of logits $[\log 4,\log 2,0,0]$.
+Change the last logit to $\log 3$. Predict the winning ID, retained
+gate and branch output in each case if the winner returns the scalar
+6. Which changes would a unit gate conceal?
+\par\hyperref[sol:ch04-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Differentiate the losing logits]\label{ex:ch04-02}
+Use the logits $[\log 4,\log 2,0,0]$ again and let the
+winning expert return $-4$. Find all four logit derivatives of the
+gated output. Explain why they sum to zero. Check your signs with
+\texttt{torch.autograd.grad}, then repeat with the gate divided by itself.
+\par\hyperref[sol:ch04-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Create a tie by rounding]\label{ex:ch04-03}
+Give \texttt{choose} the double-precision logits $[0,10^{-9},0,0]$.
+Predict the winner. Compare the result with \texttt{argmax} after
+casting just the probability row to \texttt{float32}. Which ID
+would you send to the dispatcher? Explain the discrepancy.
+\par\hyperref[sol:ch04-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

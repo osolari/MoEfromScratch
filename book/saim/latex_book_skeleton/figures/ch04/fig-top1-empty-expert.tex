@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\t in {0/3.85/{Token rows by expert},4.90/3.16/{Batched input},9.05/5.30/{Rows written to $F$}}{
+  \node[pub title] at (\x,5.08) {\t};
+  \draw[pub rule] (\x,4.76)--++(\w,0);}
+\MoEMatrix{9.06}{1.03}{6}{4}{.88}{.78}
+\foreach \n in {0,...,5}
+  \node[pub note] at ({9.50+.88*\n},4.46) {$\n$};
+\node[pub note] at (.45,4.46) {ID};
+\node[pub note] at (2.45,4.46) {Bucket};
+\node[pub note] at (6.48,4.46) {Shape};
+\foreach \e/\rows/\a in {0/{[0,4]}/2,1/{[1,3,5]}/3,2/{[2]}/1,3/{[\,]}/0}{
+  \pgfmathsetmacro{\yy}{3.76-.78*\e}
+  \node[pub label] at (.45,\yy) {$\e$};
+  \node[pub label] at (2.45,\yy) {$\rows$};
+  \ifnum\e=3
+    \draw[pub idle] (4.95,1.09) rectangle ++(3.04,.66);
+    \node[pub emphasis] at (6.47,\yy) {Skip the call};
+  \else
+    \draw[pub arrow] (3.93,\yy)--(4.80,\yy);
+    \node[pub label] at (6.48,\yy) {$(\a,2)$};
+    \draw[pub arrow] (8.13,\yy)--(8.97,\yy);
+  \fi}
+\foreach \n/\e in {0/0,1/1,2/2,3/1,4/0,5/1}
+  \node[pub label] at ({9.50+.88*\n},{3.76-.78*\e}) {$\checkmark$};
+\draw[pub focus] (9.12,1.09) rectangle ++(5.16,.66);
+\draw[pub rule] (0,.80)--(14.40,.80);
+\node[pub note] at (1.95,.39) {Four stored experts};
+\node[pub note] at (6.48,.39) {Three calls};
+\node[pub note] at (11.70,.39) {One write per column};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[An empty bucket requires no call]{With unlimited capacity, the bank makes three batched calls and evaluates six rows. Expert 3 still owns its weights. Skipping its empty bucket leaves no missing token in the output.}
+\label{fig:ch04-top1-empty-expert}
+\end{figure}

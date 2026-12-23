@@ -1,0 +1,34 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.790) {What survives a training step?};
+\node[pub note,anchor=east] at (14.300,4.790) {One layer};
+\draw[pub rule] (0.000,4.490)--(14.300,4.490);
+\node[pub note] at (1.930,4.010) {Registered state};
+\node[pub note] at (6.000,4.010) {Optimizer};
+\node[pub note] at (10.280,4.010) {After the step};
+\node[pub note] at (13.100,4.010) {Saved};
+\node[pub op,minimum width=33mm,minimum height=8mm] (w0) at (1.930,3.170) {Parameter $W$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (w1) at (10.280,3.170) {$W'$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (w2) at (13.100,3.170) {$W'$};
+\node[pub op,minimum width=32mm,minimum height=8mm] (wop) at (6.000,3.170) {Apply gradient};
+\draw[pub arrow] (w0)--(wop);
+\draw[pub arrow] (wop)--(w1);
+\draw[pub residual] (w1)--(w2);
+\node[pub op,minimum width=33mm,minimum height=8mm,pub focus node] (b0) at (1.930,1.590) {Buffer $b$};
+\node[pub op,minimum width=17mm,minimum height=8mm,pub focus node] (b1) at (10.280,1.590) {$b$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (b2) at (13.100,1.590) {$b$};
+\draw[pub accent] (b0)--(b1);
+\node[pub emphasis] at (6.000,1.970) {Bypass};
+\draw[pub residual] (b1)--(b2);
+\draw[pub rule] (11.690,0.960)--(11.690,4.180);
+\node[pub note] at (1.930,0.670) {One owner for each tensor};
+\node[pub note] at (6.000,0.670) {Only parameters};
+\node[pub note] at (10.280,0.670) {Before feedback};
+\node[pub note] at (13.100,0.670) {\texttt{state\_dict}};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Optimizer membership and saved state]{Pause after the optimizer step and before any explicit feedback update. In this example a nonzero gradient changes $W$ while $b$ stays fixed. Both tensors belong to the state of the layer. Clone their values to preserve this instant in memory.}
+\label{fig:ch09-router-bias-state-lifecycle}
+\end{figure}

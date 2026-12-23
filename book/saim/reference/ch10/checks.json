@@ -1,0 +1,387 @@
+{
+  "norms": {
+    "dense": [
+      {
+        "head.weight": 4.021340638180127,
+        "norm.bias": 0.26925924172402577,
+        "norm.weight": 0.20441631758892242,
+        "blocks.1.ffn.down.weight": 1.8367144746575579,
+        "blocks.1.ffn.gate.weight": 1.1001143297563065,
+        "blocks.1.ffn.up.weight": 1.107010747107528,
+        "blocks.1.norm2.bias": 0.09395585744991919,
+        "blocks.1.norm2.weight": 0.07544790618447655,
+        "blocks.1.attn.out.weight": 3.683661085165566,
+        "blocks.1.attn.qkv.weight": 3.7120180681842103,
+        "blocks.1.norm1.bias": 0.25103108896856063,
+        "blocks.1.norm1.weight": 0.15588358001337455,
+        "blocks.0.ffn.down.weight": 3.1091233856498537,
+        "blocks.0.ffn.gate.weight": 1.5874474846651763,
+        "blocks.0.ffn.up.weight": 1.6092994291106064,
+        "blocks.0.norm2.bias": 0.12217946827141131,
+        "blocks.0.norm2.weight": 0.1009650853161235,
+        "blocks.0.attn.out.weight": 4.420278370668471,
+        "blocks.0.attn.qkv.weight": 4.682026215160779,
+        "blocks.0.norm1.bias": 0.518762451308472,
+        "blocks.0.norm1.weight": 0.25746069965233476,
+        "embed.token.weight": 3.4915389164807267,
+        "embed.position.weight": 3.688936294094366
+      },
+      {
+        "head.weight": 2.515364528727898,
+        "norm.bias": 0.13561186433173297,
+        "norm.weight": 0.15094543639030683,
+        "blocks.1.ffn.down.weight": 0.9506876417082434,
+        "blocks.1.ffn.gate.weight": 0.5192276866465234,
+        "blocks.1.ffn.up.weight": 0.5750670824876264,
+        "blocks.1.norm2.bias": 0.04235869737041762,
+        "blocks.1.norm2.weight": 0.0415841385073412,
+        "blocks.1.attn.out.weight": 1.4709504271440714,
+        "blocks.1.attn.qkv.weight": 1.254488992653016,
+        "blocks.1.norm1.bias": 0.07045341995815912,
+        "blocks.1.norm1.weight": 0.05679187454673635,
+        "blocks.0.ffn.down.weight": 1.3726929892642512,
+        "blocks.0.ffn.gate.weight": 0.6988387575625084,
+        "blocks.0.ffn.up.weight": 0.7048849569032101,
+        "blocks.0.norm2.bias": 0.04967900302826782,
+        "blocks.0.norm2.weight": 0.05468651741170954,
+        "blocks.0.attn.out.weight": 1.5632580540906773,
+        "blocks.0.attn.qkv.weight": 1.6058485755115903,
+        "blocks.0.norm1.bias": 0.10330637184514448,
+        "blocks.0.norm1.weight": 0.08306451908351647,
+        "embed.token.weight": 1.2527955059840505,
+        "embed.position.weight": 1.098500816415948
+      }
+    ],
+    "aux": [
+      {
+        "head.weight": 3.8688730830740488,
+        "norm.bias": 0.27917855548776954,
+        "norm.weight": 0.2094985840496507,
+        "blocks.1.ffn.shared.experts.0.down.weight": 1.412734767166254,
+        "blocks.1.ffn.shared.experts.0.gate.weight": 1.1266001245555042,
+        "blocks.1.ffn.shared.experts.0.up.weight": 0.9467541789936633,
+        "blocks.1.ffn.bank.0.down.weight": 0.21954958593988952,
+        "blocks.1.ffn.bank.0.gate.weight": 0.2069176666526007,
+        "blocks.1.ffn.bank.0.up.weight": 0.23866859446093,
+        "blocks.1.ffn.bank.1.down.weight": 0.3677697991574379,
+        "blocks.1.ffn.bank.1.gate.weight": 0.36949628717231287,
+        "blocks.1.ffn.bank.1.up.weight": 0.3699233465467253,
+        "blocks.1.ffn.bank.2.down.weight": 0.18832932251387557,
+        "blocks.1.ffn.bank.2.gate.weight": 0.18672631454989125,
+        "blocks.1.ffn.bank.2.up.weight": 0.16040172156516472,
+        "blocks.1.ffn.bank.3.down.weight": 0.1525430919335553,
+        "blocks.1.ffn.bank.3.gate.weight": 0.1824704747780961,
+        "blocks.1.ffn.bank.3.up.weight": 0.20313999371073063,
+        "blocks.1.ffn.router.weight": 0.21617502526267743,
+        "blocks.1.norm2.bias": 0.11232161891110691,
+        "blocks.1.norm2.weight": 0.0947882168606755,
+        "blocks.1.attn.out.weight": 3.7378522681579587,
+        "blocks.1.attn.qkv.weight": 3.3569541232804387,
+        "blocks.1.norm1.bias": 0.2398023850877749,
+        "blocks.1.norm1.weight": 0.12595721712473912,
+        "blocks.0.ffn.down.weight": 3.6392490694717843,
+        "blocks.0.ffn.gate.weight": 1.7349757460543183,
+        "blocks.0.ffn.up.weight": 1.7793376924052515,
+        "blocks.0.norm2.bias": 0.16636834314993665,
+        "blocks.0.norm2.weight": 0.15675026365531083,
+        "blocks.0.attn.out.weight": 4.8517578552549105,
+        "blocks.0.attn.qkv.weight": 4.857253834990247,
+        "blocks.0.norm1.bias": 0.5065453287733074,
+        "blocks.0.norm1.weight": 0.2627503153891417,
+        "embed.token.weight": 3.359570190586465,
+        "embed.position.weight": 3.5168689947661624
+      },
+      {
+        "head.weight": 2.7869802598136193,
+        "norm.bias": 0.15033927032434316,
+        "norm.weight": 0.14424940591741275,
+        "blocks.1.ffn.shared.experts.0.down.weight": 0.9502432333615862,
+        "blocks.1.ffn.shared.experts.0.gate.weight": 0.6634133592734909,
+        "blocks.1.ffn.shared.experts.0.up.weight": 0.5470648831448792,
+        "blocks.1.ffn.bank.0.down.weight": 0.1516238602088077,
+        "blocks.1.ffn.bank.0.gate.weight": 0.13034504547531114,
+        "blocks.1.ffn.bank.0.up.weight": 0.14890708651270138,
+        "blocks.1.ffn.bank.1.down.weight": 0.16378381469508224,
+        "blocks.1.ffn.bank.1.gate.weight": 0.15140110163213874,
+        "blocks.1.ffn.bank.1.up.weight": 0.16745410585311174,
+        "blocks.1.ffn.bank.2.down.weight": 0.20534195967122612,
+        "blocks.1.ffn.bank.2.gate.weight": 0.190025829162539,
+        "blocks.1.ffn.bank.2.up.weight": 0.1846714026023921,
+        "blocks.1.ffn.bank.3.down.weight": 0.17837208506762312,
+        "blocks.1.ffn.bank.3.gate.weight": 0.15359539952463128,
+        "blocks.1.ffn.bank.3.up.weight": 0.20002506069501447,
+        "blocks.1.ffn.router.weight": 0.0594748929280783,
+        "blocks.1.norm2.bias": 0.0606589243835021,
+        "blocks.1.norm2.weight": 0.06558429490981828,
+        "blocks.1.attn.out.weight": 1.828038349674289,
+        "blocks.1.attn.qkv.weight": 1.606705472910854,
+        "blocks.1.norm1.bias": 0.09949862608919595,
+        "blocks.1.norm1.weight": 0.07411147038711231,
+        "blocks.0.ffn.down.weight": 1.9276660744285465,
+        "blocks.0.ffn.gate.weight": 0.887440546916302,
+        "blocks.0.ffn.up.weight": 0.8016284099484544,
+        "blocks.0.norm2.bias": 0.06405388403898826,
+        "blocks.0.norm2.weight": 0.06997659811049546,
+        "blocks.0.attn.out.weight": 2.063251788650083,
+        "blocks.0.attn.qkv.weight": 2.2533353503522435,
+        "blocks.0.norm1.bias": 0.20131651193074473,
+        "blocks.0.norm1.weight": 0.12601921817856884,
+        "embed.token.weight": 1.628949024813225,
+        "embed.position.weight": 1.607562208985228
+      }
+    ],
+    "bias": [
+      {
+        "head.weight": 3.8688730830740488,
+        "norm.bias": 0.27917855548776954,
+        "norm.weight": 0.2094985840496507,
+        "blocks.1.ffn.shared.experts.0.down.weight": 1.412734767166254,
+        "blocks.1.ffn.shared.experts.0.gate.weight": 1.1266001245555042,
+        "blocks.1.ffn.shared.experts.0.up.weight": 0.9467541789936633,
+        "blocks.1.ffn.bank.0.down.weight": 0.21954958593988952,
+        "blocks.1.ffn.bank.0.gate.weight": 0.2069176666526007,
+        "blocks.1.ffn.bank.0.up.weight": 0.23866859446093,
+        "blocks.1.ffn.bank.1.down.weight": 0.3677697991574379,
+        "blocks.1.ffn.bank.1.gate.weight": 0.36949628717231287,
+        "blocks.1.ffn.bank.1.up.weight": 0.3699233465467253,
+        "blocks.1.ffn.bank.2.down.weight": 0.18832932251387557,
+        "blocks.1.ffn.bank.2.gate.weight": 0.18672631454989125,
+        "blocks.1.ffn.bank.2.up.weight": 0.16040172156516472,
+        "blocks.1.ffn.bank.3.down.weight": 0.1525430919335553,
+        "blocks.1.ffn.bank.3.gate.weight": 0.1824704747780961,
+        "blocks.1.ffn.bank.3.up.weight": 0.20313999371073063,
+        "blocks.1.ffn.router.weight": 0.05286506826229778,
+        "blocks.1.norm2.bias": 0.11050583556514805,
+        "blocks.1.norm2.weight": 0.0957387069644531,
+        "blocks.1.attn.out.weight": 3.7116218498729645,
+        "blocks.1.attn.qkv.weight": 3.3229712122563773,
+        "blocks.1.norm1.bias": 0.2363948928901926,
+        "blocks.1.norm1.weight": 0.12463955287348745,
+        "blocks.0.ffn.down.weight": 3.6182003524327837,
+        "blocks.0.ffn.gate.weight": 1.7307667372749889,
+        "blocks.0.ffn.up.weight": 1.7715137048308025,
+        "blocks.0.norm2.bias": 0.16662272317971175,
+        "blocks.0.norm2.weight": 0.15618665411497393,
+        "blocks.0.attn.out.weight": 4.830094811075553,
+        "blocks.0.attn.qkv.weight": 4.8013533533882535,
+        "blocks.0.norm1.bias": 0.5039397169423492,
+        "blocks.0.norm1.weight": 0.26117164992073005,
+        "embed.token.weight": 3.3413423917797407,
+        "embed.position.weight": 3.4948560314214285
+      },
+      {
+        "head.weight": 2.771044457522884,
+        "norm.bias": 0.14946846083768342,
+        "norm.weight": 0.1449776677351403,
+        "blocks.1.ffn.shared.experts.0.down.weight": 0.9593098862870432,
+        "blocks.1.ffn.shared.experts.0.gate.weight": 0.6599787488347452,
+        "blocks.1.ffn.shared.experts.0.up.weight": 0.5475954741403557,
+        "blocks.1.ffn.bank.0.down.weight": 0.14925384725043514,
+        "blocks.1.ffn.bank.0.gate.weight": 0.12804070856244584,
+        "blocks.1.ffn.bank.0.up.weight": 0.14669254326603431,
+        "blocks.1.ffn.bank.1.down.weight": 0.175786131154287,
+        "blocks.1.ffn.bank.1.gate.weight": 0.1719316844762641,
+        "blocks.1.ffn.bank.1.up.weight": 0.18151770807440398,
+        "blocks.1.ffn.bank.2.down.weight": 0.2253729812044601,
+        "blocks.1.ffn.bank.2.gate.weight": 0.21525770716731615,
+        "blocks.1.ffn.bank.2.up.weight": 0.22699766484799214,
+        "blocks.1.ffn.bank.3.down.weight": 0.13864357087448972,
+        "blocks.1.ffn.bank.3.gate.weight": 0.12826609653467833,
+        "blocks.1.ffn.bank.3.up.weight": 0.18151789922022085,
+        "blocks.1.ffn.router.weight": 0.05454048019452345,
+        "blocks.1.norm2.bias": 0.06230169430127682,
+        "blocks.1.norm2.weight": 0.065842011862532,
+        "blocks.1.attn.out.weight": 1.803728862954625,
+        "blocks.1.attn.qkv.weight": 1.586074554485741,
+        "blocks.1.norm1.bias": 0.09721808943445913,
+        "blocks.1.norm1.weight": 0.0741597608296153,
+        "blocks.0.ffn.down.weight": 1.913183928169503,
+        "blocks.0.ffn.gate.weight": 0.8690140601666949,
+        "blocks.0.ffn.up.weight": 0.7984972836160183,
+        "blocks.0.norm2.bias": 0.06135523451056328,
+        "blocks.0.norm2.weight": 0.06718739528825007,
+        "blocks.0.attn.out.weight": 2.020611971620033,
+        "blocks.0.attn.qkv.weight": 2.210855494789383,
+        "blocks.0.norm1.bias": 0.1950054871291464,
+        "blocks.0.norm1.weight": 0.12280474834891048,
+        "embed.token.weight": 1.6013736149463234,
+        "embed.position.weight": 1.5732025846919278
+      }
+    ]
+  },
+  "sample": "ada ssss",
+  "exact_reload": true,
+  "training_examples": [
+    [
+      [
+        3,
+        6,
+        3,
+        0,
+        21,
+        7,
+        7,
+        21
+      ],
+      [
+        4,
+        7,
+        16,
+        0,
+        21,
+        7,
+        7,
+        21
+      ]
+    ],
+    [
+      [
+        6,
+        3,
+        0,
+        21,
+        7,
+        7,
+        21,
+        0
+      ],
+      [
+        7,
+        16,
+        0,
+        21,
+        7,
+        7,
+        21,
+        0
+      ]
+    ]
+  ],
+  "final_ids": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "final_served": [
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1
+    ],
+    [],
+    [
+      2
+    ],
+    [
+      2
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2
+    ],
+    []
+  ],
+  "prefix": {
+    "correct": 0.0,
+    "lookahead": 1.7377620741046245,
+    "last_first": 0.24158292654147878
+  }
+}

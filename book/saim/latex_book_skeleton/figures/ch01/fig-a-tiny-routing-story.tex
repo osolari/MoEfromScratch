@@ -1,0 +1,26 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.20) {Supplied affinities};
+\node[pub op,minimum width=20mm] (s) at (1.2,3.28) {Score row};
+\node[pub op,minimum width=27mm] (sel) at (5.05,3.28) {Select the $K$\\largest scores};
+\node[pub op,minimum width=30mm] (g) at (10.0,3.28) {Divide by the\\selected sum};
+\draw[pub route] (s.east)--(sel.west);
+\draw[pub route] (sel.east)--(g.west) node[midway,above=3pt,pub note] {values};
+\node[pub title] at (0,1.85) {Feature transformation};
+\node[pub op,minimum width=20mm] (x) at (1.2,.78) {Token $x_t$};
+\node[pub op,minimum width=30mm] (u) at (5.05,.78) {Run the\\selected FFNs};
+\node[pub op,pub focus node,minimum width=29mm] (mix) at (10.0,.78) {Weighted sum};
+\node[pub op,minimum width=16mm] (y) at (13.25,.78) {Output $f_t$};
+\draw[pub route] (sel.south)--(u.north) node[midway,right=3pt,pub note] {IDs};
+\draw[pub route] (g.south)--(mix.north) node[midway,right=3pt,pub note] {gates};
+\draw[pub arrow] (x.east)--(u.west);
+\draw[pub accent] (u.east)--(mix.west);
+\draw[pub arrow] (mix.east)--(y.west);
+\node[pub note,anchor=west] at (0,-.2) {Each gate scales all features of one expert output.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Routing control and feature paths]{The dashed control path sends expert IDs to the selected FFNs and normalized scores to the weighted sum. The solid path carries each token through those FFNs. Here the scores are supplied independently of $x_t$.}
+\label{fig:ch01-a-tiny-routing-story}
+\end{figure}

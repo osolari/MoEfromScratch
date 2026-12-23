@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.55) {Which scores enter the divisor?};
+\node[pub note,anchor=east] at (14.40,4.55) {Row 0 with the same two selected experts};
+\draw[pub rule] (0,4.21)--(14.40,4.21);
+\foreach \x/\t in {1.31/{Normalize over},4.38/{Divisor},7.51/{Expert 1},9.89/{Expert 3},12.99/{Weight kept}}
+  \node[pub note] at (\x,3.78) {\t};
+\foreach \y/\name/\s/\p/\q/\v/\m in {2.93/{All four}/1.25/0.64/0.16/0.80/13.746,1.67/{Selected pair}/1.00/0.80/0.20/1.00/14.25}{
+  \node[pub label] at (1.31,\y) {\name};
+  \node[pub op,minimum height=8mm,minimum width=21mm] (d) at (4.38,\y) {$\s$};
+  \draw[pub arrow] (d.east)--(6.03,\y);
+  \node[pub label] at (7.51,\y) {$0.80/\s$};
+  \node[pub label] at (9.89,\y) {$0.20/\s$};
+  \node[pub note] at (7.51,{\y-.41}) {$=\p$};
+  \node[pub note] at (9.89,{\y-.41}) {$=\q$};
+  \draw[pub grid] (11.73,{\y-.21}) rectangle (14.25,{\y+.21});
+  \draw[pub focus] (11.73,{\y-.21}) rectangle (\m,{\y+.21});
+  \node[pub label] at (12.99,{\y-.52}) {$\v$};}
+\draw[pub rule] (0,.80)--(14.40,.80);
+\node[pub note,anchor=west] at (0,.34) {Unselected scores};
+\node[pub label] at (4.50,.34) {$0.10+0.15=0.25$};
+\node[pub note,anchor=east] at (14.40,.34) {Only the upper divisor includes these scores.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two choices of denominator]{Dividing by the sum of all four affinities and then keeping two weights leaves $0.64+0.16=0.80$. Restricting the divisor to the selected pair gives $0.80+0.20=1$. Both rules preserve the ratio of four to one.}
+\label{fig:ch05-normalized-gate-contrast}
+\end{figure}

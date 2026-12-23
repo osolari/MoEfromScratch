@@ -1,0 +1,43 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+% Horizontal scale 5.7 cm per unit of s_0. Vertical scale .56 cm per unit of f.
+\foreach \offset/\k/\heading in {0/1/{Top-1 selects a single output},7.53/2/{Top-2 blends both outputs}}{
+ \begin{scope}[xshift=\offset cm]
+ \node[pub title] at (0,3.64) {\heading};
+ \foreach \y/\v in {.42/2,1.54/4,2.66/6}{
+   \draw[pub rule] (.66,\y)--(6.36,\y);
+   \node[pub note,anchor=east] at (.57,\y) {$\v$};
+ }
+ \draw[pub trunk] (.66,3.07)--(.66,.07)--(6.43,.07);
+ \node[pub label] at (.26,3.05) {$f$};
+ \node[pub label,anchor=west] at (6.47,.07) {$s_0$};
+ \foreach \v in {0,0.2,0.6,1}{
+    \draw[pub trunk] ({.66+5.7*\v},.07)--++(0,-.10);
+    \node[pub note] at ({.66+5.7*\v},-.30) {$\v$};}
+ \draw[draw=MoESecondary,densely dashed,line width=.55pt] (1.8,.10)--(1.8,2.93);
+ \ifnum\k=1
+    \draw[pub accent trunk] (.66,2.66)--(1.70,2.66);
+    \draw[pub focus] (1.80,2.66) circle (.09);
+    \draw[pub accent trunk] (1.80,.42)--(6.36,.42);
+    \draw[pub accent trunk] (1.71,.33)--(1.89,.51) (1.71,.51)--(1.89,.33);
+    \node[pub note,anchor=west] at (2.07,2.98) {Tie goes to expert 0};
+    \node[pub label] at (4.32,1.01) {$f=2$ for $s_0\geq 0.2$};
+    \node[pub note] at (3.47,-.86) {The local slope is zero on either side of the tie.};
+ \else
+    \draw[pub accent trunk] plot[domain=0:1,variable=\s,samples=90]
+       ({.66+5.7*\s},{.42+.448/(\s+.2)});
+    \draw[pub focus] (1.8,1.54) circle (.085) (4.08,.98) circle (.085);
+    \node[pub label,anchor=west] at (2.07,1.99) {$f=4$};
+    \draw[draw=MoESecondary,densely dashed,line width=.45pt] (4.08,.08)--(4.08,.88);
+    \node[pub label] at (4.84,.55) {$f=3$};
+    \node[pub label] at (4.63,2.97) {$f=(2s_0+1.2)/(s_0+0.2)$};
+    \node[pub note] at (3.47,-.86) {Increasing $s_0$ moves $f$ toward the lower output.};
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[How a score changes the mixture]{Two experts return 2 and 6. The second score stays at $0.2$. With normalized top-1, the output jumps at the tie. With top-2, the output varies continuously, even as the experts exchange rank.}
+\label{fig:intro-router-sensitivity}
+\end{figure}

@@ -1,0 +1,99 @@
+\section{From sentences to input and target batches}
+\label{sec:ch02-dataset-and-token-batches}
+
+Given the first three characters of \texttt{ada sees}, what should the
+model predict next? The fourth character is a space. We also know which
+characters followed the first two positions. A single span of four
+characters therefore gives us three training targets.
+Figure~\ref{fig:ch02-dataset-and-token-batches} shows how to turn this
+example into a batch of sequences with $T$ targets apiece.
+
+\input{figures/ch02/fig-dataset-and-token-batches}
+
+\paragraph{Encode each sentence.}
+Use one token per character. We fix the alphabet before generating any
+data. Space, period and newline have IDs 0, 1 and 2, followed by the 26
+lowercase English letters. The vocabulary size is $V=29$. For example,
+\texttt{ada} maps to $[3,6,3]$. An unsupported character raises a
+\texttt{KeyError}. Start \texttt{step\_01\_data.py} with these two
+functions. The decoder expects a one-dimensional tensor of valid IDs.
+
+\input{listings/ch02/lst-step-01-01}
+
+\paragraph{Split documents before extracting windows.}
+Combine eight names, four verbs, four colors and four nouns. This gives
+$8\cdot4\cdot4\cdot4=512$ distinct documents. Each consists of one sentence
+ending in a period and a newline. Shuffle the documents with a local
+random generator and set aside the last 112 for validation.
+
+\input{listings/ch02/lst-step-01-02}
+
+No sentence appears in both splits. Shorter strings such as
+\texttt{a red fox} can still occur in both. We will measure how often
+the two splits share complete training windows when we interpret the loss.
+
+\paragraph{Shift targets by one character.}
+For a document of length $L_i$, a window of $T+1$ IDs can start at
+positions $0$ through $L_i-T-1$, inclusive. The document contributes
+$\max(0,L_i-T)$ windows. We stop at the document boundary, so the model
+never receives a target from the next sentence.
+Figure~\ref{fig:ch02-dataset-token-window} shows the first window for
+$T=3$. We use \texttt{\textvisiblespace} to mark a space when its
+position matters.
+
+\input{figures/ch02/fig-dataset-token-window}
+
+Stack the $W$ windows of a split into an integer matrix $r$ with
+$W$ rows and $T+1$ columns. To construct a batch of size $B$, sample
+a row index $i_b$ uniformly with replacement for each batch element $b$.
+Equation~\ref{eq:ch02-dataset-and-token-batches} pairs the input ID
+$X_{bt}$ at position $t$ with the next character $Y_{bt}$.
+
+\input{equations/ch02/eq-dataset-and-token-batches}
+
+Table~\ref{tab:ch02-dataset-and-token-batches} gives the shapes.
+We store both inputs and targets as \texttt{torch.long} tensors.
+These IDs select embedding rows on input and identify classes in the loss.
+
+\input{tables/ch02/tab-dataset-and-token-batches}
+
+The slices in Figure~\ref{fig:ch02-dataset-batch-shapes} overlap.
+For $0\leq t<T-1$, $X_{b,t+1}=Y_{bt}$. The last target comes from the
+extra column, which never enters the corresponding input.
+
+\input{figures/ch02/fig-dataset-batch-shapes}
+
+The function \texttt{windows} skips documents that are too short and
+raises an error if the entire split yields no complete window. The
+function \texttt{batch} draws the row indices once and uses that same
+selection for both slices.
+
+\input{listings/ch02/lst-dataset-and-token-batches}
+
+For the first run, use $B=2$ and $T=8$. Decode the first sampled pair
+and check the overlap across both rows. Keeping the batch generator
+separate makes its draws independent of the model initialization.
+
+\input{listings/ch02/lst-step-01-04}
+\input{listings/ch02/out-step_01_data}
+
+The leading space in \texttt{\textvisiblespace gray do} has ID 0.
+The target drops that space and adds \texttt{g}, ID 9, at the end.
+The overlap assertion checks the interior positions. Decoding the pair
+also lets us inspect the two ends, which that assertion does not cover.
+
+\subsection*{Practice}
+\begin{exercise}[Shift a window]\label{ex:ch02-01}
+Take the first four characters of \texttt{ada sees}. Write the input
+and target strings for $T=3$, marking any spaces. Check your answer
+with \texttt{windows} and \texttt{decode}.
+\par\hyperref[sol:ch02-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Keep document boundaries]\label{ex:ch02-02}
+Build windows with $T=2$ from the two documents \texttt{abc} and
+\texttt{def}. How many complete windows do you get? Which additional
+windows would concatenating the documents introduce?
+\par\hyperref[sol:ch02-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

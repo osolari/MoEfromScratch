@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Dimensions of the dense CPU model]{The same values determine the embedding tables, the decoder blocks and the output projection.}
+\label{tab:ch02-dense-feed-forward-block-as-the-replacement-target}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Setting} & \textbf{Value} & \textbf{Consequence} \\
+\midrule
+Vocabulary size $V$ & 29 & One logit for each character \\
+Context limit $C$ & 16 & Sixteen learned position vectors \\
+Width $D$, heads $h$ & 32, 4 & Eight features per head \\
+Hidden width $H$ & 64 & 6,144 weights per gated FFN \\
+Block count $L$ & 2 & Two attention and two FFN branches \\
+Total parameters & 23,168 & Includes the untied output head \\
+\bottomrule
+\end{tabularx}
+\end{table}

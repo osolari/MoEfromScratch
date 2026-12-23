@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[Reading the router axes]{Four positions meet four experts. Equal dimensions make a transposition easy to miss. The last column gives an entry that disambiguates each axis.}
+\label{tab:ch03-router-scores-and-tensor-shapes}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Object} & \textbf{Shape} & \textbf{One entry in this example} \\
+\midrule
+Branch input $Z$ & $(B,T,D)$ & $Z_{1,0,:}=[1,1]$ begins the second sequence.  \\
+Rows $X$ & $(N,D)$ & $X_{2,:}=[1,1]$ because $1\cdot 2+0=2$. \\
+Router $W_r$ & $(E,D)$ & Row 3 is $[-2,-4]$. \\
+Logits $L$ & $(N,E)$ & $L_{1,3}=-4$ and $L_{3,1}=3$. \\
+Affinities $S$ & $(N,E)$ & $S_{1,3}=\sigma(-4)$ and $S_{3,1}=\sigma(3)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}

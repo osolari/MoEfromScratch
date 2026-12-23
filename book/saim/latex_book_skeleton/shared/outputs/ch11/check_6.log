@@ -1,0 +1,10 @@
+lm +6.6664e-03 -1.3574e-02 +4.6319e-02
+Lower 2 of 5
+Delete one -3.2468e-03 to +1.1726e-02
+drop -9.4792e-02 -1.3021e-01 -4.6875e-02
+Lower 5 of 5
+Delete one -1.0677e-01 to -8.5938e-02
+Quota  3  rejected 989  LM 1.27011e+00
+Quota  6  rejected 224  LM 1.25160e+00
+Quota  9  rejected  14  LM 1.25018e+00
+Quota 12  rejected   0  LM 1.25050e+00

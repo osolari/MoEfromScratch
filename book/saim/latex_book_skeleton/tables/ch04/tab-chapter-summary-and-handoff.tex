@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Four controls for the last decoder branch]{Each copy starts with the dense weights. The final column gives the branch value at one position before the residual addition. No optimizer updates intervene.}
+\label{tab:ch04-chapter-summary-and-handoff}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xllr@{}}
+\toprule
+\textbf{Case} & \textbf{Gate} & \textbf{Capacity} & \textbf{Branch value} \\
+\midrule
+Dense & None & None & $g(z)$ \\
+Unit & $p/p$ & Unlimited & $g(z)$ \\
+Retained & $p$ & Unlimited & $p\,g(z)$ \\
+Capped & $p$ & 4 per expert per window & $m\,p\,g(z)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

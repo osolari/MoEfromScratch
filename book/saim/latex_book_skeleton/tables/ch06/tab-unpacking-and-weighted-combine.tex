@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Four operations and their addresses]{The same request ID supplies separate addresses for the input, the expert result and the gate. The result of the final addition is still the FFN branch.}
+\label{tab:ch06-unpacking-and-weighted-combine}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Operation & Index & Can it repeat? \\
+\midrule
+Read input & $\lfloor r/K\rfloor$ & Yes. Several experts can read one row. \\
+Write packed input & $\ell_r$ & No. Two requests cannot share a place. \\
+Read gate & $r$ in flattened $w$ & Each admitted gate is read once. \\
+Add to output & $\lfloor r/K\rfloor$ & Yes. Each path adds one contribution. \\
+\bottomrule
+\end{tabularx}
+\end{table}

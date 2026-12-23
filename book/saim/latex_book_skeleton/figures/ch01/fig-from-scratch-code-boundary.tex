@@ -1,0 +1,25 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.95) {We write};
+  \node[pub title] at (5.07,2.95) {PyTorch provides};
+  \node[pub title] at (10.14,2.95) {Outside the core build};
+  \foreach \x in {0,5.07,10.14}{\draw[pub rule] (\x,2.67)--++(4.68,0);}
+  \node[pub router,minimum width=44mm] at (2.34,1.95) {Router and selection};
+  \node[pub selected,pub focus node,minimum width=44mm] at (2.34,.86) {Experts, dispatch, combine};
+  \node[pub dense,minimum width=44mm] at (2.34,-.23) {Balancing and diagnostics};
+  \node[pub op,minimum width=44mm] at (7.41,1.95) {\texttt{topk} and \texttt{gather}};
+  \node[pub op,minimum width=44mm] at (7.41,.86) {Linear layers and autograd};
+  \node[pub op,minimum width=44mm] at (7.41,-.23) {Optimizer and serialization};
+  \node[pub capacity,pub idle,minimum width=44mm] at (12.48,1.95) {Custom CUDA kernels};
+  \node[pub capacity,pub idle,minimum width=44mm] at (12.48,.86) {Multi-node training runtime};
+  \node[pub capacity,pub idle,minimum width=44mm] at (12.48,-.23) {Production serving stack};
+  \node[pub note] at (2.34,-1.00) {Model decisions};
+  \node[pub note] at (7.41,-1.00) {Library operations};
+  \node[pub note] at (12.48,-1.00) {Systems topics in Chapter~12};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Implementation boundaries]{The model specifies which experts run and how to combine their outputs. PyTorch supplies the underlying tensor operations and computes gradients. Readers can run these examples on a CPU.}
+\label{fig:ch01-from-scratch-code-boundary}
+\end{figure}

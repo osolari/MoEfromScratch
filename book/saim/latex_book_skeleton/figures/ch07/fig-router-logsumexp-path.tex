@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.100) {Keep the exponential arguments small};
+\node[pub note,anchor=east] at (14.300,4.100) {$L_n=1000+\ln(4,2,1,1)$};
+\draw[pub rule] (0.000,3.800)--(14.300,3.800);
+\node[pub note] at (1.840,3.420) {Subtract the largest logit};
+\node[pub note] at (5.710,3.420) {Exponentiate};
+\node[pub note] at (9.310,3.420) {Sum};
+\node[pub note] at (12.770,3.420) {Take the log};
+\node[pub op,minimum width=30mm,minimum height=8mm] (a) at (1.840,2.690) {$L_n-m$};
+\node[pub op,minimum width=34mm,minimum height=8mm] (b) at (5.710,2.690) {$(1,1/2,1/4,1/4)$};
+\node[pub op,minimum width=19mm,minimum height=8mm] (c) at (9.310,2.690) {$2$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (d) at (12.770,2.690) {$\ln 2$};
+\draw[pub arrow] (a)--(b);
+\draw[pub arrow] (b)--(c);
+\draw[pub arrow] (c)--(d);
+\node[pub op,minimum width=41mm,minimum height=8mm] (max) at (2.190,0.860) {$m=1000+\ln 4$};
+\node[pub op,minimum width=39mm,minimum height=9mm,pub focus node] (tot) at (7.190,0.860) {$h_n=1000+\ln 8$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (plus) at (12.770,0.860) {$m+\ln 2$};
+\draw[pub arrow] (d)--(plus);
+\draw[pub accent] ([yshift=-5.66pt]plus.west)--([yshift=-5.66pt]tot.east);
+\draw[pub route] ([xshift=-3.5mm]max.north)--(a.south);
+\draw[pub trunk] (max.east)--(4.70,.86)--(4.70,1.76)--(11.18,1.76);
+\draw[pub arrow] (11.18,1.76)--(11.18,1.03)--([yshift=4.84pt]plus.west);
+\node[pub note] at (7.190,1.990) {Restore the maximum};
+\node[pub note] at (7.190,0.150) {Square $h_n$ before averaging over tokens};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Subtract the maximum and put it back]{The largest shifted logit is zero. Summing the shifted exponentials gives two. Restore the maximum after taking the logarithm to recover $h_n$. Omitting this last addition would leave only $\ln 2$ in the example.}
+\label{fig:ch07-router-logsumexp-path}
+\end{figure}

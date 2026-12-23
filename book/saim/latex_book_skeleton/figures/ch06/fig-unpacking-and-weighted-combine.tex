@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.180) {Returning one feature to the right token};
+\node[pub note,anchor=east] at (14.300,4.180) {$c=1,\quad u=\sigma(1)$};
+\draw[pub rule] (0.000,3.880)--(14.300,3.880);
+\node[pub note] at (1.490,3.420) {Read expert output};
+\node[pub note] at (5.080,3.420) {Recover request};
+\node[pub note] at (8.720,3.420) {Read original gate};
+\node[pub note] at (12.620,3.420) {Add to row 4};
+\node[pub op,minimum width=28mm,minimum height=8mm] at (1.490,2.620) {Address $4$};
+\node[pub op,minimum width=28mm,minimum height=8mm] at (5.080,2.620) {$r=9$};
+\node[pub op,minimum width=28mm,minimum height=8mm] at (8.720,2.620) {$w_{4,1}=0.1$};
+\node[pub op,minimum width=31mm,minimum height=8mm,pub focus node] at (12.620,2.620) {$F_{4,1}=0.1u$};
+\draw[pub arrow] (2.950,2.620)--(3.620,2.620);
+\draw[pub arrow] (6.550,2.620)--(7.260,2.620);
+\draw[pub accent] (10.200,2.620)--(11.010,2.620);
+\node[pub note] at (1.490,1.780) {$g=1\cdot4+0$};
+\node[pub note] at (5.080,1.780) {$n=\lfloor 9/2\rfloor=4$};
+\node[pub note] at (8.720,1.780) {$j=9\bmod 2=1$};
+\node[pub note] at (12.620,1.780) {$0+0.1\cdot u$};
+\draw[pub rule] (0.000,1.330)--(14.300,1.330);
+\node[pub note,anchor=west] at (0.020,0.730) {If the address were used as the request ID};
+\node[pub emphasis] at (10.640,0.730) {$r=4\ \Longrightarrow\ n=2,\ j=0$};
+\node[pub note] at (10.640,0.160) {Row 2 should have no answer};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The packed address and the return address]{Read feature 1 of the output from expert 0 in window 1. Its packed address is 4 and the request ID is 9. Only the request ID recovers the token and slot. At this capacity, row 4 has no other contribution.}
+\label{fig:ch06-unpacking-and-weighted-combine}
+\end{figure}

@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.150) {Exchange the functions behind the same IDs};
+\node[pub note,anchor=east] at (14.300,5.150) {One selection from each pair};
+\draw[pub rule] (0.000,4.850)--(14.300,4.850);
+\node[pub note] at (1.300,4.370) {Run};
+\node[pub note] at (4.150,4.370) {ID 0 or 1};
+\node[pub note] at (7.570,4.370) {ID 2 or 3};
+\node[pub note] at (11.950,4.370) {Branch minus dense};
+\node[pub note] at (4.150,3.820) {Weight $g$};
+\node[pub note] at (7.570,3.820) {Weight $1-g$};
+\node[pub label,anchor=west] at (0.020,3.030) {Original};
+\node[pub op,minimum width=24mm,minimum height=8mm,pub focus node] (one0) at (4.150,3.030) {$2A$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (two0) at (7.570,3.030) {$2B$};
+\node[pub label] at (11.950,3.030) {$(2g-1)(A-B)$};
+\node[pub label,anchor=west] at (0.020,1.410) {Swapped};
+\node[pub op,minimum width=24mm,minimum height=8mm] (one1) at (4.150,1.410) {$2B$};
+\node[pub op,minimum width=24mm,minimum height=8mm,pub focus node] (two1) at (7.570,1.410) {$2A$};
+\node[pub label] at (11.950,1.410) {$-(2g-1)(A-B)$};
+\draw[pub accent] (one0.south)--(two1.north);
+\draw[pub arrow] (two0.south)--(one1.north);
+\draw[pub rule] (9.470,0.930)--(9.470,3.730);
+\node[pub emphasis] at (7.150,0.390) {Equal weights recover the dense branch in either order};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The same decisions with exchanged experts]{Let $g$ be the gate on the selected ID from $\{0,1\}$, even if that ID comes second. The shared vector cancels in the difference from the dense branch. Exchanging the two families reverses this difference. The final normalization and vocabulary head need not preserve such symmetry in the loss.}
+\label{fig:ch08-deepseekmoe-summary}
+\end{figure}

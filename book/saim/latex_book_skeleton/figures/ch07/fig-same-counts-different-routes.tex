@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.65) {Two ways to admit one more request};
+\node[pub note,anchor=east] at (14.30,4.65) {Training batch, 128 targets};
+\draw[pub rule] (0,4.34)--(14.30,4.34);
+\node[pub note,anchor=west] at (0.18,3.92) {Demand};
+\node[pub label] at (3.85,3.92) {$[38,90,66,62]$};
+\node[pub label] at (7.45,3.92) {$[39,89,66,62]$};
+\draw[pub arrow] (5.25,3.92)--(6.05,3.92);
+\node[pub note] at (10.42,3.92) {Rejections};
+\node[pub label] at (12.02,3.92) {$34$};
+\draw[pub arrow] (12.47,3.92)--(13.21,3.92);
+\node[pub label] at (13.68,3.92) {$33$};
+\draw[pub rule] (0,3.51)--(14.30,3.51);
+\draw[pub rule] (7.15,3.51)--(7.15,0);
+\node[pub label] at (3.57,3.08) {Balance only, states 4 and 5};
+\node[pub label] at (10.73,3.08) {Both penalties, states 7 and 8};
+\node[pub note] at (3.57,2.57) {Window 0, position 10};
+\node[pub note] at (10.73,2.57) {Window 1, position 4};
+\node[pub op,minimum width=31mm,minimum height=7mm] (a) at (1.70,1.88) {Expert 1 rejected};
+\node[pub op,minimum width=31mm,minimum height=7mm] (b) at (5.45,1.88) {Expert 0 admitted};
+\draw[pub arrow](a)--(b);
+\node[pub op,minimum width=31mm,minimum height=7mm] (c) at (8.85,1.88) {Expert 1 admitted};
+\node[pub op,minimum width=31mm,minimum height=7mm] (d) at (12.60,1.88) {Expert 0 admitted};
+\draw[pub arrow](c)--(d);
+\node[pub note] at (3.57,1.10) {Position 10 gains a second path};
+\node[pub emphasis] at (10.73,1.10) {Position 12 gains a second path};
+\node[pub label] at (3.57,0.41) {$\Delta\mathcal L_{\rm LM}=-3.72649\times10^{-6}$};
+\node[pub label] at (10.73,0.41) {$\Delta\mathcal L_{\rm LM}=+2.87918\times10^{-4}$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Same counts, different routing decisions]{Each switch replaces expert 1 with expert 0 in the second slot. Only the switch on the right frees a place at expert 1. The loss changes include both the new gates and the new decisions, in nats per target.}
+\label{fig:ch07-same-counts-different-routes}
+\end{figure}

@@ -1,0 +1,47 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.330) {Rank with the adjustment, weight without it};
+\node[pub note,anchor=east] at (14.300,5.330) {One row, two slots};
+\draw[pub rule] (0.000,5.030)--(14.300,5.030);
+\node[pub note,anchor=west] at (0.000,4.470) {Expert ID};
+\node[pub label] at (3.565,4.470) {$0$};
+\node[pub label] at (5.015,4.470) {$1$};
+\node[pub label] at (6.465,4.470) {$2$};
+\node[pub label] at (7.915,4.470) {$3$};
+\node[pub note,anchor=west] at (0.000,3.490) {Affinity $s$};
+\MoEMatrix{2.840}{3.100}{4}{1}{1.45}{0.78}
+\draw[pub focus] (2.880,3.140) rectangle ++(1.370,0.700);
+\node[pub emphasis] at (3.565,3.490) {$0.6$};
+\node[pub label] at (5.015,3.490) {$0.3$};
+\draw[pub focus] (5.780,3.140) rectangle ++(1.370,0.700);
+\node[pub emphasis] at (6.465,3.490) {$0.2$};
+\node[pub label] at (7.915,3.490) {$0.1$};
+\node[pub note,anchor=west] at (0.000,2.510) {Adjustment $b$};
+\MoEMatrix{2.840}{2.120}{4}{1}{1.45}{0.78}
+\node[pub label] at (3.565,2.510) {$0$};
+\node[pub label] at (5.015,2.510) {$0$};
+\node[pub label] at (6.465,2.510) {$0.2$};
+\node[pub label] at (7.915,2.510) {$0$};
+\node[pub note,anchor=west] at (0.000,1.530) {Rank by $s+b$};
+\MoEMatrix{2.840}{1.140}{4}{1}{1.45}{0.78}
+\node[pub label] at (3.565,1.530) {$0.6$};
+\node[pub label] at (5.015,1.530) {$0.3$};
+\node[pub label] at (6.465,1.530) {$0.4$};
+\node[pub label] at (7.915,1.530) {$0.1$};
+\draw[pub trunk] (2.875,1.170) rectangle ++(1.380,0.720);
+\draw[pub trunk] (5.775,1.170) rectangle ++(1.380,0.720);
+\node[pub op,minimum width=41mm,minimum height=8mm] (selected) at (11.360,1.530) {Select IDs $[0,2]$};
+\node[pub op,minimum width=41mm,minimum height=8mm,pub focus node] (raw) at (11.360,3.490) {Gather $[0.6,0.2]$};
+\draw[pub accent] (8.680,3.490)--(9.260,3.490);
+\draw[pub route] (8.680,1.530)--(9.260,1.530);
+\draw[pub route] (selected)--(raw);
+\node[pub note] at (11.360,4.470) {Gate inputs};
+\node[pub emphasis] at (11.360,0.520) {Gates $[3/4,1/4]$};
+\node[pub note,anchor=west] at (0.000,0.520) {The adjustment promotes expert 2 over expert 1};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[An adjustment changes selection]{Adding $0.2$ to the score used to rank expert 2 changes the selected IDs from $[0,1]$ to $[0,2]$. The dashed arrows carry the decision. Gather the original affinities in the outlined row and divide by $0.8$. Using $0.4$ for the second affinity would give the wrong gates $[3/5,2/5]$.}
+\label{fig:ch08-the-minideepseekmoe-layer-contract}
+\end{figure}

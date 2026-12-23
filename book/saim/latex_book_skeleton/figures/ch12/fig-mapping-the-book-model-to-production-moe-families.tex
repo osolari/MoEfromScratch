@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.72) {What stays fixed when the bank grows?};
+\node[pub note,anchor=east] at (14.3,5.72) {Three book configurations};
+\draw[pub rule] (0,5.42)--(14.3,5.42);
+\node[pub note] at (1.48,4.94) {Model};
+\node[pub note] at (6.43,4.94) {Width used before admission};
+\node[pub note] at (11.31,4.94) {Selected};
+\node[pub note] at (13.54,4.94) {Bank};
+\node[pub label] at (1.48,4.04) {Study};
+\draw[pub trunk] (3.06,3.67) rectangle ++(3.375,0.74);
+\node[pub label] at (4.748,4.04) {$32$};
+\draw[pub focus] (6.435,3.67) rectangle ++(1.688,0.74);
+\node[pub label] at (7.279,4.04) {$16$};
+\draw[pub focus] (8.123,3.67) rectangle ++(1.688,0.74);
+\node[pub label] at (8.966,4.04) {$16$};
+\node[pub label] at (11.31,4.04) {$64$};
+\node[pub label] at (13.54,4.04) {4};
+\node[pub label] at (1.48,2.89) {Smoke};
+\draw[pub trunk] (3.06,2.52) rectangle ++(3.375,0.74);
+\node[pub label] at (4.748,2.89) {$256$};
+\draw[pub focus] (6.435,2.52) rectangle ++(1.688,0.74);
+\node[pub label] at (7.279,2.89) {$128$};
+\draw[pub focus] (8.123,2.52) rectangle ++(1.688,0.74);
+\node[pub label] at (8.966,2.89) {$128$};
+\node[pub label] at (11.31,2.89) {$512$};
+\node[pub label] at (13.54,2.89) {4};
+\node[pub label] at (1.48,1.74) {$16\times2$};
+\draw[pub trunk] (3.06,1.37) rectangle ++(2.25,0.74);
+\node[pub label] at (4.185,1.74) {$1024$};
+\draw[pub trunk] (5.31,1.37) rectangle ++(2.25,0.74);
+\node[pub label] at (6.435,1.74) {$1024$};
+\draw[pub focus] (7.56,1.37) rectangle ++(1.125,0.74);
+\node[pub label] at (8.123,1.74) {$512$};
+\draw[pub focus] (8.685,1.37) rectangle ++(1.125,0.74);
+\node[pub label] at (9.248,1.74) {$512$};
+\node[pub label] at (11.31,1.74) {$3\,072$};
+\node[pub label] at (13.54,1.74) {16};
+\node[pub note] at (4.89,1.08) {Always on};
+\node[pub emphasis] at (8.62,1.08) {Two choices};
+\draw[pub rule] (0,0.77)--(14.3,0.77);
+\node[pub note] at (7.15,0.385) {Each row spans its own dense width. The bank column counts routed experts.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Shared and routed widths in three decoders]{Study and Smoke split active width equally between shared and routed paths. In the $16\times2$ preset, two shared experts account for two thirds of the active width.}
+\label{fig:ch12-mapping-the-book-model-to-production-moe-families}
+\end{figure}

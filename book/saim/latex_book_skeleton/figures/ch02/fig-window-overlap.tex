@@ -1,0 +1,22 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub note,anchor=east] at (2.45,1.05) {Training};
+\node[pub note,anchor=east] at (2.45,.20) {Validation};
+\foreach \name/\row in {cal/1.05,eli/.20}{
+  \node[pub label,font=\ttfamily] at (3.25,\row) {\name};
+  \node[pub label,font=\ttfamily] at (4.02,\row) {\textvisiblespace};
+  \node[pub label,font=\ttfamily] at (7.48,\row) {holds a blue dog.};
+  \node[pub label,font=\ttfamily] at (11.23,\row) {\char92 n};
+}
+\draw[pub focus] (4.45,-.18) rectangle (10.51,1.43);
+\draw[pub rule] (2.65,.625) -- (11.91,.625);
+\node[pub note] at (3.25,1.80) {Name};
+\node[pub emphasis] at (7.48,1.80) {Same 17 characters};
+\node[pub note] at (11.23,1.80) {End};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One window shared by two different sentences]{The two sentences belong to different splits. Starting at offset 4 gives the same 16 inputs and 16 shifted targets in both. The period is the final target. Neither window includes the newline.}
+\label{fig:ch02-window-overlap}
+\end{figure}

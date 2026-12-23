@@ -1,4 +1,3 @@
-# Directory under book/   Overleaf project ID   Subpath relative to that directory
-# Separate with tabs. Use only the project ID, never an access token.
-# main.tex and its input directories belong at the root of the Overleaf project.
-latex_book_skeleton	6b2c3c58323f9be3dbaff176	.
+# Directory under book/   Overleaf project ID   Relative project root
+# Only the SAIM reading edition is registered. The earlier draft is preserved.
+saim	6b2c3c58323f9be3dbaff176	latex_book_skeleton

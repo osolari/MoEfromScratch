@@ -1,0 +1,50 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.070) {Where does the dense prefix end?};
+\node[pub note,anchor=east] at (14.300,5.070) {Six blocks, $D=512$};
+\draw[pub rule] (0.000,4.770)--(14.300,4.770);
+\node[pub note] at (1.150,4.180) {Block 0};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a0) at (1.150,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm] (f0) at (1.150,2.130) {Dense};
+\draw[pub arrow] (a0)--(f0);
+\node[pub note] at (3.543,4.180) {Block 1};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a1) at (3.543,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm,pub focus node] (f1) at (3.543,2.130) {MoE};
+\draw[pub arrow] (a1)--(f1);
+\draw[pub arrow] (f0.east)--(2.3499999999999996,2.13)|-(a1.west);
+\node[pub note] at (5.936,4.180) {Block 2};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a2) at (5.936,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm,pub focus node] (f2) at (5.936,2.130) {MoE};
+\draw[pub arrow] (a2)--(f2);
+\draw[pub arrow] (f1.east)--(4.742999999999999,2.13)|-(a2.west);
+\node[pub note] at (8.329,4.180) {Block 3};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a3) at (8.329,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm,pub focus node] (f3) at (8.329,2.130) {MoE};
+\draw[pub arrow] (a3)--(f3);
+\draw[pub arrow] (f2.east)--(7.136,2.13)|-(a3.west);
+\node[pub note] at (10.722,4.180) {Block 4};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a4) at (10.722,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm,pub focus node] (f4) at (10.722,2.130) {MoE};
+\draw[pub arrow] (a4)--(f4);
+\draw[pub arrow] (f3.east)--(9.528999999999998,2.13)|-(a4.west);
+\node[pub note] at (13.115,4.180) {Block 5};
+\node[pub op,minimum width=19mm,minimum height=8mm] (a5) at (13.115,3.470) {Attention};
+\node[pub op,minimum width=19mm,minimum height=8mm,pub focus node] (f5) at (13.115,2.130) {MoE};
+\draw[pub arrow] (a5)--(f5);
+\draw[pub arrow] (f4.east)--(11.921999999999999,2.13)|-(a5.west);
+\node[pub note] at (1.150,1.300) {No router};
+\node[pub note] at (3.543,1.300) {$2$ of $16$};
+\node[pub note] at (5.936,1.300) {$2$ of $16$};
+\node[pub note] at (8.329,1.300) {$2$ of $16$};
+\node[pub note] at (10.722,1.300) {$2$ of $16$};
+\node[pub note] at (13.115,1.300) {$2$ of $16$};
+\draw[pub rule] (2.650,0.910)--(14.100,0.910);
+\node[pub emphasis] at (8.370,0.540) {Five separate routers and five expert banks};
+\node[pub note] at (1.150,0.540) {Prefix $=1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A dense prefix and five sparse blocks]{Read each column from top to bottom. Every block includes attention. Blocks 1 through 5 each have their own router, two shared experts and sixteen routed experts. A token makes ten routed requests over the stack. Normalization and residual paths are omitted.}
+\label{fig:ch10-decoder-layer-stack}
+\end{figure}

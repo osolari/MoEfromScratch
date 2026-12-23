@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\caption[Finding the first incorrect operation]{Compare the small example with the decoder test. Each check rules out a different source of error.}
+\label{tab:ch03-diagnosis}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.353\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{What you observe} & \textbf{What to check next} \\
+\midrule
+The shape is right but a score is wrong. &
+Compare $L_{3,0}$ with $L_{0,3}$ before applying sigmoid. Then verify the mapping $n=bT+t$. \\
+The right IDs appear in a different order. &
+Compare each gate with the score gathered at its own ID. A permutation of complete pairs preserves the sum. \\
+The numbers match but there are 16 calls. &
+Record the calls for each token. The small top-2 loop should make exactly eight calls for four tokens. \\
+The router has no gradient tensor. &
+Keep the gate as a tensor. Only the integer ID needs \texttt{.item()}. A connected zero produces a tensor. \\
+The copies match the decoder but row 0 fails. &
+Check the gate order with distinct experts. A result near $1.5300$ instead of $1.3942$ suggests a swap. \\
+The branches match but the block differs. &
+Subtract the dense block output from the new one. A difference of $Z$ suggests an extra residual inside the adapter. \\
+\bottomrule
+\end{tabularx}
+\end{table}

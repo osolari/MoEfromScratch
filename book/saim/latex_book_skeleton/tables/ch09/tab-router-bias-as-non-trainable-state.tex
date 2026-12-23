@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[What the layer remembers]{What survives a call to the layer? The quota is an ordinary Python attribute. The checkpoint in Section~9.6 saves it explicitly.}
+\label{tab:ch09-router-bias-as-non-trainable-state}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lclX@{}}
+\toprule
+Quantity & Shape & Saved by & Changes when \\
+\midrule
+Projection $W$ & $4\times 32$ & Layer & SGD takes a step. \\
+Adjustment $b$ & $4$ & Layer & The feedback rule runs. \\
+Requests $m$ & $4$ & Log & We route a new batch. \\
+Quota $c$ & Scalar & Caller & We change the policy. \\
+\bottomrule
+\end{tabularx}
+\end{table}

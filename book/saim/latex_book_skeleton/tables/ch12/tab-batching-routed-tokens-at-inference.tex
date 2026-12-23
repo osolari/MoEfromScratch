@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Admitted rows at each prediction]{Group sizes in expert order. Each total counts assignments. A sequence can appear twice.}
+\label{tab:ch12-batching-routed-tokens-at-inference}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrlr@{}}
+\toprule
+$t$ & $B=4$ & Total & $B=16$ & Total \\
+\midrule
+8 & $(0,0,4,4)$ & 8 & $(0,0,15,16)$ & 31 \\
+9 & $(4,0,0,4)$ & 8 & $(12,1,0,15)$ & 28 \\
+10 & $(1,0,3,2)$ & 6 & $(2,0,12,10)$ & 24 \\
+11 & $(2,0,0,4)$ & 6 & $(5,0,1,14)$ & 20 \\
+\bottomrule
+\end{tabular*}
+\end{table}

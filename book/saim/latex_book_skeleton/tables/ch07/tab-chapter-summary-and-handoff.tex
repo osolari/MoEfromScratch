@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Validation after twenty router updates]{All rows use the same eight validation windows. Task loss is in nats per target. The peak ratio measures requests before the quota. Drops count failed requests out of 256.}
+\label{tab:ch07-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+State & $\alpha$ & $\beta$ & Task loss & $A$ & Peak & Drops \\
+\midrule
+Initial & --- & --- & 0.290223 & 1.05990 & 1.3594 & 38 \\
+Task only & 0 & 0 & 0.290229 & 1.05969 & 1.3594 & 38 \\
+With balance & 0.10 & 0 & 0.291603 & 1.05222 & 1.3438 & 37 \\
+With both & 0.10 & 0.01 & 0.290939 & 1.04688 & 1.3281 & 36 \\
+\bottomrule
+\end{tabularx}
+\end{table}

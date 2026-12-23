@@ -1,0 +1,127 @@
+\section{Gathering inputs and restoring token order}
+\label{sec:ch04-dispatching-tokens-to-selected-experts}
+
+Expert 1 has three rows to process. Can one call replace the three
+individual calls from the token loop? Its FFN applies the same
+projections and pointwise operations to each row independently.
+The risk lies in moving the features, the gates and the answers
+in different orders.
+
+\input{figures/ch04/fig-dispatching-tokens-to-selected-experts}
+
+\paragraph{Carry the original row number.}
+In Figure~\ref{fig:ch04-dispatching-tokens-to-selected-experts},
+expert 1 receives the input rows $[0,1]$, $[-1,1]$ and $[0,2]$.
+The middle one has two names. It is row $j=1$ in the local batch
+and row $n=3$ in the original sequence. Its gate is $p_3$.
+Using the local index to look up the gate would give $p_1$.
+
+For a nonempty bucket $\mathcal B_e$, gather $a_e$ input rows to
+form $X[\mathcal B_e,:]$. Let $Y_e$ be the matrix returned by
+expert $e$. Write $Y_{e,j,:}$ for its local row $j$. Equation~\ref{eq:ch04-dispatching-tokens-to-selected-experts}
+specifies both the multiplier and the output address.
+
+\input{equations/ch04/eq-dispatching-tokens-to-selected-experts}
+
+On the two-feature example each coordinate $x$ becomes
+$(e+1)x^2\sigma(x)$. For token 3, expert 1 therefore returns
+$[2\sigma(-1),2\sigma(1)]\approx[0.53788,1.46212]$.
+Multiplying by $p_3\approx0.94428$ gives $[0.50791,1.38065]$.
+Using $p_1\approx0.70415$ would change both coordinates without
+changing the destination or the tensor shape.
+
+\paragraph{Restore the sequence order.}
+We could concatenate the expert batches, then gather the packed
+result with $\rho$. The two directions of this mapping appear
+in Figure~\ref{fig:ch04-top1-gather-scatter}. Take token 4 as
+a check. Its output would be second in the packed array, yet
+it belongs in the fifth position of the sequence.
+
+\input{figures/ch04/fig-top1-gather-scatter}
+
+We will instead write each local answer directly into its final
+row. This operation is a \emph{scatter}. With top-1 routing the
+groups are disjoint, so a single write per admitted row suffices.
+If two different groups included the same position, the later write
+would replace the earlier value. That is why we verified the
+partition first.
+
+\paragraph{Gather the gates with the features.}
+Start \texttt{step\_03\_dispatch.py} with a fresh copy of the
+distinguishable bank. This preserves the numerical check from the
+one-row example. Copying identical weights into the entire bank
+could conceal a wrong expert ID.
+
+\input{listings/ch04/lst-step-03-01}
+
+Keep one zero-initialized output row for every input. Inside the
+loop, \verb|rows| selects the same group from the features and the
+gate vector. A group with $a_e$ rows needs a gate tensor of shape
+$(a_e,1)$ so each number multiplies all $D$ features in its row.
+
+\input{listings/ch04/lst-dispatching-tokens-to-selected-experts}
+
+The functional \verb|index_copy| produces a new result on each
+iteration. This keeps the writes easy to trace through autograd.
+It can also copy a full output tensor for each occupied expert.
+The implementation is a reference for correctness. Projection
+counts alone cannot tell us whether it runs faster.
+
+\paragraph{What does an empty bucket cost?}
+In Figure~\ref{fig:ch04-top1-empty-expert} the final bucket has
+no rows. Its expert remains a registered module with twelve weights.
+The loop skips the call, so those parameters have no path to this
+batch's loss. The fourth router row still enters every softmax
+denominator.
+
+\input{figures/ch04/fig-top1-empty-expert}
+
+Table~\ref{tab:ch04-dispatching-tokens-to-selected-experts}
+separates the number of module calls from the number of rows
+evaluated. The router uses $NDE=48$ multiply--accumulates (MACs).
+Each expert row costs $3DH=12$ MACs in its projections. Grouping
+six rows into three calls preserves all 72 expert MACs. Softmax,
+activation functions, memory movement and gate multiplication
+are outside the table.
+
+\input{tables/ch04/tab-dispatching-tokens-to-selected-experts}
+
+\paragraph{Compare two implementations.}
+Write a second calculation that walks the rows in sequence order.
+It uses the same expert modules and choices. It never computes a
+bucket or an inverse permutation, so it can reveal an error in the
+grouping or scatter. It would share any error in the original gate
+calculation. Keep the independent numerical example for that reason.
+
+\input{listings/ch04/lst-step-03-03}
+
+\input{listings/ch04/lst-step-03-04}
+
+Run \verb|python step_03_dispatch.py|. Compare all twelve entries,
+including the zeros. The tests also observe the shapes passed to the
+expert modules and compare derivatives against an independent
+token loop on a noncontiguous input.
+
+\input{listings/ch04/out-check-3}
+
+So far every requested row has an answer. The zero initialization
+will acquire a second purpose when we decline some requests.
+
+\subsection*{Practice}
+\begin{exercise}[Gather the gates too]\label{ex:ch04-06}
+Pack the six probe rows by expert. Suppose the expert outputs stay
+in packed order while the gates remain in token order. Which gate
+does original row 4 receive? Calculate its first feature after
+weighting. Compare with \texttt{dispatch} after restoring token order.
+\par\hyperref[sol:ch04-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Trace a derivative through the scatter]\label{ex:ch04-07}
+Pass an independent vector of six trainable gates to
+\texttt{dispatch} with the probe's original inputs and buckets.
+Subtract feature 1 of output row 3 from feature 0 of the same row.
+Which gate derivatives should be nonzero? Compute the values and
+compare with autograd. Does sharing an expert couple the gates?
+\par\hyperref[sol:ch04-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

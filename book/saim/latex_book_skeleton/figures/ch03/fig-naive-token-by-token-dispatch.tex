@@ -1,0 +1,34 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.67) {Row $n=0$};
+\node[pub title] at (3.02,3.67) {Select by ID};
+\node[pub title] at (7.02,3.67) {Expert output};
+\node[pub title] at (11.52,3.67) {Scale by gate};
+\draw[pub rule] (0,3.29)--(14.26,3.29);
+\node[pub op,minimum width=20mm] (z) at (1.01,1.31) {$z_0=[1,0]$};
+\node[pub note] at (1.01,.43) {$(b,t)=(0,0)$};
+\foreach \j/\e/\y/\v/\g in {0/0/2.12/0.7311/0.5464,1/2/.50/2.1932/0.4536}{
+  \node[pub note,anchor=west] at (3.06,{\y+.73}) {Slot $\j$};
+  \node[pub note] at (5.65,{\y+.73}) {$I_{0,\j}=\e$};
+  \ifnum\j=1
+    \tikzset{slotbox/.style={pub op,pub focus node}}
+  \else
+    \tikzset{slotbox/.style={pub op}}
+  \fi
+  \node[slotbox,minimum width=27mm] (e\j) at (4.97,\y) {Expert $\e$};
+  \node[pub label] (v\j) at (8.40,\y) {$[\v,0]$};
+  \node[slotbox,minimum width=31mm] (g\j) at (12.58,\y) {$\times\,\g$};
+  \node[pub note] at (12.58,{\y+.73}) {$G_{0,\j}$};
+  \draw[pub arrow] (e\j.east)--(v\j.west);
+  \draw[pub arrow] (v\j.east)--(g\j.west);
+}
+\draw[pub trunk] (z.east)--(2.68,1.31);
+\draw[pub arrow] (2.68,1.31)|-(e0.west);
+\draw[pub accent] (2.68,1.31)|-(e1.west);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two calls for a single token]{Both calls read the same input row. Use slot $j$ to look up an expert ID and its gate. In the second call, slot 1 selects expert 2.}
+\label{fig:ch03-naive-token-by-token-dispatch}
+\end{figure}

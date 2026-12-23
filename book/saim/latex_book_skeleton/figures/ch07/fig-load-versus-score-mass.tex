@@ -1,0 +1,59 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.650) {Three distributions on the same experts};
+\node[pub note,anchor=east] at (14.300,4.650) {All four rows are identical};
+\draw[pub rule] (0.000,4.350)--(14.300,4.350);
+\node[pub note] at (5.210,3.920) {Expert 0};
+\node[pub note] at (7.810,3.920) {Expert 1};
+\node[pub note] at (10.410,3.920) {Expert 2};
+\node[pub note] at (13.010,3.920) {Expert 3};
+\node[pub label,anchor=west] at (0.030,3.320) {Requests};
+\node[pub note,anchor=west] at (0.030,2.940) {Before admission};
+\node[pub label] at (5.210,3.320) {$1/2$};
+\draw[pub rule] (4.340,2.770)--(6.080,2.770);
+\draw[pub trunk] (4.340,2.770) rectangle ++(1.520,0.220);
+\node[pub label] at (7.810,3.320) {$1/2$};
+\draw[pub rule] (6.940,2.770)--(8.680,2.770);
+\draw[pub trunk] (6.940,2.770) rectangle ++(1.520,0.220);
+\node[pub label] at (10.410,3.320) {$0$};
+\draw[pub rule] (9.540,2.870)--(11.280,2.870);
+\draw[pub trunk] (9.540,2.800)--(9.540,2.940);
+\node[pub label] at (13.010,3.320) {$0$};
+\draw[pub rule] (12.140,2.870)--(13.880,2.870);
+\draw[pub trunk] (12.140,2.800)--(12.140,2.940);
+\node[pub label,anchor=west] at (0.030,2.180) {Full softmax};
+\node[pub note,anchor=west] at (0.030,1.800) {Across four experts};
+\node[pub label] at (5.210,2.180) {$1/2$};
+\draw[pub rule] (4.340,1.630)--(6.080,1.630);
+\draw[pub trunk] (4.340,1.630) rectangle ++(1.520,0.220);
+\node[pub label] at (7.810,2.180) {$1/4$};
+\draw[pub rule] (6.940,1.630)--(8.680,1.630);
+\draw[pub trunk] (6.940,1.630) rectangle ++(0.760,0.220);
+\node[pub label] at (10.410,2.180) {$1/8$};
+\draw[pub rule] (9.540,1.630)--(11.280,1.630);
+\draw[pub focus] (9.540,1.630) rectangle ++(0.380,0.220);
+\node[pub label] at (13.010,2.180) {$1/8$};
+\draw[pub rule] (12.140,1.630)--(13.880,1.630);
+\draw[pub focus] (12.140,1.630) rectangle ++(0.380,0.220);
+\node[pub label,anchor=west] at (0.030,1.040) {Gates};
+\node[pub note,anchor=west] at (0.030,0.660) {Selected pair only};
+\node[pub label] at (5.210,1.040) {$6/11$};
+\draw[pub rule] (4.340,0.490)--(6.080,0.490);
+\draw[pub trunk] (4.340,0.490) rectangle ++(1.658,0.220);
+\node[pub label] at (7.810,1.040) {$5/11$};
+\draw[pub rule] (6.940,0.490)--(8.680,0.490);
+\draw[pub trunk] (6.940,0.490) rectangle ++(1.382,0.220);
+\node[pub label] at (10.410,1.040) {$0$};
+\draw[pub rule] (9.540,0.590)--(11.280,0.590);
+\draw[pub trunk] (9.540,0.520)--(9.540,0.660);
+\node[pub label] at (13.010,1.040) {$0$};
+\draw[pub rule] (12.140,0.590)--(13.880,0.590);
+\draw[pub trunk] (12.140,0.520)--(12.140,0.660);
+\draw[pub rule] (3.720,0.340)--(3.720,4.130);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Demand, probabilities and combine weights]{Each distribution sums to one. The bars share a scale and start at the left edge of each guide. Experts 2 and 3 have no requests yet receive a quarter of the full softmax mass between them. The two gates normalize only the selected sigmoid scores.}
+\label{fig:ch07-load-versus-score-mass}
+\end{figure}

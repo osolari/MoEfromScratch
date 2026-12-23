@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.13) {Which assignments cross the device boundary?};
+\node[pub note,anchor=east] at (14.3,6.13) {Simulation, four sequences at $t=10$};
+\draw[pub rule] (0,5.83)--(14.3,5.83);
+\draw[pub grid] (0.17,1.12) rectangle ++(4.38,4.43);
+\node[pub title,anchor=center] at (2.36,5.12) {Device A};
+\draw[pub grid] (9.75,1.12) rectangle ++(4.38,4.43);
+\node[pub title,anchor=center] at (11.94,5.12) {Device B};
+\node[pub op,minimum width=35.5mm,minimum height=10.8mm] (rowsA) at (2.36,4.01) {Even sequences\\$0,2$};
+\node[pub op,minimum width=35.5mm,minimum height=10.8mm] (rowsB) at (11.94,2.05) {Odd sequences\\$1,3$};
+\node[pub op,minimum width=35.5mm,minimum height=10.8mm] (bankA) at (2.36,2.05) {Experts $0,1$\\One assignment};
+\node[pub op,minimum width=35.5mm,minimum height=10.8mm] (bankB) at (11.94,4.01) {Experts $2,3$\\Five assignments};
+\draw[pub inactive] (rowsA.south)--(bankA.north);
+\draw[pub arrow] (rowsB.north)--(bankB.south);
+\node[pub note,anchor=west] at (2.65,3.03) {0 local};
+\node[pub note,anchor=west] at (12.22,3.03) {3 local};
+\draw[pub accent] (rowsA.east)--(bankB.west);
+\draw[pub arrow] (rowsB.west)--(bankA.east);
+\node[pub note] at (7.15,2.5) {$1$ row to A};
+\node[pub emphasis] at (7.15,4.46) {$2$ rows to B};
+\draw[pub rule] (0,0.9)--(14.3,0.9);
+\node[pub note] at (7.15,0.45) {Return every result to the sequence that sent the input.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Dispatch across two devices]{Even sequences start on A and odd sequences on B. Of six admitted assignments, three cross devices on the way to an expert. Local and remote rows both contribute to the workload.}
+\label{fig:ch12-expert-parallelism-and-all-to-all-communication}
+\end{figure}

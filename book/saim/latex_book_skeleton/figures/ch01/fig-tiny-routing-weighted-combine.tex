@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+% Two equivalent views. The affine segment is marked in seventeenths.
+\node[pub label] at (2.05,4.75) {$(9/17)\,[2,2]$};
+\node[pub label] at (7.12,4.75) {$(8/17)\,[6,1]$};
+\node[pub title,anchor=center] at (12.18,4.75) {Branch for \texttt{cat}};
+\node[pub op,minimum width=40mm] at (2.05,3.90) {$[18/17,18/17]$};
+\node[pub label] at (4.59,3.90) {$+$};
+\node[pub op,minimum width=40mm] at (7.12,3.90) {$[48/17,8/17]$};
+\node[pub label] at (9.66,3.90) {$=$};
+\node[pub op,pub focus node,minimum width=40mm] at (12.18,3.90) {$f_1=[66/17,26/17]$};
+\node[pub title] at (0,2.90) {Locate the mixture};
+\coordinate (left) at (1.04,1.50);
+\coordinate (right) at (13.18,1.50);
+\draw[pub trunk] (left)--(right);
+\foreach \k in {0,...,17}{
+  \draw[pub trunk] ({1.04+12.14*\k/17},1.40)--++(0,.20);
+}
+\draw[pub accent trunk] (left)--({1.04+12.14*8/17},1.50);
+\node[pub label] at (1.04,1.97) {$g_0(x_1)$};
+\node[pub label] at (13.18,1.97) {$g_2(x_1)$};
+\node[pub label] at (1.04,.99) {$[2,2]$};
+\node[pub label] at (13.18,.99) {$[6,1]$};
+\node[pub emphasis,anchor=east] (mix) at (6.44,2.44) {Weighted sum};
+\node[pub label,anchor=west] (eq) at (7.49,.54) {Midpoint $[4,1.5]$};
+\node[circle,inner sep=0pt,minimum size=1.6mm,draw=MoEAccent,line width=1.05pt] (w) at ({1.04+12.14*8/17},1.50) {};
+\draw[pub accent trunk] (mix.east)-|(w.north);
+\draw[pub trunk] (eq.west)-|(7.11,1.66);
+\node[pub note] at (3.99,.51) {8 of 17 equal steps};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Weighted combination for one token]{Nonnegative gates summing to one place the mixture on the segment between the two outputs. Moving $8/17$ of the way to expert 2 takes eight steps of $[4/17,-1/17]$.}
+\label{fig:ch01-tiny-routing-weighted-combine}
+\end{figure}

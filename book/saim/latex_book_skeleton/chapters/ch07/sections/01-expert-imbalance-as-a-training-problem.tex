@@ -1,0 +1,134 @@
+\section{Measuring expert demand}
+\label{sec:ch07-expert-imbalance-as-a-training-problem}
+
+Four tokens each choose two of four experts. Give every expert
+two places. There is room for eight requests. Predict how many
+will fail on each side of Figure~\ref{fig:ch07-expert-imbalance-as-a-training-problem} before reading
+the totals.
+
+\input{figures/ch07/fig-expert-imbalance-as-a-training-problem}
+
+\paragraph{Make the imbalance visible.}
+As before, flatten $B$ windows of length $T$ to $N=BT$ positions.
+Each row of the router logit matrix $L$ has $E$ entries.
+We use $B=1$, $T=4$ and $E=4$ for the first example. The
+diagram displays $\exp L$ to keep the numbers small.
+In its first panel every row of $L$ is
+$\ell=(\log 4,\log 2,0,0)$. In the second panel we rotate
+that row to the right by the position index.
+
+Select $K=2$ distinct experts in descending logit order. Break
+ties by lower expert ID. The first panel gives $[0,1]$ on
+every row. The other gives $[0,1]$, $[1,2]$, $[2,3]$ and
+$[3,0]$. Each row has exactly the same four values in both
+panels. A statistic that ignores which column holds each
+value will miss the difference.
+
+Let $I$ be the $N$ by $K$ table of selected IDs. Token $n$
+requests expert $I_{nj}$ in slot $j$. Count requests to
+expert $e$ in $m_e$, divide by all requests to get its share
+$f_e$, and compare the busiest expert with the mean using
+the ratio $R$.
+
+\input{equations/ch07/eq-expert-imbalance-as-a-training-problem}
+
+The indicator in Equation~\ref{eq:ch07-expert-imbalance-as-a-training-problem} is one at a match and
+zero elsewhere. Each token contributes $K$ matches across
+all experts. Thus $\sum_e m_e=NK$ and $\sum_e f_e=1$.
+The mean, $NK/E$, is fixed before we have even computed
+the logits. It tells us nothing about the concentration
+of work. For the repeated rows the maximum is four, twice
+the mean. Two experts receive no requests.
+
+\paragraph{Count again after admission.}
+Follow a single column in Figure~\ref{fig:ch07-expert-collapse-mechanism}.
+We keep Chapter~6's arrival order and allow $c$ places per
+expert in each window. A later token cannot displace an
+earlier one.
+
+\input{figures/ch07/fig-expert-collapse-mechanism}
+
+Let $m_{be}$ count requests for expert $e$ in window $b$.
+Then $m_e=\sum_b m_{be}$. Let $a_e$ be the number that
+expert actually serves across the batch. Write $D_{\rm drop}$
+for the number of rejected requests.
+
+\input{equations/ch07/eq-admission}
+
+The minimum in Equation~\ref{eq:ch07-admission} belongs
+inside the sum. A free place in a different window cannot
+rescue the request. For the repeated rows, both experts
+serve the first two tokens. The last two lose both paths.
+The unused experts have four places between them.
+
+\input{tables/ch07/tab-expert-imbalance-as-a-training-problem}
+
+For the last case in Table~\ref{tab:ch07-expert-imbalance-as-a-training-problem}, give every logit the
+value zero. Every token still chooses the same two experts.
+The first and last cases differ in how strongly the router
+prefers those experts. We need to preserve that distinction
+when we decide how to change the logits.
+
+\paragraph{Build the counter.}
+Start \texttt{step\_01\_demand.py}. We reuse Chapter~5's
+stable selection and Chapter~6's request and admission
+functions. Import the decoder now so that later files can
+reuse the same paths.
+
+\input{listings/ch07/lst-step-01-01}
+
+The first function below builds the example in double
+precision. The second asks \texttt{requests} for one group
+per expert across the batch. Passing one here gives exactly
+the histogram we want. We still pass the real number of
+windows to \texttt{plan} when deciding admission.
+
+\input{listings/ch07/lst-step-01-02}
+
+Without \texttt{minlength}, the count vector for the repeated
+example would stop at expert 1. That would silently remove
+the experts whose absence we are trying to measure. The
+next function accepts an admission mask of the same shape
+as $I$. Keep the raw counts and the number of failures in
+separate fields.
+
+\input{listings/ch07/lst-expert-imbalance-as-a-training-problem}
+
+\input{listings/ch07/lst-step-01-04}
+
+Run \verb|python step_01_demand.py|. Check each example twice.
+The request counts must sum to eight. The admitted counts
+plus the drops must also sum to eight. Here \texttt{empty}
+counts experts that nobody requested. A token that loses
+both paths is a separate event.
+
+\input{listings/ch07/out-check_1}
+
+\paragraph{What can change the next decision?}
+Returning a counter to the training loop does not yet
+give us a derivative. Increase the logit of expert 2 in
+one repeated row by 0.01. Its count stays at zero.
+The amount of probability assigned to that expert by
+a softmax over all four logits increases immediately.
+Figure~\ref{fig:ch07-load-versus-score-mass} shows where that
+quantity differs from the weight applied to an answer.
+
+\input{figures/ch07/fig-load-versus-score-mass}
+
+An expert outside the pair contributes no output to the
+token. We can still let its score take part in a training
+objective. The next section constructs that objective and
+tests the derivative for expert 2.
+
+\subsection*{Practice}
+
+\begin{exercise}[Recover the two denominators]\label{ex:ch07-01}
+Use four rows, four experts and two requests per row. Every row requests expert 0. The other choices are $[1,2,1,3]$. Find the counts, request shares, peak divided by mean and number of idle experts. What fraction of tokens requested expert 0?
+\par\hyperref[sol:ch07-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A misleading histogram]\label{ex:ch07-02}
+In one window, compare request counts $[4,4,0,0]$ and $[3,3,1,1]$ at $c=1$. Compute the post-admission counts and drops. In the second case, what does the histogram of successful work conceal?
+\par\hyperref[sol:ch07-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

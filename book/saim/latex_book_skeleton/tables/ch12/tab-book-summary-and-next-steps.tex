@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Two ways to corrupt the cache]{Number of sequences out of sixteen that differ at step $g$. The last column gives the largest absolute logit error over all rows and characters.}
+\label{tab:ch12-book-summary-and-next-steps}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Fault & $g$ & IDs & Admitted & Logits & Winners & Max.\ error \\
+\midrule
+Reset & 1 & 0 & 4 & 4 & 2 & $6.9503\times 10^{-1}$ \\
+Reset & 2 & 0 & 8 & 8 & 1 & $4.7261\times 10^{-1}$ \\
+Reset & 3 & 0 & 11 & 11 & 0 & $1.1275\times 10^{-1}$ \\
+Evict & 4 & 5 & 10 & 16 & 0 & $1.7884$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

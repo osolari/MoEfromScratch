@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Components and numerical checks]{The checks for a single-device implementation. Chapter~12 discusses distributed execution.}
+\label{tab:ch01-what-from-scratch-means-for-this-book}
+\small
+\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Component} & \textbf{What we implement} & \textbf{What we check} \\
+\midrule
+Router & Write score, selection, and gate logic using tensor primitives. & IDs in range, gates aligned with IDs. \\
+Expert FFN & Assemble explicit linear and activation modules. & Output values and gradient shapes. \\
+Dispatch and combination & Write indexing, grouping, and accumulation logic. & Compare sparse output with an independent reference. \\
+Model training & Combine loss terms and run the optimizer. & Finite loss and gradients, saved settings. \\
+\midrule
+Systems & Explain capacity, expert parallelism, and communication. & Count the assignments and identify which cross device boundaries. \\
+\bottomrule
+\end{tabularx}
+\end{table}

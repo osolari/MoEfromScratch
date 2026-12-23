@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.0) {Compare two inputs with the same FFN};
+\node[pub label] at (1.65,3.36) {Before $X$};
+\node[pub label] at (1.65,.98) {After $X'$};
+\MoEMatrix{.57}{1.78}{8}{4}{.27}{.31}
+\MoEMatrix{.57}{-.60}{8}{4}{.27}{.31}
+\draw[pub focus] (.57,.33) rectangle ++(.27,.31);
+\node[pub op,minimum width=24mm] (g1) at (4.53,2.40) {Dense FFN};
+\node[pub op,minimum width=24mm] (g2) at (4.53,.02) {Same FFN};
+\draw[pub arrow] (2.78,2.40)--(g1.west);
+\draw[pub arrow] (2.78,.02)--(g2.west);
+\node[pub op,minimum width=20mm] (f1) at (7.33,2.40) {$F(X)$};
+\node[pub op,minimum width=20mm] (f2) at (7.33,.02) {$F(X')$};
+\draw[pub arrow] (g1.east)--(f1.west); \draw[pub arrow] (g2.east)--(f2.west);
+\node[pub sum] (sub) at (9.48,1.21) {$+$};
+\draw[pub arrow] (f1.east)-|(sub.north);
+\draw[pub arrow] (f2.east)-|(sub.south);
+
+\node[pub note,anchor=east] at (9.33,1.96) {$-$};
+\node[pub note,anchor=east] at (9.33,.46) {$+$};
+\node[pub label] at (12.25,3.20) {Difference $F(X')-F(X)$};
+\node[pub op,pub focus node,minimum width=34mm,minimum height=6mm] (d1) at (12.25,2.31) {$\Delta f_1$ may be nonzero};
+\foreach \t/\yy in {2/1.58,3/.85,4/.12}{
+\node[pub op,minimum width=34mm,minimum height=6mm] (d\t) at (12.25,\yy) {$\Delta f_\t=\mathbf 0$};}
+\node[fit=(d1)(d2)(d3)(d4),inner sep=2pt] (delta) {};
+\draw[pub arrow] (sub.east)--(delta.west);
+\node[pub note,anchor=west] at (0,-1.11) {Add 1 to the outlined input cell.};
+\node[pub emphasis,anchor=west] at (0,-1.57) {Maximum absolute change in rows 2--4 was 0.0.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Token independence in the FFN]{Changing one feature of token 1 can affect only its own output in a position-wise FFN. The other rows stayed identical in the CPU runs at $H=16,32,64$.}
+\label{fig:ch01-dense-ffn-token-independence}
+\end{figure}

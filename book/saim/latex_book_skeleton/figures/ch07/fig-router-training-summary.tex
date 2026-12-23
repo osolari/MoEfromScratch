@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.420) {Which gradient paths survive two rejections?};
+\node[pub note,anchor=east] at (14.300,4.420) {Fix the selected IDs and the admission mask};
+\draw[pub rule] (0.000,4.120)--(14.300,4.120);
+\node[pub note] at (1.280,3.720) {Router row};
+\node[pub note] at (5.040,3.720) {Dependence on the logits};
+\node[pub note] at (9.290,3.720) {Loss term};
+\node[pub note] at (12.720,3.720) {Local derivative};
+\node[pub op,minimum width=18mm,minimum height=10mm] (row) at (1.280,1.810) {$L_n$};
+\node[pub op,minimum width=34mm,minimum height=8mm] (op0) at (5.040,2.960) {No gate survives};
+\node[pub op,minimum width=23mm,minimum height=8mm] (loss0) at (9.290,2.960) {$\mathcal L_{\rm LM}$};
+\draw[pub arrow] (row.east)--(2.70,1.81)|-(op0.west);
+\draw[pub idle] (6.850,2.960)--(7.390,2.960);
+\draw[pub accent trunk] (7.390,2.750)--(7.390,3.170);
+\node[pub emphasis] at (12.720,2.960) {Zero};
+\node[pub op,minimum width=34mm,minimum height=8mm] (op1) at (5.040,1.810) {Full softmax};
+\node[pub op,minimum width=23mm,minimum height=8mm] (loss1) at (9.290,1.810) {$\alpha A$};
+\draw[pub arrow] (row)--(op1);
+\draw[pub accent] (op1)--(loss1);
+\node[pub label] at (12.720,1.810) {May survive};
+\node[pub op,minimum width=34mm,minimum height=8mm] (op2) at (5.040,0.660) {Log partition};
+\node[pub op,minimum width=23mm,minimum height=8mm] (loss2) at (9.290,0.660) {$\beta Z_{\rm loss}$};
+\draw[pub arrow] (row.east)--(2.70,1.81)|-(op2.west);
+\draw[pub accent] (op2)--(loss2);
+\node[pub label] at (12.720,0.660) {May survive};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Local gradients after both paths fail]{The language-model loss still includes the target. For this row its derivative through the two gates vanishes. Both penalties read the router logits before the admission test and can contribute a gradient. Other rows can also update the shared router matrix.}
+\label{fig:ch07-router-training-summary}
+\end{figure}

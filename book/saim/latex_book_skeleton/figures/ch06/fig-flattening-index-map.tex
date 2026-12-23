@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,3.920) {Which position owns row 4?};
+\node[pub note,anchor=east] at (14.300,3.920) {$T=3$ positions per window};
+\draw[pub rule] (0.000,3.620)--(14.300,3.620);
+\node[pub note,anchor=west] at (0.000,2.930) {Flatten};
+\node[pub op,minimum width=32mm,minimum height=8mm] at (4.210,2.930) {$(b,t)=(1,1)$};
+\draw[pub arrow] (5.860,2.930)--(6.660,2.930);
+\node[pub op,minimum width=36mm,minimum height=8mm] at (8.550,2.930) {$n=1\cdot 3+1$};
+\draw[pub accent] (10.420,2.930)--(11.310,2.930);
+\node[pub op,minimum width=27mm,minimum height=8mm,pub focus node] at (12.770,2.930) {$n=4$};
+\node[pub note,anchor=west] at (0.000,1.810) {Recover $b$};
+\node[pub op,minimum width=32mm,minimum height=8mm] at (4.210,1.810) {$n=4$};
+\draw[pub arrow] (5.860,1.810)--(6.660,1.810);
+\node[pub op,minimum width=36mm,minimum height=8mm] at (8.550,1.810) {$\lfloor 4/3\rfloor$};
+\draw[pub arrow] (10.420,1.810)--(11.310,1.810);
+\node[pub op,minimum width=27mm,minimum height=8mm] at (12.770,1.810) {$b=1$};
+\node[pub note,anchor=west] at (0.000,0.690) {Recover $t$};
+\node[pub op,minimum width=32mm,minimum height=8mm] at (4.210,0.690) {$n=4$};
+\draw[pub arrow] (5.860,0.690)--(6.660,0.690);
+\node[pub op,minimum width=36mm,minimum height=8mm] at (8.550,0.690) {$4\bmod 3$};
+\draw[pub arrow] (10.420,0.690)--(11.310,0.690);
+\node[pub op,minimum width=27mm,minimum height=8mm] at (12.770,0.690) {$t=1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Recovering a window and position from a row]{The row number counts all $T$ positions in each earlier window, then the positions preceding $t$. Integer division removes the local position. The remainder recovers it.}
+\label{fig:ch06-flattening-index-map}
+\end{figure}

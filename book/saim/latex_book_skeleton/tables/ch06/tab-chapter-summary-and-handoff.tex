@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Reserved work in the validation pass]{Across 643 independent windows there are 20,576 requests. Each reserved slot incurs two projections from 32 to 64 features and one from 64 back to 32. The routing projection is common to all three runs and excluded here.}
+\label{tab:ch06-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}rXrrrr@{}}
+\toprule
+$c$ & Reserved slots & Admitted & Unused & Empty tokens & Padded MACs \\
+\midrule
+4 & 10,288 & 10,098 & 190 & 3,965 & 63,209,472 \\
+8 & 20,576 & 17,450 & 3,126 & 500 & 126,418,944 \\
+16 & 41,152 & 20,576 & 20,576 & 0 & 252,837,888 \\
+\bottomrule
+\end{tabularx}
+\end{table}

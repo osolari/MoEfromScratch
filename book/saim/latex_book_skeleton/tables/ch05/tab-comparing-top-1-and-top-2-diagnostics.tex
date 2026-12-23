@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Four combinations of fan-out and capacity]{All four cases use the same scores. Entropy is measured in nats over requested expert IDs. The last column is the mean discarded gate mass per token.}
+\label{tab:ch05-comparing-top-1-and-top-2-diagnostics}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}rrXrrrrr@{}}
+\toprule
+$K$ & $c$ & Requests & Entropy & Rejected & Partial & Empty & Mass lost \\
+\midrule
+1 & 1 & $[1,3,0,0]$ & 0.5623 & 2 & 0 & 2 & 0.500 \\
+1 & 2 & $[1,3,0,0]$ & 0.5623 & 1 & 0 & 1 & 0.250 \\
+2 & 1 & $[1,3,2,2]$ & 1.3209 & 4 & 0 & 2 & 0.500 \\
+2 & 2 & $[1,3,2,2]$ & 1.3209 & 1 & 1 & 0 & 0.175 \\
+\bottomrule
+\end{tabularx}
+\end{table}

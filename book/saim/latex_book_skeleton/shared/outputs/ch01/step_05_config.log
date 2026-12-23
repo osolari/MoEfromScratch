@@ -1,0 +1,8 @@
+Setting                       Smoke    Default
+head_dim                         32         64
+dense_layers                      1          1
+moe_layers                        1          5
+routed_fraction            5.00e-01   1.25e-01
+routed_calls_per_token            2         10
+shared_calls_per_token            1         10
+Invalid top-k rejected

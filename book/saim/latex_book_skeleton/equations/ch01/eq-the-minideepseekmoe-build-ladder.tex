@@ -1,0 +1,9 @@
+\begin{equation}
+\label{eq:ch01-the-minideepseekmoe-build-ladder}
+\begin{aligned}
+ I_t &= \operatorname{TopKIndices}(s_t+b,K),
+ & \alpha_{tj} &= \frac{s_{t,I_{tj}}}{\sum_{\ell=1}^{K}s_{t,I_{t\ell}}},\\
+ f_t &= \sum_{m=1}^{M}h_m(z_t) + \sum_{j=1}^{K}\alpha_{tj}g_{I_{tj}}(z_t),
+ & y_t &= x_t+f_t.
+\end{aligned}
+\end{equation}

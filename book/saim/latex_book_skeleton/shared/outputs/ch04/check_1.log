@@ -1,0 +1,6 @@
+Winners: [0, 1, 2, 1, 0, 1]
+Gates, rows 0-2: [6.9639e-01, 7.0415e-01, 5.7601e-01]
+Gates, rows 3-5: [9.4428e-01, 8.7862e-01, 8.7887e-01]
+Row 0, feature 0: retained 5.09100e-01   unit 7.31059e-01
+dJ/dL: [1.54569e-01, -1.76511e-02, -1.30425e-01, -6.49346e-03]
+At h=1e-05, max error < 1e-09. Unit gate: all zero.

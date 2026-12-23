@@ -1,0 +1,46 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.26) {What stays fixed when $K$ changes?};
+\node[pub note,anchor=east] at (14.36,4.26) {Four tokens, four experts};
+\draw[pub rule] (0,3.96)--(14.36,3.96);
+\foreach \x/\labeltext in {0/{Capacity rule},3.44/{$K$},4.25/{Slots by expert},10.12/{Admitted},12.61/{Slots used}}
+    \node[pub note,anchor=west] at (\x,3.56) {\labeltext};
+\foreach \x/\id in {4.86/0,6.21/1,7.56/2,8.91/3}
+    \node[pub note] at (\x,3.08) {$\id$};
+\node[pub label,anchor=west] at (0,2.07) {Fixed quota};
+\node[pub note,anchor=west] at (0,1.63) {$c=2$};
+\node[pub label,anchor=west] at (0,.62) {Scaled quota};
+\node[pub note,anchor=west] at (0,.18) {$c=K$};
+\draw[pub rule] (0,1.23)--(14.36,1.23);
+\foreach \y/\k/\c/\kept/\demand/\places in {2.51/1/2/3/4/8,1.78/2/2/7/8/8,.79/1/1/2/4/4,.06/2/2/7/8/8}{
+  \node[pub label] at (3.68,\y) {$\k$};
+  \foreach \x in {4.86,6.21,7.56,8.91}{
+    \ifnum\c=2
+      \draw[pub grid] ({\x-.54},{\y-.26}) rectangle ++(1.08,.52);
+      \draw[pub grid] (\x,{\y-.26})--++(0,.52);
+    \else
+      \draw[pub grid] ({\x-.27},{\y-.26}) rectangle ++(.54,.52);
+    \fi}
+  \ifnum\k=2
+    \foreach \x/\row in {4.59/1,5.94/0,6.48/2,7.29/1,7.83/2,8.64/0,9.18/3}
+      \node[pub label] at (\x,\y) {$\row$};
+  \else
+    \ifnum\c=1
+       \node[pub label] at (4.86,\y) {$1$};
+       \node[pub label] at (6.21,\y) {$0$};
+    \else
+       \foreach \x/\row in {4.59/1,5.94/0,6.48/2}
+         \node[pub label] at (\x,\y) {$\row$};
+    \fi
+  \fi
+  \node[pub label] at (10.87,\y) {$\kept/\demand$};
+  \node[pub label] at (13.41,\y) {$\kept/\places$};}
+\draw[pub focus] (5.57,.45) rectangle ++(1.28,.68);
+\draw[pub focus] (5.57,2.17) rectangle ++(1.28,.68);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Fixed quota or fixed capacity factor?]{Each occupied slot shows its token ID. The first fraction divides admissions by requests. The second divides admissions by available slots. Both comparisons use the same top-2 run. Changing the top-1 quota from two to one costs row 2 its place at expert 1.}
+\label{fig:ch05-top1-top2-controlled-comparison}
+\end{figure}

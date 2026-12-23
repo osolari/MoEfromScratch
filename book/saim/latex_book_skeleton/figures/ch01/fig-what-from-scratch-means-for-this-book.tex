@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.33) {1. Work by hand};
+  \node[pub title] at (5.13,3.33) {2. Implement in tensors};
+  \node[pub title] at (10.26,3.33) {3. Train a decoder};
+  \foreach \x in {0,5.13,10.26}{\draw[pub rule] (\x,3.02)--++(4.72,0);}
+  \node[pub token,minimum width=25mm,minimum height=7mm] (a) at (2.36,2.32) {Rows and scores};
+  \node[pub router,minimum width=34mm,minimum height=7mm] (b) at (2.36,1.10) {Select expert IDs};
+  \node[pub output,minimum width=34mm,minimum height=7mm] (c) at (2.36,-.12) {Compute the mixture};
+  \draw[pub arrow] (a)--(b); \draw[pub arrow] (b)--(c);
+  \node[pub token,minimum width=33mm,minimum height=7mm] (d) at (7.49,2.32) {$X\in\mathbb R^{B\times T\times D}$};
+  \node[pub selected,pub focus node,minimum width=37mm,minimum height=7mm] (e) at (7.49,1.10) {Select, evaluate, combine};
+  \node[pub output,minimum width=33mm,minimum height=7mm] (f) at (7.49,-.12) {$F\in\mathbb R^{B\times T\times D}$};
+  \draw[pub arrow] (d)--(e); \draw[pub arrow] (e)--(f);
+  \node[pub op,minimum width=35mm,minimum height=7mm] (g) at (12.62,2.32) {Decoder and data};
+  \node[pub dense,minimum width=35mm,minimum height=7mm] (h) at (12.62,1.10) {Loss and gradients};
+  \node[pub output,minimum width=35mm,minimum height=7mm] (i) at (12.62,-.12) {Update and evaluate};
+  \draw[pub arrow] (g)--(h); \draw[pub arrow] (h)--(i);
+
+
+  \node[pub note] at (2.36,-.86) {Known answer};
+  \node[pub note] at (7.49,-.86) {Compare with the result by hand};
+  \node[pub note] at (12.62,-.86) {Measure validation loss};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Development sequence from example to model]{Derive an answer from fixed inputs and check the tensor implementation against it. Once the branch passes those checks, place it inside a decoder and test the complete model.}
+\label{fig:ch01-what-from-scratch-means-for-this-book}
+\end{figure}

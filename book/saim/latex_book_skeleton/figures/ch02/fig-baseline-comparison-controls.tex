@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.25) {One SwiGLU branch};
+\node[pub title] at (4.09,2.25) {Hidden width per expert};
+\node[pub title,anchor=east] at (11.59,2.25) {Weights};
+\node[pub title,anchor=east] at (14.42,2.25) {MACs/token};
+\foreach \x/\w in {0/3.75,4.09/5.54,9.97/1.62,11.93/2.49}{\draw[pub rule] (\x,1.97)--++(\w,0);}
+\foreach \y/\branch/\stored/\mac in {1.30/{Dense baseline}/{6{,}144}/{6{,}144},0/{Match work}/{12{,}288}/{6{,}144},-1.30/{Match storage}/{6{,}144}/{3{,}072}}{
+  \node[pub label,anchor=west] at (0,\y) {\branch};
+  \node[pub label,anchor=east] at (11.55,\y) {$\stored$};
+  \node[pub label,anchor=east] at (14.36,\y) {$\mac$};}
+\draw[pub focus] (4.09,.86) rectangle ++(2.48,.88);
+\node[pub label] at (5.33,1.30) {$64$};
+\foreach \i in {0,1,2,3}{
+  \foreach \y/\w/\H in {0/1.24/32,-1.30/.62/16}{
+    \pgfmathsetmacro{\xx}{4.09+\i*(\w+.17)}
+    \ifodd\i
+      \draw[pub idle] (\xx,{\y-.44}) rectangle ++(\w,.88);
+    \else
+      \draw[pub focus] (\xx,{\y-.44}) rectangle ++(\w,.88);
+    \fi
+    \node[pub label] at ({\xx+.5*\w},\y) {$\H$};}}
+\draw[pub focus] (0,-2.36) rectangle ++(.48,.31);
+\node[pub note,anchor=west] at (.65,-2.205) {Active for this token};
+\draw[pub idle] (4.09,-2.36) rectangle ++(.48,.31);
+\node[pub note,anchor=west] at (4.74,-2.205) {Stored but idle};
+\node[pub note,anchor=east] at (14.42,-2.205) {$3DH$ weights per FFN, $D=32$};
+\draw[pub rule] (0,-2.65)--(14.42,-2.65);
+\node[pub note,anchor=west] at (0,-3.01) {Keep the split, context, attention, seeds, target budget and scoring rule fixed.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Controls for a future MoE comparison]{Both proposed banks activate two of four experts. At width 32 the bank matches dense projection work but doubles storage. At width 16 it matches storage but halves the work per token. Counts exclude routing and dispatch.}
+\label{fig:ch02-baseline-comparison-controls}
+\end{figure}

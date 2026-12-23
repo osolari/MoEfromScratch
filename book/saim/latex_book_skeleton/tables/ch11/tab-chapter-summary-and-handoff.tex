@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\caption[Paired changes and a check at fixed weights]{Upper panel, Bias minus Shared at step 48. The last column averages the other four loss differences. Lower panel, score each set of weights with zero offsets or the saved Bias vector from the same seed. The last two columns count failures among 1,920 requests and 960 tokens.}
+\label{tab:ch11-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Seed & $\Delta$ loss & $\Delta$ rejections & $\Delta$ rate (percentage points) & Mean without seed \\
+\midrule
+17 & $+0.00167$ & $-38$ & $-9.90$ & $+0.00792$ \\
+29 & $+0.00857$ & $-50$ & $-13.02$ & $+0.00619$ \\
+43 & $-0.00965$ & $-46$ & $-11.98$ & $+0.01074$ \\
+61 & $+0.04632$ & $-30$ & $-7.81$ & $-0.00325$ \\
+83 & $-0.01357$ & $-18$ & $-4.69$ & $+0.01173$ \\
+\bottomrule
+\end{tabularx}
+\par\medskip
+\begin{tabularx}{\linewidth}{@{}Xlrrr@{}}
+\toprule
+Weights & Offsets & Mean loss & Rejected requests & Uncovered tokens \\
+\midrule
+Shared & Zero & 1.24493 & 406 & 69 \\
+Shared & Saved & 1.24772 & 214 & 32 \\
+\addlinespace
+Bias & Zero & 1.26002 & 416 & 70 \\
+Bias & Saved & 1.25160 & 224 & 28 \\
+\bottomrule
+\end{tabularx}
+\end{table}

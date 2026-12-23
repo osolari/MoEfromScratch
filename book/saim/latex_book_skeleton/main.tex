@@ -1,0 +1,77 @@
+% SAIM technical-book entrypoint (pdfLaTeX).
+\documentclass[11pt,oneside,openany]{book}
+\input{shared/metadata.tex}
+
+% Book-facing aliases of the project identity (consumed by saim-book.sty).
+\newcommand{\BookTitle}{\ProjectTitle}
+\newcommand{\BookSubtitle}{\ProjectSubtitle}
+\newcommand{\BookTagline}{\ProjectTagline}
+\newcommand{\BookSeriesLabel}{\ProjectSeriesLabel}
+\newcommand{\BookAuthor}{\ProjectAuthorsDisplay}
+\newcommand{\BookAuthorPDF}{\ProjectAuthorsPDF}
+\newcommand{\BookAffiliation}{\ProjectAffiliationsDisplay}
+\newcommand{\BookContact}{\ProjectEmailsPlainDisplay}
+\newcommand{\BookDate}{\ProjectDate}
+\newcommand{\BookVersion}{\ProjectVersion}
+\newcommand{\BookShortTitle}{\ProjectShortTitle}
+\newcommand{\BookDescription}{\ProjectDescription}
+
+\usepackage{saim-book}
+\input{shared/components/math.tex}
+\input{styles/moe-integration.tex}
+\graphicspath{{figures/}{shared/figures/}{shared/brand/logos/}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\makesaimbookcover
+\frontmatter
+\hypersetup{pageanchor=true}
+\begingroup
+\setlength{\parskip}{0pt}
+\normalsize\setstretch{1.03}
+\tableofcontents
+\endgroup
+\cleardoublepage
+\input{chapters/00-frontmatter.tex}
+\input{chapters/00-introduction.tex}
+\cleardoublepage
+\makevisualindex
+\cleardoublepage
+
+\mainmatter
+\input{chapters/ch01/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 2}}
+\input{chapters/ch02/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 3}}
+\input{chapters/ch03/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 4}}
+\addtocontents{toc}{\protect\clearpage\protect\section*{Contents continued}}
+\input{chapters/ch04/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 5}}
+\input{chapters/ch05/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 6}}
+\addtocontents{lot}{\protect\clearpage\protect\section*{Tables continued}}
+\input{chapters/ch06/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 7}}
+\input{chapters/ch07/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 8}}
+\addtocontents{toc}{\protect\clearpage\protect\section*{Contents continued}}
+\input{chapters/ch08/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 9}}
+\input{chapters/ch09/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 10}}
+\input{chapters/ch10/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 11}}
+\input{chapters/ch11/chapter}
+\addtocontents{lof}{\protect\clearpage\protect\section*{Figures in Chapter 12}}
+\input{chapters/ch12/chapter}
+
+\appendix
+\input{chapters/90-solutions.tex}
+\ifdefined\MoEFullDraft
+\input{chapters/91-planned-appendices.tex}
+\fi
+
+\backmatter
+\input{chapters/99-references.tex}
+\end{document}

@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.49) {Replace only the final FFN branch};
+\node[pub note,anchor=east] at (14.30,5.49) {$643$ windows, $T=16$};
+\draw[pub rule] (0,5.19)--(14.30,5.19);
+\node[pub label] (u) at (.34,2.95) {$U$};
+\draw[pub trunk] (u.east)--(1.13,2.95);
+\foreach \k/\y/\r/\side in {a/4.00/4.83/north,b/1.90/1.07/south}{
+\node[pub op,minimum width=18mm,minimum height=8mm] (n\k) at (2.63,\y) {$\mathrm{LN}_2$};
+\node[pub sum,minimum size=6.5mm] (s\k) at (9.92,\y) {$+$};
+\node[pub op,minimum width=31mm,minimum height=8mm] (out\k) at (12.65,\y) {Norm and head};
+\draw[pub residual] (1.13,\y)--(1.13,\r)--(9.92,\r)--(s\k.\side);
+\draw[pub arrow] (1.13,2.95)|-(n\k.west);
+\draw[pub arrow] (s\k.east)--(out\k.west);
+}
+\node[pub op,minimum width=38mm,minimum height=8mm] (fa) at (6.46,4.00) {One call per window};
+\node[pub op,pub focus node,minimum width=38mm,minimum height=8mm] (fb) at (6.46,1.90) {One packed batch};
+\draw[pub arrow] (na.east)--node[pub note,above]{$Z$}(fa.west);
+\draw[pub accent] (nb.east)--node[pub note,above]{$Z$}(fb.west);
+\draw[pub arrow] (fa.east)--node[pub note,above]{$F$}(sa.west);
+\draw[pub accent] (fb.east)--node[pub note,above]{$F$}(sb.west);
+\draw[pub rule] (0,.75)--(14.30,.75);
+\node[pub note,anchor=west] at (.04,.30) {Match IDs, gates and admissions at each quota};
+\node[pub emphasis] at (11.15,.30) {Compare all $298{,}352$ logits};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A controlled replacement inside the decoder]{Both branches start with the same input and the same expert copies. Reset capacity for each window in both paths. The block adds the residual once. Compare the resulting predictions at all $10{,}288$ positions over the same 29 vocabulary entries.}
+\label{fig:ch06-chapter-summary-and-handoff}
+\end{figure}

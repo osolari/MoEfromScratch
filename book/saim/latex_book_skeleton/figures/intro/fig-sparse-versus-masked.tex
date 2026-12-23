@@ -1,0 +1,45 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\draw[pub rule] (7.19,3.95)--(7.19,-.55);
+\foreach \base/\mode in {0/0,7.57/1}{
+\begin{scope}[shift={(\base,0)}]
+\ifnum\mode=0
+  \node[pub title] at (0,3.8) {Evaluate all four experts, then mask};
+\else
+  \node[pub title] at (0,3.8) {Select two experts, then evaluate};
+\fi
+\node[pub op,minimum width=16mm,minimum height=7mm] (x) at (3.37,3.02) {$z$};
+\node[pub op,minimum width=65mm,minimum height=7mm] (y) at (3.37,.33) {Weighted sum $\alpha_0 g_0(z)+\alpha_2 g_2(z)$};
+\draw[pub trunk] (x.south)--(3.37,2.30);
+\ifnum\mode=0\draw[pub trunk] (.79,2.30)--(5.95,2.30);
+\else\draw[pub trunk] (.79,2.30)--(4.23,2.30);\fi
+\fill[MoEInk] (3.37,2.30) circle (1.05pt);
+\foreach \e in {0,1,2,3}{
+\pgfmathsetmacro{\xx}{.79+1.72*\e}
+\ifodd\e
+  \ifnum\mode=0
+    \node[pub op,minimum width=13mm,minimum height=7mm] (g\e) at (\xx,1.61) {$g_\e$};
+    \draw[pub arrow] (\xx,2.30)--(g\e.north);
+    \draw[pub residual] (g\e.south)--(\xx,.68) node[midway,right=1pt,pub note] {$0$};
+  \else
+    \node[pub op,pub idle,minimum width=13mm,minimum height=7mm] (g\e) at (\xx,1.61) {$g_\e$};
+  \fi
+\else
+  \node[pub op,pub focus node,minimum width=13mm,minimum height=7mm] (g\e) at (\xx,1.61) {$g_\e$};
+  \draw[pub arrow] (\xx,2.30)--(g\e.north);
+  \draw[pub accent] (g\e.south)--(\xx,.68) node[midway,right=1pt,pub note] {$\alpha_\e$};
+\fi
+}
+\ifnum\mode=0
+\node[pub note] at (3.37,-.36) {Two computed outputs receive zero weight.};
+\else
+\node[pub emphasis] at (3.37,-.36) {The dashed experts are never called.};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Masked versus sparse expert execution]{Both paths give the same mixture for deterministic, finite expert outputs and identical gates. Only the right path avoids evaluating $g_1$ and $g_3$.}
+\label{fig:intro-sparse-versus-masked}
+\end{figure}

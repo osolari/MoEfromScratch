@@ -1,0 +1,9 @@
+\begin{equation}
+\label{eq:ch03-top-k-selection-without-dispatch}
+\begin{aligned}
+ I_{n,:} &= \operatorname{FirstK}\!\left(\operatorname{StableSortIDs}_{\downarrow}(S_{n,:})\right),\\
+ V_{nj} &= S_{n,I_{nj}},\qquad
+ A_n=\sum_{q=0}^{K-1}V_{nq},\qquad
+ G_{nj} = \frac{V_{nj}}{A_n}.
+\end{aligned}
+\end{equation}

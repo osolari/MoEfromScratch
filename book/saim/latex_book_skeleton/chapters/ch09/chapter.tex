@@ -1,0 +1,35 @@
+\chapter{Auxiliary-loss-free load balancing}
+\label{ch:ch09-auxiliary-loss-free-load-balancing}
+\chapterpromise[Who should move?]{Use the requests in one batch to adjust the router for the next. Test whether serving more requests also improves the next-character predictions.}
+\begin{objectives}
+\begin{itemize}
+\item Separate the effect of a balancing penalty on a gradient from the effect of a bias on expert selection.
+\item Implement a bias update and catch a gate that uses the wrong scores.
+\item Compare three runs of the same decoder and reproduce a run from a saved intermediate state.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+In Chapter~8 the last router sent 87 requests to expert 1 and
+41 to expert 0 on eight validation windows. Each expert could
+serve all 16 positions in each window. Cut the quota to eight.
+Expert 1 now has at most 64 places and must refuse at least
+23 requests. Expert 0 has exactly 23 spare places in aggregate.
+
+Can we redirect those 23 requests? Experts 0 and 1 start as
+copies of the same network. But a spare place may be in the
+wrong window, and changing the selected pair can change both
+gates. We will separate what happens to the queues from what
+happens to the predictions.
+
+Work in \texttt{ch09/01\_main-chapter-code/} with the earlier
+directories in place. The numbered programs use PyTorch.
+Compare their results with the independent Python calculations
+printed throughout the chapter.
+
+\input{chapters/ch09/sections/01-the-limitation-of-auxiliary-balancing}
+\input{chapters/ch09/sections/02-router-bias-as-non-trainable-state}
+\input{chapters/ch09/sections/03-biased-selection-and-unbiased-combine}
+\input{chapters/ch09/sections/04-dynamic-bias-update-from-expert-load}
+\input{chapters/ch09/sections/05-comparing-balancing-methods}
+\input{chapters/ch09/sections/06-chapter-summary-and-handoff}

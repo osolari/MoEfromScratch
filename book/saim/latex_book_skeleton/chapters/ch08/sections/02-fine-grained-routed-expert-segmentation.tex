@@ -1,0 +1,133 @@
+\section{Splitting an expert into narrower pieces}
+\label{sec:ch08-fine-grained-routed-expert-segmentation}
+
+Cut a hidden layer in two. If each half now produces a vector
+of length $D$, should we concatenate those vectors, add them,
+or take their average? Trace a single hidden channel through
+the three matrices in Figure~\ref{fig:ch08-fine-grained-routed-expert-segmentation}.
+\input{figures/ch08/fig-fine-grained-routed-expert-segmentation}
+
+\paragraph{Find the matching column.}
+Use a column input $z$ of length $D$. The gate and up matrices
+$W_g,W_u$ each have shape $H$ by $D$. The down matrix $W_d$
+has shape $D$ by $H$. Let $I,J$ be disjoint lists of hidden
+indices that together cover the $H$ channels. Write $h_I$ for
+the entries of the hidden vector with indices in $I$.
+\input{equations/ch08/eq-fine-grained-routed-expert-segmentation}
+
+The product $\odot$ in Equation~\ref{eq:ch08-fine-grained-routed-expert-segmentation} acts channel by
+channel. We can compute $h_I$ without computing $h_J$. Each
+column of $W_d$ then contributes its own multiple of one hidden
+value. Splitting that sum gives $A+B$ exactly in real arithmetic.
+A slice needs matching rows of $W_g,W_u$ and columns of $W_d$.
+
+For example, let $h=[2,3]^\top$ and give $W_d$ columns
+$[1,4]^\top$ and $[-1,2]^\top$. The two single-channel
+networks return $[2,8]^\top$ and $[-3,6]^\top$. Adding them
+recovers $[-1,14]^\top$. Their average is half the desired
+answer. A bias in the final projection would require a separate
+decision about where it belongs. Our projections have no bias.
+
+\paragraph{Hold the expert work fixed.}
+We now choose how many pieces to store and how many to use.
+Let $E$ count the routed experts and $K$ the distinct experts
+requested by one token. Each routed network has hidden width
+$H_r$. Each of the $M$ shared networks has width $H_s$.
+Figure~\ref{fig:ch08-expert-segmentation} keeps the shared
+path fixed. Count the selected routed channels on each line.
+\input{figures/ch08/fig-expert-segmentation}
+
+An expert with hidden width $H$ stores $3DH$ weights. Let $P_{\rm bank}$
+count all expert weights, including the shared ones. For a
+fully served token, $P_{\rm active}$ counts those in use and
+$C_{\rm active}$ counts two FLOPs per multiply-add in their
+projections. A bias-free linear router scores all $E$ experts.
+\input{equations/ch08/eq-budget}
+
+Equation~\ref{eq:ch08-budget} counts the router weights separately
+from the expert weights. The projection cost excludes the activation,
+ranking, gathers and additions. In particular, the packed
+implementation may evaluate unused slots. Two designs with the
+same $C_{\rm active}$ can allocate different buffers and take
+different amounts of time.
+
+\paragraph{Write down the dimensions.}
+In \texttt{step\_02\_bank.py}, use the short fields \texttt{h}
+and \texttt{s} for $H_r$ and $H_s$. The frozen data class keeps
+a configuration from changing under an existing layer.
+\input{listings/ch08/lst-step-02-01}
+\input{listings/ch08/lst-step-02-02}
+\input{listings/ch08/lst-fine-grained-routed-expert-segmentation}
+
+Keep $M=1$ and $H_s=D=32$. If we halve $H_r$ and double
+$E$ and $K$, both $EH_r$ and $KH_r$ stay fixed. The first
+product sets the stored routed width. The second sets the
+width used by one fully served token. Fill the router
+column of Table~\ref{tab:ch08-fine-grained-routed-expert-segmentation} using $DE$.
+\input{tables/ch08/tab-fine-grained-routed-expert-segmentation}
+
+All three designs use 6,144 expert weights per fully served
+token. That amounts to 12,288 useful expert projection FLOPs.
+The router projection grows from 128 to 512 FLOPs. The table's last column counts unordered subsets
+$\binom{E}{K}$. Some routers may realize only a small fraction
+of these choices.
+
+\paragraph{Give each piece an address.}
+Create a separate module for every routed expert. The names
+\texttt{SMOKE} and \texttt{DEFAULT} refer to the two branch
+sizes from Chapter~1. We will install the smaller teaching
+configuration \texttt{FINE} in the saved decoder.
+\input{listings/ch08/lst-step-02-04}
+
+To initialize one narrow expert, take a contiguous slice
+starting at \texttt{start}. Its width comes from the destination.
+The optional factor multiplies only the down projection, so it
+scales the entire returned vector.
+\input{listings/ch08/lst-step-02-05}
+
+If a parent network produces $A+B$, selecting its two pieces
+with normalized gates $1/2,1/2$ would return $(A+B)/2$.
+Give each piece twice its original down weights. Let $g$ be
+the gate on the first piece. The second has gate $1-g$.
+\input{equations/ch08/eq-split}
+
+At $g=1/2$ the difference in Equation~\ref{eq:ch08-split}
+vanishes. At any other gate it vanishes only if $A=B$ on this
+input. A small change in $g$ can matter when $A$ and $B$
+differ greatly.
+\input{listings/ch08/lst-step-02-06}
+
+Run \texttt{python step\_02\_bank.py}. Compare the three budgets with
+the independent calculation below. The check also counts
+the sets. For the middle row, choose two IDs from four to get
+$4(3)/2=6$ unordered pairs.
+\input{listings/ch08/out-check_2}
+
+\paragraph{Which combinations are new?}
+Label the two pieces of one parent 0 and 1, and the two pieces
+of another 2 and 3. Figure~\ref{fig:ch08-fine-grained-assignment}
+shows the difference between choosing a parent and choosing
+two individual pieces.
+\input{figures/ch08/fig-fine-grained-assignment}
+
+Selecting just one parent cannot produce the pair $[0,2]$.
+Selecting two pieces can. We have changed which sums are
+possible at the same active width. Next we need a router
+to choose the pieces and supply their weights.
+\subsection*{Practice}
+
+\begin{exercise}[An uneven cut]\label{ex:ch08-03}
+Split a width-7 SwiGLU after channel 2, using zero-based indexing. With $D=4$, give the shapes of both down matrices and the total number of expert projection weights.
+\par\hyperref[sol:ch08-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Recover the scale]\label{ex:ch08-04}
+Let $A=[2,8]$ and $B=[-3,6]$. Double the outputs and give $A$ weight $3/4$. Compute the difference from $A+B$ directly and by the split identity.
+\par\hyperref[sol:ch08-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[One split too far]\label{ex:ch08-05}
+Keep one shared expert of width 32 and set $D=32,E=8,H_r=8$. Reduce $K$ from 4 to 2. Count the stored and active expert weights. Which budget changed?
+\par\hyperref[sol:ch08-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

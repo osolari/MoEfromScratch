@@ -1,0 +1,27 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,1.72) {Token vectors};
+\node[pub title] at (5.12,1.72) {Position vectors};
+\node[pub title] at (10.23,1.72) {Input to the decoder};
+\foreach \x in {0,5.12,10.23}{\draw[pub rule] (\x,1.43)--++(4.02,0);}
+\foreach \x in {0,5.12,10.23}{
+  \MoEMatrix{\x}{-1.02}{2}{2}{2.01}{.86}
+  \foreach \i in {0,1}{\node[pub note] at ({\x+1.005+2.01*\i},1.05) {$t=\i$};}}
+\foreach \x/\i in {1.005/0,3.015/1}{
+  \foreach \y/\b in {.27/0,-.59/1}{
+    \node[pub label] at (\x,\y) {$E_{X_{\b\i}}$};
+    \node[pub label] at ({5.12+\x},\y) {$P_{\i}$};
+    \node[pub label] at ({10.23+\x},\y) {$H^{(0)}_{\b\i}$};}}
+\draw[pub focus] (5.12,-1.02) rectangle (7.13,.70);
+\node[pub label] at (4.57,-.16) {$+$};
+\node[pub label] at (9.69,-.16) {$=$};
+\node[pub note] at (2.01,-1.50) {One row per sequence};
+\node[pub emphasis] at (7.13,-1.50) {Reuse across rows};
+\node[pub note] at (12.24,-1.50) {Elementwise sum};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Broadcasting the position table]{Two sequences, each with two positions. Both use $P_0$ in the first column and $P_1$ in the second. Each entry represents a vector of width $D$.}
+\label{fig:ch02-position-embedding-broadcast}
+\end{figure}

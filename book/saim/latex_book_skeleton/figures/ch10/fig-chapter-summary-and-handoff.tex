@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.140) {How many weights does one token touch?};
+\node[pub note,anchor=east] at (14.300,5.140) {$D=128$, no drops};
+\draw[pub rule] (0.000,4.840)--(14.300,4.840);
+\node[pub note] at (1.150,4.320) {Model};
+\node[pub note] at (3.670,4.320) {Stored};
+\node[pub note] at (8.050,4.320) {Budget};
+\node[pub note] at (12.810,4.320) {One token};
+\node[pub label] at (1.150,3.470) {Dense};
+\node[pub op,minimum width=23mm,minimum height=8mm] (s0) at (3.670,3.470) {$541\,184$};
+\node[pub op,minimum width=23mm,minimum height=8mm] (b0) at (8.050,3.470) {$541\,184$};
+\node[pub op,minimum width=23mm,minimum height=8mm] (t0) at (12.810,3.470) {$529\,536$};
+\draw[pub arrow] (s0)--(b0);
+\draw[pub arrow] (b0)--(t0);
+\node[pub note] at (5.860,3.820) {$0$};
+\node[pub note] at (10.420,3.820) {$-11\,648$};
+\node[pub label] at (1.150,2.020) {Smoke};
+\node[pub op,minimum width=23mm,minimum height=8mm] (s1) at (3.670,2.020) {$640\,000$};
+\node[pub op,minimum width=23mm,minimum height=8mm] (b1) at (8.050,2.020) {$541\,696$};
+\node[pub op,minimum width=23mm,minimum height=8mm,pub focus node] (t1) at (12.810,2.020) {$530\,048$};
+\draw[pub accent] (s1)--(b1);
+\draw[pub arrow] (b1)--(t1);
+\node[pub emphasis] at (5.860,2.370) {$-98\,304$};
+\node[pub note] at (10.420,2.370) {$-11\,648$};
+\draw[pub rule] (0.160,1.260)--(14.110,1.260);
+\node[pub note] at (5.860,0.720) {Omit idle experts};
+\node[pub note] at (10.200,0.720) {Omit unused rows};
+\node[pub emphasis] at (13.080,0.720) {Gap $512$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From storage to a single token]{The budget omits three projections for each unselected Smoke expert but keeps both embedding tables. A single token uses just one row of each. Removing the other 91 rows leaves a gap of 512 router weights. Buffer entries are excluded.}
+\label{fig:ch10-chapter-summary-and-handoff}
+\end{figure}

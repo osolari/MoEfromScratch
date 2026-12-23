@@ -1,0 +1,10 @@
+  0: train 3.6729e+00, valid 3.6847e+00
+     sample: 'ada hvgrlttuuwwsxqfqean\nno.o'
+ 50: train 8.1481e-01, valid 8.1425e-01
+     sample: 'ada holulueue biray bay nox.'
+100: train 3.9780e-01, valid 4.0127e-01
+     sample: 'ada holds a ue fox.q.\nrdnox.'
+150: train 3.1943e-01, valid 3.2518e-01
+     sample: 'ada holds a ue birdq.\nrdnog.'
+200: train 2.9887e-01, valid 3.0196e-01
+     sample: 'ada holds a ue fox.\nrdog.\nrd'

@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.10) {Attention branch};
+\node[pub title] at (7.15,2.10) {Feed-forward branch};
+\draw[pub rule] (0,1.83)--(6.84,1.83);
+\draw[pub rule] (7.15,1.83)--(14.39,1.83);
+\node[pub label] (r) at (.27,0) {$R$};
+\node[pub op,minimum width=14mm] (ln1) at (2.18,0) {$\mathrm{LN}_1$};
+\node[pub op,minimum width=21mm] (attn) at (4.63,0) {Attention};
+\node[pub sum,minimum size=6mm] (u) at (6.53,0) {$+$};
+\node[pub op,minimum width=14mm] (ln2) at (8.60,0) {$\mathrm{LN}_2$};
+\node[pub op,pub focus node,minimum width=17mm] (ffn) at (11.18,0) {FFN};
+\node[pub sum,minimum size=6mm] (sum) at (13.06,0) {$+$};
+\node[pub label] (out) at (14.18,0) {$R'$};
+\coordinate (j1) at (.98,0);
+\coordinate (j2) at (7.37,0);
+\draw[pub arrow] (r)--(ln1);
+\draw[pub arrow] (ln1)--(attn);
+\draw[pub arrow] (attn)--(u);
+\draw[pub arrow] (u)--(ln2);
+\draw[pub arrow] (ln2)--(ffn);
+\draw[pub accent] (ffn)--(sum);
+\draw[pub arrow] (sum)--(out);
+\draw[pub residual] (j1)--(.98,1.12)-|(u.north);
+\draw[pub residual] (j2)--(7.37,1.12)-|(sum.north);
+\foreach \j in {j1,j2}{\fill[MoEInk] (\j) circle (1.15pt);}
+\node[pub note] at (3.74,1.45) {Carry $R$};
+\node[pub note] at (10.22,1.45) {Carry $U$};
+\node[pub label] at (7.37,-.42) {$U$};
+\node[pub label] at (9.81,-.42) {$Z$};
+\node[pub label,text=MoEAccent] at (12.40,-.42) {$F$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two residual additions in a pre-norm block]{Each branch receives a normalized input. The first sum yields $U$. The second adds the branch output $F$ to $U$ exactly once. All states shown have shape $(B,T,D)$.}
+\label{fig:ch02-dense-decoder-pre-norm}
+\end{figure}

@@ -1,0 +1,107 @@
+\section{Counting weights, work and memory}
+\label{sec:ch12-compute-memory-and-active-parameter-accounting}
+
+When the decoder reads \texttt{o} in sequence zero, the router
+requests two experts and runs one. How many parameters are active?
+There are several useful answers. Each one addresses a different
+question about the same call.
+
+\paragraph{Start with the file.}
+The decoder has $L=2$ blocks, a vocabulary of size $V=29$ and
+$T=12$ learned positions. Block 0 has a dense hidden width $H=64$.
+Block 1 has a shared width $S=32$ and $E=4$ routed experts of width
+$R=16$. It requests $K=2$ of them.
+\input{listings/ch12/lst-step-03-01}
+Count the weights that are common to every choice. The character
+embedding and untied output head each contain $VD$ entries. Learned
+positions add $TD$. Two normalizations per block and one at the
+end each contribute a gain and a shift of length $D$. Each block
+has four attention projections. Finally include the dense path,
+the shared path and all $E$ router rows.
+\input{listings/ch12/lst-step-03-02}
+The sum is $P_0=8{,}000$. Let $U$ be the number of weights
+in one routed expert and $m$ the number of admitted experts for
+this input. Figure~\ref{fig:ch12-compute-memory-and-active-parameter-accounting} compares the resulting counts.
+\input{figures/ch12/fig-compute-memory-and-active-parameter-accounting}
+Use \emph{stored} to size the weight arrays. Use \emph{selected}
+to compare architectures under full admission, counting each lookup
+table in full. For the distinct weights \emph{touched} by one
+input, count only the two lookup rows read and the $m$ experts
+that run.
+\input{equations/ch12/eq-compute-memory-and-active-parameter-accounting}
+The last subtraction removes 28 unused token rows and eleven
+unused position rows. All 29 rows of the output head still enter
+the logits. The four learned offsets are separate controller state.
+They stay outside these parameter counts.
+\input{listings/ch12/lst-compute-memory-and-active-parameter-accounting}
+Two inputs that visit the same expert touch many of the same
+weights. Summing the last count across rows would count those
+weights twice. It would also tell us little about bytes read from
+main memory, since some weights may remain close to the processor.
+
+\paragraph{Count a multiply and its accumulation together.}
+Use one matrix multiply-accumulate (MAC) for each product in a dot
+product. Multiplying a row of length $D$ by a $D\times R$ matrix
+costs $DR$ MACs. Each gated feedforward path uses three such products,
+with one projection in the reverse direction.
+Figure~\ref{fig:ch12-active-vs-total-parameter-ledger} separates
+these products from attention.
+\input{figures/ch12/fig-active-vs-total-parameter-ledger}
+With $n$ positions including the current one, attention takes $nD$
+MACs to compute the scores across both heads and another $nD$
+to mix the values in each block. Add the router and the output
+head. For a single new input the total is
+\input{equations/ch12/eq-work}
+This convention omits normalization, nonlinearities, the top-$K$
+search, the weighted sum of expert outputs and other elementwise
+operations. In particular, a small router matrix does not imply
+that the entire routing procedure takes little time.
+\input{listings/ch12/lst-step-03-04}
+Read across Table~\ref{tab:ch12-compute-memory-and-active-parameter-accounting}. Rejecting one of the two requests at
+$n=11$ saves 768 of 9,424 MACs, about $8.15\%$. It halves the work
+of the routed experts alone.
+\input{tables/ch12/tab-compute-memory-and-active-parameter-accounting}
+
+\paragraph{Budget the cache separately.}
+Each key or value occupies $D$ scalars across the heads. With $B$
+sequences of length $n$, each block stores $Bn$ of each vector.
+Assume $b$ bytes per scalar for both the weights and the cache.
+\input{equations/ch12/eq-kv}
+Figure~\ref{fig:ch12-memory-compute-accounting} expands this count
+for one sequence. At $n=11$ we store 704 scalars, even if the last
+input reaches no routed expert.
+\input{figures/ch12/fig-memory-compute-accounting}
+\input{listings/ch12/lst-step-03-05}
+Use $b=2$ as a storage example. The Python program itself computes
+with floating-point objects. The estimate excludes temporary arrays,
+offsets, counters, container overhead and allocator reservations.
+\input{listings/ch12/lst-step-03-06}
+\input{listings/ch12/out-check_3}
+Figure~\ref{fig:ch12-memory} varies the number of sequences.
+Weights can be shared across the batch. A key or value belongs to
+a particular prefix, and this implementation keeps those histories
+separate. At length twelve, the sixteenth sequence brings cache
+storage to 24 KiB against about 21.6 KiB of weights.
+\input{figures/ch12/fig-memory}
+Before proposing a smaller expert bank to make room for more
+requests, check the slope of the cache line. Removing an expert
+lowers the horizontal line once. Reducing cache storage per
+sequence changes the cost of every additional request.
+
+\subsection*{Practice}
+
+\begin{exercise}[One more position]\label{ex:ch12-06}
+Compare a cached call with $n=11$ and two admissions to a call with $n=12$ and one admission. How many matrix MACs does the second call add or save?
+\par\hyperref[sol:ch12-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Cache crossover]\label{ex:ch12-07}
+Assume two bytes per scalar. What is the smallest integer batch size for which the key and value cache exceeds the weight payload at $n=9$? Repeat at $n=12$. Ignore counters and offsets.
+\par\hyperref[sol:ch12-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Work across a batch]\label{ex:ch12-08}
+At $t=10$, four rows admit $1,2,1,2$ experts. Count the matrix MACs for that step and compare with evaluating both requested experts for every row. Include the current position in attention.
+\par\hyperref[sol:ch12-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

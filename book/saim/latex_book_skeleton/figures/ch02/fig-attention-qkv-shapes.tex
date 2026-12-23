@@ -1,0 +1,26 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.46) {Fused projection};
+\node[pub title] at (4.52,2.46) {Split features};
+\node[pub title] at (8.23,2.46) {Reshape};
+\node[pub title] at (11.72,2.46) {Transpose};
+\foreach \x/\dx in {0/3.32,4.52/2.77,8.23/2.70,11.72/2.70}{\draw[pub rule] (\x,2.18)--++(\dx,0);}
+\node[pub op,minimum width=30mm] (f) at (1.65,0) {Linear layer\\$(B,T,3D)$};
+\coordinate (j) at (3.83,0);
+\draw[pub trunk] (f.east)--(j);
+\foreach \i/\y/\a in {0/1.47/Q,1/0/K,2/-1.47/V}{
+  \node[pub op,minimum width=27mm] (m\i) at (5.91,\y) {$\a\ (B,T,D)$};
+  \node[pub label] (r\i) at (9.55,\y) {$(B,T,h,d_h)$};
+  \node[pub label] (z\i) at (13.05,\y) {$(B,h,T,d_h)$};
+  \draw[pub arrow] (j)|-(m\i.west);
+  \draw[pub arrow] (m\i.east)--(r\i.west);
+  \draw[pub accent] (r\i.east)--(z\i.west);}
+\node[pub note] at (1.65,-.90) {Input $(B,T,D)$};
+\node[pub emphasis] at (11.34,-2.27) {Exchange $T$ and $h$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From one projection to separate heads]{Split the $3D$ features into three groups of $D$. In each group, reshape $D$ into $h$ heads of width $d_h$, then swap the head and sequence axes.}
+\label{fig:ch02-attention-qkv-shapes}
+\end{figure}

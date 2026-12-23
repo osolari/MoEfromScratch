@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.980) {Two additions in the decoder};
+\node[pub note,anchor=east] at (14.300,4.980) {One row after attention};
+\draw[pub rule] (0.000,4.680)--(14.300,4.680);
+\node[pub op,minimum width=12mm,minimum height=8mm] (u) at (0.550,1.950) {$U_n$};
+\node[pub op,minimum width=16mm,minimum height=8mm] (norm) at (2.480,1.950) {Norm};
+\node[pub op,minimum width=12mm,minimum height=8mm] (z) at (4.240,1.950) {$z_n$};
+\draw[pub arrow] (u)--(norm);
+\draw[pub arrow] (norm)--(z);
+\node[pub op,minimum width=32mm,minimum height=9mm,pub focus node] (s) at (7.270,3.300) {Shared sum};
+\node[pub op,minimum width=32mm,minimum height=9mm] (r) at (7.270,1.950) {Routed sum};
+\draw[pub accent] (z.north)|-(s.west);
+\draw[pub arrow] (z)--(r);
+\node[pub sum] (branch) at (9.890,1.950) {$+$};
+\draw[pub accent] (s.east)-|(branch.north);
+\draw[pub arrow] (r)--(branch);
+\node[pub sum] (skip) at (12.200,1.950) {$+$};
+\draw[pub arrow] (branch)--(skip);
+\draw[pub residual] (u.south)--(.55,.44)-|(skip.south);
+\node[pub op,minimum width=12mm,minimum height=8mm] (y) at (13.720,1.950) {$Y_n$};
+\draw[pub arrow] (skip)--(y);
+\node[pub note] at (7.270,4.060) {Every row};
+\node[pub note] at (7.270,1.200) {Selected experts};
+\node[pub label] at (11.000,2.390) {$F(z_n)$};
+\node[pub note] at (9.890,1.340) {Branch};
+\node[pub note] at (12.200,3.300) {Residual};
+\draw[pub rule] (12.200,3.000)--(12.200,2.290);
+\node[pub note] at (4.000,0.810) {Unnormalized state};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two sums and one residual]{The shared and routed paths read the same normalized row $z_n$. Their sum $F(z_n)$ is the output of the feedforward branch. The decoder adds the state $U_n$ once, after the two paths meet. If all routed paths fail, the shared sum can still change the state.}
+\label{fig:ch08-the-role-of-shared-experts}
+\end{figure}

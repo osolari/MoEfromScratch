@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.85) {Expert ID};
+\foreach \e/\orig/\bias/\adj in {0/0.90/0/0.90,1/0.20/{+0.65}/0.85,2/0.80/{-0.10}/0.70,3/0.10/0/0.10}{
+ \pgfmathsetmacro{\xx}{2.68+1.26*\e}
+ \node[pub label] at (\xx,3.85) {$\e$};
+ \node[pub label] at (\xx,3.05) {$\orig$};
+ \node[pub note] at (\xx,2.13) {$\bias$};
+ \node[pub label] at (\xx,1.21) {$\adj$};}
+\MoEMatrix{2.05}{.75}{4}{3}{1.26}{.92}
+\node[pub label,anchor=west] at (0,3.05) {Scores $s$};
+\node[pub label,anchor=west] at (0,2.13) {Bias $b$};
+\node[pub label,anchor=west] at (0,1.21) {Rank $s+b$};
+\draw[pub focus] (2.05,2.59) rectangle (4.57,3.51);
+\draw[pub focus] (2.05,.75) rectangle (4.57,1.67);
+\node[pub title] at (8.02,3.85) {Gather};
+\node[pub title] at (11.54,3.85) {Normalize};
+\node[pub op,minimum width=29mm] (orig) at (9.48,3.05) {$[0.90,0.20]$};
+\node[pub op,minimum width=29mm] (ids) at (9.48,1.21) {IDs $[0,1]$};
+\node[pub op,pub focus node,minimum width=29mm] (gates) at (12.99,3.05) {$[9/11,2/11]$};
+\draw[pub arrow] (7.09,3.05)--(orig.west);
+\draw[pub route] (7.09,1.21)--(ids.west);
+\draw[pub route] (ids.north)--(orig.south);
+\draw[pub accent] (orig.east)--(gates.west);
+\node[pub note,anchor=west] at (9.77,2.13) {Select columns 0 and 1};
+\node[pub emphasis] at (12.99,1.21) {Divide by $1.10$};
+\draw[pub rule] (0,.43)--(14.43,.43);
+\node[pub note,anchor=west] at (0,.04) {Without the bias, IDs $[0,2]$ receive gates $[9/17,8/17]$.};
+\node[pub note,anchor=east] at (14.43,.04) {Expert 1 replaces expert 2.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Selection bias and the original scores]{The bias raises expert 1 into the selected pair. Its gate uses the original $0.20$. Normalizing the adjusted scores would give it $17/35$ of the mixture instead of $2/11$.}
+\label{fig:ch01-selection-bias}
+\end{figure}

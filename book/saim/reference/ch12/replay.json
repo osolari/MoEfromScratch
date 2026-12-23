@@ -1,0 +1,130 @@
+{
+ "crosscheck": [
+  {
+   "logits": 2784,
+   "max_error": 0.0,
+   "routes": 96,
+   "seed": 17,
+   "texts": [
+    "ada sees dog...",
+    "ada gets dog...",
+    "ada buys dog...",
+    "ada uses dog...",
+    "ben sees dog...",
+    "ben gets dog...",
+    "ben buys fog...",
+    "ben uses dog...",
+    "cal sees dog...",
+    "cal gets dog...",
+    "cal buys fog...",
+    "cal uses fen...",
+    "dia sees dog...",
+    "dia gets dog...",
+    "dia buys  at...",
+    "dia uses dog..."
+   ]
+  },
+  {
+   "logits": 2784,
+   "max_error": 0.0,
+   "routes": 96,
+   "seed": 29,
+   "texts": [
+    "ada sees cat...",
+    "ada gets dog...",
+    "ada buys dog...",
+    "ada uses dox...",
+    "ben sees dox...",
+    "ben gets dox...",
+    "ben buys dox...",
+    "ben uses dox...",
+    "cal sees cat...",
+    "cal gets cat...",
+    "cal buys cat...",
+    "cal uses dox...",
+    "dia sees cat...",
+    "dia gets cat...",
+    "dia buys cat...",
+    "dia uses cat..."
+   ]
+  },
+  {
+   "logits": 2784,
+   "max_error": 0.0,
+   "routes": 96,
+   "seed": 43,
+   "texts": [
+    "ada sees dox...",
+    "ada gets dox...",
+    "ada buys dox...",
+    "ada uses dox...",
+    "ben sees dox...",
+    "ben gets dox...",
+    "ben buys dox...",
+    "ben uses dox...",
+    "cal sees dox...",
+    "cal gets dox...",
+    "cal buys dox...",
+    "cal uses dox...",
+    "dia sees dox...",
+    "dia gets dox...",
+    "dia buys dox...",
+    "dia uses dox..."
+   ]
+  },
+  {
+   "logits": 2784,
+   "max_error": 0.0,
+   "routes": 96,
+   "seed": 61,
+   "texts": [
+    "ada sees eo....",
+    "ada gets do....",
+    "ada buys eo...y",
+    "ada uses eo....",
+    "ben sees .o....",
+    "ben gets .o....",
+    "ben buys eox...",
+    "ben uses eo....",
+    "cal sees eo....",
+    "cal gets be....",
+    "cal buys eox...",
+    "cal uses eox...",
+    "dia sees tox...",
+    "dia gets be....",
+    "dia buys bee...",
+    "dia uses kax..."
+   ]
+  },
+  {
+   "logits": 2784,
+   "max_error": 0.0,
+   "routes": 96,
+   "seed": 83,
+   "texts": [
+    "ada sees fos...",
+    "ada gets fos...",
+    "ada buys fos...",
+    "ada uses cas...",
+    "ben sees cat...",
+    "ben gets fos ..",
+    "ben buys fos...",
+    "ben uses cas ..",
+    "cal sees cat...",
+    "cal gets cat...",
+    "cal buys fos...",
+    "cal uses cas...",
+    "dia sees fos...",
+    "dia gets fos...",
+    "dia buys fos...",
+    "dia uses fos..."
+   ]
+  }
+ ],
+ "train": {
+  "bias_match": true,
+  "text": "ada sees dog.",
+  "train_steps": 48,
+  "weights_match": true
+ }
+}

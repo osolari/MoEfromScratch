@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.900) {One split across three matrices};
+\node[pub note,anchor=east] at (14.300,4.900) {A single bias-free expert};
+\draw[pub rule] (0.000,4.600)--(14.300,4.600);
+\node[pub note] at (1.910,4.130) {Gate matrix $W_g$};
+\MoEMatrix{0.43500000000000005}{1.2500000000000002}{5}{4}{0.59}{0.59}
+\draw[pub focus] (0.465,2.460) rectangle ++(2.890,1.120);
+\node[pub emphasis] at (3.815,3.020) {$A$};
+\node[pub note] at (3.815,1.840) {$B$};
+\node[pub note] at (1.910,0.480) {Slice rows};
+\draw[pub rule] (4.410,0.350)--(4.410,3.770);
+\node[pub note] at (6.730,4.130) {Up matrix $W_u$};
+\MoEMatrix{5.255000000000001}{1.2500000000000002}{5}{4}{0.59}{0.59}
+\draw[pub focus] (5.285,2.460) rectangle ++(2.890,1.120);
+\node[pub emphasis] at (8.635,3.020) {$A$};
+\node[pub note] at (8.635,1.840) {$B$};
+\node[pub note] at (6.730,0.480) {Slice rows};
+\draw[pub rule] (9.230,0.350)--(9.230,3.770);
+\node[pub note] at (12.130,4.130) {Down matrix $W_d$};
+\MoEMatrix{10.63}{1.3550000000000002}{4}{5}{0.75}{0.43}
+\draw[pub focus] (10.660,1.385) rectangle ++(1.440,2.090);
+\node[pub emphasis] at (11.380,1.070) {$A$};
+\node[pub note] at (12.880,1.070) {$B$};
+\node[pub note] at (12.130,0.480) {Slice columns};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The three slices of a hidden channel]{Each hidden channel needs the same row in the gate and up matrices and the matching column in the down matrix. The outlined slices produce $A$ and the remaining slices produce $B$. Each piece returns the full model width, so the two outputs add.}
+\label{fig:ch08-fine-grained-routed-expert-segmentation}
+\end{figure}

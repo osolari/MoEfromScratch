@@ -1,0 +1,35 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.160) {What could a successful training step miss?};
+\node[pub note,anchor=east] at (14.300,5.160) {CPU checks};
+\draw[pub rule] (0.000,4.860)--(14.300,4.860);
+\node[pub note] at (2.070,4.330) {Probe};
+\node[pub note] at (7.040,4.330) {Compare};
+\node[pub note] at (12.050,4.330) {Failure exposed};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r00) at (2.070,3.660) {Two updates};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r01) at (7.040,3.660) {Gradients and losses};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r02) at (12.050,3.660) {Nonfinite values};
+\draw[pub arrow] (r00)--(r01);
+\draw[pub route] (r01)--(r02);
+\node[pub op,minimum width=38mm,minimum height=7mm] (r10) at (2.070,2.730) {Change suffix};
+\node[pub op,minimum width=38mm,minimum height=7mm,pub focus node] (r11) at (7.040,2.730) {Earlier logits};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r12) at (12.050,2.730) {Future information};
+\draw[pub accent] (r10)--(r11);
+\draw[pub route] (r11)--(r12);
+\node[pub op,minimum width=38mm,minimum height=7mm] (r20) at (2.070,1.800) {Add a window};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r21) at (7.040,1.800) {Window 0 logits};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r22) at (12.050,1.800) {Shared quota};
+\draw[pub arrow] (r20)--(r21);
+\draw[pub route] (r21)--(r22);
+\node[pub op,minimum width=38mm,minimum height=7mm] (r30) at (2.070,0.870) {Repeat evaluation};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r31) at (7.040,0.870) {Bias before and after};
+\node[pub op,minimum width=38mm,minimum height=7mm] (r32) at (12.050,0.870) {State change};
+\draw[pub arrow] (r30)--(r31);
+\draw[pub route] (r31)--(r32);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Faults that a finite loss can miss]{After two forward and backward passes, also test how predictions respond to changes in the input. Change tokens from position 4 onward and compare every earlier logit. A second window must have its own quota. Evaluation must leave each bias unchanged.}
+\label{fig:ch10-full-model-smoke-matrix}
+\end{figure}

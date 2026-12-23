@@ -1,0 +1,21 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub op,minimum width=27mm] (ids) at (1.55,.92) {Token IDs $X$\\$(B,T)$};
+\node[pub op,minimum width=27mm] (pos) at (1.55,-.92) {Positions\\$0,\ldots,T-1$};
+\node[pub op,minimum width=29mm] (te) at (5.59,.92) {$E[X]$\\$(B,T,D)$};
+\node[pub op,minimum width=29mm] (pe) at (5.59,-.92) {$P[0:T]$\\$(T,D)$};
+\node[pub sum,pub focus node,minimum size=7mm] (sum) at (9.0,0) {$+$};
+\node[pub op,minimum width=28mm] (out) at (12.26,0) {$H^{(0)}$\\$(B,T,D)$};
+\draw[pub arrow] (ids)--(te);
+\draw[pub arrow] (pos)--(pe);
+\draw[pub arrow] (te.east)-|(sum.north);
+\draw[pub accent] (pe.east)-|(sum.south);
+\draw[pub arrow] (sum)--(out);
+\node[pub emphasis,anchor=west] at (9.16,-1.01) {Broadcast over $B$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Adding token and position vectors]{The token table $E$ supplies one vector for each ID. The position table $P$ supplies one vector per position, shared across the batch. Their sum is $H^{(0)}$.}
+\label{fig:ch02-token-and-position-embeddings}
+\end{figure}

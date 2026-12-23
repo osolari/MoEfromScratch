@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.260) {Three tokens, four surviving contributions};
+\node[pub note,anchor=east] at (14.300,4.260) {Window $1$, feature $1$, $u=\sigma(1)$};
+\draw[pub rule] (0.000,3.960)--(14.300,3.960);
+\node[pub note] at (0.800,3.460) {Row};
+\node[pub note] at (3.560,3.460) {First choice};
+\node[pub note] at (7.070,3.460) {Second choice};
+\node[pub note] at (10.280,3.460) {Sum};
+\node[pub note] at (13.180,3.460) {Retained weight};
+\node[pub label] at (0.800,2.720) {$3$};
+\node[pub op,minimum width=26mm,minimum height=7mm] at (3.560,2.720) {$0.7\cdot 2u$};
+\node[pub label] at (5.320,2.720) {$+$};
+\node[pub op,minimum width=26mm,minimum height=7mm] at (7.070,2.720) {$0.3\cdot4u$};
+\draw[pub arrow] (8.450,2.720)--(9.190,2.720);
+\node[pub op,minimum width=20mm,minimum height=7mm] at (10.280,2.720) {$2.6u$};
+\node[pub note] at (13.180,2.720) {$1.0$};
+\node[pub label] at (0.800,1.720) {$4$};
+\draw[pub idle] (2.260,1.370) rectangle ++(2.600,0.700);
+\node[pub note] at (3.560,1.720) {Rejected};
+\node[pub label] at (5.320,1.720) {$+$};
+\node[pub op,minimum width=26mm,minimum height=7mm,pub focus node] at (7.070,1.720) {$0.1\cdot u$};
+\draw[pub accent] (8.450,1.720)--(9.190,1.720);
+\node[pub op,minimum width=20mm,minimum height=7mm,pub focus node] at (10.280,1.720) {$0.1u$};
+\node[pub note] at (13.180,1.720) {$0.1$};
+\node[pub label] at (0.800,0.720) {$5$};
+\draw[pub idle] (2.260,0.370) rectangle ++(2.600,0.700);
+\node[pub note] at (3.560,0.720) {Rejected};
+\node[pub label] at (5.320,0.720) {$+$};
+\node[pub op,minimum width=26mm,minimum height=7mm] at (7.070,0.720) {$0.4\cdot 3u$};
+\draw[pub arrow] (8.450,0.720)--(9.190,0.720);
+\node[pub op,minimum width=20mm,minimum height=7mm] at (10.280,0.720) {$1.2u$};
+\node[pub note] at (13.180,0.720) {$0.4$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A sum of weighted returns in token order]{At $c=1$ both paths of row 3 survive, while rows 4 and 5 retain only their second paths. Feature 1 of every input equals one. The last column sums the surviving gates, independently of the expert outputs.}
+\label{fig:ch06-weighted-scatter-sum}
+\end{figure}

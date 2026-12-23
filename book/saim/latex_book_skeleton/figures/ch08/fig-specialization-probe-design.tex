@@ -1,0 +1,45 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.890) {How far is one group from the whole batch?};
+\node[pub note,anchor=east] at (14.300,4.890) {First batch, group $A$};
+\draw[pub rule] (0.000,4.590)--(14.300,4.590);
+\node[pub note] at (4.370,4.170) {ID 0};
+\node[pub note] at (5.860,4.170) {ID 1};
+\node[pub note] at (7.350,4.170) {ID 2};
+\node[pub note] at (8.840,4.170) {ID 3};
+\node[pub label,anchor=west] at (0.020,3.480) {Requests};
+\MoEMatrix{3.630}{3.110}{4}{1}{1.49}{0.74}
+\node[pub label] at (4.375,3.480) {$2$};
+\node[pub label] at (5.865,3.480) {$2$};
+\node[pub label] at (7.355,3.480) {$0$};
+\node[pub label] at (8.845,3.480) {$0$};
+\node[pub note] at (12.080,3.480) {$2$ tokens $\times$ $2$ slots};
+\node[pub label,anchor=west] at (0.020,2.540) {Group shares};
+\MoEMatrix{3.630}{2.170}{4}{1}{1.49}{0.74}
+\node[pub label] at (4.375,2.540) {$1/2$};
+\node[pub label] at (5.865,2.540) {$1/2$};
+\node[pub label] at (7.355,2.540) {$0$};
+\node[pub label] at (8.845,2.540) {$0$};
+\node[pub note] at (12.080,2.540) {Divide by 4};
+\node[pub label,anchor=west] at (0.020,1.600) {Batch shares};
+\MoEMatrix{3.630}{1.230}{4}{1}{1.49}{0.74}
+\node[pub label] at (4.375,1.600) {$1/4$};
+\node[pub label] at (5.865,1.600) {$1/4$};
+\node[pub label] at (7.355,1.600) {$1/4$};
+\node[pub label] at (8.845,1.600) {$1/4$};
+\node[pub note] at (12.080,1.600) {Divide totals by 8};
+\node[pub label,anchor=west] at (0.020,0.660) {Absolute gaps};
+\MoEMatrix{3.630}{0.290}{4}{1}{1.49}{0.74}
+\node[pub label] at (4.375,0.660) {$1/4$};
+\node[pub label] at (5.865,0.660) {$1/4$};
+\node[pub label] at (7.355,0.660) {$1/4$};
+\node[pub label] at (8.845,0.660) {$1/4$};
+\draw[pub focus] (3.670,0.325) rectangle ++(5.880,0.670);
+\node[pub emphasis] at (12.080,0.660) {Half the sum $=1/2$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A distance from request shares]{Normalize each distribution with its own request count. Total variation is half the sum of the four absolute gaps. Group $B$ has the same distance. Weighting both groups by their fractions of tokens therefore gives $1/2$.}
+\label{fig:ch08-specialization-probe-design}
+\end{figure}

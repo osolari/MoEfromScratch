@@ -1,0 +1,9 @@
+variant: dense
+parameters: 23168
+linear_macs_per_token: 21408
+matmul_macs_per_token: 23456
+training_tokens: 51200
+valid_nll: 3.01959e-01
+valid_perplexity: 1.352506e+00
+router_load: None
+dropped_assignments: None

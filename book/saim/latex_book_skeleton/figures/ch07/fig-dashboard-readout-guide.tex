@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.520) {Align the two panels at one router state};
+\node[pub note,anchor=east] at (14.300,4.520) {$s$ counts completed updates};
+\draw[pub rule] (0.000,4.220)--(14.300,4.220);
+\node[pub note] at (1.040,3.840) {State};
+\node[pub note] at (4.060,3.840) {Fixed windows};
+\node[pub note] at (8.010,3.840) {Record at step $s$};
+\node[pub note] at (12.570,3.840) {Next state};
+\node[pub op,minimum width=18mm,minimum height=10mm] (state) at (1.040,2.260) {$W_s$};
+\node[pub op,minimum width=25mm,minimum height=9mm] (panel0) at (4.060,3.060) {Training};
+\node[pub op,minimum width=35mm,minimum height=11mm] (log0) at (8.010,3.060) {$J$ and metrics};
+\draw[pub arrow] (state.east)--(2.39,2.26)|-(panel0.west);
+\draw[pub arrow] (panel0)--(log0);
+\node[pub op,minimum width=25mm,minimum height=9mm] (panel1) at (4.060,1.450) {Validation};
+\node[pub op,minimum width=35mm,minimum height=11mm] (log1) at (8.010,1.450) {$L_{\rm LM}$ and metrics};
+\draw[pub arrow] (state.east)--(2.39,2.26)|-(panel1.west);
+\draw[pub arrow] (panel1)--(log1);
+\node[pub op,minimum width=25mm,minimum height=9mm] (next) at (12.570,3.060) {$W_{s+1}$};
+\draw[pub accent] (log0)--(next);
+\node[pub emphasis] at (10.530,3.390) {$\nabla J$};
+\node[pub note] at (10.530,2.770) {SGD};
+\draw[pub trunk] (10.470,1.190)--(10.470,1.710);
+\draw[pub trunk] (9.860,1.450)--(10.460,1.450);
+\node[pub note,anchor=west] at (10.660,1.450) {No update};
+\draw[pub rule] (0.000,0.610)--(14.300,0.610);
+\node[pub note,anchor=west] at (0.040,0.240) {Horizontal axis};
+\node[pub label] at (4.640,0.240) {$0,\ 1,\ \ldots,\ 20$};
+\node[pub note] at (8.150,0.240) {21 evaluations per panel};
+\node[pub note] at (12.520,0.240) {20 updates};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Training and validation share the same state]{The two evaluations at step $s$ use identical router weights. Only the training objective provides a gradient for the next update. All logged metrics are detached. Step zero shows the starting weights. After the final update, evaluate both panels once more.}
+\label{fig:ch07-dashboard-readout-guide}
+\end{figure}

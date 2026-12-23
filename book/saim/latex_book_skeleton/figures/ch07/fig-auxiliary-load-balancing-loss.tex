@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.090) {Two reductions from one logit matrix};
+\node[pub note,anchor=east] at (14.300,4.090) {$N=4,\ K=2,\ E=4$};
+\draw[pub rule] (0.000,3.790)--(14.300,3.790);
+\node[pub op,minimum width=18mm,minimum height=12mm] (logits) at (0.970,1.830) {$L$\\$4\times4$};
+\node[pub op,minimum width=22mm,minimum height=10mm] (ua) at (3.890,2.830) {Top two\\per row};
+\node[pub op,minimum width=26mm,minimum height=10mm] (ub) at (7.030,2.830) {Count IDs\\divide by $8$};
+\node[pub op,minimum width=15mm,minimum height=8mm] (uc) at (9.980,2.830) {$f$};
+\draw[pub arrow] (ua)--(ub);
+\draw[pub arrow] (ub)--(uc);
+\node[pub note] at (9.980,2.070) {Held fixed};
+\node[pub op,minimum width=22mm,minimum height=10mm] (va) at (3.890,0.910) {Softmax\\per row};
+\node[pub op,minimum width=26mm,minimum height=10mm] (vb) at (7.030,0.910) {Sum columns\\divide by $4$};
+\node[pub op,minimum width=15mm,minimum height=8mm,pub focus node] (vc) at (9.980,0.910) {$P$};
+\draw[pub arrow] (va)--(vb);
+\draw[pub accent] (vb)--(vc);
+\node[pub emphasis] at (9.980,0.150) {Differentiable};
+\draw[pub trunk] (logits.east)--(2.30,1.83) coordinate (branch);
+\draw[pub arrow] (branch)|-(ua.west);
+\draw[pub arrow] (branch)|-(va.west);
+\node[pub op,minimum width=26mm,minimum height=10mm] (out) at (12.940,1.840) {$A=4\,f^\top P$};
+\draw[pub route] (uc.east)--(11.21,2.83)|-([yshift=6pt]out.west);
+\draw[pub accent] (vc.east)--(11.21,.91)|-([yshift=-6pt]out.west);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A discrete count and a smooth average]{The upper path counts eight requests before the capacity test. The lower path averages four distributions. During differentiation, hold the request fractions $f$ fixed and follow the lower path through the mean probabilities $P$.}
+\label{fig:ch07-auxiliary-load-balancing-loss}
+\end{figure}

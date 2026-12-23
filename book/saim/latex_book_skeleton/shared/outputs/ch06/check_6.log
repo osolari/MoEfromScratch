@@ -1,0 +1,4 @@
+Windows 643 targets 10288 logits 298352
+c 16 slots 41152 expert MACs 252837888
+c 8 slots 20576 expert MACs 126418944
+c 4 slots 10288 expert MACs 63209472

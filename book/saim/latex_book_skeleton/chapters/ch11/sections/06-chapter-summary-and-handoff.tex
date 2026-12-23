@@ -1,0 +1,146 @@
+\section{Checking the evidence before inference}
+\label{sec:ch11-chapter-summary-and-handoff}
+
+The paired loss changes in Figure~\ref{fig:ch11-ablation-result-interpretation}
+range from a decrease of about $0.014$ nats to an increase of
+$0.046$. How much does a conclusion depend on that one large
+increase? Start by checking that each initialization contributes
+exactly once.
+
+\paragraph{Pair runs by identity.}
+Open the supplied records and collect one final validation row
+per model and seed. A duplicate can hide a missing seed even when
+the row count is correct. Check the number of targets before
+giving the rows equal weight.
+\input{listings/ch11/lst-step-06-01}
+\input{listings/ch11/lst-step-06-02}
+Subtract Shared from Bias within each seed. Taking the difference
+of two means would give the same average here, but would lose the
+information about which runs improved together.
+\input{listings/ch11/lst-chapter-summary-and-handoff}
+Let $\Delta_s$ denote the paired change in one metric. Compute the
+mean and then omit each pair in turn. The remaining four changes
+sum to the original total less the omitted observation.
+\input{equations/ch11/eq-chapter-summary-and-handoff}
+\input{listings/ch11/lst-step-06-04}
+The upper panel of Table~\ref{tab:ch11-chapter-summary-and-handoff}
+shows that removing seed 61 reverses the sign of the mean loss
+change. The other four changes sum to a small negative value.
+This calculation measures sensitivity to initialization on one
+fixed split. It cannot estimate variation across corpora.
+\input{tables/ch11/tab-chapter-summary-and-handoff}
+\input{listings/ch11/lst-step-06-05}
+For rejection, all five changes have the same sign. Across five
+equal batches, Shared rejects 406 of 1,920 requests and Bias
+rejects 224. The difference is $-182/1{,}920$, or $-9.48$
+percentage points. Deleting one seed leaves a reduction between
+8.59 and 10.68 points.
+
+\paragraph{Change only the selection bias.}
+Does the saved bias itself account for the higher mean loss?
+For each seed, load both final models. Score each set of weights
+twice, once with zero offsets and once with the selection bias
+saved by Bias at that seed. Keep the expert IDs in their original
+order. These two models started with identical parameter matrices.
+The lower panel of Table~\ref{tab:ch11-chapter-summary-and-handoff}
+shows the four combinations.
+
+In both cases the saved vector prevents exactly 192 rejections
+across the five runs. Its effect on prediction depends on the
+weights. With Shared weights the mean loss rises by $0.00278$.
+With Bias weights it falls by $0.00841$, improving at four of
+the five seeds. The exception is seed 61.
+
+Trace one path from Shared to Bias. With offsets set to zero,
+changing from Shared weights to Bias weights adds $0.01508$ nats
+per target. Restoring the saved vector then removes $0.00841$.
+The two changes sum to the observed $+0.00667$. Applying the
+offsets first would give different intermediate changes. In
+particular, a higher final loss for Bias gives us no reason to
+discard its offsets at inference.
+
+\paragraph{Locate the difference in the text.}
+Use \texttt{python positions.py} to read each saved state and score
+the validation rows again. From the logits at each position, subtract
+the logit of the correct character from the log of the sum of the
+exponentials. For numerical stability, subtract the largest logit
+from every entry before both operations. Check that the average
+recovers the original loss.
+
+Let $\ell_{\mathrm{first}}$ be the mean at input position 8, which
+predicts the first noun letter. Let $\ell_{\mathrm{other}}$ be the
+mean over the other eleven positions. Every sentence has exactly
+one target of the first kind, so
+\input{equations/ch11/eq-position}
+Return to the two models with their own saved offsets.
+Table~\ref{tab:ch11-positions} shows that Bias reduces first-letter
+loss by $0.00952$ nats. Across the other eleven targets, the mean
+loss rises by $0.00814$. Averaging the two columns would suggest
+a gain. The correct calculation gives
+$(-0.00952+11(0.00814))/12\approx+0.00667$ nats per target.
+\input{tables/ch11/tab-positions}
+
+\paragraph{Change the quota without retraining.}
+Keep the final Bias weights and selection adjustment. Score each
+state four times. There is just one routed block, and its requests
+depend only on activations computed before admission. Demand
+therefore stays fixed during this sweep. With another routed block downstream,
+a different admission could change its inputs and requests.
+\input{listings/ch11/lst-step-06-06}
+\input{listings/ch11/out-check_6}
+Figure~\ref{fig:ch11-chapter-summary-and-handoff} accounts for the rejected requests across all five
+runs. At quota three, even a perfectly balanced window could admit
+only twelve of its 24 requests. At nine, every validation token
+gets at least one expert. At twelve the last fourteen rejections
+disappear, since a token can request each expert only once.
+\input{figures/ch11/fig-chapter-summary-and-handoff}
+To estimate the size of a padded buffer, count slots for one batch
+of sixteen validation windows. Write $R_{\mathrm{rejected}}$ for
+the number of rejected requests in that batch and $c$ for the quota
+per expert per window.
+\input{equations/ch11/eq-slots}
+At $c=6$, a padded buffer reserves 384 slots. It serves
+$384-224/5=339.2$ requests on average. At $c=12$, it reserves
+768 and serves 384. Multiplying a slot count by $3DR$ gives the
+routed projection work if every counted slot is evaluated. It
+excludes the shared expert, router and all memory transfers.
+
+\paragraph{Check the prefix before sampling.}
+Run the decoder on \texttt{ada sees fox.} up to the last input
+\texttt{x}. Save the 29 logits at the space after \texttt{sees}.
+Now stop the input at that space, keeping the position indices
+and the same quota. Figure~\ref{fig:ch11-experiment-evidence-summary}
+shows what to compare if the next-character distributions disagree.
+\input{figures/ch11/fig-experiment-evidence-summary}
+Repeating this check for all 35 final states and sixteen sentences
+gives $35(16)(29)=16{,}240$ matching scalar logits. Each of the
+30 routed models also reproduces its requested and admitted
+IDs at every prefix position, $30(16)(9)=4{,}320$ checks in all.
+
+Admitting the last fourteen requests raises mean loss slightly
+(Figure~\ref{fig:ch11-capacity}). Choosing a quota on these results
+would use the validation data for tuning. Reserve a separate
+sample to evaluate that choice.
+\input{figures/ch11/fig-capacity}
+\paragraph{Can we cover every token with 384 slots?}
+At quota six, Bias leaves 28 of 960 positions uncovered across
+the five runs. Quota nine covers them all but reserves 576 padded
+slots per batch. No tested quota meets both constraints in this
+layout. A rejection rate alone could not settle the question.
+
+Feedback reduced rejections at every seed. Its effect on loss
+varied across seeds and targets. Chapter~12 starts from a saved
+model and asks what it costs to extend several prefixes when
+their next tokens can request the same expert.
+\subsection*{Practice}
+
+\begin{exercise}[A duplicate result]\label{ex:ch11-14}
+Copy the final Bias rows and replace seed 83's row with seed 17's. Why does counting rows miss the error? Test \texttt{endpoints} on the copy.
+\par\hyperref[sol:ch11-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Open the queues]\label{ex:ch11-15}
+For Bias at seed 17, compare demand, rejections and loss at $c=6$ and $c=9$. Does this test training at the larger quota?
+\par\hyperref[sol:ch11-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

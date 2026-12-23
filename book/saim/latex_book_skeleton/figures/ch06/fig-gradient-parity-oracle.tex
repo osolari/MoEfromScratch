@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.430) {Two gates, one admitted request};
+\draw[pub rule] (0.000,4.130)--(7.350,4.130);
+\node[pub title] at (8.050,4.430) {An unused expert};
+\draw[pub rule] (8.050,4.130)--(14.300,4.130);
+\draw[pub rule] (7.700,0.120)--(7.700,4.590);
+\node[pub note] at (3.650,3.690) {Row 4, feature 1, $c=1$, $u=\sigma(1)$};
+\node[pub op,minimum width=47mm,minimum height=8mm] at (3.670,2.950) {One term $h=(18/24)F_{4,1}$};
+\draw[pub arrow] (1.780,2.510)--(1.780,1.620);
+\node[pub note] at (2.240,2.070) {$\times 0$};
+\node[pub op,minimum width=34mm,minimum height=8mm] at (1.780,1.140) {$\partial h/\partial w_{4,0}=0$};
+\node[pub note] at (1.780,0.390) {Rejected slot};
+\draw[pub accent] (5.540,2.510)--(5.540,1.620);
+\node[pub note] at (6.000,2.070) {$\times u$};
+\node[pub op,minimum width=34mm,minimum height=8mm,pub focus node] at (5.540,1.140) {$\partial h/\partial w_{4,1}=3u/4$};
+\node[pub note] at (5.540,0.390) {Admitted slot};
+\node[pub note] at (11.170,3.690) {Separate case with no accepted rows};
+\node[pub note] at (9.530,3.030) {Loop};
+\node[pub op,minimum width=25mm,minimum height=8mm] at (9.530,2.340) {\texttt{None}};
+\draw[pub arrow] (9.530,1.890)--(9.530,1.370);
+\node[pub note] at (12.750,3.030) {Packed};
+\node[pub op,minimum width=25mm,minimum height=8mm] at (12.750,2.340) {Zero tensor};
+\draw[pub arrow] (12.750,1.890)--(12.750,1.370);
+\node[pub op,minimum width=58mm,minimum height=8mm] at (11.140,0.930) {Compare as zeros};
+\node[pub note] at (11.170,0.200) {For the derivative test only};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Following a derivative through the admission mask]{Treat the gates as independent inputs. The left panel isolates one contribution to the gate gradient. Sum over all four features for the full derivative. On the right, an unused expert can yield a missing gradient in the loop and a stored zero in the packed calculation. Optimizers can treat these differently.}
+\label{fig:ch06-gradient-parity-oracle}
+\end{figure}

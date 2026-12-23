@@ -1,0 +1,71 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.680) {Two windows};
+\node[pub note,anchor=east] at (5.920,4.680) {$Z\ (2,3,4)$};
+\draw[pub rule] (0.000,4.380)--(5.920,4.380);
+\node[pub title] at (7.200,4.680) {Six feature rows};
+\node[pub note,anchor=east] at (14.300,4.680) {$X\ (6,4)$};
+\draw[pub rule] (7.200,4.380)--(14.300,4.380);
+\node[pub note] at (2.110,3.840) {$t=0$};
+\node[pub note] at (3.610,3.840) {$t=1$};
+\node[pub note] at (5.110,3.840) {$t=2$};
+\node[pub note,anchor=west] at (0.040,3.030) {$b=0$};
+\MoEMatrix{1.360}{2.505}{3}{1}{1.5}{1.05}
+\node[pub label] at (2.110,3.030) {$X_0$};
+\node[pub label] at (3.610,3.030) {$X_1$};
+\node[pub label] at (5.110,3.030) {$X_2$};
+\node[pub note,anchor=west] at (0.040,1.980) {$b=1$};
+\MoEMatrix{1.360}{1.455}{3}{1}{1.5}{1.05}
+\node[pub label] at (2.110,1.980) {$X_3$};
+\draw[pub focus] (2.900,1.495) rectangle ++(1.420,0.970);
+\node[pub emphasis] at (3.610,1.980) {$X_4$};
+\node[pub label] at (5.110,1.980) {$X_5$};
+\node[pub note] at (3.570,0.910) {Each cell holds four features};
+\node[pub emphasis] at (3.570,0.360) {Window $1$, position $1$};
+\draw[pub arrow] (6.080,2.320)--(7.100,2.320);
+\node[pub note] at (6.600,2.700) {$BT$};
+\node[pub note] at (7.610,3.960) {Row};
+\node[pub note] at (9.030,3.960) {$d=0$};
+\node[pub note] at (10.510,3.960) {$d=1$};
+\node[pub note] at (11.990,3.960) {$d=2$};
+\node[pub note] at (13.470,3.960) {$d=3$};
+\MoEMatrix{8.29}{.12}{4}{6}{1.48}{.59}
+\node[pub note] at (7.610,3.365) {$0$};
+\node[pub label] at (9.030,3.365) {$1$};
+\node[pub label] at (10.510,3.365) {$1$};
+\node[pub label] at (11.990,3.365) {$0$};
+\node[pub label] at (13.470,3.365) {$-1$};
+\node[pub note] at (7.610,2.775) {$1$};
+\node[pub label] at (9.030,2.775) {$2$};
+\node[pub label] at (10.510,2.775) {$1$};
+\node[pub label] at (11.990,2.775) {$0$};
+\node[pub label] at (13.470,2.775) {$-1$};
+\node[pub note] at (7.610,2.185) {$2$};
+\node[pub label] at (9.030,2.185) {$3$};
+\node[pub label] at (10.510,2.185) {$1$};
+\node[pub label] at (11.990,2.185) {$0$};
+\node[pub label] at (13.470,2.185) {$-1$};
+\node[pub note] at (7.610,1.595) {$3$};
+\node[pub label] at (9.030,1.595) {$4$};
+\node[pub label] at (10.510,1.595) {$1$};
+\node[pub label] at (11.990,1.595) {$0$};
+\node[pub label] at (13.470,1.595) {$-1$};
+\node[pub emphasis] at (7.610,1.005) {$4$};
+\node[pub label] at (9.030,1.005) {$5$};
+\node[pub label] at (10.510,1.005) {$1$};
+\node[pub label] at (11.990,1.005) {$0$};
+\node[pub label] at (13.470,1.005) {$-1$};
+\draw[pub focus] (8.335,0.740) rectangle ++(5.830,0.530);
+\node[pub note] at (7.610,0.415) {$5$};
+\node[pub label] at (9.030,0.415) {$6$};
+\node[pub label] at (10.510,0.415) {$1$};
+\node[pub label] at (11.990,0.415) {$0$};
+\node[pub label] at (13.470,0.415) {$-1$};
+\draw[pub trunk] (8.290,1.890)--(14.210,1.890);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two windows in a single row table]{Read the time axis inside each window, then move to the next window. The rule below row 2 marks the boundary. Flattening the first two axes leaves the four features in their original order.}
+\label{fig:ch06-flattened-tokens-as-the-dispatch-unit}
+\end{figure}

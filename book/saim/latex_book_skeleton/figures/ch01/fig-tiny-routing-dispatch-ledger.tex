@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm,
+  assignment/.style={pub op,minimum width=14mm,minimum height=6.7mm},
+  row 1/.style={pub focus node},row 2/.style={},row 3/.style={},row 4/.style={}]
+\foreach \t/\word/\e in {1/cat/0,2/sat/1,3/code/2,4/runs/3}{
+  \pgfmathsetmacro{\xc}{1.66+(\t-1)*3.62}
+  \node[pub title,anchor=center] at (\xc,4.36) {\texttt{\word}};
+  \node[pub title,anchor=center] at (\xc,.04) {Expert \e};
+  \draw[pub rule] ({\xc-1.64},4.06)--({\xc+1.64},4.06);
+  \draw[pub rule] ({\xc-1.64},.37)--({\xc+1.64},.37);
+  \foreach \j in {1,2}{
+    \pgfmathsetmacro{\xx}{\xc+1.64*(\j-1.5)}
+    \node[assignment,row \t] (src\t\j) at (\xx,3.52) {$(\t,\j)$};
+  }
+}
+\foreach \e/\i/\t/\j/\u/\v in {
+  0/1/1/1/2/2,0/2/3/1/3/2,1/1/2/1/2/2,1/2/3/2/6/1,
+  2/1/1/2/6/1,2/2/4/1/3/3,3/1/2/2/1/6,3/2/4/2/1/9}{
+  \pgfmathsetmacro{\xx}{1.66+\e*3.62+1.64*(\i-1.5)}
+  \node[assignment,row \t] (dest\t\j) at (\xx,1.40) {$(\t,\j)$};
+  \node[pub label] at (\xx,.71) {$[\u,\v]$};
+}
+\draw[pub accent] (src11.south)--(dest11.north);
+\draw[pub accent] (src12.south)--++(0,-.72)-|(dest12.north);
+\node[pub note,anchor=west] at (8.75,2.46) {Keep each $(t,j)$ pair intact.\\Follow the two calls for \texttt{cat}.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Expert assignment ledger]{The top row lists calls in token order. Grouping by expert separates the two calls for \texttt{cat}. Read the position and slot $(t,j)$ above each output to restore $[2,2]$ to slot 1 and $[6,1]$ to slot 2 of the first token.}
+\label{fig:ch01-tiny-routing-dispatch-ledger}
+\end{figure}

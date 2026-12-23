@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[The same 128 predictions under seven interventions]{Mean next-character loss in nats per target on eight fixed windows. The decoder inputs and targets stay fixed. The routed cases use the same selected IDs. The dense baseline bypasses the router.}
+\label{tab:ch08-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Case & Feedforward output & Mean loss \\
+\midrule
+Baseline & Original dense network & 0.2812544 \\
+Equal & One half on each selected piece & 0.2812544 \\
+Both & Shared sum and weighted routed outputs & 0.2825024 \\
+Shared & Shared sum alone & 0.3087023 \\
+Routed & Weighted routed sum alone & 0.3223140 \\
+Neither & Zero branch, residual intact & 0.4513513 \\
+Swapped & Exchange the two routed functions & 0.2803963 \\
+\bottomrule
+\end{tabularx}
+\end{table}

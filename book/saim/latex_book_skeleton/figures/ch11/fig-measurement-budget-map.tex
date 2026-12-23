@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.48) {How much of the last branch is active?};
+\node[pub note,anchor=east] at (14.3,5.48) {Full admission};
+\draw[pub rule] (0,5.18)--(14.3,5.18);
+\node[pub note] at (1.15,4.7) {Branch};
+\node[pub note] at (6.38,4.7) {Hidden units in the feedforward projections};
+\node[pub note] at (11.39,4.7) {Active};
+\node[pub note] at (13.37,4.7) {Stored};
+\node[pub label] at (1.14,3.82) {Dense};
+\draw[pub trunk] (2.32,3.42) rectangle ++(5.333,0.8);
+\node[pub label] at (4.987,3.82) {$64$};
+\node[pub label] at (11.39,3.82) {$3\,072$};
+\node[pub label] at (13.37,3.82) {$3\,072$};
+\node[pub label] at (1.14,2.25) {Bias};
+\draw[pub trunk] (2.32,1.85) rectangle ++(2.667,0.8);
+\node[pub label] at (3.653,2.25) {$32$};
+\draw[pub trunk] (4.987,1.85) rectangle ++(1.333,0.8);
+\node[pub label] at (5.653,2.25) {$16$};
+\draw[pub trunk] (6.32,1.85) rectangle ++(1.333,0.8);
+\node[pub label] at (6.987,2.25) {$16$};
+\draw[pub idle] (7.653,1.85) rectangle ++(1.333,0.8);
+\node[pub label] at (8.32,2.25) {$16$};
+\draw[pub idle] (8.987,1.85) rectangle ++(1.333,0.8);
+\node[pub label] at (9.653,2.25) {$16$};
+\node[pub label] at (11.39,2.25) {$3\,072$};
+\node[pub label] at (13.37,2.25) {$4\,608$};
+\draw[pub focus] (10.49,1.69) rectangle ++(1.8,2.63);
+\node[pub note] at (3.65,1.5) {Shared};
+\node[pub note] at (6.32,1.5) {Two chosen};
+\node[pub note] at (8.99,1.5) {Two idle};
+\draw[pub rule] (0,1.07)--(14.3,1.07);
+\node[pub emphasis] at (4.07,0.55) {One hidden unit uses $3\times16$ weights.};
+\node[pub note] at (10.82,0.55) {Router weights are counted separately.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Matching the active projection count]{Both branches can use 64 units per token. Bias stores 32 more in two idle experts. Its router adds $16\times4=64$ weights to both counts.}
+\label{fig:ch11-measurement-budget-map}
+\end{figure}

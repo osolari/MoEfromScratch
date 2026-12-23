@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.100) {Does a fresh model make the same prediction?};
+\node[pub note,anchor=east] at (14.300,5.100) {Fixed input};
+\draw[pub rule] (0.000,4.800)--(14.300,4.800);
+\node[pub op,minimum width=29mm,minimum height=8mm] (old) at (1.620,3.600) {Trained model};
+\node[pub op,minimum width=29mm,minimum height=8mm] (new) at (1.620,1.440) {Fresh model};
+\node[pub op,minimum width=24mm,minimum height=17mm] (save) at (5.210,2.540) {Config\\Step\\State};
+\node[pub op,minimum width=24mm,minimum height=8mm] (ref) at (8.830,3.600) {Evaluate};
+\node[pub op,minimum width=24mm,minimum height=8mm] (reload) at (8.830,1.440) {Evaluate};
+\draw[pub arrow] (old.east)--(3.60,3.60)--(3.60,4.33)-|(ref.north);
+\draw[pub arrow] (3.60,3.60)|-(save.west);
+\fill[MoEInk] (3.6,3.6) circle (.037);
+\draw[pub arrow] (save.south)--(5.21,1.44)--(new.east);
+\draw[pub arrow] (new.south)--(1.62,.58)-|(reload.south);
+\node[pub note] at (5.260,1.040) {Strict load};
+\node[pub op,minimum width=28mm,minimum height=8mm] (y) at (12.720,3.600) {Original logits};
+\node[pub op,minimum width=28mm,minimum height=8mm] (yr) at (12.720,1.440) {New logits};
+\draw[pub arrow] (ref)--(y);
+\draw[pub arrow] (reload)--(yr);
+\draw[pub accent trunk] (12.720,3.130)--(12.720,2.920);
+\draw[pub accent trunk] (12.720,2.120)--(12.720,1.890);
+\node[pub emphasis] at (12.720,2.520) {Equal logits?};
+\node[pub emphasis] at (8.830,2.520) {Same tokens};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A checkpoint round trip]{Load the saved configuration, step and state into a new model. Compare all logits on the same tokens, then check every persistent tensor, including each bias buffer. Matching the greedy next character alone would test only the winning ID.}
+\label{fig:ch10-checkpoint-roundtrip}
+\end{figure}

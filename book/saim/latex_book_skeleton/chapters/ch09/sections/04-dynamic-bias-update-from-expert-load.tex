@@ -1,0 +1,145 @@
+\section{Updating bias from requests}
+\label{sec:ch09-dynamic-bias-update-from-expert-load}
+
+Two experts serve two tokens apiece. Which needs relief?
+Cover the slashed requests in Figure~\ref{fig:ch09-dynamic-bias-update-from-expert-load}.
+The first two queues look identical. Uncover those requests
+and count again.
+\input{figures/ch09/fig-dynamic-bias-update-from-expert-load}
+
+\paragraph{Count before enforcing the quota.}
+Twelve top-1 requests give $m=[8,2,1,1]$. With two places
+per expert, only $[2,2,1,1]$ requests succeed. The mean
+demand is three. Expert 1 could attract one more request and
+still meet that demand target, although it is already full.
+Six requests fail while two places go unused. Even perfectly
+uniform demand would leave four requests unserved because
+there are only eight places. The target describes demand.
+
+Let $t$ denote the current training state. Pool requests across
+the batch and set a nonnegative step size $\gamma$ in units
+of the ranking score. Use $\operatorname{sign}(0)=0$.
+\input{equations/ch09/eq-dynamic-bias-update-from-expert-load}
+
+Multiplying the difference $\bar m-m_{t,e}$ by $E$ preserves
+its sign and avoids rounding a fractional target. The update
+uses only the sign of the error. A count five above target
+lowers the bias as much as a count one above target. Figure~\ref{fig:ch09-load-to-sign-update}
+shows all four increments at $\gamma=0.02$.
+\input{figures/ch09/fig-load-to-sign-update}
+
+\paragraph{Two plausible mistakes.}
+Replace demand by the admitted counts and keep the original
+target. The most overloaded expert now receives an increase.
+Recompute the mean from admissions instead. The two full
+experts now both receive a decrease, including expert 1,
+which attracted fewer requests than the original target.
+Compare the signs for ID 1 in Table~\ref{tab:ch09-dynamic-bias-update-from-expert-load}.
+\input{tables/ch09/tab-dynamic-bias-update-from-expert-load}
+
+Start \texttt{step\_04\_feedback.py}. Sum the counts to recover
+$NK$ and use their length for $E$. The bound on each entry
+keeps both the sum and the integer products within range.
+\input{listings/ch09/lst-step-04-01}
+
+This function can check a vector's arithmetic. It cannot
+determine whether the caller counted the right events. Check
+$\sum_e m_e=NK$ against the ID tensor at the point of collection.
+If you split a batch to save memory, keep $W$ and $b$ fixed
+across its parts. Add the counts and take signs only once.
+
+\paragraph{Apply the update once.}
+The training loop owns the update. Reject a call in evaluation
+mode and check the proposed step size. Disabling gradients
+alone would still allow an in-place mutation during validation.
+\input{listings/ch09/lst-step-04-02}
+
+Check all entries before changing the buffer. Then use
+\texttt{copy\_} to update its storage in place. Existing
+references still point to the registered tensor.
+\input{listings/ch09/lst-dynamic-bias-update-from-expert-load}
+
+\paragraph{Why this direction?}
+Freeze all $N\times E$ affinities and temporarily ignore
+capacity. Consider a function $\Phi$ of the bias alone. For
+each row, sum the largest $K$ adjusted scores. Subtract the
+amount that a perfectly even allocation would receive from
+the biases alone. This function is convex because each
+row contributes a maximum of affine functions and the final
+subtraction is linear.
+\input{equations/ch09/eq-potential}
+
+At $b$, let each row choose a maximizing set $I_n$ with our
+tie rule. Now perturb $b$ by a vector $h$. The old sets remain
+legal choices. Evaluating them at $b+h$ adds $h_e$ once per
+request for expert $e$ and subtracts $\bar m h_e$ once per
+expert. Maximizing again can only increase that value.
+\input{equations/ch09/eq-bound}
+
+The vector with entries $m_e-\bar m$ is therefore a
+\emph{subgradient}. It gives a linear lower bound touching
+$\Phi$ at $b$, even at a tie. Away from ties this is the
+ordinary gradient. Subject to $|h_e|\le\gamma$, the signed
+step of Equation~\ref{eq:ch09-dynamic-bias-update-from-expert-load} minimizes the linear expression on
+the right. Indeed, a positive coefficient is cheapest at
+$h_e=-\gamma$ and a negative one at $h_e=+\gamma$.
+When the coefficient vanishes we choose $h_e=0$.
+
+There are two limits to this argument. First, the lower bound
+can decrease while the actual function rises if the maximizing
+sets change. Second, $\Phi$ contains neither the language loss
+nor the order in which tokens reach a queue. The calculation
+explains the direction of the step. It gives no guarantee about
+the number of rejections on the next batch.
+
+\paragraph{A step that never settles.}
+Give two identical tokens a single choice between affinities
+$[0.51,0.49]$. Both pick expert 0. With $\gamma=0.02$, the
+adjusted gap falls by $0.04$, twice the original lead. Both
+tokens switch. Predict the third call before tracing
+Figure~\ref{fig:ch09-bias-update-timing}.
+\input{listings/ch09/lst-step-04-04}
+\input{figures/ch09/fig-bias-update-timing}
+
+Expert 1 now has both requests. The reverse step returns the
+bias to zero, so the original decision repeats. Adding up the
+first two calls gives two requests per expert. Inspecting one
+call at a time reveals the alternating overload.
+
+Try $\gamma=0.03$ for the first step alone. The scores
+become $[0.48,0.52]$. The two biases sum to zero, so
+$\Phi$ rises from $2(0.51)=1.02$ to $2(0.52)=1.04$.
+The old choices would give only $2(0.48)=0.96$. That
+is the lower bound we minimized.
+\input{listings/ch09/lst-step-04-05}
+
+Run \texttt{python step\_04\_feedback.py}. Compare the two
+directions for expert 1 in the first two lines below. The
+second line uses the mean of the admitted counts. The
+remaining lines use integer hundredths to show the cycle.
+\input{listings/ch09/out-check_4}
+
+A common offset in $b$ cancels from every score difference.
+In Equation~\ref{eq:ch09-potential} it adds $NK$ copies of
+that offset to both terms. We leave the vector uncentered
+in these short runs. For a longer run, track the spread of
+the biases as well as their mean. A large common offset
+can erase a small score difference in finite precision.
+
+\subsection*{Practice}
+
+\begin{exercise}[An unattainable target]\label{ex:ch09-08}
+Five tokens each request two of four experts. Counts are $[3,3,2,2]$. Give the target, the integer residuals $NK-E m_e$ and the update from zero for $\gamma=0.01$.
+\par\hyperref[sol:ch09-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An update per microbatch?]\label{ex:ch09-09}
+Two equally sized top-1 microbatches give counts $[5,1]$ and $[2,4]$ at the same router state. Compare the sum of the two sign vectors with the sign vector from pooled counts.
+\par\hyperref[sol:ch09-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[How fast can a pair switch?]\label{ex:ch09-10}
+Return to $[0.51,0.49]$ and two identical top-1 rows. Starting at zero, what is the smallest number of updates with $\gamma=0.005$ before expert 1 wins? Treat the scores as exact decimals.
+\par\hyperref[sol:ch09-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Tests for gates near a numerical limit]{Keep selection, normalization and differentiation separate when debugging. A row sum alone is an incomplete check.}
+\label{tab:ch05-numerical-stability-in-top-k-gates}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Input or edit & Failure to look for & Check \\
+\midrule
+Large negative logits & Both sigmoid values round to zero. & Compute log affinities before normalizing. \\
+Large positive logits & Stored scores tie at one. & Rank the original logits. \\
+Tiny positive scores & A fixed floor changes the sum. & Divide by the row maximum first. \\
+All scores zero & The ratio is undefined. & Reject the row. \\
+Detached weights & Forward values still agree. & Test a nonzero derivative at an interior point. \\
+\bottomrule
+\end{tabularx}
+\end{table}

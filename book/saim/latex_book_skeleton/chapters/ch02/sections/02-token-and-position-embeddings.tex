@@ -1,0 +1,82 @@
+\section{Token and position embeddings}
+\label{sec:ch02-token-and-position-embeddings}
+
+Both occurrences of \texttt{a} in \texttt{ada} have ID 3. How can the
+decoder distinguish the first from the last? We use the ID to select a
+learned token vector and add a second vector indexed by position.
+Figure~\ref{fig:ch02-token-and-position-embeddings} shows the two lookups.
+
+\input{figures/ch02/fig-token-and-position-embeddings}
+
+Let $D$ be the width of each vector and $C$ the maximum context length.
+The token table $E$ has $V$ rows, and the position table $P$ has $C$
+rows. Both have $D$ columns. For each input ID $X_{bt}$, we take the
+row of $E$ indexed by that ID and add row $t$ of $P$.
+Equation~\ref{eq:ch02-token-and-position-embeddings} gives feature $d$ of
+the resulting hidden state $H^{(0)}$ before the first decoder block.
+
+\input{equations/ch02/eq-token-and-position-embeddings}
+
+Table~\ref{tab:ch02-token-and-position-embeddings} separates the learned
+parameters from the tensors computed for one batch. Increasing $B$ changes
+the size of the activations while both tables keep their original sizes.
+
+\input{tables/ch02/tab-token-and-position-embeddings}
+
+\paragraph{Trace the repeated character.}
+In Figure~\ref{fig:ch02-embedding-row-lookup}, the IDs $[3,6,3]$ select
+three vectors from two distinct rows. The first and third token vectors
+are identical. After adding the position vectors, the difference between
+the last and first states is $P_{2,:}-P_{0,:}$. The shared token row
+cancels.
+
+\input{figures/ch02/fig-embedding-row-lookup}
+
+The position lookup returns a tensor of shape $(T,D)$. PyTorch aligns
+those axes with the last two axes of the $(B,T,D)$ token tensor and
+broadcasts the result over the batch. Each sequence uses the same position
+vectors, as illustrated in Figure~\ref{fig:ch02-position-embedding-broadcast}.
+
+\input{figures/ch02/fig-position-embedding-broadcast}
+
+\paragraph{Implement the lookups.}
+Define the embedding module in \texttt{step\_02\_embeddings.py}.
+Assign each of the two \texttt{nn.Embedding} layers to a module attribute
+to register its weights. Create the position IDs on the same device
+as the input IDs. Reject an empty sequence or one that would
+index beyond the position table.
+
+\input{listings/ch02/lst-token-and-position-embeddings}
+
+\paragraph{Predict the gradients before running the code.}
+Take one sequence, \texttt{ada ada.}, and choose $D=4$. Sum all the
+output components into a scalar and backpropagate. Each component
+contributes a derivative of one to its token row and its position row.
+Four occurrences of \texttt{a} contribute to row 3 of $E$. Only one
+position in this batch contributes to row 0 of $P$.
+
+\input{listings/ch02/lst-step-02-02}
+\input{listings/ch02/out-step_02_embeddings}
+
+Each entry of the gradient for \texttt{a} is four. The corresponding
+entries for position 0 are one. These exact counts follow from the sum
+we used for this check. During language modeling the loss supplies
+different derivatives at different positions, but repeated IDs still
+accumulate their contributions in the same row.
+
+\subsection*{Practice}
+\begin{exercise}[Repeated lookup gradients]\label{ex:ch02-03}
+Use width two and one sequence with IDs $[1,2,1]$. Sum the components
+of the embedding output. Predict the gradient of token row 1 and of
+every position row in a three-row position table. Verify with
+\texttt{backward()}.
+\par\hyperref[sol:ch02-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Isolate position information]\label{ex:ch02-04}
+Put the same token ID at positions 0 and 1. Subtract the first combined
+vector from the second. Derive the result and check it numerically with
+\texttt{torch.testing.assert\_close}.
+\par\hyperref[sol:ch02-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,56 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.98) {Can a new placement balance the work?};
+\node[pub note,anchor=east] at (14.3,5.98) {Same six assignments};
+\draw[pub rule] (0,5.68)--(14.3,5.68);
+\node[pub note] at (1.39,5.19) {Placement};
+\node[pub note] at (4.11,5.19) {A owns};
+\node[pub note] at (6.47,5.19) {B owns};
+\node[pub note] at (9.61,5.19) {Work on A and B};
+\node[pub note] at (13.16,5.19) {Remote};
+\node[pub label] at (1.42,4.28) {Original};
+\node[pub label] at (4.11,4.28) {$[0,1]$};
+\node[pub label] at (6.47,4.28) {$[2,3]$};
+\MoEMatrix{7.99}{3.9}{6}{1}{0.54}{0.76}
+\node[pub note] at (8.26,4.28) {A};
+\node[pub note] at (8.8,4.28) {B};
+\node[pub note] at (9.34,4.28) {B};
+\node[pub note] at (9.88,4.28) {B};
+\node[pub note] at (10.42,4.28) {B};
+\node[pub note] at (10.96,4.28) {B};
+\draw[pub trunk] (7.99,3.9) rectangle ++(0.54,0.76);
+\node[pub label] at (13.16,4.28) {$3/6$};
+\node[pub label] at (1.42,3.09) {Swap 1 and 3};
+\node[pub label] at (4.11,3.09) {$[0,3]$};
+\node[pub label] at (6.47,3.09) {$[1,2]$};
+\MoEMatrix{7.99}{2.71}{6}{1}{0.54}{0.76}
+\node[pub note] at (8.26,3.09) {A};
+\node[pub note] at (8.8,3.09) {A};
+\node[pub note] at (9.34,3.09) {A};
+\node[pub note] at (9.88,3.09) {B};
+\node[pub note] at (10.42,3.09) {B};
+\node[pub note] at (10.96,3.09) {B};
+\draw[pub focus] (7.99,2.71) rectangle ++(1.62,0.76);
+\node[pub label] at (13.16,3.09) {$3/6$};
+\node[pub label] at (1.42,1.9) {Swap 0 and 3};
+\node[pub label] at (4.11,1.9) {$[1,3]$};
+\node[pub label] at (6.47,1.9) {$[0,2]$};
+\MoEMatrix{7.99}{1.52}{6}{1}{0.54}{0.76}
+\node[pub note] at (8.26,1.9) {A};
+\node[pub note] at (8.8,1.9) {A};
+\node[pub note] at (9.34,1.9) {B};
+\node[pub note] at (9.88,1.9) {B};
+\node[pub note] at (10.42,1.9) {B};
+\node[pub note] at (10.96,1.9) {B};
+\draw[pub trunk] (7.99,1.52) rectangle ++(1.08,0.76);
+\node[pub label] at (13.16,1.9) {$2/6$};
+\draw[pub focus] (12.31,1.52) rectangle ++(1.7,0.76);
+\draw[pub rule] (0,1.12)--(14.3,1.12);
+\node[pub note] at (7.15,0.56) {The most even split requires one more remote assignment than the last placement.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Trading off load and traffic]{Each cell stands for one admitted assignment. Compare the second and third placements with the original separately. One swap divides work evenly. The other reduces the number of remote rows to two.}
+\label{fig:ch12-expert-parallel-placement}
+\end{figure}

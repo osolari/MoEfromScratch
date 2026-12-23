@@ -1,0 +1,28 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\txt in {0/3.48/{Row 0},3.76/4.86/{Sigmoid affinities},9.58/4.86/{Softmax probabilities}}{
+  \node[pub title] at (\x,3.47) {\txt};
+  \draw[pub rule] (\x,3.19)--++(\w,0);}
+\foreach \y/\a/\b/\c/\d/\s/\labeltext in {
+  2.40/0.881/0.269/0.731/0.119/{2.000}/{Original logits},
+  .59/0.953/0.500/0.881/0.269/{2.602}/{Add 1 to each logit}}{
+  \node[pub note,anchor=west] at (0,{\y+.24}) {\labeltext};
+  \foreach \x in {3.76,9.58}{
+    \MoEMatrix{\x}{\y-.4}{4}{1}{1.215}{.80}}
+  \foreach \i/\sv/\pv in {0/\a/0.696,1/\b/0.035,2/\c/0.256,3/\d/0.013}{
+    \node[pub label] at ({4.3675+1.215*\i},\y) {$\sv$};
+    \node[pub label] at ({10.1875+1.215*\i},\y) {$\pv$};}
+  \node[pub emphasis] at (6.19,{\y-.77}) {Sum $\approx\s$};
+  \node[pub note] at (12.01,{\y-.77}) {Sum $=1$};}
+\node[pub label,anchor=west] at (0,2.17) {$[2,-1,1,-2]$};
+\node[pub label,anchor=west] at (0,.36) {$[3,0,2,-1]$};
+\foreach \x in {3.76,6.19,9.58,12.01}
+  \foreach \y in {2.00,.19}
+    \draw[pub focus] ({\x+.045},{\y+.045}) rectangle ++(1.125,.71);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One logit shift under two score rules]{Adding 1 changes every sigmoid affinity. Softmax probabilities stay fixed because the same factor multiplies every exponential and their sum. The boxes mark the two highest scores, for experts 0 and 2. Sums use unrounded values.}
+\label{fig:ch03-router-score-activation}
+\end{figure}

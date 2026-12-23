@@ -1,0 +1,54 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.120) {Which request should the test reject?};
+\node[pub note,anchor=east] at (14.300,5.120) {One window, $c=2$};
+\draw[pub rule] (0.000,4.820)--(14.300,4.820);
+\node[pub note] at (1.000,4.270) {Position};
+\node[pub note] at (3.350,4.270) {Expert IDs};
+\node[pub note] at (6.550,4.270) {Arrival at ID 1};
+\node[pub note] at (10.040,4.270) {Decision};
+\node[pub note] at (13.080,4.270) {Served IDs};
+\node[pub label] at (1.000,3.620) {$0$};
+\MoEMatrix{2.360}{3.275}{2}{1}{0.99}{0.69}
+\draw[pub focus] (2.400,3.315) rectangle ++(0.910,0.610);
+\node[pub emphasis] at (2.855,3.620) {$1$};
+\node[pub label] at (3.845,3.620) {$0$};
+\node[pub op,minimum width=23mm,minimum height=6.5mm] (q0) at (6.550,3.620) {First};
+\draw[pub arrow] (4.430,3.620)--(5.290,3.620);
+\draw[pub arrow] (7.790,3.620)--(8.820,3.620);
+\node[pub op,minimum width=22mm,minimum height=6.5mm] (dec0) at (10.040,3.620) {Admit};
+\node[pub label] at (13.080,3.620) {$[1,0]$};
+\node[pub label] at (1.000,2.750) {$1$};
+\MoEMatrix{2.360}{2.405}{2}{1}{0.99}{0.69}
+\draw[pub focus] (2.400,2.445) rectangle ++(0.910,0.610);
+\node[pub emphasis] at (2.855,2.750) {$1$};
+\node[pub label] at (3.845,2.750) {$2$};
+\node[pub op,minimum width=23mm,minimum height=6.5mm] (q1) at (6.550,2.750) {Second};
+\draw[pub arrow] (4.430,2.750)--(5.290,2.750);
+\draw[pub arrow] (7.790,2.750)--(8.820,2.750);
+\node[pub op,minimum width=22mm,minimum height=6.5mm] (dec1) at (10.040,2.750) {Admit};
+\node[pub label] at (13.080,2.750) {$[1,2]$};
+\node[pub label] at (1.000,1.880) {$2$};
+\MoEMatrix{2.360}{1.535}{2}{1}{0.99}{0.69}
+\node[pub label] at (2.855,1.880) {$3$};
+\draw[pub focus] (3.390,1.575) rectangle ++(0.910,0.610);
+\node[pub emphasis] at (3.845,1.880) {$1$};
+\node[pub op,minimum width=23mm,minimum height=6.5mm,pub focus node] (q2) at (6.550,1.880) {Third};
+\draw[pub accent] (4.430,1.880)--(5.290,1.880);
+\draw[pub accent] (7.790,1.880)--(8.820,1.880);
+\node[pub op,minimum width=22mm,minimum height=6.5mm,pub focus node] (dec2) at (10.040,1.880) {Reject};
+\node[pub emphasis] at (13.080,1.880) {$[3]$};
+\node[pub label] at (1.000,1.010) {$3$};
+\MoEMatrix{2.360}{0.665}{2}{1}{0.99}{0.69}
+\node[pub label] at (2.855,1.010) {$0$};
+\node[pub label] at (3.845,1.010) {$3$};
+\node[pub note] at (6.550,1.010) {No request};
+\node[pub label] at (13.080,1.010) {$[0,3]$};
+\draw[pub rule] (11.640,0.480)--(11.640,4.360);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Testing the first two admissions]{Read down the highlighted cells. Expert 1 serves positions 0 and 1. Its third request comes from position 2, which still has a path through expert 3. A test of the final drop count alone would miss a swap of the second and third requests.}
+\label{fig:ch10-full-model-smoke-tests}
+\end{figure}

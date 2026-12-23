@@ -1,0 +1,83 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.92) {Did the selected expert serve the token?};
+\node[pub note,anchor=east] at (14.3,5.92) {Bias, seed 17, step 48};
+\draw[pub rule] (0,5.62)--(14.3,5.62);
+\MoEMatrix{2.63}{1.43}{12}{4}{0.95}{0.8}
+\node[pub label,anchor=west] at (0.15,4.99) {Position};
+\node[pub label,anchor=west] at (0.15,4.2) {Input};
+\node[pub label,anchor=west] at (0.15,3.41) {First ID};
+\node[pub label,anchor=west] at (0.15,2.62) {Second ID};
+\node[pub label,anchor=west] at (0.15,1.83) {Served};
+\node[pub note] at (3.105,4.99) {$0$};
+\node[pub label] at (3.105,4.23) {\texttt{a}};
+\node[pub label] at (3.105,3.43) {$1$};
+\node[pub label] at (3.105,2.63) {$0$};
+\node[pub label] at (3.105,1.83) {$2$};
+\node[pub note] at (4.055,4.99) {$1$};
+\node[pub label] at (4.055,4.23) {\texttt{d}};
+\node[pub label] at (4.055,3.43) {$3$};
+\node[pub label] at (4.055,2.63) {$0$};
+\node[pub label] at (4.055,1.83) {$2$};
+\node[pub note] at (5.005,4.99) {$2$};
+\node[pub label] at (5.005,4.23) {\texttt{a}};
+\node[pub label] at (5.005,3.43) {$1$};
+\node[pub label] at (5.005,2.63) {$2$};
+\node[pub label] at (5.005,1.83) {$2$};
+\node[pub note] at (5.955,4.99) {$3$};
+\node[pub label] at (5.955,4.23) {$\sqcup$};
+\node[pub label] at (5.955,3.43) {$2$};
+\node[pub label] at (5.955,2.63) {$3$};
+\node[pub label] at (5.955,1.83) {$2$};
+\node[pub note] at (6.905,4.99) {$4$};
+\node[pub label] at (6.905,4.23) {\texttt{s}};
+\node[pub label] at (6.905,3.43) {$1$};
+\node[pub label] at (6.905,2.63) {$0$};
+\node[pub label] at (6.905,1.83) {$2$};
+\node[pub note] at (7.855,4.99) {$5$};
+\node[pub label] at (7.855,4.23) {\texttt{e}};
+\node[pub label] at (7.855,3.43) {$0$};
+\node[pub label] at (7.855,2.63) {$1$};
+\node[pub label] at (7.855,1.83) {$2$};
+\node[pub note] at (8.805,4.99) {$6$};
+\node[pub label] at (8.805,4.23) {\texttt{e}};
+\node[pub label] at (8.805,3.43) {$1$};
+\node[pub label] at (8.805,2.63) {$0$};
+\node[pub label] at (8.805,1.83) {$2$};
+\node[pub note] at (9.755,4.99) {$7$};
+\node[pub label] at (9.755,4.23) {\texttt{s}};
+\node[pub label] at (9.755,3.43) {$2$};
+\node[pub label] at (9.755,2.63) {$1$};
+\node[pub label] at (9.755,1.83) {$2$};
+\node[pub note] at (10.705,4.99) {$8$};
+\node[pub label] at (10.705,4.23) {$\sqcup$};
+\node[pub label] at (10.705,3.43) {$3$};
+\node[pub label] at (10.705,2.63) {$2$};
+\node[pub label] at (10.705,1.83) {$2$};
+\node[pub note] at (11.655,4.99) {$9$};
+\node[pub label] at (11.655,4.23) {\texttt{f}};
+\node[pub label] at (11.655,3.43) {$0$};
+\node[pub label] at (11.655,2.63) {$3$};
+\node[pub label] at (11.655,1.83) {$2$};
+\node[pub note] at (12.605,4.99) {$10$};
+\node[pub label] at (12.605,4.23) {\texttt{o}};
+\node[pub label] at (12.605,3.43) {$2$};
+\node[pub label] at (12.605,2.63) {$0$};
+\draw[pub focus] (12.13,2.23) rectangle ++(0.95,0.8);
+\node[pub label] at (12.605,1.83) {$1$};
+\node[pub note] at (13.555,4.99) {$11$};
+\node[pub label] at (13.555,4.23) {\texttt{x}};
+\node[pub label] at (13.555,3.43) {$3$};
+\node[pub label] at (13.555,2.63) {$0$};
+\draw[pub focus] (13.08,2.23) rectangle ++(0.95,0.8);
+\node[pub label] at (13.555,1.83) {$1$};
+\draw[pub trunk] (2.63,2.23)--(14.03,2.23);
+\node[pub note] at (3.1,0.81) {$\sqcup$ denotes a space.};
+\node[pub note] at (10.17,0.81) {Outlined requests exceeded quota 6.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A token trace after training]{In the first validation row, expert 0 accepts its sixth request at position 9. It declines the requests from \texttt{o} and \texttt{x}. Each letter still has one routed contribution and the shared branch.}
+\label{fig:ch11-interpreting-expert-behavior-carefully}
+\end{figure}

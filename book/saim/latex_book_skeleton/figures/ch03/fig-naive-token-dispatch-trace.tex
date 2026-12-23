@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.33) {Token $n$};
+\node[pub note,anchor=west] at (0,3.60) {Slot $j$};
+\node[pub title,anchor=center] at (13.50,4.33) {Calls};
+\node[pub note] at (13.50,3.60) {per expert};
+\MoEMatrix{2.26}{.30}{8}{4}{1.24}{.72}
+\foreach \n in {0,1,2,3}{
+  \pgfmathsetmacro{\xpos}{2.26+2.48*\n}
+  \node[pub title,anchor=center] at ({\xpos+1.24},4.33) {$\n$};
+  \draw[pub rule] ({\xpos+.04},3.98)--({\xpos+2.44},3.98);
+  \node[pub note] at ({\xpos+.62},3.60) {$0$};
+  \node[pub note] at ({\xpos+1.86},3.60) {$1$};
+  \ifnum\n>0 \draw[pub trunk] (\xpos,.30)--(\xpos,3.18);\fi
+}
+\foreach \e/\calls in {0/2,1/2,2/4,3/0}{
+  \node[pub label,anchor=west] at (0,{2.82-.72*\e}) {Expert $\e$};
+  \node[pub label] at (13.50,{2.82-.72*\e}) {$\calls$};
+}
+\foreach \step/\e in {0/0,1/2,2/1,3/2,4/2,5/0,6/1,7/2}{
+  \node[pub label] at ({2.88+1.24*\step},{2.82-.72*\e}) {$\checkmark$};
+}
+\draw[pub focus] (2.26,1.02) rectangle (12.18,1.74);
+\draw[pub focus] (12.93,1.02) rectangle (14.07,1.74);
+\draw[pub arrow] (2.26,-.07)--(12.18,-.07);
+\node[pub note,anchor=west] at (12.58,-.07) {8 total};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Eight calls in loop order]{Read across the columns in execution order. Each column contains one call. Expert 2 runs once per token, sometimes in slot 0 and sometimes in slot 1. Expert 3 is never called.}
+\label{fig:ch03-naive-token-dispatch-trace}
+\end{figure}

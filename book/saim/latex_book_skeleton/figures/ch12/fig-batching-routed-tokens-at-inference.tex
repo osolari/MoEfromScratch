@@ -1,0 +1,70 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.98) {Which requests can still run?};
+\node[pub note,anchor=east] at (14.3,5.98) {Four sequences at $t=10$};
+\draw[pub rule] (0,5.68)--(14.3,5.68);
+\node[pub note] at (1.18,5.21) {Sequence};
+\node[pub note] at (4.22,5.21) {Used before};
+\node[pub note] at (8.32,5.21) {Requested IDs};
+\node[pub note] at (11.12,5.21) {Admitted};
+\node[pub note] at (13.34,5.21) {Next};
+\node[pub note] at (2.59,4.55) {$e_{0}$};
+\node[pub note] at (3.7,4.55) {$e_{1}$};
+\node[pub note] at (4.81,4.55) {$e_{2}$};
+\node[pub note] at (5.92,4.55) {$e_{3}$};
+\node[pub note] at (7.6,4.55) {First};
+\node[pub note] at (9.04,4.55) {Second};
+\MoEMatrix{2.035}{1}{4}{4}{1.11}{0.8}
+\MoEMatrix{6.88}{1}{2}{4}{1.44}{0.8}
+\node[pub label,anchor=west] at (0.13,3.8) {$0$\quad\texttt{sees}};
+\node[pub label] at (2.59,3.8) {6};
+\draw[pub focus] (2.035,3.4) rectangle ++(1.11,0.8);
+\node[pub label] at (3.7,3.8) {6};
+\node[pub label] at (4.81,3.8) {4};
+\node[pub label] at (5.92,3.8) {4};
+\node[pub label] at (7.6,3.8) {2};
+\node[pub label] at (9.04,3.8) {0};
+\draw[pub accent trunk] (8.69,3.57)--(9.39,4.03);
+\node[pub label] at (11.12,3.8) {$[2]$};
+\draw[pub arrow] (12.03,3.8)--(12.7,3.8);
+\node[pub label] at (13.34,3.8) {\texttt{g}};
+\node[pub label,anchor=west] at (0.13,3) {$1$\quad\texttt{gets}};
+\node[pub label] at (2.59,3) {5};
+\node[pub label] at (3.7,3) {6};
+\node[pub label] at (4.81,3) {5};
+\node[pub label] at (5.92,3) {4};
+\node[pub label] at (7.6,3) {2};
+\node[pub label] at (9.04,3) {0};
+\node[pub label] at (11.12,3) {$[2,0]$};
+\draw[pub arrow] (12.03,3)--(12.7,3);
+\node[pub label] at (13.34,3) {\texttt{g}};
+\node[pub label,anchor=west] at (0.13,2.2) {$2$\quad\texttt{buys}};
+\node[pub label] at (2.59,2.2) {4};
+\node[pub label] at (3.7,2.2) {6};
+\node[pub label] at (4.81,2.2) {6};
+\draw[pub focus] (4.255,1.8) rectangle ++(1.11,0.8);
+\node[pub label] at (5.92,2.2) {4};
+\node[pub label] at (7.6,2.2) {2};
+\draw[pub accent trunk] (7.25,1.97)--(7.95,2.43);
+\node[pub label] at (9.04,2.2) {3};
+\node[pub label] at (11.12,2.2) {$[3]$};
+\draw[pub arrow] (12.03,2.2)--(12.7,2.2);
+\node[pub label] at (13.34,2.2) {\texttt{g}};
+\node[pub label,anchor=west] at (0.13,1.4) {$3$\quad\texttt{uses}};
+\node[pub label] at (2.59,1.4) {5};
+\node[pub label] at (3.7,1.4) {6};
+\node[pub label] at (4.81,1.4) {5};
+\node[pub label] at (5.92,1.4) {4};
+\node[pub label] at (7.6,1.4) {2};
+\node[pub label] at (9.04,1.4) {3};
+\node[pub label] at (11.12,1.4) {$[2,3]$};
+\draw[pub arrow] (12.03,1.4)--(12.7,1.4);
+\node[pub label] at (13.34,1.4) {\texttt{g}};
+\node[pub emphasis] at (7.15,0.51) {Sequence 0 has no place left for expert 0. Sequence 2 has none left for expert 2.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Admission before grouping]{The four prompts start with \texttt{ada} and differ in the verb. All four now read \texttt{o}. Each sequence has six slots per expert. Crossed IDs fail, leaving six assignments.}
+\label{fig:ch12-batching-routed-tokens-at-inference}
+\end{figure}

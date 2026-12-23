@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\titletext in {0/2.65/{Input},3.02/3.06/{Token row},7.09/3.06/{Position row},11.17/3.06/{Decoder input}}{
+  \node[pub title] at (\x,2.13) {\titletext};
+  \draw[pub rule] (\x,1.85)--++(\w,0);}
+\foreach \x in {4.06,8.13,12.21}{
+  \MoEMatrix{\x}{-1.02}{2}{3}{.99}{.88}}
+\foreach \t/\ch/\id/\a/\b/\c/\d/\e/\f in {
+  0/a/3/2/-1/1/0/3/-1,
+  1/d/6/0/3/0/-1/0/2,
+  2/a/3/2/-1/-1/2/1/1}{
+  \pgfmathsetmacro{\yy}{1.18-.88*\t}
+  \node[pub note] at (.41,\yy) {$t=\t$};
+  \node[pub label] at (1.83,\yy) {\texttt{\ch}\quad ID $\id$};
+  \node[pub label] at (3.45,\yy) {$E_{\id}$};
+  \node[pub label] at (6.57,\yy) {$+$};
+  \node[pub label] at (7.52,\yy) {$P_{\t}$};
+  \node[pub label] at (10.64,\yy) {$=$};
+  \node[pub label] at (11.60,\yy) {$H^{(0)}_{0\t}$};
+  \foreach \x/\val in {4.555/\a,5.545/\b,8.625/\c,9.615/\d,12.705/\e,13.695/\f}
+    \node[pub label] at (\x,\yy) {$\val$};}
+\foreach \y in {.74,-1.02}{\draw[pub focus] (4.06,\y) rectangle ++(1.98,.88);}
+\draw[pub rule] (0,-1.30)--(14.23,-1.30);
+\node[pub note,anchor=west] at (0,-1.70) {Last minus first};
+\node[pub emphasis] at (5.05,-1.70) {$(0,0)$};
+\node[pub label] at (6.57,-1.70) {$+$};
+\node[pub label] at (9.12,-1.70) {$(-2,2)$};
+\node[pub label] at (10.64,-1.70) {$=$};
+\node[pub label] at (13.20,-1.70) {$(-2,2)$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Repeated IDs and shared lookup rows]{Illustrative vectors for \texttt{ada} in batch row $b=0$. Both copies of \texttt{a} use row 3. Subtracting the two states cancels that row, leaving only the position difference.}
+\label{fig:ch02-embedding-row-lookup}
+\end{figure}

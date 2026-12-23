@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Finding an expert or finding a token]{Four descriptions of the same six requests. The counts below refer to logical entries. They exclude temporary storage and container overhead.}
+\label{tab:ch04-assignment-masks-and-expert-buckets}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Representation} & \textbf{Stored entries} & \textbf{Question answered directly} \\
+\midrule
+ID vector & 6 integers & Which expert receives row 4? Read $i_4=0$.  \\
+Mask & 24 Booleans & Which requests go to expert 1? Read its column. \\
+Buckets & 6 indices in 4 lists & Which rows should expert 0 gather? Use $[0,4]$. \\
+Packed order & 6 indices & Which row travels in position 1? Read $\pi_1=4$. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.36) {Backward pass for one token};
+\node[pub note,anchor=east] at (14.24,4.36) {Each arrow carries a derivative for feature 0.};
+\draw[pub rule] (0,3.95)--(14.24,3.95);
+\node[pub op,minimum width=21mm] (J) at (1.06,1.92) {$J=F_{0,0,0}$};
+\node[pub note] at (1.06,1.11) {Seed $1$};
+\foreach \j/\e/\y/\g/\v in {0/0/2.94/0.5464/0.7311,1/2/.90/0.4536/2.1932}{
+  \node[pub op,minimum width=28mm] (term\j) at (4.50,\y) {Slot $\j$ product};
+  \node[pub note] at (4.50,{\y-.69}) {$\g\times\v$};
+  \node[pub label,anchor=west] (gate\j) at (7.17,{\y+.40}) {Gate $G_{0,\j}$};
+  \node[pub label,anchor=west] (expert\j) at (7.17,{\y-.40}) {Expert $\e$ output};
+  \node[pub emphasis] at (10.95,{\y+.40}) {$\v$};
+  \node[pub label] at (10.95,{\y-.40}) {$\g$};
+  \draw[pub trunk] (term\j.east)--(6.57,\y);
+  \draw[pub accent] (6.57,\y)|-(gate\j.west);
+  \draw[pub arrow] (6.57,\y)|-(expert\j.west);
+  \node[pub note,anchor=west] at (12.18,{\y+.40}) {to router};
+  \node[pub note,anchor=west] at (12.18,{\y-.40}) {to weights};
+}
+\draw[pub trunk] (J.east)--(2.61,1.92);
+\draw[pub arrow] (2.61,1.92)|-(term0.west);
+\draw[pub arrow] (2.61,1.92)|-(term1.west);
+\node[pub label,anchor=east] at (2.54,2.94) {$1$};
+\node[pub label,anchor=east] at (2.54,.90) {$1$};
+\draw[pub rule] (6.95,1.92)--(14.24,1.92);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two paths through the weighted sum]{Backpropagation from feature 0 of row 0. Each product sends the expert value back to the gate and the gate value back to the expert. The two gates depend on the same normalization sum.}
+\label{fig:ch03-shape-and-gradient-checks}
+\end{figure}

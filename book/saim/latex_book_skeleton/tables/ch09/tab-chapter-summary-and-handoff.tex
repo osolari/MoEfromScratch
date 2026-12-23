@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\caption[Removing the saved adjustment]{One trained matrix, two evaluations of the same validation windows. The second row changes only the four entries of $b$. The last column counts requests that fail the quota.}
+\label{tab:ch09-chapter-summary-and-handoff}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xcrrr@{}}
+\toprule
+Bias & Requests by ID & Task loss & Peak & Rejected \\
+\midrule
+Saved & $[62,66,76,52]$ & $0.283730$ & $1.1875$ & $22$ \\
+Zero & $[40,88,76,52]$ & $0.281109$ & $1.3750$ & $38$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

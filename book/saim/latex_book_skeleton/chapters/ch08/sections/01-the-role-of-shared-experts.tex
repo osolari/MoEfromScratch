@@ -1,0 +1,108 @@
+\section{A shared path for every token}
+\label{sec:ch08-the-role-of-shared-experts}
+
+Where should an expert that runs on every token enter the decoder?
+In Figure~\ref{fig:ch08-the-role-of-shared-experts}, cover the routed path. Trace
+the shared path and the residual to the output.
+\input{figures/ch08/fig-the-role-of-shared-experts}
+
+\paragraph{Separate the two additions.}
+Let $U$ be the state after the attention residual, with $B$ windows,
+$T$ positions per window and $D$ features per position. The second
+normalization gives $Z=\operatorname{norm}_2(U)$ of the same
+shape. Write $z$ for one row of $Z$. Each of the $M$ shared
+experts $S_m$ maps that row to a vector of length $D$. Let $R(z)$
+denote the sum of the admitted routed contributions from Chapter~6.
+\input{equations/ch08/eq-the-role-of-shared-experts}
+
+In Equation~\ref{eq:ch08-the-role-of-shared-experts} the sums give one row of $F(Z)$.
+The notation $R(z)$ leaves the queue implicit. Earlier rows can
+use up an expert's places. The shared sum $S(z)$ depends only on
+this row and the shared weights. Each shared expert enters with
+coefficient one, even when $M>1$. The decoder adds $U$ once.
+
+We adopt shared expert isolation and fine-grained segmentation
+from \citet{deepseekmoe2024}. The shared path could learn
+a transformation useful to many tokens. How could we check
+whether a particular trained model uses it that way?
+
+\paragraph{Fill both queues.}
+Use one window with the three rows $[1,0]$, $[0,1]$ and $[1,1]$.
+All three request experts 0 and 1. Each expert has two places.
+At which row does the last admitted request arrive?
+
+Row 1 takes the last place at both experts. To find what
+the third row receives, use a single shared SwiGLU expert with
+two hidden channels. Set the gate, up and down matrices to the
+identity. Let $u=\sigma(1)$, where $\sigma$ is the sigmoid.
+A feature $v$ becomes $v^2\sigma(v)$. Here every feature is
+zero or one, so the shared output is $u z$. Fill the final row
+of Table~\ref{tab:ch08-the-role-of-shared-experts} before reading the code.
+\input{tables/ch08/tab-the-role-of-shared-experts}
+
+\paragraph{Reuse the existing expert.}
+Start \texttt{step\_01\_shared.py}. Import the expert from
+Chapter~6. We will use the other imports to test the new
+branch in the saved decoder.
+\input{listings/ch08/lst-step-01-01}
+\input{listings/ch08/lst-the-role-of-shared-experts}
+
+The module list registers each network separately. Every network
+sees the original three-dimensional tensor. Linear layers act on
+the last axis, so no routing table is needed here. The generator
+in \texttt{sum} visits each shared expert once per forward pass.
+A call processes all $BT$ rows.
+\input{listings/ch08/lst-step-01-03}
+
+\paragraph{Check each row on its own.}
+A nonzero batch gradient could come entirely from the first
+row. Does the third row also contribute? Let $\ell_n$ be the
+sum of row $n$'s two shared output features. Write $h_n$ for
+its two hidden values just before the down matrix $W_d$.
+Treat $h_n$ as a column for the derivative.
+\input{equations/ch08/eq-shared-gradient}
+
+Equation~\ref{eq:ch08-shared-gradient} follows by writing each
+output as one row of $W_d$ dotted with $h_n$. Differentiating
+the sum places a copy of $h_n^\top$ in each row of the gradient.
+The Frobenius norm squares all four entries, adds them and
+takes the square root. Predict the three norms using $h_n=u z_n$.
+Compare the rows of Figure~\ref{fig:ch08-shared-routed-branches}.
+\input{figures/ch08/fig-shared-routed-branches}
+\input{listings/ch08/lst-step-01-04}
+
+Run \texttt{python step\_01\_shared.py}. The three calls to
+\texttt{autograd.grad} reuse one forward pass. Keeping the
+graph lets the second and third calls follow their own rows
+through it. Compare the norms with this centered-difference check.
+\input{listings/ch08/out-check_1}
+
+The last norm is $2u$, even though that row lost both routed
+places in our queue example. This test uses a deliberately
+nonzero hidden vector and a sum with unit output derivatives.
+A zero input or a zero upstream derivative could give zero
+gradient even when the shared expert ran.
+
+\paragraph{Pay for the shared path.}
+We also pay for the shared path on rows that receive both
+routed answers. In Figure~\ref{fig:ch08-shared-routed-cost-ledger},
+count the channels in the model, then count the channels used
+by one fully served row.
+\input{figures/ch08/fig-shared-routed-cost-ledger}
+
+One shared expert of width 32 and four of width 16 give 96
+stored channels. A row using two routed experts activates
+$32+2(16)=64$. That is exactly the hidden width of our original
+dense network. How can we reuse its weights?
+\subsection*{Practice}
+
+\begin{exercise}[A row without a place]\label{ex:ch08-01}
+Use the identity matrices above. Supply $z=[1,1]$ and $U_n=[2,-1]$ separately to test the additions. Both routed requests fail. Find $F(z)$ and $Y_n$.
+\par\hyperref[sol:ch08-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A silent gradient]\label{ex:ch08-02}
+Replace the last input by $[0,0]$. Does the shared expert run? Find the Frobenius norm of the gradient of $\ell_2$ with respect to $W_d$.
+\par\hyperref[sol:ch08-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

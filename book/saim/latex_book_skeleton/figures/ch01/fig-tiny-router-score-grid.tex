@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.45) {Token};
+\node[pub title] at (1.92,3.45) {Affinities $S$};
+\node[pub title] at (5.79,3.45) {IDs $I$};
+\node[pub title] at (8.26,3.45) {Values $V$};
+\node[pub title] at (11.29,3.45) {Gates $G$};
+\MoEMatrix{1.92}{.15}{4}{4}{.805}{.62}
+\MoEMatrix{5.79}{.15}{2}{4}{.89}{.62}
+\MoEMatrix{8.26}{.15}{2}{4}{1.09}{.62}
+\MoEMatrix{11.29}{.15}{2}{4}{1.47}{.62}
+\foreach \e in {0,1,2,3}{\node[pub note] at ({2.3225+\e*.805},2.90) {$e_{\e}$};}
+\foreach \j in {1,2}{
+  \node[pub note] at ({6.235+(\j-1)*.89},2.90) {$j=\j$};
+  \node[pub note] at ({8.805+(\j-1)*1.09},2.90) {$j=\j$};
+  \node[pub note] at ({12.025+(\j-1)*1.47},2.90) {$j=\j$};
+}
+\foreach \t/\word/\sA/\sB/\sC/\sD/\idA/\idB/\nA/\nB/\den in {1/cat/0.9/0.2/0.8/0.1/0/2/9/8/17,2/sat/0.1/0.9/0.2/0.8/1/3/9/8/17,3/code/0.8/0.7/0.3/0.2/0/1/8/7/15,4/runs/0.2/0.1/0.9/0.7/2/3/9/7/16}{
+  \pgfmathsetmacro{\yy}{2.32-(\t-1)*.62}
+  \node[pub label,anchor=west] at (0,\yy) {\t\;\texttt{\word}};
+  \foreach \v [count=\q from 0] in {\sA,\sB,\sC,\sD}{
+    \pgfmathtruncatemacro{\hit}{or(\q==\idA,\q==\idB)}
+    \pgfmathsetmacro{\xx}{2.3225+\q*.805}
+    \ifnum\hit=1
+      \draw[pub focus] ({\xx-.35},{\yy-.26}) rectangle ({\xx+.35},{\yy+.26});
+      \node[pub label,font=\sffamily\small\bfseries] at (\xx,\yy) {\v};
+    \else
+      \node[pub label] at (\xx,\yy) {\v};
+    \fi
+  }
+  \node[pub label] at (6.235,\yy) {\idA};
+  \node[pub label] at (7.125,\yy) {\idB};
+  \node[pub label] at (8.805,\yy) {0.\nA};
+  \node[pub label] at (9.895,\yy) {0.\nB};
+  \node[pub label] at (12.025,\yy) {$\nA/\den$};
+  \node[pub label] at (13.495,\yy) {$\nB/\den$};
+  \draw[pub arrow] (10.53,\yy)--(11.20,\yy);
+}
+\node[pub note] at (3.53,-.26) {Top two in each row};
+\node[pub note] at (6.68,-.26) {Zero-based};
+\node[pub note] at (9.35,-.26) {$V_{tj}=S_{t,I_{tj}}$};
+\node[pub note] at (12.76,-.26) {Row sum $=1$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From expert affinities to normalized gates]{The two largest affinities in each row determine the expert IDs in $I$. Gather their values from $S$ and divide each by its row sum in $V$. For \texttt{cat}, expert 0 gets weight $0.9/1.7=9/17$.}
+\label{fig:ch01-tiny-router-score-grid}
+\end{figure}

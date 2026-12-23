@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.420) {Give the router a choice between unequal outputs};
+\node[pub note,anchor=east] at (14.300,4.420) {One token, selected pair $[0,1]$};
+\draw[pub rule] (0.000,4.120)--(14.300,4.120);
+\node[pub note] at (1.230,3.720) {Frozen copy};
+\node[pub note] at (4.100,3.720) {FFN answer};
+\node[pub note] at (7.040,3.720) {Gate};
+\node[pub note] at (9.960,3.720) {Contribution};
+\node[pub note] at (13.090,3.720) {Both admitted};
+\node[pub label] at (1.230,3.000) {Expert 0};
+\node[pub op,minimum width=21mm,minimum height=8mm] at (4.100,3.000) {$F/2$};
+\node[pub label] at (5.580,3.000) {$\times$};
+\node[pub op,minimum width=19mm,minimum height=8mm] at (7.040,3.000) {$6/11$};
+\node[pub label] at (8.480,3.000) {$=$};
+\node[pub op,minimum width=23mm,minimum height=8mm] (c0) at (9.960,3.000) {$3F/11$};
+\node[pub label] at (1.230,1.890) {Expert 1};
+\node[pub op,minimum width=21mm,minimum height=8mm] at (4.100,1.890) {$F$};
+\node[pub label] at (5.580,1.890) {$\times$};
+\node[pub op,minimum width=19mm,minimum height=8mm] at (7.040,1.890) {$5/11$};
+\node[pub label] at (8.480,1.890) {$=$};
+\node[pub op,minimum width=23mm,minimum height=8mm] (c1) at (9.960,1.890) {$5F/11$};
+\node[pub op,minimum width=22mm,minimum height=9mm,pub focus node] (sum) at (13.090,2.445) {$8F/11$};
+\draw[pub arrow] (c0.east)--(11.52,3)|-([yshift=6pt]sum.west);
+\draw[pub arrow] (c1.east)--(11.52,1.89)|-([yshift=-6pt]sum.west);
+\draw[pub rule] (0.100,1.190)--(14.300,1.190);
+\node[pub note,anchor=west] at (0.060,0.620) {If expert 0 rejects the request};
+\node[pub label] at (7.050,0.620) {$5/11$};
+\node[pub label] at (9.960,0.620) {$5F/11$};
+\draw[pub accent] (11.140,0.620)--(11.900,0.620);
+\node[pub emphasis] at (13.090,0.620) {$5F/11$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Combining two scaled copies of one FFN]{Let $F$ denote the original feedforward output for this token. Scaling each down projection gives different answers for the same input. If only expert 1 answers, its original gate remains $5/11$. The residual is added separately.}
+\label{fig:ch07-chapter-summary-and-handoff}
+\end{figure}

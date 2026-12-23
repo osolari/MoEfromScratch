@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.65) {Start with four equal copies};
+\node[pub note,anchor=east] at (14.42,3.65) {Each square is one $2\times2$ matrix.};
+\draw[pub rule] (0,3.33)--(14.42,3.33);
+\foreach \e in {0,1,2,3}{
+  \pgfmathsetmacro{\xx}{4.90+2.72*\e}
+  \node[pub label] at (\xx,2.93) {Expert $\e$};
+  \foreach \dx/\name in {-.83/g,0/u,.83/d}{
+    \pgfmathsetmacro{\leftedge}{\xx+\dx-.34}
+    \MoEMatrix{\leftedge}{1.34}{2}{2}{.34}{.34}
+    \node[pub note] at ({\xx+\dx},2.38) {$W_{\name}$};}
+  \node[pub label] at (\xx,-.20) {1};
+  \node[pub label] at (\xx,-.94) {\ifnum\e=2 $2$\else $1$\fi};
+  \node[pub label] at (\xx,-1.68) {$2$};}
+\node[pub label,anchor=west] at (0,1.67) {Gate, up, down};
+\draw[pub focus] (10.83,1.68) rectangle ++(.34,.34);
+\draw[pub rule] (0,1.07)--(14.42,1.07);
+\node[pub note,anchor=west] at (0,.68) {Set expert 2's $W_d[0,0]$ to 2. Read the same entry in each expert.};
+\node[pub label,anchor=west] at (0,-.20) {Before the edit};
+\node[pub label,anchor=west] at (0,-.94) {Independent copies};
+\node[pub label,anchor=west] at (0,-1.68) {Repeated reference};
+\MoEMatrix{3.54}{-2.05}{4}{3}{2.72}{.74}
+\draw[pub focus] (8.98,-1.31) rectangle ++(2.72,.74);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Independent copies and repeated references]{A test with equal initial weights. Editing one entry distinguishes four independent FFNs with 48 scalar weights from four references to a single FFN with 12.}
+\label{fig:ch03-expert-bank-parameter-layout}
+\end{figure}

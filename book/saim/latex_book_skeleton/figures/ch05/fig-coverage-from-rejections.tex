@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.06) {Count by expert};
+\node[pub note,anchor=east] at (14.30,5.06) {Four places apiece, $c=4$};
+\draw[pub rule] (0,4.78)--(14.30,4.78);
+\foreach \i in {0,1,2,3}{
+  \pgfmathsetmacro{\x}{3.60*\i+.19}
+  \node[pub note] at ({\x+1.53},4.42) {Expert \i};
+  \MoEMatrix{\x}{3.48}{4}{1}{.765}{.62}
+  \foreach \j in {0,1,2,3}{\node[pub label] at ({\x+(.5+\j)*.765},3.79) {$\circ$};}
+}
+\node[pub title] at (0,2.91) {Count by token};
+\node[pub note,anchor=east] at (14.30,2.91) {Two requests per column, $K=2$};
+\draw[pub rule] (0,2.63)--(14.30,2.63);
+\foreach \x/\n/\lbl/\a/\b/\total in {0.19/6/{6 full}/\circ/\circ/12,5.52/4/{4 partial}/\circ/\times/4,9.31/6/{6 empty}/\times/\times/0}{
+  \node[pub note] at ({\x+.40*\n},2.29) {\lbl};
+  \MoEMatrix{\x}{.67}{\n}{2}{.80}{.62}
+  \pgfmathtruncatemacro{\last}{\n-1}
+  \foreach \j in {0,...,\last}{
+    \node[pub label] at ({\x+(.5+\j)*.80},1.60) {$\a$};
+    \node[pub label] at ({\x+(.5+\j)*.80},.98) {$\b$};
+  }
+  \node[pub note] at ({\x+.40*\n},.25) {$\total$ admitted};
+}
+\draw[pub focus] (9.26,.62) rectangle (14.16,1.96);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Sixteen occupied places and six empty rows]{The top row groups the 16 admitted requests by expert. Below, regroup the same admissions by token. A circle denotes an admitted path and a cross denotes a rejection. For clarity, place the admitted path first on every partial row. All four experts are full, yet six tokens receive no contribution.}
+\label{fig:ch05-coverage-from-rejections}
+\end{figure}

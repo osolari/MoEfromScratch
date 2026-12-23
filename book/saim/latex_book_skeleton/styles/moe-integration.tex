@@ -1,0 +1,57 @@
+% Book-specific compatibility, not a modification of the SAIM renderer.
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\input{styles/visual-a}
+\input{styles/colors}
+\input{styles/tikzstyles}
+\newcommand{\BookFigureWidth}{0.92\textwidth}
+\newcommand{\ChapterCovers}[1]{\begin{objectives}#1\end{objectives}}
+\newenvironment{checkpointbox}{\begin{notebox}[Checkpoint]}{\end{notebox}}
+\lstdefinestyle{bookpython}{style=python}
+% A width cap preserves native vector figures and does not enlarge small ones.
+\newenvironment{MoEFigureFit}{\begin{adjustbox}{max width=\linewidth}}{\end{adjustbox}}
+
+\makeatletter
+\renewcommand{\makevisualindex}{%
+  \chapter*{Figures and tables}%
+  \addcontentsline{toc}{chapter}{Figures and tables}%
+  \markboth{Figures and tables}{Figures and tables}%
+  \begingroup\small\setlength{\parskip}{0pt}\setstretch{1.0}%
+  \section*{Figures in the Introduction and Chapter 1}\@starttoc{lof}%
+  \clearpage\section*{Tables}\setstretch{0.95}\@starttoc{lot}\par\endgroup}
+\makeatother
+
+% Short practice and solution boxes should not split across pages.
+% Copy the SAIM box declarations; only the breakability key is changed.
+\renewtcolorbox{exercisebox}[1][]{
+  enhanced,unbreakable,colback=white,colframe=Rule,boxrule=0.7pt,arc=2pt,
+  left=10pt,right=10pt,top=12pt,bottom=10pt,
+  before skip=11pt,after skip=11pt,
+  title={\rmfamily\bfseries\fontsize{7.5}{9}\selectfont\textls[80]{EXERCISE \theexercise\ #1}},
+  coltitle=white,colbacktitle=Primary,
+  attach boxed title to top left={xshift=8pt,yshift=-3mm},
+  boxed title style={boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=4pt,bottom=4pt}}
+\renewtcolorbox{solutionbox}[1][]{
+  enhanced,unbreakable,colback=SecondaryPale,colframe=Secondary,boxrule=0.7pt,arc=2pt,
+  left=10pt,right=10pt,top=9pt,bottom=9pt,
+  before skip=10pt,after skip=10pt,
+  title={\rmfamily\bfseries\fontsize{7.2}{8.6}\selectfont\color{Secondary}\textls[120]{SOLUTION #1}},
+  attach title to upper={\par\vspace{5pt}}}
+
+
+% Keep short blocks together and avoid single lines at a page boundary.
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=5000
+% Front matter uses its own foliation. Never divide a Roman folio by an
+% unrelated Arabic last-page counter. Keep the SAIM location and color.
+\newcommand{\MoEFolio}{\rmfamily\scriptsize\color{PrimaryDark}\thepage}
+\fancyfoot[R]{\MoEFolio}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\rmfamily\scriptsize\color{Muted}\BookVersion}
+  \fancyfoot[R]{\MoEFolio}
+  \renewcommand{\headrulewidth}{0pt}}

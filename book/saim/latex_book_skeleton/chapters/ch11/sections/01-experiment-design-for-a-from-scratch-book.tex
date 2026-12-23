@@ -1,0 +1,93 @@
+\section{What does the comparison hold fixed?}
+\label{sec:ch11-experiment-design-for-a-from-scratch-book}
+
+Suppose one model rejects half as many requests as another.
+We could get that result by raising the quota or by making fewer
+requests per token. To isolate the effect of feedback, keep both
+quantities fixed. Figure~\ref{fig:ch11-experiment-design-for-a-from-scratch-book} shows how to extend a
+single update check to five paired runs.
+\input{figures/ch11/fig-experiment-design-for-a-from-scratch-book}
+
+\paragraph{Choose a pair before looking at the results.}
+Call the two models \emph{Shared} and \emph{Bias}. Both add one
+shared expert to the routed sum, following the architecture in
+Chapter~8 \citep{deepseekmoe2024}. Each token requests two routed
+experts. Only Bias uses the feedback rule from Chapter~9
+\citep{wang2024balance}.
+For a metric $m$, let $m_{\mathrm{Bias},s}(48)$ denote the
+validation value after 48 updates from initialization seed $s$.
+Define the paired change in this order throughout the chapter.
+\input{equations/ch11/eq-paired}
+For loss and rejection rate, a negative value favors Bias.
+Predict the sign for each. Feedback uses request counts to
+discourage further traffic to busy experts. Those counts say
+nothing directly about which character should come next.
+
+Figure~\ref{fig:ch11-experiment-control-map} shows where the copies
+can diverge. Both take the same first weight update. On the next
+batch the adjusted scores can change the chosen IDs and hence
+the gradients. Our final comparison includes this entire history.
+Later we will also change just the selection bias at fixed weights.
+\input{figures/ch11/fig-experiment-control-map}
+
+\paragraph{Shrink the decoder so we can repeat the experiment.}
+Use two pre-normalized blocks of width $D=16$ with two attention heads
+each, twelve learned positions and the same 29 characters as before.
+Keep a dense SwiGLU of width $H=64$ in block 0. Vary the feedforward
+branch of block 1. A training batch has $B=4$ windows of length $T=12$.
+In the program, \texttt{C} denotes the quota of six, while \texttt{T}
+also supplies the context length.
+\input{listings/ch11/lst-step-01-01}
+An \emph{arm} of an experiment is one configuration that we repeat
+under the same conditions. Set $K$ to the number of requested
+experts, $R$ to the width of each of the $E=4$ routed experts and
+$S$ to the width of the shared path. Set $S=0$ to omit that path.
+\input{listings/ch11/lst-step-01-02}
+Reserve $K=0$ for a dense branch. Reject an impossible combination
+when the configuration is built. Otherwise a misspelled balancing
+mode could quietly produce a second copy of the baseline.
+\input{listings/ch11/lst-step-01-03}
+
+\paragraph{Match the quantity that matters.}
+A SwiGLU of width $R$ has two projections from $D$ to $R$ and one
+back to $D$. For a routed branch the three counts are
+\input{equations/ch11/eq-experiment-design-for-a-from-scratch-book}
+For Dense, the stored and selected counts both equal $3DH$. For
+Bias, $S+KR=32+2(16)=64$ but $S+ER=96$. Trace the two idle
+experts in Figure~\ref{fig:ch11-measurement-budget-map}.
+\input{figures/ch11/fig-measurement-budget-map}
+One use of a projection weight contributes one multiply-accumulate.
+Keep the router separate. Both the number of admitted experts and
+the amount of padding can change the work done by an implementation.
+\input{listings/ch11/lst-step-01-04}
+Table~\ref{tab:ch11-experiment-design-for-a-from-scratch-book} gives two ways to choose 32 hidden units and several
+ways to choose 64. Compare One with Two to change the number of
+requests at fixed expert width. Compare Two with Thin to change
+the width at fixed request count.
+\input{tables/ch11/tab-experiment-design-for-a-from-scratch-book}
+\input{listings/ch11/lst-experiment-design-for-a-from-scratch-book}
+Build the full list from the same five seeds. In \texttt{engine.py}
+each matrix has a private pseudorandom stream keyed by the seed,
+parameter name, row count and column count. A matrix with $d$ columns
+starts with entries $(2u-1)/\sqrt d$, drawing $u$ uniformly on
+$[0,1)$ in row order. Normalization scales start at one, shifts
+and selection biases at zero. Adding a shared matrix therefore
+leaves a matching attention matrix untouched.
+\input{listings/ch11/lst-step-01-06}
+\input{listings/ch11/out-check_1}
+Look for 35 runs and identical cost triples for the final three
+rows. A second source of randomness remains. If we let the model
+consume random draws from the stream that shuffles the data, two
+different architectures could receive different first batches.
+\subsection*{Practice}
+
+\begin{exercise}[Equal work]\label{ex:ch11-01}
+Compare One and Thin before admission. How many expert weights does each store in block 1? How many does one token select? Can the pair isolate the effect of fanout?
+\par\hyperref[sol:ch11-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A rejected score]\label{ex:ch11-02}
+Two selected affinities are $s_0=0.6$ and $s_1=0.4$. Only expert 1 runs and returns 2. Hold the decisions and $s_1$ fixed. Find the routed output and its derivative with respect to $s_0$.
+\par\hyperref[sol:ch11-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

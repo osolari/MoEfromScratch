@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.25) {Two gates};
+\node[pub title] at (4.18,4.25) {First feature of the mixture};
+\node[pub title] at (12.24,4.25) {Value};
+\draw[pub rule] (0,3.93)--(3.50,3.93);
+\draw[pub rule] (4.18,3.93)--(11.57,3.93);
+\draw[pub rule] (12.24,3.93)--(14.40,3.93);
+\node[pub note] at (.78,3.49) {Expert 1};
+\node[pub note] at (2.67,3.49) {Expert 3};
+\node[pub note] at (4.62,3.49) {$2u$};
+\node[pub note] at (7.87,3.49) {$3u$};
+\node[pub note] at (11.12,3.49) {$4u$};
+\node[pub note] at (13.32,3.49) {$u=\sigma(1)$};
+\draw[pub rule,densely dashed] (7.87,.62)--(7.87,1.65);
+\draw[pub rule,densely dashed] (7.87,2.36)--(7.87,3.18);
+\foreach \yy/\wfirst/\wsecond/\x/\v/\out in {
+  2.74/0.8/0.2/5.92/2.4/1.75454,1.79/0.5/0.5/7.87/3/2.19318,.84/0.2/0.8/9.82/3.6/2.63181}{
+  \node[pub label] at (.78,\yy) {$\wfirst$};
+  \node[pub label] at (2.67,\yy) {$\wsecond$};
+  \draw[pub trunk] (4.62,{\yy-.08})--(4.62,{\yy+.08});
+  \draw[pub trunk] (11.12,{\yy-.08})--(11.12,{\yy+.08});
+  \draw[pub trunk] (4.62,\yy)--({\x-.105},\yy);
+  \draw[pub trunk] ({\x+.105},\yy)--(11.12,\yy);
+  \draw[pub focus] (\x,\yy) circle (.105);
+  \node[pub label] at (\x,{\yy+.33}) {$\v u$};
+  \node[pub label] at (13.32,\yy) {$\out$};}
+\node[pub note] at (4.62,.25) {Expert 1 alone};
+\node[pub note] at (11.12,.25) {Expert 3 alone};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Where does a weighted sum land?]{Hold both expert outputs fixed on row 0. The gate on expert 3 gives the fraction of the distance from $2u$ to $4u$. Swapping the gates moves the result across the midpoint. All three pairs sum to one.}
+\label{fig:ch05-top2-weighted-output}
+\end{figure}

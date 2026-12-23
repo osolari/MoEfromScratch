@@ -1,0 +1,87 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.850) {Before filtering};
+\node[pub note,anchor=east] at (14.300,4.850) {All twelve request IDs occur exactly once};
+\draw[pub rule] (0.000,4.550)--(14.300,4.550);
+\node[pub note,anchor=west] at (0.000,4.140) {Index $i$};
+\node[pub label] at (3.390,4.140) {$0$};
+\node[pub label] at (4.330,4.140) {$1$};
+\node[pub label] at (5.270,4.140) {$2$};
+\node[pub label] at (6.210,4.140) {$3$};
+\node[pub label] at (7.150,4.140) {$4$};
+\node[pub label] at (8.090,4.140) {$5$};
+\node[pub label] at (9.030,4.140) {$6$};
+\node[pub label] at (9.970,4.140) {$7$};
+\node[pub label] at (10.910,4.140) {$8$};
+\node[pub label] at (11.850,4.140) {$9$};
+\node[pub label] at (12.790,4.140) {$10$};
+\node[pub label] at (13.730,4.140) {$11$};
+\MoEMatrix{2.920}{3.255}{12}{1}{0.94}{0.59}
+\node[pub note,anchor=west] at (0.000,3.550) {ID at $i$};
+\node[pub label] at (3.390,3.550) {$2$};
+\node[pub label] at (4.330,3.550) {$0$};
+\node[pub label] at (5.270,3.550) {$4$};
+\node[pub label] at (6.210,3.550) {$3$};
+\node[pub label] at (7.150,3.550) {$5$};
+\node[pub label] at (8.090,3.550) {$1$};
+\draw[pub focus] (8.600,3.295) rectangle ++(0.860,0.510);
+\node[pub emphasis] at (9.030,3.550) {$9$};
+\node[pub label] at (9.970,3.550) {$6$};
+\node[pub label] at (10.910,3.550) {$8$};
+\node[pub label] at (11.850,3.550) {$11$};
+\node[pub label] at (12.790,3.550) {$7$};
+\node[pub label] at (13.730,3.550) {$10$};
+\MoEMatrix{2.920}{2.665}{12}{1}{0.94}{0.59}
+\node[pub note,anchor=west] at (0.000,2.960) {Position of $i$};
+\node[pub label] at (3.390,2.960) {$1$};
+\node[pub label] at (4.330,2.960) {$5$};
+\node[pub label] at (5.270,2.960) {$0$};
+\node[pub label] at (6.210,2.960) {$3$};
+\node[pub label] at (7.150,2.960) {$2$};
+\node[pub label] at (8.090,2.960) {$4$};
+\node[pub label] at (9.030,2.960) {$7$};
+\node[pub label] at (9.970,2.960) {$10$};
+\node[pub label] at (10.910,2.960) {$8$};
+\draw[pub focus] (11.420,2.705) rectangle ++(0.860,0.510);
+\node[pub emphasis] at (11.850,2.960) {$6$};
+\node[pub label] at (12.790,2.960) {$11$};
+\node[pub label] at (13.730,2.960) {$9$};
+\node[pub title] at (0.000,2.180) {After filtering};
+\node[pub note,anchor=east] at (14.300,2.180) {Only eight requests survive at $c=1$};
+\draw[pub rule] (0.000,1.880)--(14.300,1.880);
+\node[pub note,anchor=west] at (0.000,1.420) {Request ID};
+\node[pub label] at (3.390,1.420) {$0$};
+\node[pub label] at (4.330,1.420) {$1$};
+\node[pub label] at (5.270,1.420) {$2$};
+\node[pub label] at (6.210,1.420) {$3$};
+\node[pub label] at (7.150,1.420) {$4$};
+\node[pub label] at (8.090,1.420) {$5$};
+\node[pub label] at (9.030,1.420) {$6$};
+\node[pub label] at (9.970,1.420) {$7$};
+\node[pub label] at (10.910,1.420) {$8$};
+\node[pub label] at (11.850,1.420) {$9$};
+\node[pub label] at (12.790,1.420) {$10$};
+\node[pub label] at (13.730,1.420) {$11$};
+\MoEMatrix{2.920}{0.535}{12}{1}{0.94}{0.59}
+\node[pub note,anchor=west] at (0.000,0.830) {Return lookup};
+\node[pub label] at (3.390,0.830) {$1$};
+\node[pub label] at (4.330,0.830) {$3$};
+\node[pub label] at (5.270,0.830) {$0$};
+\node[pub label] at (6.210,0.830) {$2$};
+\draw[pub rule] (6.774,0.635)--(7.526,1.025);
+\draw[pub rule] (7.714,0.635)--(8.466,1.025);
+\node[pub label] at (9.030,0.830) {$5$};
+\node[pub label] at (9.970,0.830) {$7$};
+\draw[pub rule] (10.534,0.635)--(11.286,1.025);
+\draw[pub focus] (11.420,0.575) rectangle ++(0.860,0.510);
+\node[pub emphasis] at (11.850,0.830) {$4$};
+\draw[pub rule] (12.414,0.635)--(13.166,1.025);
+\node[pub label] at (13.730,0.830) {$6$};
+\node[pub emphasis] at (7.150,0.170) {Request 9 moves from sorted position 6 to accepted position 4};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[An inverse permutation and a partial lookup]{Above, the sorted list takes a position to a request ID and its inverse takes an ID to a position. Below, each surviving ID points to its position among accepted requests. Slashes denote missing answers. The filtered list has no inverse on all twelve IDs.}
+\label{fig:ch06-inverse-permutation}
+\end{figure}

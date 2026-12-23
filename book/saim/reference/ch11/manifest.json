@@ -1,0 +1,86 @@
+{
+  "alpha": 0.1,
+  "alphabet": "Chapter 2",
+  "arms": [
+    {
+      "k": 0,
+      "mode": "none",
+      "name": "dense",
+      "r": 0,
+      "s": 0
+    },
+    {
+      "k": 1,
+      "mode": "none",
+      "name": "one",
+      "r": 32,
+      "s": 0
+    },
+    {
+      "k": 2,
+      "mode": "none",
+      "name": "two",
+      "r": 32,
+      "s": 0
+    },
+    {
+      "k": 2,
+      "mode": "none",
+      "name": "thin",
+      "r": 16,
+      "s": 0
+    },
+    {
+      "k": 2,
+      "mode": "none",
+      "name": "shared",
+      "r": 16,
+      "s": 32
+    },
+    {
+      "k": 2,
+      "mode": "aux",
+      "name": "aux",
+      "r": 16,
+      "s": 32
+    },
+    {
+      "k": 2,
+      "mode": "bias",
+      "name": "bias",
+      "r": 16,
+      "s": 32
+    }
+  ],
+  "backend": "scalar",
+  "batch": 4,
+  "context": 12,
+  "epochs": 4,
+  "eval_every": 12,
+  "experts": 4,
+  "gamma": 0.01,
+  "heads": 2,
+  "hidden": 64,
+  "initialization": "seed/name/rows/cols",
+  "layers": 2,
+  "learning_rate": 0.05,
+  "optimizer": "SGD",
+  "order_seeds": [
+    101,
+    102,
+    103,
+    104
+  ],
+  "quota": 6,
+  "seeds": [
+    17,
+    29,
+    43,
+    61,
+    83
+  ],
+  "sources": "C026 ch11 plus ch10/01_main-chapter-code. See FILE_MANIFEST.csv.",
+  "updates": 48,
+  "version": "C026",
+  "width": 16
+}

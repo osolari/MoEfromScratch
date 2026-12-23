@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Character IDs in documents, windows and batches]{All entries are integer character IDs. Each sampled row supplies both an input and a target.}
+\label{tab:ch02-dataset-and-token-batches}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Object} & \textbf{Shape} & \textbf{Contents} \\
+\midrule
+Encoded document & $(L_i,)$ & All characters, including the final newline \\
+Window bank $r$ & $(W,T+1)$ & All complete spans in one split \\
+Input $X$ & $(B,T)$ & First $T$ IDs of each sampled span \\
+Target $Y$ & $(B,T)$ & Last $T$ IDs of the same span \\
+\bottomrule
+\end{tabularx}
+\end{table}

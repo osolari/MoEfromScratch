@@ -1,0 +1,61 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.18) {Would the same score arise after shuffling?};
+\node[pub note,anchor=east] at (14.3,6.18) {Bias, seed 29, step 48};
+\draw[pub rule] (0,5.88)--(14.3,5.88);
+\node[pub label] at (0.81,4.76) {\texttt{sees}};
+\MoEMatrix{1.73}{4.45}{4}{1}{0.73}{0.62}
+\node[pub label] at (2.095,4.76) {\texttt{f}};
+\node[pub label] at (2.825,4.76) {\texttt{d}};
+\node[pub label] at (3.555,4.76) {\texttt{c}};
+\node[pub label] at (4.285,4.76) {\texttt{h}};
+\node[pub note] at (6.08,4.76) {Fixed};
+\node[pub label] at (0.81,3.91) {\texttt{gets}};
+\MoEMatrix{1.73}{3.6}{4}{1}{0.73}{0.62}
+\node[pub label] at (2.095,3.91) {\texttt{c}};
+\node[pub label] at (2.825,3.91) {\texttt{f}};
+\node[pub label] at (3.555,3.91) {\texttt{h}};
+\node[pub label] at (4.285,3.91) {\texttt{d}};
+\node[pub note] at (6.08,3.91) {24 orders};
+\node[pub label] at (0.81,3.06) {\texttt{buys}};
+\MoEMatrix{1.73}{2.75}{4}{1}{0.73}{0.62}
+\node[pub label] at (2.095,3.06) {\texttt{h}};
+\node[pub label] at (2.825,3.06) {\texttt{f}};
+\node[pub label] at (3.555,3.06) {\texttt{d}};
+\node[pub label] at (4.285,3.06) {\texttt{c}};
+\node[pub note] at (6.08,3.06) {24 orders};
+\node[pub label] at (0.81,2.21) {\texttt{uses}};
+\MoEMatrix{1.73}{1.9}{4}{1}{0.73}{0.62}
+\node[pub label] at (2.095,2.21) {\texttt{d}};
+\node[pub label] at (2.825,2.21) {\texttt{c}};
+\node[pub label] at (3.555,2.21) {\texttt{f}};
+\node[pub label] at (4.285,2.21) {\texttt{h}};
+\node[pub note] at (6.08,2.21) {24 orders};
+\node[pub note] at (3.19,5.48) {Noun labels};
+\draw[pub focus] (1.73,4.45) rectangle ++(2.92,0.62);
+\draw[pub rule] (7.47,1.4)--(7.47,5.6);
+\node[pub note] at (10.89,5.4) {Overlap on the same 16 sentences};
+\node[pub label] at (10.9,4.63) {$t=8$};
+\node[pub note] at (10.9,4.08) {Space};
+\node[pub label] at (13.06,4.63) {$t=9$};
+\node[pub note] at (13.06,4.08) {Initial};
+\node[pub note,anchor=west] at (7.65,3.35) {Observed};
+\node[pub label] at (10.9,3.35) {$48$};
+\node[pub label] at (13.06,3.35) {$45$};
+\node[pub note,anchor=west] at (7.65,2.62) {Mean};
+\node[pub label] at (10.9,2.62) {$48$};
+\node[pub label] at (13.06,2.62) {$30.75$};
+\node[pub note,anchor=west] at (7.65,1.89) {At least as high};
+\node[pub label] at (10.9,1.89) {$13\,824$};
+\node[pub label] at (13.06,1.89) {$8$};
+\draw[pub focus] (12.24,1.56) rectangle ++(1.64,0.66);
+\node[pub note] at (3.82,1.34) {$1\times24^3=13\,824$ alignments};
+\draw[pub rule] (0,0.94)--(14.3,0.94);
+\node[pub emphasis] at (7.15,0.46) {At the space, all 16 rows request the same pair. Every shuffle scores 48.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A reference distribution for overlap]{Keep the first verb fixed and shuffle nouns within the other three. At seed 29 the example scores 28. Only eight alignments reach 45 or higher. The test cannot separate a noun from its initial letter.}
+\label{fig:ch11-specialization-confounders}
+\end{figure}

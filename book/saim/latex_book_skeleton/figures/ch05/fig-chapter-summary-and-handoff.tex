@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.12) {\texttt{TopKRouter} with $K=2$};
+\node[pub note,anchor=east] at (14.36,5.12) {One window};
+\draw[pub rule] (0,4.83)--(14.36,4.83);
+\node[pub op,minimum width=22mm] (z) at (1.18,3.59) {Input $Z$\\$(1,4,2)$};
+\node[pub op,minimum width=23mm] (l) at (4.38,3.59) {Logits\\$(4,4)$};
+\node[pub op,minimum width=23mm] (r) at (7.58,3.59) {Select\\and weight};
+\node[pub op,minimum width=34mm,minimum height=7mm] (i) at (11.59,4.14) {IDs $(4,2)$};
+\node[pub op,minimum width=34mm,minimum height=7mm] (g) at (11.59,3.04) {Gates $(4,2)$};
+\draw[pub arrow] (z.east)--(l.west);
+\draw[pub arrow] (l.east)--(r.west);
+\draw[pub trunk] (r.east)--(9.25,3.59);
+\draw[pub arrow] (9.25,3.59)|-(i.west);
+\draw[pub arrow] (9.25,3.59)|-(g.west);
+\node[pub title] at (0,2.19) {\texttt{Top2MoELayer}};
+\node[pub op,minimum width=30mm] (group) at (11.59,1.40) {Group by ID\\and admit};
+\node[pub op,minimum width=25mm] (run) at (7.58,1.40) {Run experts\\and weight};
+\node[pub op,minimum width=23mm,pub focus node] (sum) at (4.38,1.40) {Add by row};
+\node[pub op,minimum width=22mm] (f) at (1.18,1.40) {Branch $F$\\$(1,4,2)$};
+\draw[pub route] (i.east)--(14.10,4.14)|-(group.east);
+\draw[pub arrow] (g.south)--(11.59,2.37)-|(7.58,1.99)--(run.north);
+\draw[pub arrow] (2.87,3.59)--(2.87,2.27)--(6.67,2.27)--([xshift=-9.1mm]run.north);
+\node[pub note] at (4.79,2.58) {Original rows};
+\draw[pub route] (group.west)--(run.east);
+\draw[pub arrow] (run.west)--(sum.east);
+\draw[pub accent] (sum.west)--(f.east);
+\node[pub note] at (9.44,.56) {Up to eight admitted};
+\node[pub note] at (4.38,.56) {Four rows};
+\draw[pub rule] (0,.19)--(14.36,.19);
+\node[pub note,anchor=west] at (0,-.23) {Caller};
+\node[pub label] at (3.87,-.23) {$U+F$};
+\node[pub note,anchor=east] at (14.35,-.23) {One residual addition for the entire window};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two records per token and one output row]{The small layer sees one window with four rows of width two. The router returns two aligned tables. Each admitted entry sends the original input row to its expert. Sum weighted answers at the original row, then let the caller add the residual once. The branch and the residual have the same shape.}
+\label{fig:ch05-chapter-summary-and-handoff}
+\end{figure}

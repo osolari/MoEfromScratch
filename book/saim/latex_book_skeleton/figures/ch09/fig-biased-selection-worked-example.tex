@@ -1,0 +1,53 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.970) {Follow the second choice};
+\node[pub note,anchor=east] at (14.300,4.970) {$d=0.12$};
+\draw[pub rule] (0.000,4.670)--(14.300,4.670);
+\node[pub note] at (3.240,4.160) {ID 0};
+\node[pub note] at (4.550,4.160) {ID 1};
+\node[pub note] at (5.860,4.160) {ID 2};
+\node[pub note] at (7.170,4.160) {ID 3};
+\MoEMatrix{2.585}{3.050}{4}{1}{1.31}{0.78}
+\node[pub note,anchor=west] at (0.000,3.440) {Affinity $s$};
+\node[pub label] at (3.240,3.440) {$0.60$};
+\draw[pub focus] (3.935,3.090) rectangle ++(1.230,0.700);
+\node[pub emphasis] at (4.550,3.440) {$0.50$};
+\draw[pub focus] (5.245,3.090) rectangle ++(1.230,0.700);
+\node[pub emphasis] at (5.860,3.440) {$0.40$};
+\node[pub label] at (7.170,3.440) {$0.20$};
+\MoEMatrix{2.585}{1.980}{4}{1}{1.31}{0.78}
+\node[pub note,anchor=west] at (0.000,2.370) {Bias $b$};
+\node[pub label] at (3.240,2.370) {$-0.12$};
+\node[pub label] at (4.550,2.370) {$0$};
+\node[pub label] at (5.860,2.370) {$+0.12$};
+\node[pub label] at (7.170,2.370) {$0$};
+\MoEMatrix{2.585}{0.910}{4}{1}{1.31}{0.78}
+\node[pub note,anchor=west] at (0.000,1.300) {Rank by $s+b$};
+\node[pub label] at (3.240,1.300) {$0.48$};
+\node[pub label] at (4.550,1.300) {$0.50$};
+\node[pub label] at (5.860,1.300) {$0.52$};
+\node[pub label] at (7.170,1.300) {$0.20$};
+\draw[pub trunk] (3.945,0.960) rectangle ++(1.210,0.680);
+\draw[pub trunk] (5.255,0.960) rectangle ++(1.210,0.680);
+\draw[pub rule] (8.290,0.400)--(8.290,4.290);
+\node[pub note] at (10.280,4.160) {First};
+\node[pub op,minimum width=18mm,minimum height=8mm] (id0) at (10.280,3.440) {ID 2};
+\node[pub op,minimum width=18mm,minimum height=7mm,pub focus node] (val0) at (10.280,2.370) {$0.40$};
+\node[pub label] at (10.280,1.300) {$4/9$};
+\draw[pub route] (id0)--(val0);
+\draw[pub accent] (10.280,1.990)--(10.280,1.560);
+\node[pub note] at (12.780,4.160) {Second};
+\node[pub op,minimum width=18mm,minimum height=8mm] (id1) at (12.780,3.440) {ID 1};
+\node[pub op,minimum width=18mm,minimum height=7mm,pub focus node] (val1) at (12.780,2.370) {$0.50$};
+\node[pub label] at (12.780,1.300) {$5/9$};
+\draw[pub route] (id1)--(val1);
+\draw[pub accent] (12.780,1.990)--(12.780,1.560);
+\node[pub note] at (5.200,0.500) {Read by expert ID};
+\node[pub emphasis] at (11.530,0.500) {Divide by $0.90$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Why the second gate is larger]{The adjustment moves ID 2 into first place. ID 1 stays second, yet it has the larger original affinity. Reading the highlighted cells in slot order gives $[0.40,0.50]$, so expert 1 receives the larger gate.}
+\label{fig:ch09-biased-selection-worked-example}
+\end{figure}

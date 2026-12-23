@@ -1,0 +1,42 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.9) {Which positions lose every route?};
+\node[pub note,anchor=east] at (14.3,5.9) {Example A, $K=2$, quota 2};
+\draw[pub rule] (0,5.6)--(14.3,5.6);
+\MoEMatrix{2.08}{1.13}{4}{4}{1.04}{0.83}
+\node[pub note] at (2.6,4.89) {$e_0$};
+\node[pub label] at (1.05,4.035) {$t=0$};
+\node[pub note] at (3.64,4.89) {$e_1$};
+\node[pub label] at (1.05,3.205) {$t=1$};
+\node[pub note] at (4.68,4.89) {$e_2$};
+\node[pub label] at (1.05,2.375) {$t=2$};
+\node[pub note] at (5.72,4.89) {$e_3$};
+\node[pub label] at (1.05,1.545) {$t=3$};
+\node[pub label] at (2.6,4.035) {$\checkmark$};
+\node[pub label] at (3.64,4.035) {$\checkmark$};
+\node[pub label] at (2.6,3.205) {$\checkmark$};
+\node[pub label] at (3.64,3.205) {$\checkmark$};
+\node[pub emphasis] at (2.6,2.375) {$\boldsymbol{\times}$};
+\node[pub emphasis] at (3.64,2.375) {$\boldsymbol{\times}$};
+\node[pub emphasis] at (2.6,1.545) {$\boldsymbol{\times}$};
+\node[pub label] at (4.68,1.545) {$\checkmark$};
+\draw[pub focus] (2.08,1.96) rectangle ++(4.16,0.83);
+\draw[pub rule] (6.87,0.9)--(6.87,5.13);
+\node[pub label,anchor=west] at (7.23,4.37) {Requests by expert};
+\node[pub label] at (12.88,4.37) {$(4,3,1,0)$};
+\node[pub label,anchor=west] at (7.23,3.5) {Admitted by expert};
+\node[pub label] at (12.88,3.5) {$(2,2,1,0)$};
+\draw[pub rule] (7.32,3.06)--(14.18,3.06);
+\node[pub label,anchor=west] at (7.23,2.63) {Requests rejected};
+\node[pub label] at (12.88,2.63) {$3/8$};
+\node[pub label,anchor=west] at (7.23,1.76) {Positions losing both};
+\node[pub label] at (12.88,1.76) {$1/4$};
+\node[pub note] at (4.1,0.56) {$\checkmark$ admitted \qquad $\times$ rejected};
+\node[pub emphasis] at (10.68,0.56) {Only position 2 loses both routes.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two ways to count rejected routes]{Process rows from top to bottom. Each expert accepts its first two requests. A blank cell means the position did not request that expert. Position 3 still reaches $e_2$ after $e_0$ fills up.}
+\label{fig:ch11-loss-curves-and-routing-dashboards}
+\end{figure}

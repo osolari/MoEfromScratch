@@ -1,0 +1,69 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.080) {Why keep a separate count for each block?};
+\node[pub note,anchor=east] at (14.300,5.080) {Two routed blocks};
+\draw[pub rule] (0.000,4.780)--(14.300,4.780);
+\node[pub note] at (1.240,4.280) {Block};
+\node[pub note] at (4.500,4.280) {Requests by ID};
+\node[pub note] at (8.620,4.280) {Update signs};
+\node[pub note] at (12.710,4.280) {Next bias};
+\node[pub label] at (1.240,3.540) {1};
+\MoEMatrix{2.880}{3.155}{4}{1}{0.81}{0.77}
+\node[pub label] at (3.285,3.540) {$2$};
+\draw[pub focus] (3.730,3.195) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (4.095,3.540) {$3$};
+\draw[pub focus] (4.540,3.195) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (4.905,3.540) {$1$};
+\node[pub label] at (5.715,3.540) {$2$};
+\MoEMatrix{7.000}{3.155}{4}{1}{0.81}{0.77}
+\node[pub label] at (7.405,3.540) {$0$};
+\draw[pub focus] (7.850,3.195) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (8.215,3.540) {$-1$};
+\draw[pub focus] (8.660,3.195) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (9.025,3.540) {$+1$};
+\node[pub label] at (9.835,3.540) {$0$};
+\draw[pub accent] (6.240,3.540)--(6.910,3.540);
+\node[pub op,minimum width=27mm,minimum height=8mm,pub focus node] (next0) at (12.710,3.540) {$b^{(1)}+\Delta b^{(1)}$};
+\draw[pub arrow] (10.370,3.540)--(11.250,3.540);
+\node[pub label] at (1.240,2.370) {2};
+\MoEMatrix{2.880}{1.985}{4}{1}{0.81}{0.77}
+\node[pub label] at (3.285,2.370) {$2$};
+\draw[pub focus] (3.730,2.025) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (4.095,2.370) {$1$};
+\draw[pub focus] (4.540,2.025) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (4.905,2.370) {$3$};
+\node[pub label] at (5.715,2.370) {$2$};
+\MoEMatrix{7.000}{1.985}{4}{1}{0.81}{0.77}
+\node[pub label] at (7.405,2.370) {$0$};
+\draw[pub focus] (7.850,2.025) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (8.215,2.370) {$+1$};
+\draw[pub focus] (8.660,2.025) rectangle ++(0.730,0.690);
+\node[pub emphasis] at (9.025,2.370) {$-1$};
+\node[pub label] at (9.835,2.370) {$0$};
+\draw[pub accent] (6.240,2.370)--(6.910,2.370);
+\node[pub op,minimum width=27mm,minimum height=8mm,pub focus node] (next1) at (12.710,2.370) {$b^{(2)}+\Delta b^{(2)}$};
+\draw[pub arrow] (10.370,2.370)--(11.250,2.370);
+\node[pub label] at (1.240,1.200) {Pooled};
+\MoEMatrix{2.880}{0.815}{4}{1}{0.81}{0.77}
+\node[pub label] at (3.285,1.200) {$4$};
+\node[pub label] at (4.095,1.200) {$4$};
+\node[pub label] at (4.905,1.200) {$4$};
+\node[pub label] at (5.715,1.200) {$4$};
+\MoEMatrix{7.000}{0.815}{4}{1}{0.81}{0.77}
+\node[pub label] at (7.405,1.200) {$0$};
+\node[pub label] at (8.215,1.200) {$0$};
+\node[pub label] at (9.025,1.200) {$0$};
+\node[pub label] at (9.835,1.200) {$0$};
+\draw[pub arrow] (6.240,1.200)--(6.910,1.200);
+\node[pub label] at (12.710,1.200) {No change};
+\draw[pub rule] (0.180,1.800)--(14.120,1.800);
+\node[pub note] at (4.500,0.450) {ID order 0, 1, 2, 3};
+\node[pub emphasis] at (8.620,0.450) {Opposite directions};
+\node[pub note] at (12.710,0.450) {Scale signs by $\gamma$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Separate updates after one optimizer step]{Here two routed blocks each have a target of two requests per expert. Multiply each sign by the step size and add it to the corresponding bias after the weight update. Pooling across blocks gives four requests per expert and cancels both signals.}
+\label{fig:ch10-training-script-state}
+\end{figure}

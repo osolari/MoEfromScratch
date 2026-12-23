@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\caption[Routing tensors and dimensions]{Routing tensors for the weighted example with $B=1$, $T=4$, $D=2$, $E=4$ and $K=2$. Each selected slot holds one expert ID, one affinity and one gate.}
+\label{tab:ch01-chapter-summary-and-handoff}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}l>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{.14\textwidth}@{}}
+\toprule
+\textbf{Object} & \textbf{Symbol} & \textbf{Role in the computation} & \textbf{Example shape} \\
+\midrule
+Token states & $X$ & One feature vector per position. & $(1,4,2)$ \\
+Affinity matrix & $S$ & One affinity per token and expert pair. & $(4,4)$ \\
+Selected IDs & $I$ & Zero-based integer expert indices. & $(4,2)$ \\
+Selected affinities & $V$ & Scores gathered at the selected IDs. & $(4,2)$ \\
+Gate matrix & $G$ & Weight for each selected slot, normalized by row. & $(4,2)$ \\
+Expert outputs & $U$ & One vector per selected slot. & $(4,2,2)$ \\
+Combined branch & $F$ & Weighted sum in the original batch layout. & $(1,4,2)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

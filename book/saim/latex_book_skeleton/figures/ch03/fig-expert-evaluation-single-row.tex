@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\txt in {0/2.02/{Input},2.52/2.04/{Expert},5.04/3.14/{Hidden product},8.65/2.38/{Down},11.51/2.88/{Output}}{
+  \node[pub title] at (\x,2.37) {\txt};
+  \draw[pub rule] (\x,2.08)--++(\w,0);}
+\MoEMatrix{0}{.50}{2}{1}{.83}{.86}
+\node[pub label] at (.415,.93) {$1$};
+\node[pub label] at (1.245,.93) {$0$};
+\draw[pub trunk] (1.66,.93)--(2.20,.93);
+\fill[MoEInk] (2.20,.93) circle (1.2pt);
+\foreach \e/\y/\factor/\out in {0/1.53/1/0.7311,2/.33/3/2.1932}{
+  \node[pub label] (expert\e) at (3.54,\y) {$g_{\e}$};
+  \draw[pub arrow] (2.20,.93)|-(expert\e.west);
+  \draw[pub arrow] (expert\e.east)--(5.04,\y);
+  \foreach \x/\v in {5.04/0.7311,11.51/\out}{
+    \draw[pub grid] (\x,{\y-.40}) rectangle ++(2.88,.80);
+    \draw[pub grid] ({\x+1.92},{\y-.40})--++(0,.80);
+    \node[pub label] at ({\x+.96},\y) {$\v$};
+    \node[pub label] at ({\x+2.40},\y) {$0$};}
+  \ifnum\e=2 \tikzset{down edge/.style={pub focus node}}\else\tikzset{down edge/.style={}}\fi
+  \node[pub op,down edge,minimum height=8mm,minimum width=17mm] (down\e) at (9.83,\y) {$\times\,\factor$};
+  \draw[pub arrow] (7.92,\y)--(down\e.west);
+  \draw[pub arrow] (down\e.east)--(11.51,\y);}
+
+\draw[pub focus] (11.51,-.07) rectangle ++(1.92,.80);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two experts on the same input]{With identity gate and up projections, both experts produce the same hidden vector. The down projection of expert 2 triples it. Values are rounded after multiplication.}
+\label{fig:ch03-expert-evaluation-single-row}
+\end{figure}

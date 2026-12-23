@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[The same overlap can have a different explanation]{Bias at the first noun letter. Compare the observed overlap with its mean after relabeling. Each tail counts relabelings that reached or exceeded the observed score out of 13,824.}
+\label{tab:ch11-interpreting-expert-behavior-carefully}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+Seed & Initial & Mean & Tail & Trained & Mean & Tail \\
+\midrule
+17 & 35 & 28.00 & 432 & 45 & 45.00 & 13,824 \\
+29 & 41 & 32.25 & 64 & 45 & 30.75 & 8 \\
+43 & 40 & 37.50 & 1,152 & 48 & 48.00 & 13,824 \\
+61 & 32 & 34.50 & 13,824 & 38 & 30.75 & 96 \\
+83 & 35 & 28.75 & 96 & 45 & 36.00 & 192 \\
+\bottomrule
+\end{tabularx}
+\end{table}

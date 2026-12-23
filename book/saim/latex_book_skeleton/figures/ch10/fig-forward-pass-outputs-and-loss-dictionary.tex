@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.080) {Which values does the caller receive?};
+\node[pub note,anchor=east] at (14.300,5.080) {Same token IDs};
+\draw[pub rule] (0.000,4.780)--(14.300,4.780);
+\node[pub op,minimum width=26mm,minimum height=8mm] (model) at (1.500,2.350) {Decoder};
+\node[pub op,minimum width=22mm,minimum height=8mm] (logits) at (4.740,2.350) {Logits};
+\draw[pub arrow] (model)--(logits);
+\node[pub op,minimum width=27mm,minimum height=8mm] (tensor) at (8.080,3.660) {Tensor};
+\node[pub op,minimum width=27mm,minimum height=8mm,pub focus node] (dictionary) at (8.080,1.350) {Dictionary};
+\draw[pub arrow] (logits.east)--(6.17,2.35)|-(tensor.west);
+\draw[pub accent] (6.17,2.35)|-(dictionary.west);
+\fill[MoEInk] (6.17,2.35) circle (.037);
+\node[pub note] at (4.740,3.660) {No targets};
+\node[pub emphasis] at (4.740,1.350) {With targets};
+\node[pub label] at (12.000,3.660) {\texttt{logits}};
+\node[pub label] at (12.000,2.170) {\texttt{logits}, \texttt{lm\_loss}};
+\node[pub label] at (12.000,1.670) {\texttt{total\_loss}};
+\node[pub label] at (12.000,1.170) {\texttt{router\_metrics}};
+\node[pub emphasis] at (12.000,0.620) {\texttt{aux\_loss} in aux mode};
+\draw[pub rule] (10.040,2.910)--(13.950,2.910);
+\draw[pub rule] (9.950,0.480)--(9.950,4.200);
+\node[pub note] at (12.000,4.310) {Contents};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Two forms of the forward result]{An inference call with only token IDs returns a tensor. Supplying targets returns a dictionary with the same logits and the additional fields shown. Routing records use the actual block indices. The dense model returns an empty routing dictionary.}
+\label{fig:ch10-forward-pass-outputs-and-loss-dictionary}
+\end{figure}

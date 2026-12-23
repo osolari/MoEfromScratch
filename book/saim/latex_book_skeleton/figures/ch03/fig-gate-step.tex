@@ -1,0 +1,50 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.82) {Update the router alone};
+\node[pub note,anchor=east] at (6.80,4.82) {$z_0=[1,0]$, $\eta=1$};
+\draw[pub rule] (0,4.46)--(6.80,4.46);
+\node[pub note] at (.31,4.08) {ID};
+\node[pub note] at (2.13,4.08) {Logit};
+\node[pub note] at (5.24,4.08) {Gate};
+\foreach \id/\yy/\li/\lf/\gi/\gf in {0/3.41/2/2.0432/0.54645/0.55442,2/2.65/1/0.9025/0.45355/0.44558}{
+  \node[pub label] at (.31,\yy) {$\id$};
+  \node[pub label] at (1.15,\yy) {$\li$};
+  \draw[pub arrow] (1.49,\yy)--(2.01,\yy);
+  \node[pub label] at (2.78,\yy) {$\lf$};
+  \node[pub label] at (4.33,\yy) {$\gi$};
+  \draw[pub accent] (5.03,\yy)--(5.49,\yy);
+  \node[pub label] at (6.20,\yy) {$\gf$};
+}
+\draw[pub rule] (0,2.22)--(6.80,2.22);
+\node[pub note,anchor=west] at (0,1.79) {Expert 0 returns $u_0\approx0.7311$.};
+\node[pub note,anchor=west] at (0,1.20) {Expert 2 returns $u_2\approx2.1932$.};
+\node[pub label,anchor=west] at (0,.46) {$\Delta J=(u_0-u_2)\,\Delta p\approx-0.01165$};
+\draw[pub rule] (7.11,.08)--(7.11,4.97);
+\node[pub title] at (7.47,4.82) {Mixture $J=p\,u_0+(1-p)\,u_2$};
+% Cropped linear axes, p in [.542,.558], J in [1.376,1.402].
+\begin{scope}[shift={(8.97,1.02)},x=315cm,y=125cm]
+  \draw[pub arrow] (0,0)--(0,.0262);
+  \draw[pub arrow] (0,0)--(.0168,0);
+  \coordinate (old) at (.00444910316,.01820312659);
+  \coordinate (new) at (.01241954067,.00654941316);
+  \foreach \pt/\xx/\yy in {old/0.54645/1.39420,new/0.55442/1.38255}{
+    \draw[pub rule,densely dashed] (0,0 |- \pt) -- (\pt) -- (0,0 -| \pt);
+    \node[pub label,anchor=east] at (0,0 |- \pt) {$\yy$};
+    \node[pub label,anchor=north] at (0,0 -| \pt) {$\xx$};
+  }
+  \draw[pub trunk] (0,.02470823666)--(.016,.00131436214);
+  \draw[pub accent,shorten <=2.6pt,shorten >=3.1pt] (old)--(new);
+  \draw[pub trunk] (old) circle[radius=2.1pt];
+  \draw[pub focus] (new) circle[radius=2.4pt];
+  \node[pub note,above right=1.7pt] at (old) {Before};
+  \node[pub emphasis,above right=1.7pt] at (new) {After};
+  \node[pub note,anchor=east,xshift=-2pt] at (0,.0259) {$J$};
+  \node[pub note] at (.008,-.0071) {Gate $p$ on expert 0};
+\end{scope}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One router step with the same two experts]{Both IDs stay fixed. The update shifts about $0.00797$ of the gate weight from expert 2 to expert 0. The graph zooms in on this step. Its slope is negative because $u_0<u_2$.}
+\label{fig:ch03-gate-step}
+\end{figure}

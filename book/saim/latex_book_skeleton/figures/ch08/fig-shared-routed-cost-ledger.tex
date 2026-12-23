@@ -1,0 +1,48 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.720) {Where the hidden channels go};
+\node[pub note,anchor=east] at (14.300,4.720) {16 channels per cell};
+\draw[pub rule] (0.000,4.420)--(14.300,4.420);
+\node[pub note] at (4.620,3.920) {One shared expert};
+\node[pub note] at (9.120,3.920) {Four routed experts};
+\node[pub note] at (13.160,3.920) {Width};
+\draw[pub rule] (3.180,3.620)--(6.000,3.620);
+\draw[pub rule] (6.150,3.620)--(12.090,3.620);
+\node[pub label,anchor=west] at (0.020,2.980) {Stored};
+\draw[pub trunk] (3.190,2.535) rectangle ++(2.800,0.890);
+\draw[pub rule] (4.590,2.540)--(4.590,3.420);
+\node[pub label] at (3.880,2.980) {$16$};
+\node[pub label] at (5.290,2.980) {$16$};
+\draw[pub trunk] (6.165,2.535) rectangle ++(1.370,0.890);
+\node[pub label] at (6.850,2.980) {$16$};
+\draw[pub trunk] (7.675,2.535) rectangle ++(1.370,0.890);
+\node[pub label] at (8.360,2.980) {$16$};
+\draw[pub trunk] (9.185,2.535) rectangle ++(1.370,0.890);
+\node[pub label] at (9.870,2.980) {$16$};
+\draw[pub trunk] (10.695,2.535) rectangle ++(1.370,0.890);
+\node[pub label] at (11.380,2.980) {$16$};
+\node[pub label] at (13.160,2.980) {$96$};
+\node[pub label,anchor=west] at (0.020,1.720) {Used by one row};
+\draw[pub trunk] (3.190,1.275) rectangle ++(2.800,0.890);
+\draw[pub rule] (4.590,1.280)--(4.590,2.160);
+\node[pub label] at (3.880,1.720) {$16$};
+\node[pub label] at (5.290,1.720) {$16$};
+\draw[pub focus] (6.165,1.275) rectangle ++(1.370,0.890);
+\node[pub label] at (6.850,1.720) {$16$};
+\draw[pub idle] (7.675,1.275) rectangle ++(1.370,0.890);
+\node[pub note] at (8.360,1.720) {Idle};
+\draw[pub focus] (9.185,1.275) rectangle ++(1.370,0.890);
+\node[pub label] at (9.870,1.720) {$16$};
+\draw[pub idle] (10.695,1.275) rectangle ++(1.370,0.890);
+\node[pub note] at (11.380,1.720) {Idle};
+\node[pub label] at (13.160,1.720) {$64$};
+\node[pub note] at (4.590,0.680) {32 on every row};
+\node[pub emphasis] at (9.120,0.680) {32 on this row};
+\node[pub note] at (13.160,0.680) {$32+32$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Stored width and active width]{The shared expert contributes 32 channels to every row. Each routed expert contributes 16 to a row that selects it. Choosing experts 0 and 2 and admitting both uses 64 of the 96 channels. The router has a separate projection.}
+\label{fig:ch08-shared-routed-cost-ledger}
+\end{figure}

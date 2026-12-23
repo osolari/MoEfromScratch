@@ -1,0 +1,89 @@
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{Preface}
+
+Suppose a decoder has sixteen feed-forward networks available at each
+position. Can it choose two, run just those two and still learn which
+ones to use? The first part of the question concerns the code that
+dispatches tokens. The second concerns the gradients that reach the
+router. We will study them separately.
+
+In Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute},
+follow four tokens through an expert bank and check a weighted
+sum by hand. In Chapter~\ref{ch:ch02-a-dense-transformer-baseline-from-scratch},
+train a dense Transformer to predict the next character.
+Chapter~3 replaces its feedforward network with a trainable
+router and experts. Chapters~4 and~5 follow one or two requests
+per token through queues with limited capacity. Chapter~6
+batches the requests and checks the result against the token loop.
+
+Chapter~7 trains the router. Chapter~8 splits the feedforward
+network into shared and routed experts. Chapter~9 uses demand
+to adjust the next routing decision. Chapter~10 builds, trains and reloads
+the decoder. Chapter~11 compares seven variants on held-out sentences.
+In Chapter~12 we generate text, check the cache and measure the cost
+of each new character.
+
+\paragraph{What you need.}
+You should be comfortable writing Python functions and classes, indexing
+arrays and multiplying matrices. We use PyTorch for tensor operations,
+automatic differentiation and optimization. You will implement the
+attention mask, expert selection, weighted sum and training loop.
+The examples use a CPU. After installation the exercises work
+offline. Chapters~2 and~11 generate their own training data.
+
+\paragraph{How to follow the listings.}
+Keep an unchanged copy of the companion repository. Each numbered
+section develops one Python file. Join consecutive listings at the
+printed line numbers and run the file after the last listing.
+Later programs import your earlier functions. Appendix~\ref{app:solutions}
+gives worked solutions. Each chapter has a script to check them.
+
+\section*{Create the PyTorch environment}
+Open Bash on Linux or macOS with Conda available. From the companion
+root, create and activate \texttt{moefs}. The installer adds PyTorch,
+pytest and the plotting packages, then checks a CPU forward and backward pass.
+
+\input{listings/preface/activate}
+
+\clearpage
+\section*{Run the examples}
+\paragraph{1. Check the active interpreter.}
+In each new shell, run \verb|conda activate moefs| before starting
+Python. To check which interpreter you are using, run
+\input{listings/preface/install}
+Look for \texttt{cpu\_forward\_backward} and \texttt{PASS}. The Chapter~2 training
+run used Linux x86-64, Python 3.13.5, PyTorch 2.10.0 (CPU)
+and pytest 9.0.2. A missing accelerator is normal. The installation
+script reuses an existing \texttt{moefs} environment with Python 3.13.
+It leaves your other environments alone.
+
+\paragraph{2. Run the supplied code.}
+From the companion root, run the examples, checks and tests.
+
+\input{listings/preface/run}
+Look for \texttt{PASS}. Each run writes a summary and logs
+under \texttt{runs/ch01/} through \texttt{runs/ch12/}. Chapter~2 also
+saves weights and metrics in \texttt{dense\_run/}. If a check fails,
+read the first failing log and verify the active interpreter.
+
+\paragraph{3. Write and run the first file.}
+In your working copy, follow Section~\ref{sec:ch01-the-dense-ffn-bottleneck}
+to build the first script. From the repository root run
+\input{listings/preface/first}
+Run \verb|python -m pytest -q tests| here for Chapter~1.
+Run the chapter runner from the root of the unchanged copy.
+It checks that each listing still matches the supplied script.
+
+\paragraph{Read the numerical output.}
+The \texttt{moefs\_display.py} helpers use scientific notation.
+For example, \texttt{5.294e-01} means $5.294\times10^{-1}=0.5294$.
+Closely spaced losses need more digits than roundoff errors.
+Tests and saved records retain the original precision.
+
+\paragraph{How to compare a run.}
+Check shapes, selected indices and hand calculations before comparing
+decimal places. Floating-point rounding can vary across systems.
+A small change in a sampled token can change every later token in the
+generated text. Section~\ref{sec:ch02-baseline-diagnostics-and-comparison-slots}
+uses the saved weights to check the loss independently of a sample.

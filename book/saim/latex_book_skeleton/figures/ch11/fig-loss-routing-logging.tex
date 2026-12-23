@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.6) {When is a loss measured?};
+\node[pub note,anchor=east] at (14.3,5.6) {One run, four epochs};
+\draw[pub rule] (0,5.3)--(14.3,5.3);
+\node[pub note,anchor=west] at (0.09,4.78) {Updates};
+\node[pub label] at (3.15,4.77) {$0$};
+\draw[pub arrow] (3.59,4.77)--(5.23,4.77);
+\node[pub op,minimum width=22.4mm,minimum height=7.9mm] (epoch0) at (4.41,3.64) {12 batches};
+\draw[pub residual] (3.15,4.41)--(3.15,2.51);
+\node[pub op,minimum width=20.1mm,minimum height=7.8mm,pub focus node] (eval0) at (3.15,2.05) {192};
+\node[pub label] at (5.67,4.77) {$12$};
+\draw[pub arrow] (6.11,4.77)--(7.75,4.77);
+\node[pub op,minimum width=22.4mm,minimum height=7.9mm] (epoch1) at (6.93,3.64) {12 batches};
+\draw[pub residual] (5.67,4.41)--(5.67,2.51);
+\node[pub op,minimum width=20.1mm,minimum height=7.8mm,pub focus node] (eval1) at (5.67,2.05) {192};
+\node[pub label] at (8.19,4.77) {$24$};
+\draw[pub arrow] (8.63,4.77)--(10.27,4.77);
+\node[pub op,minimum width=22.4mm,minimum height=7.9mm] (epoch2) at (9.45,3.64) {12 batches};
+\draw[pub residual] (8.19,4.41)--(8.19,2.51);
+\node[pub op,minimum width=20.1mm,minimum height=7.8mm,pub focus node] (eval2) at (8.19,2.05) {192};
+\node[pub label] at (10.71,4.77) {$36$};
+\draw[pub arrow] (11.15,4.77)--(12.79,4.77);
+\node[pub op,minimum width=22.4mm,minimum height=7.9mm] (epoch3) at (11.97,3.64) {12 batches};
+\draw[pub residual] (10.71,4.41)--(10.71,2.51);
+\node[pub op,minimum width=20.1mm,minimum height=7.8mm,pub focus node] (eval3) at (10.71,2.05) {192};
+\node[pub label] at (13.23,4.77) {$48$};
+\draw[pub residual] (13.23,4.41)--(13.23,2.51);
+\node[pub op,minimum width=20.1mm,minimum height=7.8mm,pub focus node] (eval4) at (13.23,2.05) {192};
+\node[pub label,anchor=west] at (0.09,3.64) {Train};
+\node[pub label,anchor=west] at (0.09,2.05) {Validate};
+\draw[pub rule] (0,1.2)--(14.3,1.2);
+\node[pub note] at (3.53,0.62) {Train on $48$ targets per update.};
+\node[pub emphasis] at (10.67,0.62) {Freeze weights and bias at each check.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Separate clocks for training and validation]{The batch loss is measured before its update. Score all 192 held-out targets before training and after each epoch. All five checks reuse the same sentences.}
+\label{fig:ch11-loss-routing-logging}
+\end{figure}

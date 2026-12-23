@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.13) {Same expert, different gates};
+\node[pub title] at (7.07,4.13) {Derivative of feature 0 by logit};
+\draw[pub rule] (0,3.80)--(6.44,3.80);
+\draw[pub rule] (7.07,3.80)--(14.40,3.80);
+\draw[pub rule] (6.75,-.02)--(6.75,4.28);
+\node[pub note,anchor=west] at (0,3.34) {Fix the expert value $u=\sigma(1)\approx0.73106$.};
+\node[pub op,minimum width=18mm] (p) at (.94,1.73) {$p_0$};
+\node[pub op,minimum width=15mm,pub focus node] (keep) at (3.36,2.54) {$p_0$};
+\node[pub op,minimum width=15mm] (unit) at (3.36,.92) {$p_0/p_0$};
+\draw[pub trunk] (p.east)--(2.19,1.73);
+\draw[pub accent] (2.19,1.73)|-(keep.west);
+\draw[pub arrow] (2.19,1.73)|-(unit.west);
+\node[pub label] (y) at (5.69,2.54) {$0.50910$};
+\node[pub label] (u) at (5.69,.92) {$0.73106$};
+\draw[pub arrow] (keep.east)--(y.west);
+\draw[pub arrow] (unit.east)--(u.west);
+\node[pub note] at (4.57,2.92) {$\times u$};
+\node[pub note] at (4.57,1.30) {$\times u$};
+\node[pub emphasis] at (3.36,1.81) {Retain};
+\node[pub note] at (3.36,.21) {Normalize};
+\foreach \x/\t in {7.38/{ID},9.64/{Zero},12.15/{Retain},13.96/{Unit}}
+  \node[pub note] at (\x,3.34) {\t};
+\foreach \n/\val/\v in {0/0.15457/{+0.15457},1/-.01765/{-0.01765},2/-.13042/{-0.13042},3/-.00649/{-0.00649}}{
+  \pgfmathsetmacro{\yy}{2.72-.69*\n}
+  \node[pub label] at (7.38,\yy) {$\n$};
+  \draw[pub rule] (7.93,\yy)--(11.32,\yy);
+  \draw[pub focus] (9.64,{\yy-.155}) rectangle ({9.64+10.3*\val},{\yy+.155});
+  \node[pub label] at (12.15,\yy) {$\v$};
+  \node[pub label] at (13.96,\yy) {$0$};}
+\draw[pub trunk] (9.64,.32)--(9.64,3.01);
+\draw[pub rule] (13.17,.32)--(13.17,3.57);
+\node[pub note] at (10.76,.02) {Before rounding, the derivatives sum to zero.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Which logits receive a derivative?]{Differentiate the first output feature of row 0 while expert 0 remains the winner. Its retained probability depends on every logit. Dividing that probability by itself removes the dependence, even though the expert call is unchanged.}
+\label{fig:ch04-top1-gating-gradient}
+\end{figure}

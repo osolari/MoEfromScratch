@@ -1,0 +1,113 @@
+\section{Building the dense decoder block}
+\label{sec:ch02-dense-feed-forward-block-as-the-replacement-target}
+
+We can now connect the attention module to the FFN. The decoder in
+Figure~\ref{fig:ch02-dense-feed-forward-block-as-the-replacement-target}
+takes character IDs and produces one vector of next-character logits
+at every position. The branch we will replace sits inside each block.
+Its input and output both have shape $(B,T,D)$.
+
+\input{figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target}
+
+\paragraph{Choose a small configuration.}
+Table~\ref{tab:ch02-dense-feed-forward-block-as-the-replacement-target}
+defines the two-block CPU model for this experiment. It has its own
+dimensions, smaller than the smoke-test and teaching models defined in
+Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute}.
+We use the same character alphabet throughout the chapter.
+
+\input{tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target}
+
+Begin \texttt{step\_04\_model.py} with a frozen configuration object.
+Saving these fields with the weights lets us reconstruct all the module
+shapes when we reload the model.
+
+\input{listings/ch02/lst-step-04-01}
+
+\paragraph{Build a gated FFN.}
+Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute} used
+two projections with a ReLU between them. Here we use SwiGLU
+\citep{shazeer2020glu}, which computes two parallel projections of
+the same input. The gate and up matrices $W_g,W_u$ each have shape
+$(H,D)$, where $H$ is the hidden width. We apply
+$\operatorname{SiLU}(a)=a/(1+\exp(-a))$ to the gate projection,
+multiply the two paths feature by feature and project back to width
+$D$ with $W_d$ of shape $(D,H)$. The gate in
+Figure~\ref{fig:ch02-dense-ffn-gated-or-basic} modulates individual
+features within one FFN. A router will later choose among whole FFNs.
+
+\input{figures/ch02/fig-dense-ffn-gated-or-basic}
+
+Each matrix contains $DH$ weights. One branch stores $3DH$ weights
+and uses $3DH$ projection MACs per token. With $D=32$ and $H=64$,
+the three projections cost $3\cdot32\cdot64=6{,}144$ MACs.
+This count excludes SiLU and the elementwise product.
+
+\input{listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target}
+
+\paragraph{Normalize each branch input.}
+Layer normalization \citep{ba2016} acts across the features of a single
+token. For a vector $x$ of width $D$, compute its mean
+$\mu=D^{-1}\sum_d x_d$ and variance
+$\nu=D^{-1}\sum_d(x_d-\mu)^2$. Feature $d$ of the output is
+$\gamma_d(x_d-\mu)/\sqrt{\nu+\epsilon}+\beta_d$, where
+$\epsilon>0$ keeps the denominator positive. The learned scale
+$\gamma$ and offset $\beta$ each contain $D$ parameters.
+
+We use pre-normalization \citep{xiong2020}. In
+Equation~\ref{eq:ch02-dense-feed-forward-block-as-the-replacement-target},
+$R$ denotes the block input. The attention call now receives the
+normalized state $\operatorname{LN}_1(R)$. Adding its output to $R$
+gives $U$. A second normalization produces the FFN input $Z$.
+The symbol $\odot$ denotes elementwise multiplication. The FFN returns
+$F$, and the block adds it to $U$ to form $R'$.
+
+\input{equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target}
+
+All five tensors $R,U,Z,F,R'$ have shape $(B,T,D)$.
+Trace the two skip connections in Figure~\ref{fig:ch02-dense-decoder-pre-norm}.
+If a replacement FFN added its own residual, the block would count
+an extra copy of the branch input. The code keeps both additions in
+\texttt{Block.forward}.
+
+\input{figures/ch02/fig-dense-decoder-pre-norm}
+\input{listings/ch02/lst-step-04-03}
+
+\paragraph{Connect the decoder to the vocabulary.}
+Start with $H^{(0)}$ and pass the result of each block to the next.
+A final LayerNorm and a bias-free linear layer map every row to $V$
+logits, giving an output of shape $(B,T,V)$. The head has its own
+weights, independent of the token table. We return the logits directly
+because the training loss will normalize them. This version omits
+dropout and key--value caching.
+
+\input{listings/ch02/lst-step-04-04}
+
+For a first check, use two sequences of eight zeros. ID 0 is a space.
+Backpropagating the mean squared logit checks whether every parameter
+tensor has a path to the scalar objective. Individual gradient entries
+can still be zero.
+
+\input{listings/ch02/lst-step-04-05}
+\input{listings/ch02/out-step_04_model}
+
+The reported FFN count agrees with our calculation. We will account
+for all 23,168 parameters in Section~\ref{sec:ch02-baseline-diagnostics-and-comparison-slots}.
+The tests also change the last input ID and compare the earlier logits
+with those obtained by passing just the prefix through the full decoder.
+
+\subsection*{Practice}
+\begin{exercise}[Count a gated FFN]\label{ex:ch02-08}
+Set $D=8$ and $H=16$. Count the weights in the three bias-free
+projections and verify the output shape for input shape $(2,3,8)$.
+Compare the count with a two-projection ReLU FFN of the same widths.
+\par\hyperref[sol:ch02-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Test the residual path]\label{ex:ch02-09}
+Zero the attention output projection and the FFN down projection in a
+block. Assume that all intermediate values remain finite. What should
+the block return? Check your prediction on a random input.
+\par\hyperref[sol:ch02-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\w/\t in {0/3.56/{Selected scores},4.12/1.76/{Sum},6.47/7.93/{Normalized weights}}{
+  \node[pub title] at (\x,4.43) {\t};
+  \draw[pub rule] (\x,4.10)--++(\w,0);}
+\MoEMatrix{.03}{.62}{2}{3}{1.75}{.94}
+\foreach \x/\j in {.905/0,2.655/1}
+  \node[pub note] at (\x,3.75) {Slot $\j$};
+\node[pub note] at (5,3.75) {Divisor};
+\node[pub note] at (6.49,3.75) {$0$};
+\node[pub note] at (10.42,3.75) {$0.5$};
+\node[pub note] at (14.35,3.75) {$1$};
+\foreach \yy/\a/\b/\s/\p/\q/\split in {
+  2.97/0.80/0.20/1.00/0.80/0.20/12.778,
+  2.03/0.40/0.10/0.50/0.80/0.20/12.778,
+  1.09/0.51/0.49/1.00/0.51/0.49/10.499}{
+  \node[pub label] at (.905,\yy) {$\a$};
+  \node[pub label] at (2.655,\yy) {$\b$};
+  \node[pub label] at (5,\yy) {$\s$};
+  \draw[pub arrow] (5.66,\yy)--(6.29,\yy);
+  \draw[pub trunk] (6.49,{\yy-.30}) rectangle (14.35,{\yy+.30});
+  \draw[pub accent trunk] (\split,{\yy-.30})--(\split,{\yy+.30});
+  \node[pub label] at ({.5*(6.49+\split)},\yy) {$\p$};
+  \node[pub label] at ({.5*(14.35+\split)},\yy) {$\q$};}
+\node[pub note,anchor=west] at (6.42,.26) {Slot 0 on the left};
+\node[pub note,anchor=east] at (14.40,.26) {Slot 1 on the right};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[What survives normalization?]{The first two pairs have the same ratio. Halving both scores halves the divisor, leaving each gate unchanged. In the last pair the scores differ by just 0.02, so the two paths receive almost equal weight.}
+\label{fig:ch05-selected-score-normalization}
+\end{figure}

@@ -1,0 +1,23 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,1.58) {Project features};
+\node[pub title] at (5.09,1.58) {Mix positions};
+\node[pub title] at (10.27,1.58) {Restore width};
+\foreach \x/\dx in {0/4.55,5.09/4.64,10.27/4.02}{\draw[pub rule] (\x,1.30)--++(\dx,0);}
+\node[pub op,minimum width=12mm] (in) at (.68,0) {$R$};
+\node[pub op,minimum width=24mm] (qkv) at (3.28,0) {$Q,K,V$\\split heads};
+\node[pub op,pub focus node,minimum width=40mm] (mix) at (7.41,0) {Causal attention\\within each head};
+\node[pub op,minimum width=36mm] (out) at (12.28,0) {Join heads\\and project};
+\draw[pub arrow] (in)--(qkv);
+\draw[pub arrow] (qkv)--(mix);
+\draw[pub arrow] (mix)--(out);
+\node[pub note] at (2.26,-1.06) {Input $(B,T,D)$};
+\node[pub emphasis] at (7.41,-1.06) {Keys $u\leq t$ for query $t$};
+\node[pub note] at (12.28,-1.06) {Output $(B,T,D)$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Where attention mixes positions]{Each head combines values from the current and earlier positions. The input and output projections act separately at every position.}
+\label{fig:ch02-causal-self-attention-as-the-context-path}
+\end{figure}

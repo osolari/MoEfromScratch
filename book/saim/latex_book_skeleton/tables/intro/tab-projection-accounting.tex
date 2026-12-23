@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering\small
+\caption[Projection counts for the planned MoE branch]{One SwiGLU branch in the planned model. The routed bank stores all sixteen experts. Each token uses two of them and both shared experts.}
+\label{tab:intro-projection-accounting}
+\begin{tabular}{lrr}
+\toprule
+Component & Stored weights & MACs/token \\
+\midrule
+Routed experts & 12,582,912 & 1,572,864 \\
+Shared experts & 3,145,728 & 3,145,728 \\
+Linear router & 8,192 & 8,192 \\
+\midrule
+Total & 15,736,832 & 4,726,784 \\
+\bottomrule
+\end{tabular}
+\end{table}

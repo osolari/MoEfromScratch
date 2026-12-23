@@ -1,0 +1,136 @@
+\section{A differentiable balancing loss}
+\label{sec:ch07-auxiliary-load-balancing-loss}
+
+How can we use a count that stays constant under small
+changes in a score? In Figure~\ref{fig:ch07-auxiliary-load-balancing-loss}, cover the lower
+branch with your hand. The remaining branch can tell us
+which experts are busy. Now uncover the second branch
+and follow the same logit along both paths.
+
+\input{figures/ch07/fig-auxiliary-load-balancing-loss}
+
+\paragraph{Make a smooth comparison.}
+We adapt the product of assignment fractions and mean
+router probabilities used in the Switch Transformer
+\citep{fedus2022}. Its top-1 example counts one assignment
+per token. Here each of two slots counts as one request,
+including requests that will fail. A softmax over all $E$
+logits gives a probability $p_{ne}$ for each expert on
+each row. Its mean over tokens is $P_e$. Call the unweighted
+auxiliary loss $A$.
+
+\input{equations/ch07/eq-auxiliary-load-balancing-loss}
+
+Both $f$ and $P$ in Equation~\ref{eq:ch07-auxiliary-load-balancing-loss} sum to one. If each
+expert gets a fraction $1/E$ of the requests, the factor $E$
+makes $A$ equal to one, whatever the value of $P$.
+For a top-2 router, $p_{ne}$ is a smooth way to compare
+the experts. It does not give the probability that a
+deterministic top-2 rule will select expert $e$.
+
+\paragraph{Work one row three ways.}
+The repeated row has exponentials $[4,2,1,1]$. Dividing
+by eight gives the full softmax. Its two largest logits
+select experts 0 and 1, so each receives half the requests.
+For the actual decoder output, Chapter~5 applies the sigmoid
+to the selected logits. That gives $4/5$ and $2/3$.
+Dividing each by their sum gives $6/11$ and $5/11$.
+
+\input{tables/ch07/tab-auxiliary-load-balancing-loss}
+
+Only the first two rows of Table~\ref{tab:ch07-auxiliary-load-balancing-loss} enter $A$.
+For the repeated inputs we get $4(1/4+1/8)=1.5$.
+Replacing $P$ by the mean selected gates would give
+$4(1/2)=2$. Worse, that value would stay at two whenever
+all tokens select this pair, regardless of how close the
+other two experts come to winning a place.
+
+\input{figures/ch07/fig-aux-loss-computation}
+
+Figure~\ref{fig:ch07-aux-loss-computation} gives two ways
+to get $A=1$. For rotating rows the request shares are
+uniform. For tied logits the softmax is uniform, while
+the hard choices are concentrated on two experts.
+A value of one is a reference point. It cannot establish
+balance. Exercise~7.3 even gives an imbalanced example below one.
+
+\paragraph{Implement the two branches.}
+Open \texttt{step\_02\_auxiliary.py}. For this calculation
+all positions are valid. With padding, exclude invalid
+positions from the request counts, probability sums and
+both denominators.
+
+\input{listings/ch07/lst-step-02-01}
+
+The IDs come from the same forward pass as the logits.
+Reusing them preserves the tie rule. The call to
+\texttt{detach} makes the treatment of $f$ explicit.
+The integer IDs already carry no gradient. Detaching the
+probability mean here would remove the only differentiable
+path from $A$ to the router.
+
+\input{listings/ch07/lst-auxiliary-load-balancing-loss}
+
+\paragraph{Predict a derivative before calling autograd.}
+Work in a region where the selected IDs stay fixed.
+A change to logit $L_{ni}$ affects just row $n$ of $p$.
+Differentiating its exponential numerator gives the
+indicator term below. Differentiating the common denominator
+subtracts a contribution from every expert.
+
+\input{equations/ch07/eq-aux-grad}
+
+Read the last expression in Equation~\ref{eq:ch07-aux-grad}
+as a comparison between $f_i$ and an average of the shares
+weighted by this token's probabilities. For a repeated
+row that average is $3/8$. An expert above it has a positive
+derivative. A step down the gradient of $A$ with respect
+to the logits would reduce its score. In a learned router,
+several rows share one weight matrix, so their proposed
+changes can reinforce or offset one another.
+
+\input{figures/ch07/fig-aux-loss-gradient-path}
+
+Expert 2 in Figure~\ref{fig:ch07-aux-loss-gradient-path}
+has no requests. Its derivative is
+$(4/4)(1/8)(0-3/8)=-3/64$. The row derivatives add to
+zero. This is a useful check because adding the same constant
+to every logit in a row leaves its softmax unchanged.
+
+\input{listings/ch07/lst-step-02-03}
+
+\input{listings/ch07/lst-step-02-04}
+
+Run \verb|python step_02_auxiliary.py|. The last assertion
+compares the gradient tensor with four copies of the same
+hand calculation. The separate check perturbs one coordinate
+at a time and recomputes the loss.
+
+\input{listings/ch07/out-check_2}
+
+With uniform $f$, every logit derivative of $A$ vanishes.
+The tied example also has $A=1$, yet with its chosen IDs
+held fixed, the derivative for expert 2 is
+$(4/4)(1/4)(0-1/4)=-1/16$.
+Reordering the same pair preserves $f$. Replacing one
+member can change $f$ abruptly. A numerical difference
+across that boundary need not agree with the derivative
+computed for fixed IDs.
+
+\subsection*{Practice}
+
+\begin{exercise}[A balancing loss below one]\label{ex:ch07-03}
+Use two tokens and two experts with $K=1$. Can a balanced pair of winners give $A<1$? Now use three tokens with probabilities for expert 0 equal to $0.51,0.51,0.01$. Find $f$, $P$ and $A$.
+\par\hyperref[sol:ch07-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[The missing factor of two]\label{ex:ch07-04}
+For the repeated rows divide the request counts by $N$ instead of $NK$. Find the sum of the resulting shares and the resulting auxiliary value. How must the multiplier $\alpha$ on $A$ change to preserve the weighted term?
+\par\hyperref[sol:ch07-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An unselected logit]\label{ex:ch07-05}
+On one repeated row, increase logit 2 by a small $\epsilon$ while keeping the other rows fixed. Predict the first-order change in $A$. How far can this logit rise before tying the second choice?
+\par\hyperref[sol:ch07-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

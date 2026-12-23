@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.02) {Two checks for \texttt{cat}};
+\node[pub note,anchor=east] at (14.12,5.02) {Fixed scores and outputs $g_0(x_1)=[2,2]$, $g_2(x_1)=[6,1]$};
+\draw[pub rule] (0,4.69)--(14.12,4.69);
+\node[pub note] at (1.39,4.27) {Change};
+\node[pub note] at (4.91,4.27) {Expert ID $\mapsto$ gate};
+\node[pub note] at (8.27,4.27) {Gates aligned?};
+\node[pub note] at (12.07,4.27) {Recomputed $f_1$};
+\foreach \i/\yy/\change/\idA/\idB/\a/\b/\aligned/\xout/\yout in {
+  1/3.50/{Original slots}/0/2/9/8/Yes/66/26,
+  2/2.34/{Swap intact pairs}/2/0/8/9/Yes/66/26,
+  3/1.18/{Swap gates only}/0/2/8/9/No/70/25}{
+  \node[pub label] at (1.39,\yy) {\change};
+  \node[pub cell,minimum width=17mm,minimum height=8mm] at (4.01,\yy) {$\idA\mapsto\a/17$};
+  \node[pub cell,minimum width=17mm,minimum height=8mm] at (5.81,\yy) {$\idB\mapsto\b/17$};
+  \node[pub label] at (8.27,\yy) {\aligned};
+  \node[pub label] at (12.07,\yy) {$[\xout/17,\yout/17]$};
+}
+\draw[pub rule] (9.95,.71)--(9.95,4.53);
+\draw[pub focus] (3.16,.78) rectangle (6.66,1.58);
+\draw[pub focus] (10.56,.78) rectangle (13.59,1.58);
+\node[pub note,anchor=west] at (0,.22) {All three rows have two distinct IDs and gates that sum to one.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Independent numerical checks]{Check each gate against the normalized score for its ID, then compare the recomputed branch with the hand result. Reordering intact pairs preserves both checks. Swapping gates alone changes the branch by $[4/17,-1/17]$.}
+\label{fig:ch01-from-scratch-reproduction-loop}
+\end{figure}

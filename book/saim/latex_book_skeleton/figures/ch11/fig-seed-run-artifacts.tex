@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.24) {Can a run be reconstructed?};
+\node[pub note,anchor=east] at (14.3,5.24) {Separate the two random streams};
+\draw[pub rule] (0,4.94)--(14.3,4.94);
+\node[pub op,minimum width=26.7mm,minimum height=8.2mm] (epoch) at (1.43,3.99) {Epoch $j$};
+\node[pub op,minimum width=26.7mm,minimum height=8.2mm] (seed) at (1.43,2.26) {Model seed};
+\node[pub op,minimum width=35mm,minimum height=8.2mm] (order) at (5.36,3.99) {Sentence order};
+\node[pub op,minimum width=35mm,minimum height=8.2mm] (init) at (5.36,2.26) {Initial weights};
+\draw[pub arrow] (epoch.east)--(order.west);
+\draw[pub arrow] (seed.east)--(init.west);
+\node[pub note] at (5.36,4.65) {Shuffle seed $101 + j$};
+\node[pub note] at (5.36,1.57) {Match common tensors};
+\node[pub op,minimum width=22.5mm,minimum height=15.2mm,pub focus node] (run) at (9.12,3.14) {Train\\48 steps};
+\draw[pub arrow] (order.east)--(7.54,3.99)--(7.54,3.5)--(7.92,3.5);
+\draw[pub arrow] (init.east)--(7.54,2.26)--(7.54,2.78)--(7.92,2.78);
+\node[pub op,minimum width=29.6mm,minimum height=7.5mm] (out0) at (12.61,4.13) {Run settings};
+\draw[pub arrow] (10.3,3.58)--(10.67,3.58)--(10.67,4.13)--(out0.west);
+\node[pub op,minimum width=29.6mm,minimum height=7.5mm] (out1) at (12.61,3.06) {Step records};
+\draw[pub arrow] (10.3,3.14)--(10.67,3.14)--(10.67,3.06)--(out1.west);
+\node[pub op,minimum width=29.6mm,minimum height=7.5mm] (out2) at (12.61,1.99) {Saved state};
+\draw[pub arrow] (10.3,2.7)--(10.67,2.7)--(10.67,1.99)--(out2.west);
+\draw[pub rule] (0,1.05)--(14.3,1.05);
+\node[pub note] at (7.15,0.51) {Keep the split, variant, model seed and code version with each run.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Independent controls for order and initialization]{Start the epoch index $j$ at zero. Shuffle a fresh copy of the training list each epoch. Changing the model seed preserves every batch. Save the selection bias with the weights.}
+\label{fig:ch11-seed-run-artifacts}
+\end{figure}

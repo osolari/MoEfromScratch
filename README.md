@@ -1,11 +1,20 @@
 # MoE Models from Scratch
 
+The recovered [C027 reading edition](book/saim/latex_book_skeleton/main.tex)
+is under `book/saim/`. See the [source instructions](book/saim/latex_book_skeleton/README.md)
+and [companion programs](book/saim/README_COMPANION_CODE.md).
+The [C028 review](book/saim/C028_REVIEW.md) documents later changes. It is
+not an updated source archive. The earlier section drafts, Markdown site and
+`src/moe_from_scratch/` implementation remain available separately.
+
+## Earlier development workflow
+
 A LaTeX-first technical book on Mixture-of-Experts models, developed section by section with Claude Code as a production agent. Every section is delivered as a `.tex` (production) and a co-located `.md` (readable companion); LaTeX is compiled only at publish time, not during the dev loop. The companion `moe_from_scratch` Python package holds the runnable PyTorch implementation.
 
 ## Repository layout
 
 ```text
-book/             Active book: LaTeX skeleton, section briefs, planning guides,
+book/             SAIM edition under saim/. Earlier drafts include the LaTeX skeleton, section briefs, planning guides,
                   section index, session starters, and Claude Code prompts.
 src/              Python package moe_from_scratch (chapter-first subpackages).
 examples/         Runnable per-chapter demos and diagnostic scripts.
@@ -58,13 +67,15 @@ LaTeX is NOT compiled in this loop. The `.md` companion is the local reading for
 ## Review the book on Overleaf
 
 The [Overleaf project](https://www.overleaf.com/project/6b2c3c58323f9be3dbaff176)
-uses `book/latex_book_skeleton/` as its root and `main.tex` as its main document.
-Sync is manual. Markdown companions, site assets and built books stay local.
+is mapped locally to `book/saim/latex_book_skeleton/`. Select `main.tex`
+and pdfLaTeX for the book. Sync is manual. Check the remote against the
+local edition before any transfer. An empty comparison alone does not
+establish that a manuscript is complete.
 
 ```bash
-scripts/overleaf_sync.sh init latex_book_skeleton     # once per checkout
-scripts/overleaf_sync.sh status latex_book_skeleton   # fetch remote changes
-scripts/overleaf_sync.sh compare latex_book_skeleton  # review differences
+scripts/overleaf_sync.sh init saim     # once per checkout
+scripts/overleaf_sync.sh status saim   # fetch remote changes
+scripts/overleaf_sync.sh compare saim  # review differences
 ```
 
 Follow the [sync guide](docs/guides/overleaf_runbook.md) before pushing or pulling.

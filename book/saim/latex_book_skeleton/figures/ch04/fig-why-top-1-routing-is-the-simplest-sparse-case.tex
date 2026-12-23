@@ -1,0 +1,42 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.20) {Choose an expert};
+\node[pub note,anchor=east] at (14.40,4.20) {One input row, four logits, one call};
+\draw[pub rule] (0,3.88)--(14.40,3.88);
+\node[pub op,minimum width=17mm] (x) at (.88,.95) {$[1,0]$};
+\node[pub note] at (.88,.20) {Row $0$};
+\node[pub op,minimum width=20mm] (w) at (3.97,3.07) {$X_{0,:} W_r^{\mathsf T}$};
+\draw[pub trunk] (2.38,.95) circle (.031);
+\draw[pub arrow] (2.38,.95)|-(w.west);
+\MoEMatrix{5.64}{2.69}{4}{1}{.88}{.76}
+\foreach \e/\v in {0/2,1/-1,2/1,3/-2}{
+  \node[pub label] at ({6.08+.88*\e},3.07) {$\v$};}
+\draw[pub arrow] (w.east)--(5.64,3.07);
+\draw[pub focus] (5.69,2.74) rectangle ++(.78,.66);
+\node[pub op,minimum width=20mm] (s) at (10.96,3.07) {Softmax};
+\draw[pub arrow] (9.16,3.07)--(s.west);
+\node[pub note,anchor=west] at (12.20,3.07) {$P_{0,:}$};
+\node[pub op,pub focus node,minimum width=23mm] (e) at (6.08,.95) {Expert $0$};
+\draw[pub route] (6.08,2.69)--(e.north);
+\node[pub emphasis,anchor=west] at (6.16,2.05) {ID $0$};
+\draw[pub arrow] (x.east)--(e.west);
+\node[pub note] at (3.44,.53) {Input features};
+\node[pub sum,minimum size=7.7mm] (scale) at (10.96,.95) {$\times$};
+\node[pub label] (p) at (10.96,2.04) {$0.69639$};
+\draw[pub arrow] (s.south)--(p.north);
+\draw[pub accent] (p.south)--(scale.north);
+\node[pub note,anchor=west] at (11.83,2.04) {Gate $p_0=P_{0,0}$};
+\node[pub label] (v) at (8.90,.95) {$[0.73106,0]$};
+\draw[pub arrow] (e.east)--(v.west);
+\draw[pub arrow] (v.east)--(scale.west);
+\node[pub label] (f) at (13.27,.95) {$[0.50910,0]$};
+\draw[pub arrow] (scale.east)--(f.west);
+\node[pub note] at (8.90,.20) {Expert output};
+\node[pub note] at (13.27,.20) {Branch output};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One decision, one expert call]{Trace row 0 before any capacity limit. The largest logit chooses expert 0. All four logits determine the scale applied to its output. The expert receives both original features.}
+\label{fig:ch04-why-top-1-routing-is-the-simplest-sparse-case}
+\end{figure}

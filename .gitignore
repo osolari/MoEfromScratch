@@ -12,6 +12,8 @@ _archive/
 *.fdb_latexmk
 *.fls
 *.log
+# SAIM uses the recorded program output as manuscript input.
+!**/shared/outputs/**/*.log
 *.lof
 *.lot
 *.out

@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Checks that expose different errors]{Keep the same inputs, trained or constructed weights and routing policy on both sides. Compare integer decisions before floating-point values.}
+\label{tab:ch06-equivalence-tests-against-the-naive-layer}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Observation & Possible cause & Smallest useful check \\
+\midrule
+Same total, wrong rows & Unstable order or a shared quota & Compare each Boolean admission. \\
+Same mask, wrong features & A gate moved to another request & Exchange two unequal gates deliberately. \\
+Same output, wrong gradient & A tensor was detached & Probe a nonzero partial derivative. \\
+Different updates & An unused expert has a zero gradient in only one run & Check for a missing gradient before replacing it by zero. \\
+\bottomrule
+\end{tabularx}
+\end{table}

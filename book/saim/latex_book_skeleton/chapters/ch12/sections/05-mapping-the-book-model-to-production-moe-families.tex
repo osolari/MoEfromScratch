@@ -1,0 +1,106 @@
+\section{Reading a published MoE architecture}
+\label{sec:ch12-mapping-the-book-model-to-production-moe-families}
+
+A paper describes a layer that selects eight experts. Is it more
+expensive than our layer with two choices? First ask for the width
+of each expert. Then ask what runs on every token and how many
+layers follow the same design.
+
+\paragraph{Read the widths in one layer.}
+Call the decoder from Chapter~11 \emph{Study}. Compare it with
+Smoke and the $16\times2$ preset from Chapter~10.
+Figure~\ref{fig:ch12-mapping-the-book-model-to-production-moe-families} splits the width selected under full admission
+into shared and routed parts.
+\input{figures/ch12/fig-mapping-the-book-model-to-production-moe-families}
+The Study model selects $32+2(16)=64$ hidden units. The
+$16\times2$ preset selects $2(1{,}024)+2(512)=3{,}072$.
+Both request two experts. The fraction of selected width in
+the shared path changes from one half to two thirds.
+Use a record that keeps the number of shared experts and the
+width of each one separate.
+\input{listings/ch12/lst-step-05-01}
+Here \texttt{dense} records the width $H$ of the first feedforward
+layer. Each later layer has $E$ routed experts of width $R$ and
+total shared width $S$. The assertion $H=S+KR$ checks the
+choice we made when designing the three examples. Other models
+can allocate a different width to the sparse blocks.
+\input{listings/ch12/lst-step-05-02}
+
+\paragraph{Count the whole decoder.}
+Let $P_{\rm common}$ collect the embeddings, output head,
+normalizations, attention projections and first dense layer.
+For these three designs only, the next $L-1$ layers all share the
+same dimensions, each with its own weights. Counting $j$ routed
+experts in each gives
+\input{equations/ch12/eq-mapping-the-book-model-to-production-moe-families}
+Set $j=E$ for storage and $j=K$ for selection. The router reads
+every row of its matrix in either calculation.
+\input{listings/ch12/lst-step-05-03}
+\input{listings/ch12/lst-mapping-the-book-model-to-production-moe-families}
+Table~\ref{tab:ch12-mapping-the-book-model-to-production-moe-families} accounts for the common weights. For example,
+$2/16=0.125$ of the routed bank is selected in each sparse layer
+of the large preset. Using that fraction for the whole decoder
+would miss more than half of the selected weights.
+\input{tables/ch12/tab-mapping-the-book-model-to-production-moe-families}
+\input{listings/ch12/lst-step-05-05}
+\input{listings/ch12/out-check_5}
+A useful check is to enlarge just the bank. Add $\Delta E$
+routed experts to each sparse block at fixed $K,R,S,D$. The
+changes to stored and selected counts are
+\input{equations/ch12/eq-bank}
+Both counts grow because the router scores more candidates.
+The cost of the selected expert projections stays fixed. Sorting
+the candidates and fetching those projections may take a different
+amount of time.
+
+\paragraph{Read a published configuration.}
+Use Figure~\ref{fig:ch12-production-family-mapping} as a guide to
+three different questions. Which expert wins? Which functions run
+for every token? Which scores set the coefficients in the final sum?
+\input{figures/ch12/fig-production-family-mapping}
+In a Switch Transformer layer the router makes one choice per
+token \citep{fedus2022}. Recall why the probability retained in
+Chapter~4 mattered. Normalizing a selected singleton by its own
+score would give a constant gate.
+
+DeepSeekMoE-16B combines two shared experts with six choices from
+64 routed experts \citep{deepseekmoe2024}. Counting only the six
+would omit a path that every token uses. DeepSeek-V3 uses one
+shared expert and eight choices from 256 routed experts. Each has
+width 2,048, giving $9(2{,}048)=18{,}432$ selected hidden units
+in a sparse block. The first three feedforward layers are dense
+\citep{deepseekv32024}. Our factor $L-1$ would miscount those
+blocks. Its attention structure also requires a separate count
+for the cache.
+
+The selection bias in Chapter~9 illustrates a second feature
+of the V3 routing rule. An offset can change membership while
+the original affinities supply the gate values
+\citep{wang2024balance,deepseekv32024}. The six-slot rule, training
+corpus and learned positions belong to our experiment. Applying
+them to a published model would require separate justification.
+
+\paragraph{Decide what to test next.}
+Figure~\ref{fig:ch12-teaching-vs-production-scope} distinguishes
+questions a local replay can answer from questions that need a
+different experiment.
+\input{figures/ch12/fig-teaching-vs-production-scope}
+For example, to test whether narrower experts improve speed,
+hold total selected width fixed, double the number of choices and
+halve their width. Count the extra messages. Measure the resulting
+group sizes and kernel times on the target device. To ask whether
+the change improves predictions, train both configurations and
+compare held-out loss as in Chapter~11.
+
+\subsection*{Practice}
+
+\begin{exercise}[A larger bank]\label{ex:ch12-12}
+Increase the 16x2 design from 16 to 20 routed experts per routed block. Keep every width and the two choices fixed. How many stored and selected weights does this add across the decoder?
+\par\hyperref[sol:ch12-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Four narrower choices]\label{ex:ch12-13}
+In the 16x2 design, request four experts of width 256 in place of two of width 512. Keep the bank size and shared paths fixed. What happens to both weight counts and the number of requests?
+\par\hyperref[sol:ch12-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

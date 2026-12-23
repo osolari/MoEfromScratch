@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.000) {What returns to the main path?};
+\node[pub note,anchor=east] at (14.300,5.000) {One decoder block};
+\draw[pub rule] (0.000,4.700)--(14.300,4.700);
+\node[pub op,minimum width=10mm,minimum height=8mm] (input) at (0.530,2.480) {$X$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (n1) at (2.770,2.480) {Norm 1};
+\node[pub op,minimum width=21mm,minimum height=8mm] (att) at (5.030,2.480) {Attention};
+\node[pub sum] (u) at (6.790,2.480) {$+$};
+\node[pub op,minimum width=17mm,minimum height=8mm] (n2) at (8.640,2.480) {Norm 2};
+\node[pub op,minimum width=16mm,minimum height=8mm,pub focus node] (ff) at (11.040,2.480) {$F(Z)$};
+\node[pub sum] (y) at (12.500,2.480) {$+$};
+\node[pub op,minimum width=10mm,minimum height=8mm] (out) at (13.820,2.480) {$Y$};
+\draw[pub arrow] (input)--(n1);
+\draw[pub arrow] (n1)--(att);
+\draw[pub arrow] (att)--(u);
+\draw[pub arrow] (u)--(n2);
+\draw[pub arrow] (n2)--(ff);
+\draw[pub accent] (ff)--(y);
+\draw[pub arrow] (y)--(out);
+\draw[pub residual] (1.46,2.48)--(1.46,3.79)-|(u.north);
+\fill[MoEInk] (1.46,2.48) circle (.037);
+\node[pub note] at (4.100,4.190) {Carry $X$};
+\draw[pub residual] (7.28,2.48)--(7.28,3.79)-|(y.north);
+\fill[MoEInk] (7.28,2.48) circle (.037);
+\node[pub note] at (9.960,4.190) {Carry $U$};
+\node[pub note] at (6.790,1.850) {$U$};
+\node[pub note] at (9.840,2.030) {$Z$};
+\draw[pub rule] (0.180,1.470)--(14.170,1.470);
+\node[pub note] at (2.290,0.930) {One feature};
+\node[pub label] at (5.890,0.930) {$U=3$};
+\node[pub label] at (8.560,0.930) {$F(Z)=4$};
+\node[pub emphasis] at (12.260,0.930) {$Y=3+4=7$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One addition per residual path]{The first sum forms $U$. The second normalization produces $Z$ for the feedforward branch. Its output $F(Z)$ meets the unchanged $U$ at the second sum. If the branch already included $U$, the illustrated feature would be 10.}
+\label{fig:ch10-decoder-block-residual-paths}
+\end{figure}

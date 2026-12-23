@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\caption[Dense and sparse projection costs]{Forward projections at $D=8$ and $N=4$. Each routed expert has $H=32$ and 512 weights. The dense layer with $H=64$ matches the selected expert work of both banks.}
+\label{tab:ch01-conditional-compute-as-the-central-idea}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r r r r@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Dense FFN or routed experts}} & \textbf{Router} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-6}
+\textbf{Variant} & \shortstack[r]{\textbf{Stored}\\\textbf{weights}} &
+\shortstack[r]{\textbf{Active}\\\textbf{per token}} &
+\shortstack[r]{\textbf{Active}\\\textbf{fraction}} &
+\shortstack[r]{\textbf{MACs}\\\textbf{per batch}} &
+\shortstack[r]{\textbf{MACs}\\\textbf{per token}} \\
+\midrule
+Dense ($H=32$) & 512 & 512 & 100\% & 2,048 & -- \\
+Dense ($H=64$) & 1,024 & 1,024 & 100\% & 4,096 & -- \\
+\textcolor{MoEAccent}{MoE ($E=4,K=2$)} & 2,048 & 1,024 & 50\% & 4,096 & 32 \\
+MoE ($E=16,K=2$) & 8,192 & 1,024 & 12.5\% & 4,096 & 128 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Only the last column includes a router. It estimates the cost of a
+bias-free linear projection for one token. Multiply by four to compare
+with batch costs. Selection, averaging and data movement are excluded.
+The scripts use fixed scores.
+\end{minipage}
+\end{table}

@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.070) {One place in each group};
+\node[pub note,anchor=east] at (14.300,4.070) {Window $1$, token row $4$, $c=1$};
+\draw[pub rule] (0.000,3.770)--(14.300,3.770);
+\node[pub note] at (1.000,3.230) {Request};
+\node[pub note] at (3.360,3.230) {Destination};
+\node[pub note] at (6.030,3.230) {Earlier requests};
+\node[pub note] at (8.600,3.230) {Decision};
+\node[pub note] at (12.370,3.230) {Contribution};
+\node[pub op,minimum width=18mm,minimum height=8mm] at (1.000,2.400) {$r=8$};
+\draw[pub arrow] (1.970,2.400)--(2.360,2.400);
+\node[pub op,minimum width=18mm,minimum height=8mm] at (3.360,2.400) {$e=1$};
+\draw[pub arrow] (4.330,2.400)--(4.830,2.400);
+\node[pub op,minimum width=22mm,minimum height=8mm] at (6.030,2.400) {$r=6$};
+\draw[pub arrow] (7.220,2.400)--(7.610,2.400);
+\node[pub op,minimum width=18mm,minimum height=8mm] at (8.600,2.400) {Reject};
+\draw[pub arrow] (9.580,2.400)--(10.430,2.400);
+\node[pub op,minimum width=36mm,minimum height=8mm] at (12.370,2.400) {$0$};
+\node[pub op,minimum width=18mm,minimum height=8mm] at (1.000,1.220) {$r=9$};
+\draw[pub arrow] (1.970,1.220)--(2.360,1.220);
+\node[pub op,minimum width=18mm,minimum height=8mm] at (3.360,1.220) {$e=0$};
+\draw[pub arrow] (4.330,1.220)--(4.830,1.220);
+\node[pub op,minimum width=22mm,minimum height=8mm] at (6.030,1.220) {None};
+\draw[pub accent] (7.220,1.220)--(7.610,1.220);
+\node[pub op,minimum width=18mm,minimum height=8mm,pub focus node] at (8.600,1.220) {Keep};
+\draw[pub accent] (9.580,1.220)--(10.430,1.220);
+\node[pub op,minimum width=36mm,minimum height=8mm,pub focus node] at (12.370,1.220) {$0.1\,g_0(X_4)$};
+\node[pub note] at (3.430,0.290) {Expert 1 already accepted row 3};
+\node[pub emphasis] at (11.130,0.290) {Expert 0 keeps its original weight};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A rejected first choice and a surviving second choice]{Return to the two windows of three tokens each. In window 1, expert 1 has already used its place. Expert 0 has room. The first choice of row 4 fails and its second choice retains weight $0.1$.}
+\label{fig:ch06-overflow-policy-branches}
+\end{figure}

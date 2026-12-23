@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.16) {Which removal reverses the result?};
+\node[pub note,anchor=east] at (14.3,5.16) {Original loss minus swapped loss};
+\draw[pub rule] (0,4.85)--(14.3,4.85);
+\node[pub note] at (1.89,4.35) {Other seven windows};
+\node[pub note] at (5.17,4.35) {Rest of window 6};
+\node[pub note] at (8.11,4.35) {Target $(6,12)$};
+\node[pub note] at (11.10,4.35) {Sum in nats};
+\node[pub note] at (13.53,4.35) {Count};
+\foreach \y in {3.42,2.10,0.78}{
+  \node[pub op,minimum width=31.0mm] at (1.89,\y) {$-0.06765$};
+  \node[pub label] at (3.62,\y) {$+$};
+  \node[pub label] at (6.72,\y) {$+$};
+  \draw[pub arrow] (9.38,\y)--(9.79,\y);
+}
+\foreach \y in {3.42,2.10}{
+  \node[pub op,minimum width=26.8mm] at (5.17,\y) {$+0.09857$};
+}
+\node[pub op,minimum width=22.8mm] at (8.11,3.42) {$+0.23866$};
+\foreach \y in {2.10,0.78}{
+  \draw[pub idle] (6.97,\y-.45) rectangle (9.25,\y+.45);
+  \node[pub note] at (8.11,\y) {Omit 1};
+}
+\draw[pub idle] (3.83,.33) rectangle (6.51,1.23);
+\node[pub note] at (5.17,.78) {Omit 15};
+\node[pub label] at (11.10,3.42) {$+0.26958$};
+\node[pub label] at (11.10,2.10) {$+0.03092$};
+\node[pub op,pub focus node,minimum width=23mm] at (11.10,0.78) {$-0.06765$};
+\node[pub label] at (13.53,3.42) {$128$};
+\node[pub label] at (13.53,2.10) {$127$};
+\node[pub label] at (13.53,0.78) {$112$};
+\draw[pub rule] (12.57,.23)--(12.57,4.63);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One target or one whole window?]{The three groups contain 112, 15 and one target, respectively. Each solid box on the left gives a sum of loss differences. A dashed box contributes zero. Divide the retained sum by the count on the right to recover a mean. Only the last row favors the original assignment.}
+\label{fig:ch08-window-deletion}
+\end{figure}

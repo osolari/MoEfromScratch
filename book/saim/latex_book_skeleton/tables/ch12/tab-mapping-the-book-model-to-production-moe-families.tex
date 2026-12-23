@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Whole-decoder counts for three teaching models]{Both counts include the full lookup tables and every router row. The last column is selected divided by stored.}
+\label{tab:ch12-mapping-the-book-model-to-production-moe-families}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model & Stored & Selected & Fraction \\
+\midrule
+Study & 11,072 & 9,536 & 0.8613 \\
+Smoke & 640,000 & 541,696 & 0.8464 \\
+$16\times2$ & 89,868,288 & 34,818,048 & 0.3874 \\
+\bottomrule
+\end{tabular*}
+\end{table}

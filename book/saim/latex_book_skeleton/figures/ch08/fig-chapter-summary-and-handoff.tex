@@ -1,0 +1,44 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.260) {Build five experts from one feedforward network};
+\node[pub note,anchor=east] at (14.300,5.260) {64 original channels};
+\draw[pub rule] (0.000,4.960)--(14.300,4.960);
+\node[pub note] at (0.200,4.510) {$0$};
+\node[pub note] at (7.070,4.510) {$32$};
+\node[pub note] at (10.520,4.510) {$48$};
+\node[pub note] at (13.980,4.510) {$64$};
+\draw[pub trunk] (0.210,3.375) rectangle ++(6.860,0.810);
+\node[pub label] at (3.640,3.780) {$S$};
+\node[pub op,minimum width=42mm,minimum height=9mm] (s) at (3.640,1.500) {Shared $S$};
+\draw[pub arrow] (3.640,3.320)--(3.640,2.000);
+\node[pub note] at (3.640,0.600) {32 channels};
+\draw[pub trunk] (7.085,3.375) rectangle ++(3.430,0.810);
+\node[pub label] at (8.800,3.780) {$A$};
+\node[pub op,minimum width=15mm,minimum height=9mm,pub focus node] (copy10) at (7.940,1.500) {$2A$};
+\draw[pub accent trunk] (8.800,2.680)--(7.940,2.680);
+\draw[pub accent] (7.940,2.680)--(7.940,2.000);
+\node[pub note] at (7.940,0.600) {ID 0};
+\node[pub op,minimum width=15mm,minimum height=9mm,pub focus node] (copy11) at (9.660,1.500) {$2A$};
+\draw[pub accent trunk] (8.800,2.680)--(9.660,2.680);
+\draw[pub accent] (9.660,2.680)--(9.660,2.000);
+\node[pub note] at (9.660,0.600) {ID 1};
+\draw[pub accent trunk] (8.800,3.320)--(8.800,2.680);
+\draw[pub trunk] (10.535,3.375) rectangle ++(3.430,0.810);
+\node[pub label] at (12.250,3.780) {$B$};
+\node[pub op,minimum width=15mm,minimum height=9mm,pub focus node] (copy20) at (11.390,1.500) {$2B$};
+\draw[pub accent trunk] (12.250,2.680)--(11.390,2.680);
+\draw[pub accent] (11.390,2.680)--(11.390,2.000);
+\node[pub note] at (11.390,0.600) {ID 2};
+\node[pub op,minimum width=15mm,minimum height=9mm,pub focus node] (copy21) at (13.110,1.500) {$2B$};
+\draw[pub accent trunk] (12.250,2.680)--(13.110,2.680);
+\draw[pub accent] (13.110,2.680)--(13.110,2.000);
+\node[pub note] at (13.110,0.600) {ID 3};
+\draw[pub accent trunk] (12.250,3.320)--(12.250,2.680);
+\node[pub note] at (4.950,2.640) {Copy};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The channel slices of the saved decoder]{The marks above the bar are slice boundaries. Copy the first 32 channels into the shared expert. Make two copies of each remaining slice, doubling the down projection in every routed copy. Each row in the measured batch selects one copy of $2A$ and one of $2B$.}
+\label{fig:ch08-chapter-summary-and-handoff}
+\end{figure}

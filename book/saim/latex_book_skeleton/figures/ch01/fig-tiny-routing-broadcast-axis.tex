@@ -1,0 +1,48 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \panel/\a/\b/\p/\q/\u/\v in {0/9/8/18/48/66/26,1/8/9/16/54/72/24}{
+  \begin{scope}[xshift=\panel*7.45cm]
+    \ifnum\panel=0
+      \node[pub title] at (0,4.07) {One gate per expert (correct)};
+      \node[pub note,anchor=west] at (0,3.50) {\texttt{gates[0, :, None]} has shape $(2,1)$.};
+    \else
+      \node[pub title] at (0,4.07) {One gate per feature (error)};
+      \node[pub note,anchor=west] at (0,3.50) {\texttt{gates[0]} has shape $(2,)$.};
+    \fi
+    \node[pub note] at (.92,2.91) {Gates};
+    \node[pub note] at (3.42,2.91) {Outputs};
+    \node[pub note] at (5.92,2.91) {Products};
+    \foreach \xx/\aa/\ab/\ba/\bb in {.92/9/\a/\b/8,3.42/2/2/6/1,5.92/18/\p/\q/8}{
+      \MoEMatrix{\xx-.82}{1.12}{2}{2}{.82}{.68}
+      \node[pub label] at ({\xx-.41},2.14) {$\aa$};
+      \ifdim\xx pt>5pt
+        \node[pub label] at ({\xx+.41},2.14) {$\mathbf{\ab}$};
+        \node[pub label] at ({\xx-.41},1.46) {$\mathbf{\ba}$};
+      \else
+        \node[pub label] at ({\xx+.41},2.14) {$\ab$};
+        \node[pub label] at ({\xx-.41},1.46) {$\ba$};
+      \fi
+      \node[pub label] at ({\xx+.41},1.46) {$\bb$};
+    }
+    \ifnum\panel=0
+      \draw[pub focus] (.10,1.80) rectangle (1.74,2.48);
+      \draw[pub focus] (.10,1.12) rectangle (1.74,1.80);
+    \else
+      \draw[pub idle] (.10,1.12) rectangle (.92,2.48);
+      \draw[pub idle] (.92,1.12) rectangle (1.74,2.48);
+    \fi
+    \node[pub label] at (2.17,1.80) {$\odot$};
+    \node[pub label] at (4.67,1.80) {$=$};
+    \node[pub note,anchor=west] at (0,.39) {Sum over the two slots};
+    \node[pub label] (sum) at (5.68,.31) {$[\u/17,\v/17]$};
+    \draw[pub arrow] (5.92,1.06)--([xshift=2.4mm]sum.north);
+  \end{scope}
+}
+\draw[pub rule] (7.14,.12)--(7.14,4.21);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Correct and incorrect gate broadcasting]{Multiply cell by cell ($\odot$), then sum down each column. Gates and products show numerators over 17. Scaling columns changes the bold products and preserves the shape.}
+\label{fig:ch01-tiny-routing-broadcast-axis}
+\end{figure}

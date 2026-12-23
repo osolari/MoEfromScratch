@@ -1,0 +1,47 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.78) {Which sentence stays out of training?};
+\node[pub note,anchor=east] at (14.3,5.78) {One noun per cell};
+\draw[pub rule] (0,5.48)--(14.3,5.48);
+\MoEMatrix{1.91}{1.03}{4}{4}{1.61}{0.89}
+\node[pub label] at (0.95,4.145) {\texttt{ada}};
+\node[pub label] at (2.715,4.99) {\texttt{sees}};
+\node[pub label] at (2.715,4.145) {\texttt{fox}};
+\node[pub label] at (4.325,4.145) {\texttt{dog}};
+\node[pub label] at (5.935,4.145) {\texttt{cat}};
+\node[pub label] at (7.545,4.145) {\texttt{hen}};
+\node[pub label] at (0.95,3.255) {\texttt{ben}};
+\node[pub label] at (4.325,4.99) {\texttt{gets}};
+\node[pub label] at (2.715,3.255) {\texttt{dog}};
+\node[pub label] at (4.325,3.255) {\texttt{cat}};
+\node[pub label] at (5.935,3.255) {\texttt{hen}};
+\node[pub label] at (7.545,3.255) {\texttt{fox}};
+\node[pub label] at (0.95,2.365) {\texttt{cal}};
+\node[pub label] at (5.935,4.99) {\texttt{buys}};
+\node[pub label] at (2.715,2.365) {\texttt{cat}};
+\node[pub label] at (4.325,2.365) {\texttt{hen}};
+\node[pub label] at (5.935,2.365) {\texttt{fox}};
+\node[pub label] at (7.545,2.365) {\texttt{dog}};
+\node[pub label] at (0.95,1.475) {\texttt{dia}};
+\node[pub label] at (7.545,4.99) {\texttt{uses}};
+\node[pub label] at (2.715,1.475) {\texttt{hen}};
+\node[pub label] at (4.325,1.475) {\texttt{fox}};
+\node[pub label] at (5.935,1.475) {\texttt{dog}};
+\node[pub label] at (7.545,1.475) {\texttt{cat}};
+\draw[pub focus] (1.91,3.7) rectangle ++(1.61,0.89);
+\draw[pub rule] (8.78,0.76)--(8.78,5.17);
+\node[pub label] at (11.63,4.97) {For \texttt{ada sees}};
+\node[pub op,minimum width=39.7mm,minimum height=8mm,pub focus node] (held) at (11.63,4.07) {Hold out \texttt{fox}};
+\node[pub note] at (11.63,3.02) {Train on the other three};
+\node[pub op,minimum width=13.6mm,minimum height=7.5mm] (n0) at (10.05,2.19) {\texttt{dog}};
+\node[pub op,minimum width=13.6mm,minimum height=7.5mm] (n1) at (11.63,2.19) {\texttt{cat}};
+\node[pub op,minimum width=13.6mm,minimum height=7.5mm] (n2) at (13.21,2.19) {\texttt{hen}};
+\node[pub note] at (11.63,1.12) {$16$ held out, $48$ for training};
+\node[pub note] at (4.96,0.46) {Cell $(i,j)$ holds out noun $(i+j)\bmod 4$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Splitting complete triples]{Each name and verb pair has four possible nouns. The grid shows the held-out one. Each noun appears once in every row and column, so the training set still contains every pair of words from different slots.}
+\label{fig:ch11-dataset-split-lineage}
+\end{figure}

@@ -1,0 +1,24 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.12) {Input sequence};
+\node[pub title] at (5.92,3.12) {Two dense decoder blocks};
+\node[pub title] at (11.60,3.12) {Prediction};
+\draw[pub rule] (0,2.84)--(5.34,2.84);
+\draw[pub rule] (5.92,2.84)--(11.02,2.84);
+\draw[pub rule] (11.60,2.84)--(14.45,2.84);
+\node[pub op,minimum width=18mm] (a) at (.94,2.09) {Token IDs};
+\node[pub op,minimum width=22mm] (b) at (3.94,2.09) {Token + position\\embeddings};
+\node[pub op,minimum width=21mm] (c) at (6.97,2.09) {Causal\\attention};
+\node[pub op,minimum width=21mm] (d) at (9.92,2.09) {Dense FFN};
+\node[pub op,minimum width=25mm] (e) at (13.02,2.09) {Projection\\to logits};
+\foreach \i/\j in {a/b,b/c,c/d,d/e}{\draw[pub arrow] (\i.east)--(\j.west);}
+\node[pub op,pub focus node,minimum width=22mm] (m) at (9.92,.37) {Routed FFN};
+\draw[pub accent,densely dashed] (d.south)--(m.north);
+\node[pub note,anchor=east,align=right] at (8.45,.37) {Later, replace this branch while preserving\\its input and output dimensions.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The dense decoder and future FFN replacement]{Chapter 2 trains a dense model to predict the next token. The dashed arrow marks a later change to the FFN. The same attention and prediction interfaces work for either choice of branch. Normalization and residual additions are omitted.}
+\label{fig:ch01-chapter-one-concept-map}
+\end{figure}

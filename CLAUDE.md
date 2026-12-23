@@ -33,14 +33,10 @@ Use these files as the canonical planning artifacts:
 
 ## Overleaf review
 
-Use `scripts/overleaf_sync.sh` with the target `latex_book_skeleton` in
-`book/overleaf-projects.tsv`. The local manuscript maps directly to the project
-root. The ignored mirror lives in `.overleaf/latex_book_skeleton/`.
-
-Run `status` then `compare` before every push. Review the dry run because a push
-deletes remote-only files. After pulling, update the Markdown companions for
-changed sections. See [the sync guide](docs/guides/overleaf_runbook.md) and
-[agent instructions](.claude/skills/overleaf.md).
+Only `book/saim/latex_book_skeleton/main.tex` is the SAIM reading edition.
+Use the `saim` target. The earlier chapter drafts and their Markdown
+companions are separate. The earlier validation commands below apply to
+that draft only. See [the sync guide](docs/guides/overleaf_runbook.md).
 
 ## Validation commands
 

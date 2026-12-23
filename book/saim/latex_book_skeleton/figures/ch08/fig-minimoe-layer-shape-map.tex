@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.740) {Six tokens in two configurations};
+\node[pub note,anchor=east] at (14.300,4.740) {Each row chooses two experts};
+\draw[pub rule] (0.000,4.440)--(14.300,4.440);
+\node[pub note] at (1.310,3.930) {Input $Z$};
+\node[pub note] at (4.860,3.930) {Logits};
+\node[pub note] at (8.300,3.930) {IDs and gates};
+\node[pub note] at (12.450,3.930) {Output $F$};
+\node[pub op,minimum width=28mm,minimum height=8mm] (start0) at (1.490,3.120) {$2\times 3\times 128$};
+\node[pub op,minimum width=24mm,minimum height=8mm,pub focus node] (logits0) at (4.860,3.120) {$6\times 4$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (ids0) at (8.300,3.120) {$6\times 2$};
+\node[pub op,minimum width=32mm,minimum height=8mm] (out0) at (12.450,3.120) {$2\times 3\times 128$};
+\draw[pub arrow] (start0)--(logits0);
+\draw[pub arrow] (logits0)--(ids0);
+\draw[pub route] (ids0)--(out0);
+\node[pub note] at (1.490,2.390) {Smoke};
+\node[pub emphasis] at (4.860,2.390) {4 experts};
+\node[pub note] at (8.300,2.390) {12 requests};
+\node[pub note] at (12.450,2.390) {Two paths added};
+\node[pub op,minimum width=28mm,minimum height=8mm] (start1) at (1.490,1.590) {$2\times 3\times 512$};
+\node[pub op,minimum width=24mm,minimum height=8mm,pub focus node] (logits1) at (4.860,1.590) {$6\times 16$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (ids1) at (8.300,1.590) {$6\times 2$};
+\node[pub op,minimum width=32mm,minimum height=8mm] (out1) at (12.450,1.590) {$2\times 3\times 512$};
+\draw[pub arrow] (start1)--(logits1);
+\draw[pub arrow] (logits1)--(ids1);
+\draw[pub route] (ids1)--(out1);
+\node[pub note] at (1.490,0.860) {Default};
+\node[pub emphasis] at (4.860,0.860) {16 experts};
+\node[pub note] at (8.300,0.860) {12 requests};
+\node[pub note] at (12.450,0.860) {Two paths added};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The shape of a routing decision]{Flatten the batch and time axes for routing. The logit width changes with the number of routed experts. Both ID and gate arrays still have two columns. The dashed step uses these arrays to combine expert outputs. The shared path and the expert feature vectors are omitted here.}
+\label{fig:ch08-minimoe-layer-shape-map}
+\end{figure}

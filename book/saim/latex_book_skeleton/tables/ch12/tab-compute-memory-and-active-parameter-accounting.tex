@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Weight counts and matrix work at length eleven]{One input at $n=11$. Each extra admission adds three $16\times16$ projections.}
+\label{tab:ch12-compute-memory-and-active-parameter-accounting}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Admitted $m$ & Stored & Selected & Touched & Matrix MACs \\
+\midrule
+0 & 11,072 & 9,536 & 7,376 & 7,888 \\
+1 & 11,072 & 9,536 & 8,144 & 8,656 \\
+2 & 11,072 & 9,536 & 8,912 & 9,424 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,12 @@
+\begin{equation}
+\label{eq:ch10-decoder-block-with-dense-prefix-and-moe-layers}
+\begin{aligned}
+U&=X+\operatorname{Attention}(\operatorname{LN}_1(X)),\qquad
+ Z=\operatorname{LN}_2(U),\\
+Y&=U+F_\ell(Z),\qquad
+ F_\ell=\begin{cases}
+ \operatorname{Dense}_\ell & \ell<P,\\
+ \operatorname{MoE}_\ell & P\leq \ell<L .
+ \end{cases}
+\end{aligned}
+\end{equation}

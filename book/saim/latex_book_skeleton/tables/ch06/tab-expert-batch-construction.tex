@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Reading the sorted arrays]{The index at the left of each expression determines how to read it. All three indices can have the same numeric value without denoting the same object.}
+\label{tab:ch06-expert-batch-construction}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Expression & Index & Question to ask \\
+\midrule
+$g_r$ & Request $r$ & Which window and expert own this request? \\
+$\pi_p$ & Position $p$ & Which request reached this position? \\
+$a_g$ & Group $g$ & How many requests compete here? \\
+$s_g$ & Group $g$ & Where does this group begin? \\
+$q_p$ & Position $p$ & How many earlier requests compete with this one? \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,68 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.530) {Window 0};
+\node[pub note,anchor=east] at (6.760,4.530) {$b=0$};
+\draw[pub rule] (0.000,4.230)--(6.760,4.230);
+\node[pub title] at (7.530,4.530) {Window 1};
+\node[pub note,anchor=east] at (14.290,4.530) {$b=1$};
+\draw[pub rule] (7.530,4.230)--(14.290,4.230);
+\node[pub note] at (0.930,3.740) {Expert};
+\node[pub note] at (2.860,3.740) {Rank 0};
+\node[pub note] at (4.360,3.740) {Rank 1};
+\node[pub note] at (6.050,3.740) {Load};
+\node[pub note] at (0.930,3.095) {$0$};
+\MoEMatrix{2.110}{2.765}{2}{1}{1.5}{0.66}
+\node[pub label] at (2.860,3.095) {$2$};
+\draw[pub rule] (3.760,2.877)--(4.960,3.313);
+\node[pub note] at (6.050,3.095) {$1$};
+\node[pub note] at (0.930,2.435) {$1$};
+\MoEMatrix{2.110}{2.105}{2}{1}{1.5}{0.66}
+\node[pub label] at (2.860,2.435) {$0$};
+\node[pub label] at (4.360,2.435) {$4$};
+\node[pub note] at (6.050,2.435) {$2$};
+\node[pub note] at (0.930,1.775) {$2$};
+\MoEMatrix{2.110}{1.445}{2}{1}{1.5}{0.66}
+\node[pub label] at (2.860,1.775) {$3$};
+\node[pub label] at (4.360,1.775) {$5$};
+\node[pub note] at (6.050,1.775) {$2$};
+\node[pub note] at (0.930,1.115) {$3$};
+\MoEMatrix{2.110}{0.785}{2}{1}{1.5}{0.66}
+\node[pub label] at (2.860,1.115) {$1$};
+\draw[pub rule] (3.760,0.897)--(4.960,1.333);
+\node[pub note] at (6.050,1.115) {$1$};
+\node[pub note] at (8.460,3.740) {Expert};
+\node[pub note] at (10.390,3.740) {Rank 0};
+\node[pub note] at (11.890,3.740) {Rank 1};
+\node[pub note] at (13.580,3.740) {Load};
+\node[pub note] at (8.460,3.095) {$0$};
+\MoEMatrix{9.640}{2.765}{2}{1}{1.5}{0.66}
+\node[pub label] at (10.390,3.095) {$9$};
+\draw[pub rule] (11.290,2.877)--(12.490,3.313);
+\node[pub note] at (13.580,3.095) {$1$};
+\node[pub note] at (8.460,2.435) {$1$};
+\MoEMatrix{9.640}{2.105}{2}{1}{1.5}{0.66}
+\node[pub label] at (10.390,2.435) {$6$};
+\draw[pub focus] (11.180,2.145) rectangle ++(1.420,0.580);
+\node[pub emphasis] at (11.890,2.435) {$8$};
+\node[pub note] at (13.580,2.435) {$2$};
+\node[pub note] at (8.460,1.775) {$2$};
+\MoEMatrix{9.640}{1.445}{2}{1}{1.5}{0.66}
+\node[pub label] at (10.390,1.775) {$11$};
+\draw[pub rule] (11.290,1.557)--(12.490,1.993);
+\node[pub note] at (13.580,1.775) {$1$};
+\node[pub note] at (8.460,1.115) {$3$};
+\MoEMatrix{9.640}{0.785}{2}{1}{1.5}{0.66}
+\node[pub label] at (10.390,1.115) {$7$};
+\node[pub label] at (11.890,1.115) {$10$};
+\node[pub note] at (13.580,1.115) {$2$};
+\draw[pub rule] (7.150,0.620)--(7.150,4.660);
+\node[pub note,anchor=west] at (0.080,0.200) {Cell entries are request IDs};
+\node[pub note] at (7.150,0.200) {Slash marks padding};
+\node[pub emphasis,anchor=east] at (14.230,0.200) {Request 8 fits at $c=2$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Twelve requests in sixteen reserved places]{Each expert has two places in each window. Read horizontally in rank order. Four places are unused. The slashes mark positions that carry no request, even if a real input row also happens to contain only zeros.}
+\label{fig:ch06-expert-batch-padding}
+\end{figure}

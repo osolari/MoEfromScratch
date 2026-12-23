@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Two updates of the complete Smoke decoder]{Each row describes the state immediately after $s$ updates. The next update uses the requests in that row. Biases are in units of $0.01$. The last row is a measurement only.}
+\label{tab:ch10-training-and-sampling-scripts}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}rXrrr@{}}
+\toprule
+$s$ & Demand before admission & Bias units & Rejected & Nats per target \\
+\midrule
+0 & $[10,14,3,5]$ & $[0,0,0,0]$ & 11 & 3.49106 \\
+1 & $[8,9,8,7]$ & $[-1,-1,1,1]$ & 7 & 2.12025 \\
+2 & $[8,11,7,6]$ & $[-1,-2,1,2]$ & 8 & 1.65639 \\
+\bottomrule
+\end{tabularx}
+\end{table}

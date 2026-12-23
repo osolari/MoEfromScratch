@@ -1,0 +1,52 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.17) {Group paths by original token};
+\node[pub title] at (8.22,4.17) {Follow row 3};
+\draw[pub rule] (0,3.84)--(7.49,3.84);
+\draw[pub rule] (8.22,3.84)--(14.38,3.84);
+\draw[pub rule] (7.86,.05)--(7.86,4.33);
+\node[pub note,anchor=west] at (0,3.42) {Admitted};
+\foreach \i in {0,...,3}
+  \node[pub note] at ({2.38+1.02*\i},3.42) {Row \i};
+\node[pub note] at (6.69,3.42) {Total};
+\foreach \y/\k/\t/\r in {2.86/1/3/3,1.36/2/7/4}{
+  \node[pub label,anchor=west] at (0,\y) {Top-\k};
+  \node[pub note] at (6.69,\y) {$\t$ paths};
+  \node[pub note] at (6.69,{\y-.62}) {$\r$ rows};
+  \MoEMatrix{1.87}{\y-.31}{4}{1}{1.02}{.62}
+  \foreach \i in {0,1,2}{
+    \node[pub label] at ({2.38+1.02*\i},\y) {$\k$};}
+  \foreach \i in {0,1,2,3}{
+    \ifnum\i<3
+      \draw[pub trunk] ({2.09+1.02*\i},{\y-.63})--++(.58,0);
+    \else
+      \ifnum\k=2
+        \draw[pub accent trunk] (5.15,{\y-.63})--++(.58,0);
+      \fi
+    \fi}
+}
+\node[pub label] at (5.44,2.86) {$0$};
+\node[pub label] at (5.44,1.36) {$1$};
+\draw[pub focus] (4.99,1.10) rectangle ++(.90,.52);
+\node[pub note] at (3.69,.15) {One mark for each row that receives an answer};
+\node[pub note,anchor=west] at (8.22,3.39) {Top-1};
+\node[pub label,anchor=east] at (14.34,3.39) {No surviving path};
+\draw[pub trunk] (8.36,2.61) rectangle ++(5.88,.51);
+\node[pub note] at (11.30,2.865) {Expert 1 rejected};
+\draw[pub rule] (8.36,2.61)--(9.06,3.12) (13.54,2.61)--(14.24,3.12);
+\node[pub note,anchor=west] at (8.22,1.99) {Top-2};
+\node[pub label,anchor=east] at (14.34,1.99) {One surviving path};
+\draw[pub trunk] (8.36,1.07) rectangle ++(4.116,.63);
+\node[pub note] at (10.418,1.385) {Expert 1 rejected};
+\draw[pub focus] (12.476,1.07) rectangle ++(1.764,.63);
+\node[pub emphasis] at (13.358,1.385) {Expert 3};
+\node[pub note] at (10.418,.66) {$0.7$ lost};
+\node[pub emphasis] at (13.358,.66) {$0.3$ kept};
+\node[pub note] at (11.30,.15) {Width shows original gate mass};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From accepted paths to covered rows]{Group the admissions by token. Row 3 loses its request to expert 1 in both runs at $c=2$. The second path contributes with its original gate of $0.3$. Three rows receive two answers and one row receives a single answer, giving seven paths for four rows.}
+\label{fig:ch05-topk-load-vs-unique-tokens}
+\end{figure}

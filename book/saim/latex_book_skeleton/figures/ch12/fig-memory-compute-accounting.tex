@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.75) {Which tensors grow with the prefix?};
+\node[pub note,anchor=east] at (14.3,5.75) {Illustrative two-byte storage};
+\draw[pub rule] (0,5.45)--(14.3,5.45);
+\node[pub note] at (2.65,4.96) {Weights};
+\node[pub note] at (8.36,5.16) {Attention cache};
+\node[pub note] at (12.84,4.96) {New activation};
+\node[pub op,minimum width=43.9mm,minimum height=22.4mm] (weights) at (2.65,3.3) {$11\,072$ entries\\[3pt]$22\,144$ bytes};
+\MoEMatrix{6.48}{2.2}{2}{2}{1.86}{1.1}
+\node[pub note] at (7.41,4.67) {Keys};
+\node[pub note] at (9.27,4.67) {Values};
+\node[pub label] at (7.41,3.85) {$11\times16$};
+\node[pub label] at (9.27,3.85) {$11\times16$};
+\node[pub note] at (5.59,3.85) {Block 0};
+\node[pub label] at (7.41,2.75) {$11\times16$};
+\node[pub label] at (9.27,2.75) {$11\times16$};
+\node[pub note] at (5.59,2.75) {Block 1};
+\draw[pub focus] (6.48,2.2) rectangle ++(3.72,2.2);
+\MoEMatrix{11.93}{2.2}{4}{4}{0.46}{0.55}
+\node[pub label] at (2.65,1.64) {One model copy};
+\node[pub label] at (8.34,1.64) {$1\,408$ bytes};
+\node[pub label] at (12.85,1.64) {32 bytes};
+\draw[pub rule] (0,1.05)--(14.3,1.05);
+\node[pub emphasis] at (7.15,0.525) {Each extra position adds $2\times2\times16=64$ cache entries per sequence.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Resident weights and growing cache]{For one sequence, the cache at length eleven holds keys and values for both blocks. The sixteen cells at right represent one width-16 vector. We exclude selection offsets, counters, other buffers and runtime overhead.}
+\label{fig:ch12-memory-compute-accounting}
+\end{figure}

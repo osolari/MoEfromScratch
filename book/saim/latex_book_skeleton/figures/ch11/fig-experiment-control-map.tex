@@ -1,0 +1,27 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.4) {What changes in the main comparison?};
+\node[pub note,anchor=east] at (14.3,5.4) {Within one seed};
+\draw[pub rule] (0,5.1)--(14.3,5.1);
+\node[pub op,minimum width=30.5mm,minimum height=14mm] (start) at (1.67,3.05) {Same weights\\Zero bias};
+\node[pub op,minimum width=31.6mm,minimum height=9mm] (shared) at (6.3,4.04) {Shared};
+\node[pub op,minimum width=31.6mm,minimum height=9mm,pub focus node] (bias) at (6.3,2.06) {Bias};
+\draw[pub trunk] (start.east)--(3.96,3.05);
+\draw[pub arrow] (3.96,3.05)--(3.96,4.04)--(shared.west);
+\draw[pub arrow] (3.96,3.05)--(3.96,2.06)--(bias.west);
+\node[pub note] at (6.3,4.78) {Keep bias at zero};
+\node[pub emphasis] at (6.3,1.34) {Adjust after each step};
+\node[pub op,minimum width=25.7mm,minimum height=14.4mm] (evaluate) at (10.07,3.05) {Score the\\same 192\\targets};
+\draw[pub arrow] (shared.east)--(8.35,4.04)--(8.35,3.406)--(8.7,3.406);
+\draw[pub arrow] (bias.east)--(8.35,2.06)--(8.35,2.694)--(8.7,2.694);
+\node[pub op,minimum width=24.8mm,minimum height=10.8mm,pub focus node] (diff) at (13.03,3.05) {Paired\\difference};
+\draw[pub accent] (evaluate.east)--(diff.west);
+\draw[pub rule] (0,0.87)--(14.3,0.87);
+\node[pub note] at (7.15,0.44) {Both runs use the same batches, loss, optimizer settings and quota.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Pairing Shared and Bias]{The first weight update is identical. In Bias, counts on that batch can affect the next selection and the gradients that follow. Freeze the selection bias during scoring.}
+\label{fig:ch11-experiment-control-map}
+\end{figure}

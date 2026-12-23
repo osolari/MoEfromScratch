@@ -1,0 +1,15 @@
+5.1: tie_at_cutoff PASS
+5.2: equal_macs PASS
+5.3: recover_gates PASS
+5.4: score_scaling PASS
+5.5: selection_priority PASS
+5.6: joint_reversal PASS
+5.7: first_choice_priority PASS
+5.8: rejected_score PASS
+5.9: coverage PASS
+5.10: price_rejections PASS
+5.11: overlaps PASS
+5.12: underflow PASS
+5.13: early_rounding PASS
+5.14: two_copies PASS
+5.15: split_sequence PASS

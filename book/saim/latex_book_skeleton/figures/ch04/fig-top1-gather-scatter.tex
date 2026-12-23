@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.53) {Which row occupies each packed position?};
+\node[pub note,anchor=east] at (14.40,4.53) {Read from position to row};
+\draw[pub rule] (0,4.23)--(14.40,4.23);
+\foreach \x/\wid/\e in {4.56/3.24/0,7.80/4.86/1,12.66/1.62/2}{
+  \draw[pub trunk] ({\x+.06},3.03)--++({\wid-.12},0);
+  \node[pub note] at ({\x+.5*\wid},3.37) {Expert $\e$};}
+\node[pub label,anchor=west] at (0,3.78) {Packed position};
+\node[pub label,anchor=west] at (0,2.61) {Original row};
+\MoEMatrix{4.56}{2.26}{6}{1}{1.62}{.70}
+\MoEMatrix{4.56}{.25}{6}{1}{1.62}{.70}
+\node[pub title] at (0,1.78) {Where is the result for each original row?};
+\node[pub note,anchor=east] at (14.40,1.78) {Read from row to position};
+\draw[pub rule] (0,1.53)--(14.40,1.53);
+\node[pub label,anchor=west] at (0,1.23) {Original row};
+\node[pub label,anchor=west] at (0,.60) {Packed position};
+\foreach \n/\row/\inv in {0/0/0,1/4/2,2/1/5,3/3/3,4/5/1,5/2/4}{
+  \pgfmathsetmacro{\xx}{5.37+1.62*\n}
+  \node[pub note] at (\xx,3.78) {$\n$};
+  \node[pub label] at (\xx,2.61) {$\row$};
+  \node[pub note] at (\xx,1.23) {$\n$};
+  \node[pub label] at (\xx,.60) {$\inv$};}
+\draw[pub focus] (6.24,2.32) rectangle ++(1.50,.58);
+\draw[pub focus] (11.10,.31) rectangle ++(1.50,.58);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The two directions of a permutation]{Concatenate the buckets in expert order. Packed position 1 carries row 4. The inverse lookup restores its result to row 4. A reshape alone leaves rows in packed order.}
+\label{fig:ch04-top1-gather-scatter}
+\end{figure}

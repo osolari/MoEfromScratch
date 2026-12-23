@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.68) {Gradient of each expert's down projection};
+\node[pub note,anchor=east] at (14.35,3.68) {$z_0=[1,0]$, selected IDs $[0,2]$};
+\draw[pub rule] (0,3.32)--(14.34,3.32);
+\foreach \e in {0,1,2,3}{
+  \pgfmathsetmacro{\xx}{1.68+3.66*\e}
+  \node[pub label] at (\xx,2.87) {Expert $\e$};
+  \ifodd\e
+    \node[pub label] at (\xx,1.58) {\texttt{None}};
+    \node[pub note] at (\xx,.29) {No call};
+  \else
+    \MoEMatrix{\xx-1.40}{.75}{2}{2}{1.4}{.83}
+    \draw[pub focus] ({\xx-1.40},1.58) rectangle (\xx,2.41);
+    \ifnum\e=0
+      \node[pub label] at ({\xx-.70},1.995) {$0.3995$};
+    \else
+      \node[pub label] at ({\xx-.70},1.995) {$0.3316$};
+    \fi
+    \node[pub label] at ({\xx+.70},1.995) {$0$};
+    \node[pub label] at ({\xx-.70},1.165) {$0$};
+    \node[pub label] at ({\xx+.70},1.165) {$0$};
+    \node[pub note] at (\xx,.29) {One call};
+  \fi
+}
+\foreach \xx in {3.51,7.17,10.83} \draw[pub rule] (\xx,.10)--(\xx,3.13);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A zero entry and a missing gradient]{Inspect the down projections after backpropagating through row 0 alone, starting with all gradients cleared to \texttt{None}. Each selected gradient has one nonzero entry, its gate times the first hidden activation. For expert 2 this gives $0.45355\times0.73106\approx0.3316$.}
+\label{fig:ch03-expert-gradient-audit}
+\end{figure}

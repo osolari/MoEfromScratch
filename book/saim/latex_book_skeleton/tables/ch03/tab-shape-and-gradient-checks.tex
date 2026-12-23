@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[What a zero router derivative means]{Keep the first input and the scalar objective fixed. Every statement concerns the derivative within the selected region.}
+\label{tab:ch03-shape-and-gradient-checks}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Change} & \textbf{Effect on the first coordinate} & \textbf{Router signal} \\
+\midrule
+Use experts 0 and 2 & Their outputs differ on this coordinate. & Nonzero \\
+Select only expert 0 & Its normalized gate is exactly one. & Zero \\
+Copy expert 0 into 2 & Changing their shares leaves the sum fixed. & Zero \\
+Detach both gates & The values survive but the loss has no graph path back to the router. & Absent \\
+\bottomrule
+\end{tabularx}
+\end{table}

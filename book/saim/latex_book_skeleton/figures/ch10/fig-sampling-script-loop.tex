@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.100) {What does the next call see?};
+\node[pub note,anchor=east] at (14.300,5.100) {Illustration with $C=4$};
+\draw[pub rule] (0.000,4.800)--(14.300,4.800);
+\node[pub op,minimum width=10mm,minimum height=8mm] (char272339) at (2.720,3.390) {\texttt{a}};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char390339) at (3.900,3.390) {\texttt{d}};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char390164) at (3.900,1.640) {\texttt{d}};
+\draw[pub residual] (3.900,2.930)--(3.900,2.100);
+\node[pub note] at (3.900,0.880) {$0$};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char508339) at (5.080,3.390) {\texttt{a}};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char508164) at (5.080,1.640) {\texttt{a}};
+\draw[pub residual] (5.080,2.930)--(5.080,2.100);
+\node[pub note] at (5.080,0.880) {$1$};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char626339) at (6.260,3.390) {$\sqcup$};
+\node[pub op,minimum width=10mm,minimum height=8mm] (char626164) at (6.260,1.640) {$\sqcup$};
+\draw[pub residual] (6.260,2.930)--(6.260,2.100);
+\node[pub note] at (6.260,0.880) {$2$};
+\node[pub op,minimum width=10mm,minimum height=8mm,pub focus node] (char744339) at (7.440,3.390) {\texttt{s}};
+\node[pub op,minimum width=10mm,minimum height=8mm,pub focus node] (char744164) at (7.440,1.640) {\texttt{s}};
+\draw[pub accent] (7.440,2.930)--(7.440,2.100);
+\node[pub note] at (7.440,0.880) {$3$};
+\draw[pub rule] (3.400,4.080)--(7.940,4.080);
+\draw[pub rule] (3.400,4.080)--(3.400,3.930);
+\draw[pub rule] (7.940,4.080)--(7.940,3.930);
+\node[pub note] at (5.670,4.360) {Keep the last four IDs};
+\node[pub note] at (1.020,3.390) {Text};
+\node[pub note] at (1.020,1.640) {Input};
+\node[pub note] at (1.020,0.880) {Position};
+\draw[pub trunk] (2.720,2.930)--(2.720,2.550);
+\draw[pub trunk] (2.490,2.550)--(2.950,2.550);
+\node[pub note] at (2.720,2.210) {Crop};
+\node[pub op,minimum width=23mm,minimum height=8mm] (predict) at (9.900,1.640) {Decoder};
+\draw[pub arrow] (8.01,1.64)--(predict.west);
+\node[pub op,minimum width=21mm,minimum height=8mm,pub focus node] (next) at (12.950,1.640) {Next ID};
+\draw[pub accent] (predict)--(next);
+\node[pub op,minimum width=21mm,minimum height=8mm] (full) at (12.950,3.390) {Append};
+\draw[pub accent] (next)--(full);
+\draw[pub route] (full.west)--(8.06,3.39);
+\node[pub note] at (9.910,0.880) {Last position};
+\node[pub note] at (12.950,0.880) {Choose once};
+\node[pub note] at (10.040,3.850) {Repeat until limit};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Cropping the input for the next character]{In a four-character context, the symbol $\sqcup$ marks a space. When the text reaches \texttt{ada s}, the model reads \texttt{da s}. The newly appended \texttt{s} has position 3. Cropping affects the input to the decoder. The saved text keeps its first character.}
+\label{fig:ch10-sampling-script-loop}
+\end{figure}

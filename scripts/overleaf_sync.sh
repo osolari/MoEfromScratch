@@ -93,6 +93,10 @@ source_root() {
   if [[ "$name" == latex_book_skeleton ]]; then
     [[ -f "$path/main.tex" && -f "$path/.overleafignore" ]] ||
       die "expected main.tex and .overleafignore in $path. Check the book mapping."
+  elif [[ "$name" == saim ]]; then
+    [[ -f "$path/main.tex" && -f "$path/project.tex" && -f "$path/saim-book.sty" &&
+       -f "$path/chapters/90-solutions.tex" && -d "$path/shared/outputs" ]] ||
+      die "incomplete SAIM reading edition at $path. Check the source and transcript paths."
   fi
   printf '%s' "$path"
 }
@@ -120,7 +124,9 @@ require_project_id() {
 # Defaults and .overleafignore apply in both directions, including deletions.
 build_exclude_args() {
   local custom="$1/.overleafignore" pat
-  ex=()
+  # First match wins. SAIM includes these transcripts as LaTeX inputs.
+  # Admit their parent before outputs/ and their files before *.log.
+  ex=(--include "/shared/outputs/" --include "/shared/outputs/**.log")
   for pat in "${DEFAULT_EXCLUDES[@]}"; do ex+=(--exclude "$pat"); done
   if [[ -f "$custom" ]]; then ex+=(--exclude-from "$custom"); fi
 }

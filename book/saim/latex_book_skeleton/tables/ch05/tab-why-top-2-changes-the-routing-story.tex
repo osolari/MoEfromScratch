@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[One or two requests per token]{Before imposing capacity, keep the four inputs and the bank fixed. Only the number of selected columns changes. Each FFN has three bias-free projections.}
+\label{tab:ch05-why-top-2-changes-the-routing-story}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Quantity & $K=1$ & $K=2$ \\
+\midrule
+Requested expert rows & 4 & 8 \\
+Requests by expert ID & $[1,3,0,0]$ & $[1,3,2,2]$ \\
+Nonempty expert batches & 2 & 4 \\
+Expert projection MACs & 48 & 96 \\
+Bank parameters & 48 & 48 \\
+Output shape & $(1,4,2)$ & $(1,4,2)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

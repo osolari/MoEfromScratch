@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.69) {Last decoder block};
+\node[pub note,anchor=east] at (14.38,4.69) {$U$ is the state after the attention residual.};
+\draw[pub rule] (0,4.31)--(14.38,4.31);
+\node[pub label] (u) at (.23,1.28) {$U$};
+\node[pub op,minimum width=15mm] (norm) at (1.95,1.28) {$\mathrm{LN}_2$};
+\node[pub op,minimum width=22mm] (r) at (5.17,2.81) {Router};
+\node[pub op,minimum width=25mm] (s) at (8.13,2.81) {Select $K$};
+\node[pub op,minimum width=25mm] (e) at (8.13,1.28) {Call experts};
+\node[pub op,minimum width=22mm,pub focus node] (mix) at (11.00,1.28) {Combine};
+\node[pub sum] (res) at (13.11,1.28) {$+$};
+\node[pub label] (out) at (14.10,1.28) {$R'$};
+\draw[pub arrow] (u.east)--(norm.west);
+\draw[pub residual] (.83,1.28)--(.83,3.89)--(13.11,3.89)--(res.north);
+\draw[pub arrow] (norm.east)--(e.west);
+\draw[pub arrow] (3.49,1.28)|-(r.west);
+\node[pub label] at (3.10,1.61) {$Z$};
+\draw[pub arrow] (r.east)--(s.west);
+\draw[pub route] (s.south)--(e.north);
+\node[pub note,anchor=east] at (8.06,2.04) {IDs};
+\draw[pub accent] (s.east)-|(mix.north);
+\node[pub note] at (10.25,3.08) {Gates};
+\draw[pub arrow] (e.east)--(mix.west);
+\draw[pub accent] (mix.east)--(res.west);
+\node[pub label] at (12.51,1.60) {$F$};
+\draw[pub arrow] (res.east)--(out.west);
+\node[pub note] at (5.17,.94) {Token features};
+\draw[pub rule] (0,.55)--(14.38,.55);
+\node[pub note,anchor=west] at (0,.11) {The layer returns $F$ and routing details.};
+\node[pub emphasis,anchor=east] at (14.38,.11) {The decoder adds $F$ to $U$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The routed branch inside a decoder block]{The normalized input follows two paths. The router chooses the calls and computes their gates. The selected experts consume the input features directly. Keep the residual addition outside the branch.}
+\label{fig:ch03-chapter-summary-and-handoff}
+\end{figure}

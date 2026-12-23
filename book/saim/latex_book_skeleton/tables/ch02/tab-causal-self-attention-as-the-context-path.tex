@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption[Tensor shapes in multi-head attention]{Each of the $h$ heads has width $d_h=D/h$. The last two axes of the score matrix index queries and keys, in that order.}
+\label{tab:ch02-causal-self-attention-as-the-context-path}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tensor} & \textbf{Shape} & \textbf{Contents} \\
+\midrule
+$R$ & $(B,T,D)$ & Input features \\
+$Q,K,V$ & $(B,h,T,d_h)$ & Queries, keys and values after splitting \\
+$S,A$ & $(B,h,T,T)$ & Masked logits and normalized weights \\
+$AV$ & $(B,h,T,d_h)$ & Weighted values within each head \\
+Output & $(B,T,D)$ & Joined heads after projection \\
+\bottomrule
+\end{tabularx}
+\end{table}

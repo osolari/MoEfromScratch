@@ -1,0 +1,7 @@
+Validation at state 20  LM   peak   drops
+task  2.811714e-01 1.35938e+00  38
+aux   2.823947e-01 1.35938e+00  38
+bias  2.837298e-01 1.18750e+00  22
+Restored at 10  identical continuation
+Reset bias      changed sets 22
+Reset LM        2.811086e-01  drops 38

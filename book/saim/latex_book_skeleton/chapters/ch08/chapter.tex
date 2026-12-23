@@ -1,0 +1,36 @@
+\chapter[Shared experts and fine-grained routed experts]{Shared experts and\\fine-grained routed experts}
+\label{ch:ch08-shared-experts-and-fine-grained-routed-experts}
+\chapterpromise[Keep one path open]{Build a branch that serves every token. Then swap the functions behind the expert IDs and see what a routing diagram can miss.}
+\begin{objectives}
+\begin{itemize}
+\item Divide a feedforward network along its hidden dimension.
+\item Budget the shared and routed projections separately.
+\item Test the new branch against a saved decoder and interpret a routing heatmap using a controlled change of weights.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+In Section~7.1 four tokens requested the same two experts.
+Each expert could serve only the first two tokens. The last
+two kept their residual states but received no feedforward
+update. Can we guarantee every token a path through a
+feedforward network and still choose which experts to run?
+
+Return to the last feedforward network of the Chapter~2
+decoder. Of its 64 hidden channels, reserve 32 for every token
+and let the router choose the other 32. We will first recover
+the dense predictions exactly in real arithmetic. Then we
+can measure what changes when the router sets the weights.
+
+Work in \texttt{ch08/01\_main-chapter-code/}. Keep the earlier
+chapter folders and the saved weights in place. The six
+programs build a single branch. The final experiment installs
+it in the two-block decoder.
+
+
+\input{chapters/ch08/sections/01-the-role-of-shared-experts}
+\input{chapters/ch08/sections/02-fine-grained-routed-expert-segmentation}
+\input{chapters/ch08/sections/03-the-minideepseekmoe-layer-contract}
+\input{chapters/ch08/sections/04-combining-shared-and-routed-outputs}
+\input{chapters/ch08/sections/05-specialization-diagnostics}
+\input{chapters/ch08/sections/06-chapter-summary-and-handoff}

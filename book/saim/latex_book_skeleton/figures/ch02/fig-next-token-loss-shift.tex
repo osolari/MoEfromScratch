@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,2.18) {Logits $G$ by class};
+\node[pub title] at (7.68,2.18) {Target $Y$};
+\node[pub title] at (10.13,2.18) {Probability};
+\node[pub title] at (12.84,2.18) {Loss};
+\foreach \x/\w in {0/7.17,7.68/1.95,10.13/2.21,12.84/1.57}{\draw[pub rule] (\x,1.88)--++(\w,0);}
+\MoEMatrix{1.18}{-1.62}{5}{3}{1.18}{1.00}
+\foreach \j in {0,...,4}{\node[pub note] at ({1.77+1.18*\j},1.63) {$\j$};}
+\foreach \i/\id/\targetlogit/\den in {0/1/{\log 4}/2,1/2/0/5,2/0/{\log 2}/3}{
+  \pgfmathsetmacro{\yy}{.88-\i}
+  \node[pub note] at (.45,\yy) {$t=\i$};
+  \foreach \j in {0,...,4}{
+    \ifnum\j=\id
+      \draw[pub focus] ({1.18+1.18*\j},{\yy-.5}) rectangle ++(1.18,1);
+      \node[pub label] at ({1.77+1.18*\j},\yy) {$\targetlogit$};
+    \else
+      \node[pub note] at ({1.77+1.18*\j},\yy) {$0$};
+    \fi}
+  \node[pub label,text=MoEAccent] at (8.64,\yy) {$\id$};
+  \node[pub label] at (11.23,\yy) {$1/\den$};
+  \node[pub label] at (13.58,\yy) {$\log \den$};}
+\foreach \y in {.38,-.62}{\draw[pub rule] (7.68,\y)--(14.41,\y);}
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Aligning logits with shifted targets]{One sequence with five classes. Each target selects the outlined logit in its own row. The first target has probability $4/(4+4)=1/2$. The mean loss is $(\log 2+\log 5+\log 3)/3$ nats.}
+\label{fig:ch02-next-token-loss-shift}
+\end{figure}

@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.42) {Row 5 at the last FFN};
+\node[pub note,anchor=east] at (14.36,4.42) {Expert 1 is full};
+\draw[pub rule] (0,4.13)--(14.36,4.13);
+\node[pub label] (u) at (.37,2.18) {$U_5$};
+\node[pub op,minimum width=16mm] (norm) at (2.03,2.18) {$\mathrm{LN}_2$};
+\node[pub op,minimum width=28mm] (sel) at (5.10,2.18) {Ask expert 1};
+\node[pub op,pub focus node,minimum width=23mm] (out) at (8.36,2.18) {$F_5=0$};
+\node[pub sum] (sum) at (10.56,2.18) {$+$};
+\node[pub label] (state) at (13.06,2.18) {$R'_5=U_5$};
+\draw[pub arrow] (u.east)--(norm.west);
+\draw[pub residual] (.88,2.18)--(.88,3.57)--(10.56,3.57)--(sum.north);
+\draw[pub arrow] (norm.east)--(sel.west);
+\draw[pub route] (sel.east)--(out.west);
+\draw[pub accent] (out.east)--(sum.west);
+\draw[pub arrow] (sum.east)--(state.west);
+\node[pub note] at (5.5,3.23) {Residual path};
+\node[pub note] at (3.25,2.54) {$Z_5$};
+\node[pub note] at (5.10,1.35) {$r_5=2,\quad c=2$};
+\node[pub emphasis] at (8.36,1.35) {Row 5 skipped};
+\draw[pub rule] (0,.92)--(14.36,.92);
+\node[pub label,anchor=west] at (0,.40) {FFN contribution};
+\node[pub emphasis] at (4.38,.40) {Zero};
+\node[pub label,anchor=west] at (6.13,.40) {Contribution to the loss};
+\node[pub label,anchor=east] at (14.36,.40) {Still counted};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A rejected request still has a target]{Return to row 5 of the worked example. The dispatcher leaves its branch output at zero. The residual carries the state to the prediction head, and the next-character target still participates in the loss.}
+\label{fig:ch04-dropped-token-residual}
+\end{figure}

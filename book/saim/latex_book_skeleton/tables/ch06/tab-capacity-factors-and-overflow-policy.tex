@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[One request at the admission boundary]{Follow window 1. Requests 6 and 8 both choose expert 1. Request 9 chooses expert 0. Addresses are zero based and refer to the full padded buffer.}
+\label{tab:ch06-capacity-factors-and-overflow-policy}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}rrrrrXX@{}}
+\toprule
+$r$ & $g_r$ & $p$ & $s_g$ & $q_p$ & Address at $c=1$ & Address at $c=2$ \\
+\midrule
+6 & 5 & 7 & 7 & 0 & 5 & 10 \\
+8 & 5 & 8 & 7 & 1 & Rejected & 11 \\
+9 & 4 & 6 & 6 & 0 & 4 & 8 \\
+\bottomrule
+\end{tabularx}
+\end{table}

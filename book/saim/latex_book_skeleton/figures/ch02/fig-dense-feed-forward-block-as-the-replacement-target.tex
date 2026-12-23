@@ -1,0 +1,24 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,1.91) {Embed IDs};
+\node[pub title] at (4.21,1.91) {Repeat for $L$ blocks};
+\node[pub title] at (10.55,1.91) {Predict the next ID};
+\foreach \x/\w in {0/3.50,4.21/5.65,10.55/3.90}{\draw[pub rule] (\x,1.64)--++(\w,0);}
+\node[pub op,minimum width=30mm] (in) at (1.73,.52) {Token and\\position rows};
+\node[pub op,minimum width=21mm] (a) at (5.30,.52) {Attention\\branch};
+\node[pub op,pub focus node,minimum width=22mm] (b) at (8.70,.52) {Dense FFN\\branch};
+\node[pub op,minimum width=35mm] (out) at (12.48,.52) {Final LayerNorm\\and linear head};
+\draw[pub arrow] (in)--(a);
+\draw[pub arrow] (a)--(b);
+\draw[pub arrow] (b)--(out);
+\node[pub note] at (1.73,-.57) {$H^{(0)}\ (B,T,D)$};
+\node[pub note] at (5.30,-.57) {Mix positions};
+\node[pub emphasis] at (8.70,-.57) {Replace here};
+\node[pub note] at (12.48,-.57) {Logits $G\ (B,T,V)$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The FFN inside the dense decoder]{Each of the $L$ decoder blocks has an attention branch and an FFN branch. Replacing the FFN leaves the embedding tables, attention and vocabulary projection in place.}
+\label{fig:ch02-dense-feed-forward-block-as-the-replacement-target}
+\end{figure}

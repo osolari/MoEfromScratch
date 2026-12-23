@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\caption[A suffix that steals an earlier place]{Position 3 in the first window requests IDs 0 and 1 in both inputs. The faulty queue starts at position 7. Each of the four later positions can consume a place before position 3 arrives.}
+\label{tab:ch10-full-model-smoke-tests}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+Input & Later demand & Ranks at 3, reversed & IDs served at 3 \\
+\midrule
+Original & $[3,3,2,0]$ & $[4,4]$ & $[0,1]$ \\
+Changed suffix & $[4,4,0,0]$ & $[5,5]$ & $\varnothing$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

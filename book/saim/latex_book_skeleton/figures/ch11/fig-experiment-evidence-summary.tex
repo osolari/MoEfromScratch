@@ -1,0 +1,28 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.79) {Do both passes give the same next prediction?};
+\node[pub note,anchor=east] at (14.3,5.79) {Fixed weights and bias};
+\draw[pub rule] (0,5.49)--(14.3,5.49);
+\node[pub op,minimum width=29.8mm,minimum height=13.5mm] (start) at (1.63,3.34) {Known prefix\\\texttt{ada sees}$\sqcup$};
+\node[pub op,minimum width=37.3mm,minimum height=8.9mm] (batch) at (6.05,4.38) {Full validation row};
+\node[pub op,minimum width=37.3mm,minimum height=8.9mm,pub focus node] (prefix) at (6.05,2.27) {Prefix only};
+\draw[pub arrow] (start.east)--(3.66,3.34)--(3.66,4.38)--(batch.west);
+\draw[pub arrow] (7.94,4.38)--(8.69,4.38);
+\node[pub op,minimum width=23.3mm,minimum height=8.9mm] (batchout) at (9.92,4.38) {$29$ logits};
+\draw[pub arrow] (start.east)--(3.66,3.34)--(3.66,2.27)--(prefix.west);
+\draw[pub arrow] (7.94,2.27)--(8.69,2.27);
+\node[pub op,minimum width=23.3mm,minimum height=8.9mm] (prefixout) at (9.92,2.27) {$29$ logits};
+\node[pub note] at (6.05,5.09) {Read position 8};
+\node[pub note] at (6.05,1.55) {Read the last position};
+\node[pub op,minimum width=22.6mm,minimum height=15.3mm,pub focus node] (compare) at (13.09,3.34) {Compare\\before\\sampling};
+\draw[pub arrow] (11.11,4.38)--(11.5,4.38)--(11.5,3.725)--(11.89,3.725);
+\draw[pub arrow] (11.11,2.27)--(11.5,2.27)--(11.5,2.944)--(11.89,2.944);
+\draw[pub rule] (0,1.08)--(14.3,1.08);
+\node[pub note] at (7.15,0.54) {Use the same positions, attention mask and admission history through the space.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A check before generation]{Score a complete sentence, then stop the input just before the noun. Causality predicts matching logits at the space up to numerical error. If they disagree, compare the requests and slot counts before drawing a character.}
+\label{fig:ch11-experiment-evidence-summary}
+\end{figure}

@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.20) {Two ways to divide a tiny pair};
+\node[pub note,anchor=east] at (14.36,4.20) {Affinity ratio $4:1$};
+\draw[pub rule] (0,3.88)--(14.36,3.88);
+\node[pub op,minimum width=29mm] (s) at (1.49,2.39) {$[8,2]\!\times\!10^{-13}$};
+\node[pub op,minimum width=34mm] (floor) at (5.46,3.07) {Divide by $10^{-8}$};
+\node[pub op,minimum width=34mm] (scale) at (5.46,1.71) {Scale to $[1,0.25]$};
+\draw[pub trunk] (s.east)--(3.33,2.39);
+\draw[pub arrow] (3.33,2.39)|-(floor.west);
+\draw[pub arrow] (3.33,2.39)|-(scale.west);
+\node[pub op,minimum width=33mm] (tiny) at (9.49,3.07) {$[8,2]\!\times\!10^{-5}$};
+\node[pub op,minimum width=33mm,pub focus node] (gates) at (9.49,1.71) {$[0.8,0.2]$};
+\draw[pub arrow] (floor.east)--(tiny.west);
+\draw[pub accent] (scale.east)--(gates.west);
+\node[pub note] at (7.48,1.03) {Divide by $1.25$};
+\node[pub note] at (12.96,3.07) {Sum $10^{-4}$};
+\node[pub emphasis] at (12.96,1.71) {Sum $1$};
+\draw[pub rule] (0,.68)--(14.36,.68);
+\node[pub note,anchor=west] at (0,.25) {Supplied affinities};
+\node[pub label] at (3.78,.25) {$[0,0]$};
+\draw[pub arrow] (4.48,.25)--(5.31,.25);
+\node[pub label] at (6.91,.25) {Maximum $0$};
+\draw[pub arrow] (8.52,.25)--(9.40,.25);
+\node[pub note,anchor=west] at (9.65,.25) {Reject before division};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Tiny positive affinities and an all-zero pair]{The affinities $[8,2]\times10^{-13}$ have a positive sum. A floor of $10^{-8}$ on the denominator reduces the total gate mass to $10^{-4}$. Scaling by the maximum preserves the ratio. For a supplied pair $[0,0]$, the ratio is undefined and the input must be rejected.}
+\label{fig:ch05-extreme-score-cases}
+\end{figure}

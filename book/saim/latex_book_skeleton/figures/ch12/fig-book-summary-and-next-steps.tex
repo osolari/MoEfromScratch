@@ -1,0 +1,34 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.69) {Where can an incorrect prediction enter?};
+\node[pub note,anchor=east] at (14.3,6.69) {One routed block};
+\draw[pub rule] (0,6.39)--(14.3,6.39);
+\node[pub op,minimum width=17.7mm,minimum height=10mm] (residual) at (1.01,3.93) {Input\\$u$};
+\node[pub op,minimum width=17.1mm,minimum height=9.4mm] (norm) at (3.33,3.93) {Norm};
+\node[pub op,minimum width=35mm,minimum height=9.1mm] (shared) at (7.84,4.79) {Shared path};
+\node[pub op,minimum width=31.1mm,minimum height=11.4mm,pub focus node] (gate) at (6.69,1.67) {Choose IDs\\and gates};
+\node[pub op,minimum width=35.8mm,minimum height=11.4mm] (route) at (9.92,3.04) {Weight and sum\\admitted outputs};
+\node[pub sum] (merge) at (12.44,3.93) {$+$};
+\draw[pub arrow] (residual.east)--(norm.west);
+\draw[pub trunk] (norm.east)--(4.65,3.93);
+\draw[pub arrow] (4.65,3.93)--(4.65,4.79)--(shared.west);
+\draw[pub arrow] (4.65,3.93)--(4.65,3.04)--(route.west);
+\draw[pub arrow] (4.65,3.04)--(4.65,1.67)--(gate.west);
+\draw[pub accent] (gate.east)--(9.92,1.67)--(route.south);
+\draw[pub arrow] (shared.east)--(11.18,4.79)--(11.18,3.93)--(merge.west);
+\draw[pub arrow] (route.east)--(12.44,3.04)--(merge.south);
+\draw[pub residual] (residual.north)--(1.01,5.73)--(12.44,5.73)--(merge.north);
+\node[pub note] at (5.9,6.04) {Residual};
+\draw[pub arrow] (merge.east)--(13.65,3.93);
+\node[pub label] at (14.02,3.93) {$u'$};
+\node[pub note] at (6.28,3.39) {To experts};
+\node[pub note] at (11.61,1.67) {After admission};
+\draw[pub rule] (0,0.76)--(14.3,0.76);
+\node[pub note] at (7.15,0.38) {When no request survives, the shared and residual paths still reach the output.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Reconstructing the block output]{Use adjusted scores to choose IDs and original affinities to form gates. The routed contribution includes each admitted output with its original weight. Add the shared result and the residual once each.}
+\label{fig:ch12-book-summary-and-next-steps}
+\end{figure}

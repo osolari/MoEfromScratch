@@ -1,0 +1,47 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.19) {ID $i_n$};
+\node[pub title] at (2.32,5.19) {Assignment mask $M$};
+\node[pub title] at (8.62,5.19) {Buckets of token rows};
+\draw[pub rule] (0,4.89)--(1.54,4.89);
+\draw[pub rule] (2.32,4.89)--(7.84,4.89);
+\draw[pub rule] (8.62,4.89)--(14.40,4.89);
+\MoEMatrix{.10}{.47}{1}{6}{1.32}{.60}
+\MoEMatrix{3.29}{.47}{4}{6}{1.13}{.60}
+\node[pub note] at (.76,4.48) {Expert};
+\node[pub note] at (2.83,4.48) {Row};
+\foreach \e in {0,1,2,3}
+  \node[pub note] at ({3.855+1.13*\e},4.48) {$e=\e$};
+\foreach \n/\e in {0/0,1/1,2/2,3/1,4/0,5/1}{
+  \pgfmathsetmacro{\yy}{3.77-.60*\n}
+  \node[pub label] at (.76,\yy) {$\e$};
+  \node[pub note] at (2.83,\yy) {$\n$};
+  \draw[pub rule] (1.64,\yy)--(2.21,\yy);
+  \foreach \j in {0,1,2,3}{
+    \pgfmathsetmacro{\xx}{3.855+1.13*\j}
+    \ifnum\j=\e
+      \node[pub label] at (\xx,\yy) {$\mathbf 1$};
+    \else
+      \node[pub note] at (\xx,\yy) {$0$};
+    \fi
+  }}
+\draw[pub trunk] (3.29,1.67) rectangle ++(4.52,.60);
+\draw[pub focus] (4.48,.53) rectangle ++(1.01,3.48);
+\foreach \x/\t in {9.52/{Expert},11.58/{Row IDs},13.76/{Count}}
+  \node[pub note] at (\x,4.48) {\t};
+\foreach \e/\ids/\countval in {0/{[0,4]}/2,1/{[1,3,5]}/3,2/{[2]}/1,3/{[\,]}/0}{
+  \pgfmathsetmacro{\yy}{3.62-.90*\e}
+  \node[pub label] at (9.52,\yy) {$\e$};
+  \node[pub label] at (11.58,\yy) {$\ids$};
+  \node[pub label] at (13.76,\yy) {$\countval$};}
+\draw[pub focus] (8.78,2.32) rectangle ++(5.53,.80);
+\draw[pub rule] (8.62,.47)--(14.40,.47);
+\node[pub note] at (5.55,.04) {One choice per row};
+\node[pub emphasis] at (11.50,.04) {Three rows for expert 1};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A row selects an expert, a column defines a bucket]{Read across row 3 to find the single selected expert, then down column 1 to find all the rows that will share its call. The final column has no ones. Its bucket is empty.}
+\label{fig:ch04-assignment-masks-and-expert-buckets}
+\end{figure}

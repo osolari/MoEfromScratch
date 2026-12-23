@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.84) {How does an expert find the right output slot?};
+\node[pub note,anchor=east] at (14.3,5.84) {Sequence and slot start at zero};
+\draw[pub rule] (0,5.54)--(14.3,5.54);
+\node[pub note] at (3,5.08) {Expert batches of $(i,j)$ pairs};
+\node[pub note] at (11.38,5.08) {Restored expert IDs};
+\MoEMatrix{9.85}{1.1}{2}{4}{1.9}{0.8}
+\node[pub note] at (10.8,4.64) {Slot 0};
+\node[pub note] at (12.7,4.64) {Slot 1};
+\node[pub label] at (0.65,3.9) {$e_0$};
+\MoEMatrix{1.4}{3.5}{1}{1}{1.53}{0.8}
+\node[pub label] at (2.165,3.9) {$(1,1)$};
+\node[pub note] at (8.91,3.9) {Seq. 0};
+\node[pub label] at (10.8,3.9) {$2$};
+\node[pub note] at (12.7,3.9) {--};
+\node[pub label] at (0.65,3.1) {$e_1$};
+\node[pub note] at (2.15,3.1) {Idle};
+\node[pub note] at (8.91,3.1) {Seq. 1};
+\node[pub label] at (10.8,3.1) {$2$};
+\node[pub label] at (12.7,3.1) {$0$};
+\node[pub label] at (0.65,2.3) {$e_2$};
+\MoEMatrix{1.4}{1.9}{3}{1}{1.53}{0.8}
+\node[pub label] at (2.165,2.3) {$(0,0)$};
+\node[pub label] at (3.695,2.3) {$(1,0)$};
+\node[pub label] at (5.225,2.3) {$(3,0)$};
+\node[pub note] at (8.91,2.3) {Seq. 2};
+\node[pub note] at (10.8,2.3) {--};
+\node[pub label] at (12.7,2.3) {$3$};
+\node[pub label] at (0.65,1.5) {$e_3$};
+\MoEMatrix{1.4}{1.1}{2}{1}{1.53}{0.8}
+\node[pub label] at (2.165,1.5) {$(2,1)$};
+\draw[pub focus] (1.4,1.1) rectangle ++(1.53,0.8);
+\node[pub label] at (3.695,1.5) {$(3,1)$};
+\node[pub note] at (8.91,1.5) {Seq. 3};
+\node[pub label] at (10.8,1.5) {$2$};
+\node[pub label] at (12.7,1.5) {$3$};
+\draw[pub focus] (11.75,1.9) rectangle ++(1.9,0.8);
+\draw[pub accent] (6.24,2.7)--(7.78,2.7);
+\node[pub note] at (7.01,3.06) {Return};
+\draw[pub rule] (0,0.83)--(14.3,0.83);
+\node[pub emphasis] at (7.15,0.415) {$(2,1)$ returns from expert 3 to sequence 2 with its second gate, about $0.424$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[From expert batches back to sequences]{The tag $(i,j)$ identifies sequence $i$ and original choice slot $j$. Expert 3 serves sequence 2 in slot 1 even though slot 0 failed. A dash contributes zero to the routed sum.}
+\label{fig:ch12-inference-batch-grouping}
+\end{figure}

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[What each load diagnostic can miss]{Read attempted demand before interpreting capacity. Each quantity answers a different question about the six positions in the worked example.}
+\label{tab:ch04-load-histograms-and-failure-modes}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lrl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Reference} & \textbf{Limitation} \\
+\midrule
+Peak ratio & $2$ & Mean demand & Hides the other three loads. \\
+Drop rate & $1/6$ & Requests & Hides unused slots elsewhere. \\
+Utilization & $5/8$ & Slots & Hides which rows lost their expert. \\
+Entropy & $1.011$ & Nats per draw & Ignores the identities of experts and tokens. \\
+\bottomrule
+\end{tabularx}
+\end{table}

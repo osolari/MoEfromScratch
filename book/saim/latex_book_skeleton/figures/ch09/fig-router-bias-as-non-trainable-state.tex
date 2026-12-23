@@ -1,0 +1,72 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.870) {One adjustment per expert};
+\node[pub note,anchor=east] at (14.300,4.870) {Two tokens, four experts};
+\draw[pub rule] (0.000,4.570)--(14.300,4.570);
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (2.040,4.130) {Affinities};
+\node[pub note] at (0.555,3.540) {ID 0};
+\node[pub note] at (1.545,3.540) {ID 1};
+\node[pub note] at (2.535,3.540) {ID 2};
+\node[pub note] at (3.525,3.540) {ID 3};
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (7.390,4.130) {Buffer $b$};
+\node[pub note] at (5.905,3.540) {ID 0};
+\node[pub note] at (6.895,3.540) {ID 1};
+\node[pub note] at (7.885,3.540) {ID 2};
+\node[pub note] at (8.875,3.540) {ID 3};
+\node[pub note,font=\sffamily\footnotesize\bfseries] at (12.210,4.130) {Ranking scores};
+\node[pub note] at (10.725,3.540) {ID 0};
+\node[pub note] at (11.715,3.540) {ID 1};
+\node[pub note] at (12.705,3.540) {ID 2};
+\node[pub note] at (13.695,3.540) {ID 3};
+\MoEMatrix{0.060}{2.370}{4}{1}{0.99}{0.84}
+\node[pub label] at (0.555,2.790) {$s_{00}$};
+\node[pub label] at (1.545,2.790) {$s_{01}$};
+\draw[pub focus] (2.080,2.410) rectangle ++(0.910,0.760);
+\node[pub emphasis] at (2.535,2.790) {$s_{02}$};
+\node[pub label] at (3.525,2.790) {$s_{03}$};
+\MoEMatrix{10.230}{2.370}{4}{1}{0.99}{0.84}
+\node[pub label] at (10.725,2.790) {$r_{00}$};
+\node[pub label] at (11.715,2.790) {$r_{01}$};
+\draw[pub focus] (12.250,2.410) rectangle ++(0.910,0.760);
+\node[pub emphasis] at (12.705,2.790) {$r_{02}$};
+\node[pub label] at (13.695,2.790) {$r_{03}$};
+\node[pub label] at (4.630,2.790) {$+$};
+\node[pub label] at (9.840,2.790) {$=$};
+\MoEMatrix{0.060}{1.110}{4}{1}{0.99}{0.84}
+\node[pub label] at (0.555,1.530) {$s_{10}$};
+\node[pub label] at (1.545,1.530) {$s_{11}$};
+\draw[pub focus] (2.080,1.150) rectangle ++(0.910,0.760);
+\node[pub emphasis] at (2.535,1.530) {$s_{12}$};
+\node[pub label] at (3.525,1.530) {$s_{13}$};
+\MoEMatrix{10.230}{1.110}{4}{1}{0.99}{0.84}
+\node[pub label] at (10.725,1.530) {$r_{10}$};
+\node[pub label] at (11.715,1.530) {$r_{11}$};
+\draw[pub focus] (12.250,1.150) rectangle ++(0.910,0.760);
+\node[pub emphasis] at (12.705,1.530) {$r_{12}$};
+\node[pub label] at (13.695,1.530) {$r_{13}$};
+\node[pub label] at (4.630,1.530) {$+$};
+\node[pub label] at (9.840,1.530) {$=$};
+\MoEMatrix{5.410}{1.740}{4}{1}{0.99}{0.84}
+\node[pub label] at (5.905,2.160) {$b_0$};
+\node[pub label] at (6.895,2.160) {$b_1$};
+\draw[pub focus] (7.430,1.780) rectangle ++(0.910,0.760);
+\node[pub emphasis] at (7.885,2.160) {$b_2$};
+\node[pub label] at (8.875,2.160) {$b_3$};
+\draw[pub residual] (5.905,2.630)--(5.905,3.150);
+\draw[pub residual] (5.905,1.690)--(5.905,1.170);
+\draw[pub residual] (6.895,2.630)--(6.895,3.150);
+\draw[pub residual] (6.895,1.690)--(6.895,1.170);
+\draw[pub accent] (7.885,2.630)--(7.885,3.150);
+\draw[pub accent] (7.885,1.690)--(7.885,1.170);
+\draw[pub residual] (8.875,2.630)--(8.875,3.150);
+\draw[pub residual] (8.875,1.690)--(8.875,1.170);
+\node[pub note] at (2.040,0.510) {Shape $2\times4$};
+\node[pub emphasis] at (7.390,0.510) {Length $4$};
+\node[pub note] at (12.210,0.510) {$r_{n2}=s_{n2}+b_2$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One stored value per expert]{The two rows of the affinity matrix correspond to two tokens. The same $b_2$ adjusts both entries in column 2. Broadcasting a length-four vector changes the ranking scores without changing the affinity matrix.}
+\label{fig:ch09-router-bias-as-non-trainable-state}
+\end{figure}

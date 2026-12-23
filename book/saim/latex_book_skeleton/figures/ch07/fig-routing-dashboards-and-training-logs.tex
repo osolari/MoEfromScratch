@@ -1,0 +1,60 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.650) {The same batch counts can hide different queues};
+\node[pub note,anchor=east] at (14.300,4.650) {$T=4,\ c=2$ in each window};
+\draw[pub rule] (0.000,4.350)--(14.300,4.350);
+\node[pub note] at (1.620,3.910) {Requests by expert};
+\node[pub note] at (5.400,3.910) {First pattern};
+\node[pub note] at (10.990,3.910) {Second pattern};
+\node[pub note] at (3.825,3.370) {$e=0$};
+\node[pub note] at (4.875,3.370) {$e=1$};
+\node[pub note] at (5.925,3.370) {$e=2$};
+\node[pub note] at (6.975,3.370) {$e=3$};
+\MoEMatrix{3.3}{1.5}{4}{2}{1.05}{0.78}
+\node[pub label] at (3.825,1.890) {$0$};
+\node[pub label] at (4.875,1.890) {$0$};
+\node[pub label] at (5.925,1.890) {$4$};
+\node[pub label] at (6.975,1.890) {$4$};
+\node[pub label] at (3.825,2.670) {$4$};
+\node[pub label] at (4.875,2.670) {$4$};
+\node[pub label] at (5.925,2.670) {$0$};
+\node[pub label] at (6.975,2.670) {$0$};
+\MoEMatrix{3.300}{0.655}{4}{1}{1.05}{0.69}
+\node[pub label] at (3.825,1.000) {$4$};
+\node[pub label] at (4.875,1.000) {$4$};
+\node[pub label] at (5.925,1.000) {$4$};
+\node[pub label] at (6.975,1.000) {$4$};
+\draw[pub focus] (3.370,2.340) rectangle ++(1.960,0.660);
+\draw[pub focus] (5.470,1.560) rectangle ++(1.960,0.660);
+\node[pub emphasis] at (5.400,0.200) {8 of 16};
+\node[pub note] at (9.455,3.370) {$e=0$};
+\node[pub note] at (10.505,3.370) {$e=1$};
+\node[pub note] at (11.555,3.370) {$e=2$};
+\node[pub note] at (12.605,3.370) {$e=3$};
+\MoEMatrix{8.93}{1.5}{4}{2}{1.05}{0.78}
+\node[pub label] at (9.455,1.890) {$2$};
+\node[pub label] at (10.505,1.890) {$2$};
+\node[pub label] at (11.555,1.890) {$2$};
+\node[pub label] at (12.605,1.890) {$2$};
+\node[pub label] at (9.455,2.670) {$2$};
+\node[pub label] at (10.505,2.670) {$2$};
+\node[pub label] at (11.555,2.670) {$2$};
+\node[pub label] at (12.605,2.670) {$2$};
+\MoEMatrix{8.930}{0.655}{4}{1}{1.05}{0.69}
+\node[pub label] at (9.455,1.000) {$4$};
+\node[pub label] at (10.505,1.000) {$4$};
+\node[pub label] at (11.555,1.000) {$4$};
+\node[pub label] at (12.605,1.000) {$4$};
+\node[pub label] at (11.030,0.200) {0 of 16};
+\node[pub label,anchor=west] at (0.050,2.670) {Window 0};
+\node[pub label,anchor=west] at (0.050,1.890) {Window 1};
+\node[pub label,anchor=west] at (0.050,1.000) {Total};
+\node[pub label,anchor=west] at (0.050,0.200) {Rejected requests};
+\draw[pub rule] (8.210,0.050)--(8.210,4.160);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four requests per expert in both batches]{Each expert receives four requests across two windows. In the first pattern every outlined cell exceeds its window quota by two. In the second, every cell exactly meets the quota. A single histogram over the batch would hide all eight rejections.}
+\label{fig:ch07-routing-dashboards-and-training-logs}
+\end{figure}

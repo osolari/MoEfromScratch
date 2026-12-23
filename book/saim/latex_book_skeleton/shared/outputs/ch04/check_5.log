@@ -1,0 +1,5 @@
+Case        Requests      Drops  Peak/mean  Entropy    Warn
+balanced    [2, 2, 1, 1]    0    1.333e+00  1.330e+00   no
+worked      [2, 3, 1, 0]    1    2.000e+00  1.011e+00   no
+skewed      [4, 1, 1, 0]    2    2.667e+00  8.676e-01   yes
+collapsed   [6, 0, 0, 0]    4    4.000e+00  0.000e+00   yes

@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.970) {When does the selected pair change?};
+\node[pub note,anchor=east] at (14.300,4.970) {$b=[-d,0,d,0]$};
+\draw[pub rule] (0.000,4.670)--(14.300,4.670);
+\draw[pub trunk] (0.580,2.290)--(0.580,2.490);
+\node[pub note] at (0.580,1.970) {$0$};
+\draw[pub trunk] (5.764,2.290)--(5.764,2.490);
+\node[pub note] at (5.764,1.970) {$0.08$};
+\draw[pub trunk] (7.060,2.290)--(7.060,2.490);
+\node[pub note] at (7.060,1.970) {$0.10$};
+\draw[pub trunk] (8.356,2.290)--(8.356,2.490);
+\node[pub note] at (8.356,1.970) {$0.12$};
+\draw[pub trunk] (9.652,2.290)--(9.652,2.490);
+\node[pub note] at (9.652,1.970) {$0.14$};
+\draw[pub trunk] (13.540,2.290)--(13.540,2.490);
+\node[pub note] at (13.540,1.970) {$0.20$};
+\draw[pub trunk] (0.580,2.380)--(7.060,2.380);
+\draw[pub accent trunk] (7.060,2.380)--(13.540,2.380);
+\node[pub label] at (14.000,2.380) {$d$};
+\fill[MoEInk] (7.0600000000000005,2.38) circle (.075);
+\node[pub op,minimum width=25mm,minimum height=8mm] (pair3) at (3.750,3.560) {IDs $[0,1]$};
+\node[pub note] at (3.750,0.840) {Gates $[6/11,5/11]$};
+\node[pub op,minimum width=25mm,minimum height=8mm,pub focus node] (pair10) at (10.320,3.560) {IDs $[2,1]$};
+\node[pub note] at (10.320,0.840) {Gates $[4/9,5/9]$};
+\draw[pub grid,densely dashed] (7.060,2.520)--(7.060,3.190);
+\draw[pub grid,densely dashed] (7.060,1.600)--(7.060,0.380);
+\node[pub note] at (7.060,3.560) {Three tied at $0.50$};
+\node[pub note] at (3.750,1.330) {$0\leq d\leq 0.10$};
+\node[pub emphasis] at (10.320,1.330) {$0.10<d\leq 0.20$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A threshold in the bias]{Use $s=[0.60,0.50,0.40,0.20]$. At the black dot, IDs 0, 1 and 2 tie in exact arithmetic. The lower IDs win. Just to the right, expert 2 replaces expert 0. Within each interval the gates are constant.}
+\label{fig:ch09-biased-selection-and-unbiased-combine}
+\end{figure}

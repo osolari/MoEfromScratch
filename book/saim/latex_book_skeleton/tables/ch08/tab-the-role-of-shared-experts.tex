@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[What a quota can remove]{One shared expert and three tokens. Each token requests experts 0 and 1 in that order. Both experts have two places. A dash marks a rejected request.}
+\label{tab:ch08-the-role-of-shared-experts}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lcllX@{}}
+\toprule
+Row & $z_n$ & Shared result & Admitted IDs & Branch result \\
+\midrule
+0 & $[1,0]$ & $[u,0]$ & $0,1$ & $[u,0]+R(z_0)$ \\
+1 & $[0,1]$ & $[0,u]$ & $0,1$ & $[0,u]+R(z_1)$ \\
+2 & $[1,1]$ & $[u,u]$ & ---, --- & $[u,u]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,208 @@
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\markboth{Introduction}{Introduction}
+\label{intro:foundations}
+\raggedbottom
+\begingroup
+\renewcommand{\theequation}{I.\arabic{equation}}
+\renewcommand{\thefigure}{I.\arabic{figure}}
+\renewcommand{\thetable}{I.\arabic{table}}
+
+The letter \texttt{a} appears twice in \texttt{ada}. At the first
+position the next character is \texttt{d}. At the third it might be a
+space. Both occurrences start with the same token embedding. Their
+positions and prefixes differ, so the decoder can give them different
+representations. A mixture-of-experts (MoE) layer can use that difference
+to send the two representations to different feed-forward networks.
+
+\section*{From text to a prediction}
+Let $\mathcal V$ be the vocabulary, with $V=|\mathcal V|$ possible token
+IDs. A tokenizer converts text into a sequence of IDs $a_1,\ldots,a_T$.
+A causal model with parameters $\theta$ assigns a probability to the
+next ID given the prefix $a_{<t}$. For $t=1$ the prefix is empty, or
+we supply a fixed start symbol. The chain rule gives the probability of
+the whole sequence. Taking the negative logarithm turns the product into
+a sum. Dividing by $T$ gives the mean negative log-likelihood (NLL).
+\input{equations/intro/eq-language-model}
+We use natural logarithms throughout, so NLL is measured in nats per
+target. If the model assigns probability $1/4$ to the observed character,
+that prediction contributes $-\log(1/4)=\log 4\approx1.386$ nats.
+In Chapter 2 each input window already supplies a first character. We
+score the characters that follow, with one shifted target per input.
+
+\paragraph{Where the experts fit.}
+A Transformer decoder uses masked self-attention to mix information
+across positions~\citep{vaswani2017}. The mask prevents a prediction
+from using later inputs. A position-wise feed-forward network (FFN) then
+transforms each feature row separately. In a batch of $B$ sequences of
+length $T$, the state $X$ has shape $B\times T\times D$, where $D$ is
+the feature width. Write $A$ for the attention branch and $\mathcal F$
+for the FFN branch. We apply layer normalization $\mathcal N_1$ and
+$\mathcal N_2$ before the respective branches~\citep{ba2016,xiong2020}.
+\input{equations/intro/eq-decoder-block}
+Each branch returns a tensor with the same shape as its input. Adding
+the attention result gives $X'$. Adding the FFN result gives $Y$.
+Figure~\ref{fig:intro-model-boundary} shows which part changes when we
+introduce experts. After the last block, a final normalization and a
+linear projection produce $V$ logits per position. Softmax converts
+those logits into next-token probabilities.
+
+\input{figures/intro/fig-model-boundary}
+
+\section*{One input, several possible networks}
+For a single column vector $z\in\mathbb R^D$, a bias-free FFN computes
+$g(z)=W_2\phi(W_1z)$. The first matrix $W_1\in\mathbb R^{H\times D}$
+expands the features to hidden width $H$, $\phi$ acts element by
+element, and $W_2\in\mathbb R^{D\times H}$ returns the result to width
+$D$. Chapter 1 stacks inputs as rows, so its matrix products use
+$W_1^{\mathsf T}$ and $W_2^{\mathsf T}$ on the right. In either convention
+the two projections use $2DH$ weights.
+
+Now give the layer $E$ separate FFNs $g_0,\ldots,g_{E-1}$, called
+\emph{experts}. For input $z$ the router supplies a vector $s(z)$ of
+$E$ finite, nonnegative scores, or \emph{affinities}. Let $\mathcal I(z)$
+contain the IDs of the $K$ largest scores, with $1\le K\le E$. Assume
+a fixed rule for ties and a positive sum over the selected scores.
+Normalize each selected score to get a gate $\alpha_e(z)$. Use that
+gate to weight the entire output vector of expert $e$.
+\input{equations/intro/eq-sparse-mixture}
+Set the other gates to zero. For instance, if experts 0 and 2 score
+$0.9$ and $0.8$ and the two remaining scores are smaller, top-2 routing
+gives $f(z)=(9g_0(z)+8g_2(z))/17$. Each gate scales one expert's
+features. The vocabulary softmax, applied later, answers a different
+question about the probability of the next token.
+
+\paragraph{Selecting before computing.}
+We can evaluate all four FFNs and multiply two outputs by zero, or
+call only the two selected FFNs. Figure~\ref{fig:intro-sparse-versus-masked}
+compares these implementations. They agree in exact arithmetic if they
+use identical gates and the expert outputs are deterministic, finite
+and independent of which other rows run with them. We also assume all
+selected assignments are executed. A capacity limit that discards an
+assignment changes the sum.
+
+\input{figures/intro/fig-sparse-versus-masked}
+
+\section*{How much work does a token use?}
+One dense projection performs one logical multiply-accumulate (MAC)
+per weight for a single input row. For a bank of equal-width, two-matrix
+FFNs, storing $E$ experts takes $2EDH$ weights. With $K$ selected experts,
+a token uses $2KDH$ projection MACs. A dense FFN of width $KH$ matches
+that work. A dense FFN of width $EH$ matches the storage. These comparisons
+exclude the router. Scoring all $E$ experts with a linear router adds
+$DE$ weights and $DE$ MACs per token, even when $K$ stays fixed.
+
+\paragraph{Adding shared experts.}
+A shared expert processes every row. Let $M$ be the number of shared
+experts. One routed expert has $p_r$ projection weights and costs $c_r$
+MACs per row. Write $p_s,c_s$ for the corresponding shared-expert
+quantities. For one FFN branch, count stored weights, weights used by
+one token and projection MACs for that token, including the linear router.
+\input{equations/intro/eq-moe-accounting}
+For $N=BT$ real positions and no dropped assignments, total projection
+work is $N C_{\mathrm{token}}$. Multiplying $P_{\mathrm{active}}$ by $N$
+would count a weight repeatedly whenever two tokens choose the same expert.
+To count distinct weights used by a batch, count the union of its
+selected experts and add the shared experts and router once.
+
+A SwiGLU FFN has two input projections and one output projection
+\citep{shazeer2020glu}. Its projections use $3DH$ weights and $3DH$
+MACs per token. The gate inside SwiGLU acts on hidden coordinates.
+The router gate weights an expert's output. Chapter 2 implements the
+former in an entirely dense model.
+
+Table~\ref{tab:intro-projection-accounting} uses the planned
+MiniDeepSeekMoE dimensions. The model width is $D=512$. We select
+$K=2$ of $E=16$ routed experts of hidden width $H_r=512$ and also
+evaluate $M=2$ shared experts of hidden width $H_s=1{,}024$.
+\input{tables/intro/tab-projection-accounting}
+One token uses $2/16=12.5\%$ of the routed bank. When we include the
+shared experts and router the fraction becomes
+$4{,}726{,}784/15{,}736{,}832\approx30.0\%$. Both ratios describe the
+same layer. The denominator determines which question each answers.
+
+We count a multiply and an addition as two floating-point operations.
+Doubling the MAC count therefore estimates forward projection FLOPs.
+It excludes normalization, nonlinearities, selection, combining outputs
+and moving data. Wall-clock time also depends on how the work is grouped
+and where the weights reside.
+
+\section*{How a router learns}
+A change in an expert weight can affect a prediction only along a path
+that uses that weight. To see the effect for one token, hold the
+selected IDs fixed and consider a scalar loss $L$. Let
+$\delta=\nabla_f L\in\mathbb R^D$ be the gradient arriving at the
+branch output. Expert $e$ has its own parameters
+$\theta_e\in\mathbb R^{p_e}$ and Jacobian
+$J_{\theta_e}g_e\in\mathbb R^{D\times p_e}$. If the gate is independent
+of those parameters and the expert is differentiable here, the chain
+rule gives this token's contribution.
+\input{equations/intro/eq-local-gradient}
+Other tokens can still send gradients to an expert this token skipped.
+
+\paragraph{What reaches the router?}
+Write $s_i=s_i(z)$, $g_i=g_i(z)$ and
+$Q=\sum_{j\in\mathcal I(z)}s_j$. Holding the expert outputs fixed,
+differentiate the weighted numerator and the denominator in
+Equation~\ref{eq:intro-sparse} with respect to a selected affinity.
+\input{equations/intro/eq-gate-derivative}
+For a small increase in $s_i$, the mixture moves toward $g_i$. The loss
+derivative is $\delta^{\mathsf T}(g_i-f)/Q$. With one selected expert,
+normalizing its positive score by itself makes the gate identically one.
+Then $g_i=f$, so this path supplies no local gradient to the router.
+Retaining the chosen probability gives a different derivative. A change
+in the selected set at a tie can make the mixture discontinuous.
+
+Figure~\ref{fig:intro-router-sensitivity} isolates this effect with
+scalar outputs $g_0=2$ and $g_1=6$. Keep $s_1=0.2$ and increase $s_0$
+from $0.2$ to $0.6$. With both experts selected, expert 0's share
+rises from one half to three quarters. The mixture falls from 4 to 3.
+With only expert 0 selected, its share stays at one.
+
+\input{figures/intro/fig-router-sensitivity}
+
+\paragraph{Where the work goes.}
+Let $\ell_e$ count the token assignments to expert $e$. With no drops,
+$\sum_e\ell_e=NK$, and the mean load is $NK/E$. Four tokens choosing
+two of four experts create eight assignments. Loads $(2,2,2,2)$ and
+$(4,4,0,0)$ cost the same expert projection MACs, yet the latter leave
+two experts idle. If the experts run on separate devices, one busy
+device can delay the whole batch. Load counts alone tell us little
+about what an expert has learned.
+
+\section*{How these ideas developed}
+\citet{jacobs1991} trained a gate and several networks jointly to
+allocate examples among experts. In a probabilistic mixture, a gate
+can weight entire predictive distributions. Here the gate combines
+intermediate feature vectors. The decoder still has to turn those
+features into a distribution over tokens.
+
+\citet{shazeer2017moe} studied sparse gates that activate only a subset
+of a large expert bank for each input. GShard combined conditional
+computation in Transformers with automatic sharding~\citep{lepikhin2020}.
+Switch Transformers used one selected expert per token and examined
+the resulting training and communication costs~\citep{fedus2022}.
+ST-MoE studied training stability and transfer~\citep{zoph2022}.
+These results motivate the separate questions we take up in Chapters
+3--7. Which experts receive a token? What happens when an expert is
+full? Which loss terms affect the router?
+
+DeepSeekMoE explored finer divisions of the routed FFN and a set of
+shared experts~\citep{deepseekmoe2024}. The balancing method studied by
+\citet{wang2024balance} adjusts expert-specific biases using observed
+loads. DeepSeek-V3 incorporates this approach~\citep{deepseekv32024}.
+In our planned implementation, the bias changes which experts we choose.
+We then gather the original affinities for those IDs and normalize
+them to form the gates. Chapters 8--10 develop this rule and the
+shared-expert branch. The model retains ordinary causal multi-head
+attention so that we can study the FFN in isolation.
+
+\paragraph{A first check.}
+Keep the four-expert example in mind as you work through Chapter 1.
+Before running each script, predict which experts will run, how many
+rows they will receive and what shape they will return. When two
+implementations disagree, comparing those intermediate results often
+locates the first error before it reaches the final loss.
+\FloatBarrier
+\clearpage
+\endgroup

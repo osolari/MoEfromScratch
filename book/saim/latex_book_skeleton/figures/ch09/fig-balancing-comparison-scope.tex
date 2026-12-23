@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.820) {Which quantity carries the balancing signal?};
+\node[pub note,anchor=east] at (14.300,4.820) {Matched starting weights};
+\draw[pub rule] (0.000,4.520)--(14.300,4.520);
+\node[pub op,minimum width=27mm,minimum height=8mm] (base) at (1.440,2.260) {Same batch};
+\node[pub op,minimum width=36mm,minimum height=8mm] (a) at (5.370,3.260) {Penalty gradient};
+\node[pub op,minimum width=36mm,minimum height=8mm] (b) at (5.370,1.250) {Request counts};
+\node[pub op,minimum width=29mm,minimum height=8mm] (wa) at (9.700,3.260) {Update $W$};
+\node[pub op,minimum width=29mm,minimum height=8mm,pub focus node] (bb) at (9.700,1.250) {Update $b$};
+\draw[pub arrow] (base.east)--(2.93,2.26)|-(a.west);
+\draw[pub arrow] (2.93,2.26)|-(b.west);
+\fill[MoEInk] (2.93,2.26) circle (.035);
+\draw[pub arrow] (a)--(wa);
+\draw[pub route] (b)--(bb);
+\node[pub note] at (5.370,4.010) {Auxiliary loss};
+\node[pub note] at (5.370,0.460) {Router bias};
+\node[pub note] at (9.700,4.010) {Optimizer step};
+\node[pub emphasis] at (9.700,0.460) {Separate step};
+\draw[pub rule] (11.660,0.450)--(11.660,4.090);
+\node[pub note] at (13.010,3.990) {Next pass};
+\node[pub label] at (13.010,3.250) {New affinities};
+\node[pub label] at (13.010,1.240) {New scores};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Where balancing enters the next decision]{Trace only the extra effect of balancing. The upper path adds a penalty gradient to the update of the router weights $W$. The lower path uses demand to adjust $b$ for the next ranking. The task gradient can update $W$ in both cases.}
+\label{fig:ch09-balancing-comparison-scope}
+\end{figure}

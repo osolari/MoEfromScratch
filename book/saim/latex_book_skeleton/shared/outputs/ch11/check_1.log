@@ -1,0 +1,9 @@
+Arm     stored chosen router
+dense     3072   3072      0
+one       6144   1536     64
+two       6144   3072     64
+thin      3072   1536     64
+shared    4608   3072     64
+aux       4608   3072     64
+bias      4608   3072     64
+Runs 35

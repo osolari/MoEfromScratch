@@ -1,0 +1,90 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.63) {Which widths are active before rejection?};
+\node[pub note,anchor=east] at (14.3,6.63) {Last block only};
+\draw[pub rule] (0,6.33)--(14.3,6.33);
+\node[pub note] at (1,5.91) {Variant};
+\node[pub note] at (2.62,5.91) {Choices};
+\node[pub note] at (4.19,5.91) {Routed};
+\node[pub note] at (6.05,5.91) {Shared};
+\node[pub note] at (8.26,5.91) {Balance};
+\node[pub note] at (11.97,5.91) {Active units per token};
+\draw[pub rule] (0,5.57)--(14.3,5.57);
+\node[pub label] at (1,5.19) {Dense};
+\node[pub label] at (2.62,5.19) {---};
+\node[pub label] at (4.19,5.19) {---};
+\node[pub label] at (6.05,5.19) {---};
+\node[pub label] at (8.26,5.19) {---};
+\draw[pub trunk] (9.83,4.94) rectangle ++(4.267,0.5);
+\node[pub label] at (11.963,5.19) {$64$};
+\node[pub label] at (1,4.55) {One};
+\node[pub label] at (2.62,4.55) {1};
+\node[pub label] at (4.19,4.55) {32};
+\node[pub label] at (6.05,4.55) {---};
+\node[pub label] at (8.26,4.55) {None};
+\draw[pub trunk] (9.83,4.3) rectangle ++(2.133,0.5);
+\node[pub label] at (10.897,4.55) {$32$};
+\node[pub label] at (1,3.91) {Two};
+\node[pub label] at (2.62,3.91) {2};
+\node[pub label] at (4.19,3.91) {32};
+\node[pub label] at (6.05,3.91) {---};
+\node[pub label] at (8.26,3.91) {None};
+\draw[pub trunk] (9.83,3.66) rectangle ++(2.133,0.5);
+\node[pub label] at (10.897,3.91) {$32$};
+\draw[pub trunk] (11.963,3.66) rectangle ++(2.133,0.5);
+\node[pub label] at (13.03,3.91) {$32$};
+\node[pub label] at (1,3.27) {Thin};
+\node[pub label] at (2.62,3.27) {2};
+\node[pub label] at (4.19,3.27) {16};
+\node[pub label] at (6.05,3.27) {---};
+\node[pub label] at (8.26,3.27) {None};
+\draw[pub trunk] (9.83,3.02) rectangle ++(1.067,0.5);
+\node[pub label] at (10.363,3.27) {$16$};
+\draw[pub trunk] (10.897,3.02) rectangle ++(1.067,0.5);
+\node[pub label] at (11.43,3.27) {$16$};
+\node[pub label] at (1,2.63) {Shared};
+\node[pub label] at (2.62,2.63) {2};
+\node[pub label] at (4.19,2.63) {16};
+\node[pub label] at (6.05,2.63) {32};
+\node[pub label] at (8.26,2.63) {None};
+\draw[pub trunk] (9.83,2.38) rectangle ++(2.133,0.5);
+\node[pub label] at (10.897,2.63) {$32$};
+\draw[pub trunk] (11.963,2.38) rectangle ++(1.067,0.5);
+\node[pub label] at (12.497,2.63) {$16$};
+\draw[pub trunk] (13.03,2.38) rectangle ++(1.067,0.5);
+\node[pub label] at (13.563,2.63) {$16$};
+\node[pub label] at (1,1.99) {Aux};
+\node[pub label] at (2.62,1.99) {2};
+\node[pub label] at (4.19,1.99) {16};
+\node[pub label] at (6.05,1.99) {32};
+\node[pub label] at (8.26,1.99) {Penalty};
+\draw[pub trunk] (9.83,1.74) rectangle ++(2.133,0.5);
+\node[pub label] at (10.897,1.99) {$32$};
+\draw[pub trunk] (11.963,1.74) rectangle ++(1.067,0.5);
+\node[pub label] at (12.497,1.99) {$16$};
+\draw[pub trunk] (13.03,1.74) rectangle ++(1.067,0.5);
+\node[pub label] at (13.563,1.99) {$16$};
+\node[pub label] at (1,1.35) {Bias};
+\node[pub label] at (2.62,1.35) {2};
+\node[pub label] at (4.19,1.35) {16};
+\node[pub label] at (6.05,1.35) {32};
+\node[pub label] at (8.26,1.35) {Feedback};
+\draw[pub trunk] (9.83,1.1) rectangle ++(2.133,0.5);
+\node[pub label] at (10.897,1.35) {$32$};
+\draw[pub trunk] (11.963,1.1) rectangle ++(1.067,0.5);
+\node[pub label] at (12.497,1.35) {$16$};
+\draw[pub trunk] (13.03,1.1) rectangle ++(1.067,0.5);
+\node[pub label] at (13.563,1.35) {$16$};
+\draw[pub rule] (1.89,1)--(1.89,5.52);
+\draw[pub rule] (7.03,1)--(7.03,5.52);
+\draw[pub rule] (9.52,1)--(9.52,5.52);
+\draw[pub focus] (2.01,1.02) rectangle ++(4.89,1.96);
+\draw[pub rule] (0,0.87)--(14.3,0.87);
+\node[pub note] at (7.15,0.42) {Routed and shared widths are per expert. Bars show the sum before applying the quota.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The seven variants by active width]{Each segment spans one dense layer, one shared expert or one selected expert. Before rejection, One selects one expert of width 32 and Thin selects two of width 16. Shared, Aux and Bias use identical shapes.}
+\label{fig:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+\end{figure}

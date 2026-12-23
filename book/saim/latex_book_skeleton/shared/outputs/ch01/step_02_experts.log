@@ -1,0 +1,6 @@
+IDs: [[0, 2], [1, 3], [0, 1], [2, 3]]
+Branch shape: torch.Size([1, 4, 8])
+Equal mix row 0 [0:4]  [-1.958e-02, 7.846e-02, 1.371e-02, -2.381e-02]
+Equal mix row 0 [4:8]  [2.242e-01, 2.987e-01, -9.399e-02, -4.304e-03]
+4 experts: 2048 weights; 4096 expert MACs/batch
+16 experts: 8192 weights; 4096 expert MACs/batch

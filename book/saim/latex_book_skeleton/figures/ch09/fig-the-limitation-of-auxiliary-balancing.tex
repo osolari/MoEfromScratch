@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.120) {One prediction, two objective values};
+\node[pub note,anchor=east] at (14.300,5.120) {One token, top-1};
+\draw[pub rule] (0.000,4.820)--(14.300,4.820);
+\node[pub note] at (1.180,4.330) {Task loss};
+\node[pub note] at (5.120,4.330) {Balance term};
+\node[pub note] at (8.180,4.330) {Coefficient};
+\node[pub note] at (12.230,4.330) {Objective};
+\node[pub op,minimum width=21mm,minimum height=8mm] (lm) at (1.180,2.420) {$0.40$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (a) at (5.120,2.420) {$A=1.50$};
+\node[pub op,minimum width=21mm,minimum height=8mm] (coef0) at (8.180,3.290) {$\times\,0$};
+\node[pub sum] (plus0) at (10.310,3.290) {$+$};
+\node[pub op,minimum width=22mm,minimum height=8mm] (obj0) at (12.230,3.290) {$0.40$};
+\draw[pub arrow] (coef0)--(plus0);
+\draw[pub arrow] (plus0)--(obj0);
+\node[pub op,minimum width=21mm,minimum height=8mm,pub focus node] (coef1) at (8.180,1.520) {$\times\,0.10$};
+\node[pub sum] (plus1) at (10.310,1.520) {$+$};
+\node[pub op,minimum width=22mm,minimum height=8mm,pub focus node] (obj1) at (12.230,1.520) {$0.55$};
+\draw[pub accent] (coef1)--(plus1);
+\draw[pub accent] (plus1)--(obj1);
+\draw[pub arrow] (a.east)--(6.75,2.42)|-(coef0.west);
+\draw[pub arrow] (6.75,2.42)|-(coef1.west);
+\fill[MoEInk] (6.75,2.42) circle (.035);
+\draw[pub arrow] (lm.east)--(2.91,2.42)--(2.91,3.94)-|(plus0.north);
+\draw[pub arrow] (2.91,2.42)--(2.91,.89)-|(plus1.south);
+\fill[MoEInk] (2.91,2.42) circle (.035);
+\node[pub note] at (5.120,1.690) {$2(1\cdot 0.75+0\cdot 0.25)$};
+\node[pub emphasis] at (12.230,0.470) {Increase of $0.15$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One prediction under two penalty weights]{Hold the task loss, request and router probabilities fixed. The selected expert has softmax probability $0.75$, giving $A=1.5$. Changing the coefficient from $0$ to $0.1$ raises the objective by $0.15$ without changing the prediction.}
+\label{fig:ch09-the-limitation-of-auxiliary-balancing}
+\end{figure}

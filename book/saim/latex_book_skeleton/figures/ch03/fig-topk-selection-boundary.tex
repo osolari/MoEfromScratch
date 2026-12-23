@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.62) {Which expert takes slot 1?};
+\node[pub title] at (7.84,3.62) {Three choices for $L_{2,1}$};
+\draw[pub rule] (0,3.34)--(7.14,3.34);
+\draw[pub rule] (7.84,3.34)--(14.38,3.34);
+\draw[pub rule] (7.48,3.78)--(7.48,-.35);
+\draw[pub trunk] (1.39,3.02)--(1.39,.51)--(7.09,.51);
+\foreach \x/\val in {1.80/0.99,4.10/1.00,6.40/1.01}{
+  \draw[pub trunk] (\x,.51)--++(0,-.09);
+  \node[pub note] at (\x,.11) {$\val$};}
+\node[pub note,anchor=west] at (0,1.11) {ID 0};
+\node[pub note,anchor=west] at (0,2.58) {ID 1};
+\draw[pub idle] (4.10,.51)--(4.10,2.45) (4.10,2.71)--(4.10,3.01);
+\draw[pub accent trunk] (1.39,1.11)--(4.10,1.11);
+\draw[pub accent trunk] (4.22,2.58)--(7.09,2.58);
+\draw[pub focus] (4.10,2.58) circle (.116);
+\draw[pub accent trunk] (3.99,1.00)--(4.21,1.22) (3.99,1.22)--(4.21,1.00);
+\node[pub emphasis,anchor=west] at (4.37,1.11) {Tie goes to 0};
+\node[pub note,anchor=west] at (0,-.34) {Vary the logit of expert 1 in row 2.};
+\foreach \x/\txt in {8.56/{$L_{2,1}$},10.06/{$S_{2,1}$},11.72/{IDs},13.57/{Slot 1 gate}}
+  \node[pub note] at (\x,2.98) {\txt};
+\foreach \y/\logit/\score/\pair/\gv in {2.25/0.99/0.7291/{[2,0]}/0.4536,1.43/1.00/0.7311/{[2,0]}/0.4536,.61/1.01/0.7330/{[2,1]}/0.4542}{
+  \node[pub label] at (8.56,\y) {$\logit$};
+  \node[pub label] at (10.06,\y) {$\score$};
+  \node[pub label] at (11.72,\y) {$\pair$};
+  \node[pub label] at (13.57,\y) {$\gv$};}
+\draw[pub rule] (7.84,2.66)--(14.38,2.66);
+\draw[pub focus] (10.93,.22) rectangle ++(1.58,.78);
+\node[pub note,anchor=west] at (7.76,-.34) {Expert 2 keeps slot 0 throughout.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A tie at the selection boundary]{Keep the other logits fixed at their row 2 values. At equality the stable sort keeps expert 0 ahead of expert 1. Raising expert 1's logit by $0.01$ changes the second ID with little change in its gate.}
+\label{fig:ch03-topk-selection-boundary}
+\end{figure}

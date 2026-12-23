@@ -1,0 +1,44 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.04) {How many weights does one input touch?};
+\node[pub note,anchor=east] at (14.3,6.04) {Four routed experts in block 1};
+\draw[pub rule] (0,5.74)--(14.3,5.74);
+\node[pub note] at (1.42,5.28) {Count};
+\node[pub note] at (6.09,5.28) {Outside the routed bank};
+\node[pub note] at (10.56,5.28) {Routed};
+\node[pub note] at (13.17,5.28) {Total};
+\node[pub label,anchor=west] at (0.12,4.58) {Stored};
+\draw[pub trunk] (3.4,4.24) rectangle ++(5.947,0.68);
+\node[pub label] at (6.373,4.58) {$8\,000$};
+\draw[pub trunk] (9.347,4.24) rectangle ++(0.571,0.68);
+\draw[pub trunk] (9.917,4.24) rectangle ++(0.571,0.68);
+\draw[pub trunk] (10.488,4.24) rectangle ++(0.571,0.68);
+\draw[pub trunk] (11.059,4.24) rectangle ++(0.571,0.68);
+\node[pub label] at (13.17,4.58) {$11\,072$};
+\node[pub label,anchor=west] at (0.12,3.63) {Selected};
+\draw[pub trunk] (3.4,3.29) rectangle ++(5.947,0.68);
+\node[pub label] at (6.373,3.63) {$8\,000$};
+\draw[pub trunk] (9.347,3.29) rectangle ++(0.571,0.68);
+\draw[pub trunk] (9.917,3.29) rectangle ++(0.571,0.68);
+\node[pub label] at (13.17,3.63) {$9\,536$};
+\node[pub label,anchor=west] at (0.12,2.68) {Both served};
+\draw[pub trunk] (3.4,2.34) rectangle ++(5.483,0.68);
+\node[pub label] at (6.141,2.68) {$7\,376$};
+\draw[pub focus] (8.883,2.34) rectangle ++(0.571,0.68);
+\draw[pub focus] (9.454,2.34) rectangle ++(0.571,0.68);
+\node[pub label] at (13.17,2.68) {$8\,912$};
+\node[pub label,anchor=west] at (0.12,1.73) {One served};
+\draw[pub trunk] (3.4,1.39) rectangle ++(5.483,0.68);
+\node[pub label] at (6.141,1.73) {$7\,376$};
+\draw[pub focus] (8.883,1.39) rectangle ++(0.571,0.68);
+\draw[pub idle] (9.454,1.39) rectangle ++(0.571,0.68);
+\node[pub label] at (13.17,1.73) {$8\,144$};
+\draw[pub rule] (0,1.06)--(14.3,1.06);
+\node[pub note] at (7.15,0.53) {Each small segment contributes 768 weights. A dashed segment marks one rejected expert.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four ways to count the same model]{The selected count excludes two idle experts. The last two rows count only weights touched by the input. This excludes 39 unused embedding rows of width 16 and another 768 weights per rejected route.}
+\label{fig:ch12-compute-memory-and-active-parameter-accounting}
+\end{figure}

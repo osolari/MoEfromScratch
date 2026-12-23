@@ -1,0 +1,38 @@
+% Candidate A. C017 keeps the approved palette and unfilled geometry.
+% No background fills for computational nodes or tensor cells.
+\definecolor{MoEInk}{HTML}{171717}
+\definecolor{MoESecondary}{HTML}{595959}
+\definecolor{MoEHairline}{HTML}{B8B8B8}
+\definecolor{MoEAccent}{HTML}{A61E3C}
+\tikzset{
+  pub base/.style={font=\sffamily\small,text=MoEInk,line cap=round,line join=round},
+  pub title/.style={font=\sffamily\small\bfseries,text=MoEInk,anchor=west,inner sep=0pt},
+  pub label/.style={font=\sffamily\small,text=MoEInk,align=center,inner sep=2pt},
+  pub note/.style={font=\sffamily\footnotesize,text=MoESecondary,align=center,inner sep=1.5pt},
+  pub emphasis/.style={pub note,text=MoEAccent,font=\sffamily\footnotesize\bfseries},
+  pub op/.style={pub label,draw=MoEInk,fill=none,rounded corners=.9pt,line width=.9pt,minimum height=9mm,inner sep=3pt},
+  pub token/.style={pub op}, pub dense/.style={pub op}, pub router/.style={pub op},
+  pub expert/.style={pub op}, pub selected/.style={pub op}, pub output/.style={pub op}, pub capacity/.style={pub op},
+  pub focus node/.style={draw=MoEAccent,line width=1.05pt},
+  pub idle/.style={draw=MoESecondary,densely dashed,line width=.65pt},
+  pub sum/.style={circle,draw=MoEInk,fill=none,line width=.8pt,inner sep=1.8pt,font=\small},
+  pub arrow/.style={-{Latex[length=1.65mm,width=1.15mm]},draw=MoEInk,line width=.7pt,shorten >=.55pt},
+  pub trunk/.style={draw=MoEInk,line width=.7pt,-},
+  pub accent trunk/.style={draw=MoEAccent,line width=.95pt,-},
+  pub residual/.style={pub arrow,draw=MoESecondary,line width=.55pt},
+  pub route/.style={pub arrow,densely dashed,line width=.65pt},
+  pub active/.style={pub arrow},
+  pub accent/.style={pub arrow,draw=MoEAccent,line width=.95pt},
+  pub inactive/.style={pub residual,densely dashed},
+  pub rule/.style={draw=MoEHairline,line width=.45pt},
+  pub grid/.style={draw=MoEHairline,line width=.45pt,fill=none},
+  pub focus/.style={draw=MoEAccent,line width=1.05pt,rounded corners=.4pt,fill=none},
+  pub cell/.style={pub label,draw=MoEHairline,line width=.45pt,fill=none},
+  pub chosen cell/.style={pub cell,draw=MoEAccent,line width=1.05pt},
+}
+% Six arguments: bottom-left x,y, column count, row count, cell width,height.
+% Deliberately no fill path, even a white one.
+\newcommand{\MoEMatrix}[6]{%
+  \foreach \i in {0,...,#3}{\draw[pub grid] ({#1+\i*#5},#2)--++(0,{#4*#6});}%
+  \foreach \j in {0,...,#4}{\draw[pub grid] (#1,{#2+\j*#6})--++({#3*#5},0);}%
+}

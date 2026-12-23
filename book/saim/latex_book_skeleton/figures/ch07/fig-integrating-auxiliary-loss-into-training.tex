@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.040) {Two uses of one router projection};
+\node[pub note,anchor=east] at (14.300,5.040) {The model still returns vocabulary logits};
+\draw[pub rule] (0.000,4.740)--(14.300,4.740);
+\node[pub op,minimum width=25mm,minimum height=10mm] (input) at (1.400,3.750) {FFN input $Z$};
+\node[pub op,minimum width=23mm,minimum height=10mm] (queue) at (5.600,3.750) {Dispatch};
+\node[pub op,minimum width=32mm,minimum height=10mm] (ffn) at (9.190,3.750) {Experts and sum};
+\node[pub op,minimum width=26mm,minimum height=10mm] (read) at (12.790,3.750) {Residual\\and head};
+\draw[pub arrow] (input)--(queue);
+\draw[pub arrow] (queue)--(ffn);
+\draw[pub arrow] (ffn)--(read);
+\node[pub note] at (9.190,4.500) {Fixed weights};
+\node[pub note] at (1.400,4.500) {Frozen prefix};
+\node[pub note] at (3.600,4.000) {Token rows};
+\node[pub op,minimum width=25mm,minimum height=9mm,pub focus node] (router) at (1.400,1.910) {Router $W$};
+\draw[pub arrow] (input)--(router);
+\node[pub emphasis] at (1.400,1.180) {Trainable};
+\node[pub op,minimum width=28mm,minimum height=10mm] (proxy) at (5.600,0.650) {Logits and IDs\\to $A$};
+\node[pub op,minimum width=18mm,minimum height=8mm,pub focus node] (total) at (9.190,0.650) {$J$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (lm) at (12.790,0.650) {$L_{\rm LM}$};
+\draw[pub trunk] (router.east)--(3.24,1.91) coordinate (fork);
+\draw[pub arrow] (fork)--(5.60,1.91)--(queue.south);
+\draw[pub route] (fork)|-(proxy.west);
+\node[pub note] at (4.290,2.160) {IDs and gates};
+\draw[pub accent] (proxy)--(total);
+\draw[pub arrow] (read)--(lm);
+\draw[pub arrow] (lm)--(total);
+\node[pub note] at (7.630,0.920) {$\times\,\alpha$};
+\node[pub note] at (11.030,1.920) {Targets};
+\draw[pub route] (11.03,1.69)--(11.03,1.39) -| ([xshift=-12pt]lm.north);
+\node[pub note,anchor=west] at (12.990,2.470) {Logits};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Using one forward pass twice]{The router supplies the dispatch decisions and the inputs to the auxiliary calculation. During training the task loss also reaches the router through the surviving gates. At inference, stop at the vocabulary logits. The decoder adds the residual once before final normalization and prediction.}
+\label{fig:ch07-integrating-auxiliary-loss-into-training}
+\end{figure}

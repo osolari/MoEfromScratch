@@ -1,0 +1,34 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.410) {Shift every logit by the same amount};
+\node[pub note,anchor=east] at (14.300,4.410) {Both rows select experts 0 and 1};
+\draw[pub rule] (0.000,4.110)--(14.300,4.110);
+\node[pub note] at (1.250,3.740) {$\exp(L_n)$};
+\node[pub note] at (5.000,3.740) {Full softmax};
+\node[pub note] at (9.330,3.740) {Selected sigmoids};
+\node[pub note] at (13.010,3.740) {Gates};
+\node[pub op,minimum width=26mm,minimum height=8mm] (x0) at (1.360,2.980) {$(4,2,1,1)$};
+\node[pub op,minimum width=31mm,minimum height=8mm] (p0) at (5.000,2.980) {$(4,2,1,1)/8$};
+\draw[pub arrow] (x0)--(p0);
+\node[pub op,minimum width=26mm,minimum height=8mm] (s0) at (9.310,2.980) {$4/5,\ 2/3$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (w0) at (12.960,2.980) {$6/11,\ 5/11$};
+\draw[pub arrow] (s0)--(w0);
+\node[pub op,minimum width=26mm,minimum height=8mm] (x1) at (1.360,1.430) {$(4,2,1,1)/8$};
+\node[pub op,minimum width=31mm,minimum height=8mm] (p1) at (5.000,1.430) {$(4,2,1,1)/8$};
+\draw[pub arrow] (x1)--(p1);
+\node[pub op,minimum width=26mm,minimum height=8mm] (s1) at (9.310,1.430) {$1/3,\ 1/5$};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] (w1) at (12.960,1.430) {$5/8,\ 3/8$};
+\draw[pub accent] (s1)--(w1);
+\draw[pub rule] (7.160,0.430)--(7.160,3.990);
+\draw[pub arrow] (x0)--(x1);
+\node[pub note] at (2.280,2.200) {$\div\,8$};
+\node[pub note] at (5.000,0.560) {Same probabilities};
+\node[pub note] at (9.310,0.560) {Different ratios};
+\node[pub emphasis] at (12.960,0.560) {Larger first gate};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A common shift changes the selected gates]{Subtracting $\ln 8$ from all four logits divides their exponentials by eight. The full softmax cancels this factor. On the right, apply sigmoid directly to the two selected logits in each row. Their ratio changes, and so does the mixture.}
+\label{fig:ch07-router-score-scale-and-z-loss}
+\end{figure}

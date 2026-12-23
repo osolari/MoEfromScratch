@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.15) {Row 3 with one surviving path};
+\node[pub note,anchor=east] at (14.30,4.15) {Expert 1 rejects. Expert 3 admits.};
+\draw[pub rule] (0,3.83)--(14.30,3.83);
+\node[pub note] at (1.22,3.44) {Scores};
+\node[pub note] at (4.86,3.44) {Selected sum};
+\node[pub note] at (8.77,3.44) {Surviving gate};
+\node[pub note] at (12.87,3.44) {Output feature};
+\node[pub op,pub focus node,minimum width=23mm] (a) at (1.22,2.53) {$a=0.70$};
+\node[pub op,minimum width=23mm] (b) at (1.22,1.13) {$b=0.30$};
+\node[pub op,pub focus node,minimum width=28mm] (s) at (4.86,2.53) {$S=a+b$};
+\node[pub op,pub focus node,minimum width=29mm] (w) at (8.77,2.53) {$w_1=b/S$};
+\node[pub op,pub focus node,minimum width=27mm] (y) at (12.87,2.53) {$y=w_1 v$};
+\node[pub op,minimum width=27mm] (v) at (12.87,1.13) {$v=4u$};
+\draw[pub accent] (a.east)--(s.west);
+\draw[pub accent] (s.east)--(w.west);
+\draw[pub accent] (w.east)--(y.west);
+\draw[pub arrow] (b.east)-|(w.south);
+\draw[pub arrow] (b.east)-|(s.south);
+\draw[pub trunk] (4.86,1.13) circle[radius=1.5pt];
+\draw[pub arrow] (v.north)--(y.south);
+\node[pub emphasis,anchor=west] at (0,.21) {No multiplication by the rejected gate};
+\node[pub note,anchor=east] at (14.30,.21) {Feature 1 of expert 3, with $u=\sigma(1)$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[A rejected score in the surviving gate]{Expert 1 has no place for row 3. The score $a$ still enters the sum $S$ used to normalize the other gate. Follow the highlighted path from $a$ to the output while holding $b$ and the admitted expert's feature $v$ fixed. Increasing $a$ reduces the weight on $v$.}
+\label{fig:ch05-rejected-score-derivative}
+\end{figure}

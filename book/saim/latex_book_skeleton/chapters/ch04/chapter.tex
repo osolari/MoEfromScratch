@@ -1,0 +1,34 @@
+\chapter[Top-1 routing and Switch-style dispatch]{Top-1 routing and\\Switch-style dispatch}
+\label{ch:ch04-top-1-routing-and-switch-style-dispatch}
+\chapterpromise[Six requests, eight places]{Build a layer that sends each token to one expert. Find out why a token can lose its expert even when the bank has space to spare.}
+\begin{objectives}
+\begin{itemize}
+  \item Predict which router weights can learn from a single expert call.
+  \item Gather rows by expert and return each answer to its original position.
+  \item Measure overflow and trace a rejected request through the decoder loss.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+Give each of four experts room for two tokens. Six tokens arrive.
+Three ask for the same expert. We have eight places, yet one token
+cannot get the computation it requested. Which token loses out? What
+will the decoder use to predict the next character at that position?
+
+We will carry one group of six rows through the router, the expert
+calls and the capacity check. Then we will put the layer into the
+trained decoder from Chapter~2. The running example lets us check by
+hand what the larger model should preserve and what it can change.
+
+Work in \texttt{ch04/01\_main-chapter-code/} with the earlier chapter
+directories alongside it. Each section adds one PyTorch program.
+The printed arithmetic comes from \texttt{check\_math.py}. A separate
+enumeration counts every way to assign six rows to four experts.
+Only the final PyTorch program uses the saved decoder weights.
+
+\input{chapters/ch04/sections/01-why-top-1-routing-is-the-simplest-sparse-case}
+\input{chapters/ch04/sections/02-assignment-masks-and-expert-buckets}
+\input{chapters/ch04/sections/03-dispatching-tokens-to-selected-experts}
+\input{chapters/ch04/sections/04-capacity-and-dropped-tokens}
+\input{chapters/ch04/sections/05-load-histograms-and-failure-modes}
+\input{chapters/ch04/sections/06-chapter-summary-and-handoff}

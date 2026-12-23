@@ -1,0 +1,102 @@
+\section{Sending activations to the experts}
+\label{sec:ch12-expert-parallelism-and-all-to-all-communication}
+
+Suppose the expert bank no longer fits on one device. Put experts
+0 and 1 on device A and experts 2 and 3 on device B. Keep the shared
+expert on both devices. Give A the even-numbered sequences and B
+the odd ones. The router and the counters remain with the sequence.
+How much data must move to process the letter \texttt{o}?
+
+\paragraph{Write the message counts first.}
+In expert parallelism, a device can receive activations from many
+peers and send activations to many peers in the same layer. This
+exchange is called an \emph{all-to-all} \citep{lepikhin2020}.
+Figure~\ref{fig:ch12-expert-parallelism-and-all-to-all-communication} accounts for the six admitted assignments from
+four sequences.
+\input{figures/ch12/fig-expert-parallelism-and-all-to-all-communication}
+Represent A and B by integers zero and one. The list returned by
+\texttt{placement} gives the owner of each expert in ID order.
+Every choice of two experts for A determines the remaining pair
+on B.
+\input{listings/ch12/lst-step-04-01}
+Write $s(i)$ for the device holding sequence $i$ and $d(e)$ for
+the device holding expert $e$. In the dispatch matrix $N$, row $a$
+is the sender and column $b$ the destination. Its column sum $L_b$
+counts the assignments handled by device $b$, including local work.
+\input{equations/ch12/eq-expert-parallelism-and-all-to-all-communication}
+For A, sequence 0 sends one row to expert 2 and sequence 2 sends
+one to expert 3. For B, sequence 1 contributes one remote and one
+local assignment. Sequence 3 keeps both local. The row sums are
+two and four. The column sums are one and five.
+\input{listings/ch12/lst-expert-parallelism-and-all-to-all-communication}
+
+\paragraph{Change the placement without changing the model.}
+The two devices store equal numbers of experts, yet one carries
+five sixths of the expert work at this position.
+Figure~\ref{fig:ch12-expert-parallel-placement} shows two possible
+swaps. Before counting bytes, predict which one a bandwidth-limited
+link would favor and which one a slow expert processor would favor.
+\input{figures/ch12/fig-expert-parallel-placement}
+To simulate the exchange in one process, attach each row's
+sequence index and gate to the expert ID and input vector.
+These records let us inspect the messages and reconstruct the
+answer. We charge only for activation vectors below.
+\input{listings/ch12/lst-step-04-03}
+Evaluate each addressed expert. Send the output back to the owner
+of the sequence. A row may come back twice if both choices were
+remote, and a rejected assignment never enters an inbox.
+\input{listings/ch12/lst-step-04-04}
+Figure~\ref{fig:ch12-all-to-all-dispatch-combine} reverses the
+arrows. The reply matrix is $N^\top$. With $b_{\rm act}$ bytes
+per scalar, one width-$D$ vector in each direction per remote
+assignment costs
+\input{equations/ch12/eq-bytes}
+\input{figures/ch12/fig-all-to-all-dispatch-combine}
+For the original placement the three remote assignments cost
+$3(2)(16)(2)=192$ bytes. This estimate omits addressing, alignment,
+padding and protocol overhead. If two experts on B need one row
+from A, a different implementation could send a single copy and
+combine the two results before returning them. Our count assumes
+a separate round trip for each assignment.
+\input{listings/ch12/lst-step-04-05}
+Sort by expert ID before adding the contributions. This reproduces
+the local order of floating-point additions. Check the entire
+prediction trace under every placement.
+\input{listings/ch12/lst-step-04-06}
+\input{listings/ch12/out-check_4}
+
+\paragraph{Try the same choice on more inputs.}
+Table~\ref{tab:ch12-expert-parallelism-and-all-to-all-communication} puts that single position beside all four
+prediction positions for sixteen prompts. Sum the four totals in
+Table~\ref{tab:ch12-batching-routed-tokens-at-inference} to
+recover the 103 assignments in the second comparison.
+\input{tables/ch12/tab-expert-parallelism-and-all-to-all-communication}
+For the small example, putting experts 0 and 3 on A divides
+the six assignments evenly. For the longer trace the same
+placement leaves A with 74 of 103 assignments.
+Figure~\ref{fig:ch12-traffic} shows how much traffic it would
+take to bring that larger load down to 56.
+\input{figures/ch12/fig-traffic}
+The totals can hide stalls. A device waiting at step one cannot
+borrow idle time from its partner at step three. To predict elapsed
+time, measure each exchange and the slowest expert computation
+at each step, including any overlap between them. The simulation
+tests where rows go and how they return. It uses no network.
+
+\subsection*{Practice}
+
+\begin{exercise}[Bytes in each direction]\label{ex:ch12-09}
+Use the four prompts at $t=10$ with experts 0 and 1 on A. The dispatch matrix has rows $(0,2)$ and $(1,3)$. Count activation bytes from A to B and from B to A, first for dispatch alone and then including replies.
+\par\hyperref[sol:ch12-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A traffic budget]\label{ex:ch12-10}
+At the same step, put two experts on each device. With a budget of 192 bytes for dispatch plus replies, which placements minimize the larger device load? Can 128 bytes achieve this load?
+\par\hyperref[sol:ch12-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A longer trace]\label{ex:ch12-11}
+Use the four prediction steps for sixteen prompts. If neither device may serve more than 56 assignments in total, which placement minimizes traffic? How much does it save over the other feasible placement?
+\par\hyperref[sol:ch12-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

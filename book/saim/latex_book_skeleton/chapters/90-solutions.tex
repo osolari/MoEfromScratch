@@ -1,0 +1,1336 @@
+\chapter{Exercise solutions}
+\label{app:solutions}
+\raggedbottom
+
+\noindent Run \texttt{python exercise\_solutions.py} in the directory
+that holds your chapter scripts. Compare the output with the reference
+run after each chapter's solutions. Select an exercise number to return
+to the question.
+
+\pdfbookmark[1]{Chapter 1 solutions}{solutions-ch01}
+\section*{Chapter 1 \enspace Dense and routed FFNs}
+The first twelve checks are in \texttt{extended\_exercises.py}.
+The driver runs those checks and the three final exercises in order.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-width-sweep}]
+\phantomsection\label{sol:ch01-width-sweep}
+At $D=8$, the two projections store $2DH=16H$ weights and use $4(16H)$
+MACs for four tokens. For $H=16$, this gives 256 weights and 1,024 MACs.
+For $H=64$, it gives 1,024 weights and 4,096 MACs.
+Only the intermediate width changes. The output projection restores
+width eight, so both outputs have shape $(1,4,8)$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-relu-hand}]
+\phantomsection\label{sol:ch01-relu-hand}
+The identity projection gives $Z=[2,-1]$. ReLU sets the negative
+component to zero, leaving $A=[2,0]$. The two rows of $W_2$ take
+dot products with this vector, so $F=AW_2^{\mathsf T}=[2,-2]$.
+The negative output is possible because ReLU precedes the second projection.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-local-gradient}]
+\phantomsection\label{sol:ch01-local-gradient}
+All three later input rows have zero gradient. With fixed weights,
+a position-wise FFN has $\partial f_t/\partial x_u=0$ for every $u\ne t$.
+A loss at the first position also gives zero gradient at later inputs in causal
+attention because the mask hides future keys and values. A loss at a later attention output can send gradients to earlier
+input rows through their keys and values.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-router-cost}]
+\phantomsection\label{sol:ch01-router-cost}
+Each expert stores $p=2(8)(32)=512$ weights. The router adds $8E$,
+giving $Ep+8E$ stored weights and $2p+8E$ projection MACs per token.
+With four experts, the totals are 2,080 weights and 1,056 MACs.
+With sixteen, they are 8,320 weights and 1,152 MACs.
+The two selected experts still use 1,024 MACs in either case.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-load-counts}]
+\phantomsection\label{sol:ch01-load-counts}
+The original counts are $[2,2,2,2]$. The first score row selects experts
+0 and 2, so four copies give $[4,0,4,0]$. Both batches make eight calls.
+If each expert has its own device, two devices now sit idle while
+the busiest devices each process four rows. How much time this costs
+depends on the implementation and hardware.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-lost-mass}]
+\phantomsection\label{sol:ch01-lost-mass}
+The four affinities sum to 2. Dividing by 2 and keeping only experts 0
+and 2 leaves gates $0.45$ and $0.40$, whose sum is $0.85$.
+The result is $0.45[2,2]+0.40[6,1]=[3.3,1.3]$.
+Dividing by the retained mass $0.85$ recovers $[66/17,26/17]$.
+The original pair fails the unit-sum check in \texttt{weighted\_mix}.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-equal-gates}]
+\phantomsection\label{sol:ch01-equal-gates}
+Each modified score row has two ones and two zeros. Only the ones can
+enter the top two, and each receives weight $1/2$. The result is the
+arithmetic mean of the two expert outputs. Sorting the selected IDs within
+each row before comparing them avoids assuming an order for tied scores.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-score-scale}]
+\phantomsection\label{sol:ch01-score-scale}
+Multiplication by $c_t>0$ preserves the ranking in row $t$.
+For a fixed selected set, the common factor cancels in each gate,
+$c_t V_{tj}/\sum_\ell c_t V_{t\ell}=V_{tj}/\sum_\ell V_{t\ell}$.
+The mixture therefore stays the same up to rounding.
+This argument applies to scaling the affinities directly. Scaling
+logits before a sigmoid can change the ratios of the affinities.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-paired-permutation}]
+\phantomsection\label{sol:ch01-paired-permutation}
+Reversing both arrays only reorders the summands. Reversing the gates
+alone assigns the larger weight to expert 2 for \texttt{cat}.
+The result becomes $(8[2,2]+9[6,1])/17=[70/17,25/17]$.
+The gates still sum to one, but \texttt{check\_trace} rejects them
+because they disagree with the affinities gathered at the recorded IDs.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-residual-once}]
+\phantomsection\label{sol:ch01-residual-once}
+The first input is $[2,1]$ and its branch output is $[66/17,26/17]$.
+Adding the branch once gives $[100/17,43/17]$.
+Adding it twice gives $[166/17,69/17]$, an excess of exactly one
+branch output. The decoder block adds the branch to the input once.
+This example omits attention and normalization.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-gated-accounting}]
+\phantomsection\label{sol:ch01-gated-accounting}
+Each routed expert stores $3(512)(512)=786{,}432$ weights. Each shared
+expert has twice that width and stores $1{,}572{,}864$ weights.
+The sixteen routed experts, two shared experts and router therefore
+store $12{,}582{,}912+3{,}145{,}728+8{,}192=15{,}736{,}832$ weights.
+Only two routed experts run per token, giving
+$1{,}572{,}864+3{,}145{,}728+8{,}192=4{,}726{,}784$ projection MACs.
+The active fraction is $2/16=12.5\%$ within the routed bank and about
+$30.0\%$ across all three components.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-selection-bias}]
+\phantomsection\label{sol:ch01-selection-bias}
+The original ranking selects $[0,1]$. Adding the bias gives
+$[0.6,0.1,0.55]$ and selects $[0,2]$.
+Gathering the original affinities at those IDs gives $[0.6,0.2]$.
+Dividing by $0.8$ yields gates $[0.75,0.25]$.
+Normalizing the adjusted values would give $[12/23,11/23]$,
+letting the bias affect both selection and combination.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-bank-size}]
+\phantomsection\label{sol:ch01-bank-size}
+At 512 weights per expert, doubling the bank doubles its weight count
+from 4,096 to 8,192. Two calls still use 1,024 projection MACs per token
+and return a combined tensor of shape $(B,T,D)$. The active fraction
+of the bank falls from $1/4$ to $1/8$. The router grows from 64 to 128
+weights. Including it gives 4,160 and 8,320 stored weights, respectively,
+and 1,088 and 1,152 projection MACs per token.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-top-one}]
+\phantomsection\label{sol:ch01-top-one}
+Expert 0 wins for \texttt{cat}. With a single positive selected
+affinity, the gate is $0.9/0.9=1$ and the branch returns expert 0's
+output $[2,2]$. The unit gate follows from our selected-sum
+normalization rule. Other top-1 routing rules can retain a nonunit weight.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch01-reshape}]
+\phantomsection\label{sol:ch01-reshape}
+The output has shape $(2,2,2)$. Flattening its first two axes gives
+the rows $[66/17,26/17]$, $[26/17,66/17]$, $[66/15,23/15]$ and
+$[34/16,90/16]$. Each row keeps its scores and expert inputs.
+In a full decoder, changing sequence boundaries can change both the
+position embeddings and the preceding tokens available to attention.
+\end{solutionbox}
+
+\input{listings/ch01/out-exercise-solutions}
+
+\Needspace{150pt}
+\pdfbookmark[1]{Chapter 2 solutions}{solutions-ch02}
+\section*{Chapter 2 \enspace A dense Transformer baseline}
+These checks use zero-based indices. The symbol \texttt{\textvisiblespace} denotes one space.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-01}]
+\phantomsection\label{sol:ch02-01}
+For \texttt{ada\textvisiblespace}, the IDs are $[3,6,3,0]$.
+Drop the last ID for the input \texttt{ada} and the first for the
+target \texttt{da\textvisiblespace}. The final \texttt{a} predicts the space.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-02}]
+\phantomsection\label{sol:ch02-02}
+Each three-character document yields one span of length $T+1=3$.
+The valid spans are \texttt{abc} and \texttt{def}.
+Concatenation also yields \texttt{bcd} and \texttt{cde}.
+Both would teach the model to predict \texttt{d} after \texttt{c}
+across a document boundary.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-03}]
+\phantomsection\label{sol:ch02-03}
+Each lookup contributes $[1,1]$ to the gradient of its row.
+Token row 1 appears twice and receives $[2,2]$. Each position row
+appears once and receives $[1,1]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-04}]
+\phantomsection\label{sol:ch02-04}
+The two sums share token row $E_{i,:}$, which cancels.
+Their difference is $P_{1,:}-P_{0,:}$. The initial vectors differ
+exactly when these two position rows differ.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-05}]
+\phantomsection\label{sol:ch02-05}
+Exponentiating $0$ and $\log 3$ gives $1$ and $3$.
+Their sum is 4, so the attention weights are $1/4$ and $3/4$.
+The head returns $(1/4)\cdot2+(3/4)\cdot6=5$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-06}]
+\phantomsection\label{sol:ch02-06}
+The mask gives every entry strictly above the diagonal weight zero.
+Softmax over keys makes each query row sum to one.
+For a counterexample, set all allowed logits to zero.
+The first query can use only key 0, so its row must be $[1,0,0,0]$.
+Normalizing over queries instead divides key 0's mass among all four
+queries. The first row then sums to $1/4$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-07}]
+\phantomsection\label{sol:ch02-07}
+Both future gradients are zero. The query at index 1 depends on input
+row 1, and the mask permits only keys and values at indices 0 and 1.
+The output projection acts on that row alone. No path leads from input
+rows 2 or 3 to this loss. Gradients at rows 0 and 1 can be nonzero.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-08}]
+\phantomsection\label{sol:ch02-08}
+Each input projection has $16\times8$ weights and the output projection
+has $8\times16$. The gated FFN therefore stores $3(8)(16)=384$
+weights. The two-projection ReLU FFN stores $2(8)(16)=256$.
+Both restore width eight and return shape $(2,3,8)$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-09}]
+\phantomsection\label{sol:ch02-09}
+Each branch ends in a bias-free linear map. With its weights zero and
+finite intermediate values, each map returns zero.
+The first residual gives $U=R+0$ and the second gives $R'=U+0=R$.
+With a nonzero test input, a missing skip connection or an extra
+residual addition would change the result.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-10}]
+\phantomsection\label{sol:ch02-10}
+Zero logits assign probability $1/29$ to each class.
+Every target costs $-\log(1/29)=\log 29\approx 3.3673$ nats.
+A batch of shape $(2,3)$ contains six targets, so the mean is
+$6\log(29)/6=\log 29$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-11}]
+\phantomsection\label{sol:ch02-11}
+The target is the second class. Its probability is
+$e^{\log 3}/(e^0+e^{\log 3})=3/4$.
+The loss is $-\log(3/4)\approx0.28768$ nats.
+Pass the original logits to \texttt{loss\_fn}. Passing probabilities
+would apply the softmax transformation a second time.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-12}]
+\phantomsection\label{sol:ch02-12}
+Let $a$ and $b$ be the group means. The two groups contain $64T$
+and $T$ targets. Their combined mean is
+$(64Ta+Tb)/(65T)=(64a+b)/65$. Averaging $a$ and $b$ directly
+would give the lone window half the total weight.
+The check compares the combined loss with a single call on all 65 windows.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-13}]
+\phantomsection\label{sol:ch02-13}
+The first call sees \texttt{a\textvisiblespace}, the last two characters
+of \texttt{ada\textvisiblespace}. Each call uses position indices 0 and 1.
+The script appends each sampled ID to the full history, so the returned
+string retains the four-character prompt and has length $4+5=9$.
+The model returns to training mode because it started in that mode.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-14}]
+\phantomsection\label{sol:ch02-14}
+The token table and independent vocabulary head contribute
+$2(29)(32)=1{,}856$ parameters. The position table adds $16(32)=512$.
+Each block has $4(32)^2=4{,}096$ attention weights, $3(32)(64)=6{,}144$
+FFN weights and $4(32)=128$ scale and shift parameters in two layer
+normalizations. The final normalization adds 64. Altogether this gives
+$1{,}856+512+2(10{,}368)+64=23{,}168$ trainable parameters.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch02-15}]
+\phantomsection\label{sol:ch02-15}
+The linear projections use 21,408 MACs per token at either length.
+The full attention score and value products cost $2TD$ MACs per token
+per block. At $D=32$ this falls from 1,024 to 512 as $T$ falls from
+16 to 8. With two blocks, the total falls from 23,456 to 22,432 MACs
+per token. The position table still has sixteen rows, so the parameter
+count stays at 23,168.
+\end{solutionbox}
+
+\input{listings/ch02/out-exercise-solutions}
+
+\clearpage
+\pdfbookmark[1]{Chapter 3 solutions}{solutions-ch03}
+\section*{Chapter 3 \enspace Experts and routing}
+From the Chapter~3 code directory, run \texttt{exercise\_solutions.py}
+with Python to reproduce the arithmetic log. Run the PyTorch checks
+separately with \texttt{python -m pytest -q tests/test\_practice.py}.
+Rows, slots and expert IDs start at zero.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-01}]
+\phantomsection\label{sol:ch03-01}
+The fresh modules have four distinct addresses. The repeated module
+has one. All outputs start at $[\sigma(1),0]$ because the three
+matrices are identities. After the edit, only entry 1 in the first
+bank returns $[0,0]$. All four entries in the second bank return
+$[0,0]$. Checking equal outputs before the edit misses the alias.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-02}]
+\phantomsection\label{sol:ch03-02}
+Each input projection gains a row of two weights. The down projection
+gains a column of two, for $4(2+2+2)=24$ new weights. Copy the original
+rows and columns into the first two positions. Set the last down
+column to zero. Even if both new input rows are $[1,1]$, the extra
+feature contributes zero to both outputs. Compare the two $(2,2,2)$
+results with \texttt{torch.testing.assert\_close}.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-03}]
+\phantomsection\label{sol:ch03-03}
+The intended row 1 is $(b,t)=(0,1)$. Its input $[0,1]$ picks out
+column 1 of the router matrix, giving $[-1,2,1,-4]$. After the swap,
+row 1 comes from $(1,0)$. Its input $[1,1]$ adds the columns to give
+$[1,1,2,-6]$. Both logit tensors have shape $(4,4)$. Checking the
+values at a known position detects the exchange.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-04}]
+\phantomsection\label{sol:ch03-04}
+Before the shift, the affinities are $[3/4,1/2]$, giving weights
+$[3/5,2/5]$. After it, they are $[1/2,1/4]$, giving $[2/3,1/3]$.
+Expert 0 leads both times. Softmax gives $[3/4,1/4]$ both times
+because subtracting $\log 3$ divides every exponential and their
+sum by three.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-05}]
+\phantomsection\label{sol:ch03-05}
+All logits are zero, so all four affinities equal $1/2$. In row 0
+check IDs $[0,1]$, values $[1/2,1/2]$ and gates $[1/2,1/2]$.
+Each bias-free expert returns $[0,0]$ at the origin. Reversing the
+tie rule would give IDs $[3,2]$ and the same numerical outputs.
+Only the ID check detects the error here.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-06}]
+\phantomsection\label{sol:ch03-06}
+The original order is $[2,1]$. At $0.09$, expert 2 scores at least
+$0.81$ and expert 1 at most $0.69$. Expert 1 scores at least $0.51$,
+above the best possible outsider at $0.49$. At $0.10$, the row
+$[0.5,0.5,0.9,0.1]$ gives $[2,0]$ because ID 0 wins the cutoff tie.
+At $0.15$, $[0.4,0.75,0.75,0.1]$ gives $[1,2]$. This tie changes
+the slot order while preserving the set.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-07}]
+\phantomsection\label{sol:ch03-07}
+The affinities of IDs $[0,1]$ have sum $A=0.9$ and gates $[2/3,1/3]$. Adding ID 2
+gives sum $1$ and gates $[0.6,0.3,0.1]$. Each old gate $v/A$ becomes
+$v/(A+s)$, so both acquire the same factor $A/(A+s)=0.9$ here.
+Their ratio stays at two. The new gate $s/(A+s)$ takes exactly the
+mass released by the old gates.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-08}]
+\phantomsection\label{sol:ch03-08}
+The counts stay $[2,2,4,0]$. The two gate rows are equal, but row 0
+now uses $[1,2]$ in place of $[0,2]$. On $[1,0]$, expert 1's first
+feature exceeds expert 0's by $\sigma(1)$. Expert 2's term cancels.
+The increase is $G_{00}\sigma(1)\approx0.54645\cdot0.73106
+\approx0.3995$. Assert that the IDs for input row 0 are $[0,2]$,
+or check its first output feature against $1.3942$ to four decimals.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-09}]
+\phantomsection\label{sol:ch03-09}
+The correct pair is $[3+2,-3+2]=[5,-1]$. Overwriting leaves the
+last term of each row, $[2,2]$. Carrying the sum forward gives
+$[5,5-1]=[5,4]$. In the chapter example, row 0 has a nonzero first
+feature. If that sum leaks into row 1, processing row 1 alone changes
+its result. Overwriting can pass this comparison. Check the full
+weighted sum as well.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-10}]
+\phantomsection\label{sol:ch03-10}
+For $K=1,2,4$, the hooks count $[1,2,1,0]$, $[2,2,4,0]$ and
+$[4,4,4,4]$. Each run spends $4DE=32$ MACs on the router and
+$3DH=12$ per expert call. The totals are $32+4(12)=80$,
+$32+8(12)=128$ and $32+16(12)=224$. The first two fractions are
+$5/14$ and $4/7$. Halving $K$ halves the expert work and leaves
+all 32 router MACs in place.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-11}]
+\phantomsection\label{sol:ch03-11}
+The gates are $[3/5,2/5]$, so $J=(3+12)/5=3$. For affinity $s$
+and output $v$, the logit derivative is $(v-J)s(1-s)/(5/4)$.
+Substituting $(s,v)=(3/4,1)$ and $(1/2,6)$ gives $-0.3$ and $0.6$.
+Apply \texttt{select} to the sigmoid row and pair each gate with
+the output at its ID. Shift one logit at a time by $\pm10^{-5}$.
+Both IDs remain selected. The centered differences should agree
+with autograd to within $10^{-9}$ in absolute error.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-12}]
+\phantomsection\label{sol:ch03-12}
+The first coordinate is $2p+2(1-p)=2$, so its derivative is a
+zero tensor. The second is $p+5(1-p)=5-4p$, giving $-4$. Detaching
+the gate vector keeps the forward values $[2,4]$ at $p=1/4$.
+The path to $p$ is gone, so its gradient is \texttt{None}.
+The gradient with respect to $V$ still has rows $[0,1/4]$ and
+$[0,3/4]$. Rebuild the graph for each call or retain it between calls.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-13}]
+\phantomsection\label{sol:ch03-13}
+Call \texttt{retain\_grad()} on $L$ before the backward pass.
+Column 0 of its gradient contains $[-0.3,0.3]$. Each entry multiplies
+its own input row, giving $[-0.3,0]$ and $[0.3,0]$. They sum to
+$[0,0]$ in row 0 of \texttt{proj.weight.grad}. Changing the second
+input leaves the logit derivatives fixed but changes the second
+contribution to $[0.3,0.3]$. The sum is now $[0,0.3]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-14}]
+\phantomsection\label{sol:ch03-14}
+The IDs are $[0,2]$. Initially both copies return $[\sigma(1),0]$.
+The edit adds $\sigma(1)$ to feature 0 of expert 2 alone. The branch
+changes by $G_{01}\sigma(1)\approx0.3316$ in this feature. Dividing
+the measured branch change by the expert change recovers the gate
+in slot 1, $\sigma(1)/(\sigma(2)+\sigma(1))\approx0.45355$.
+Adding the same residual to both results leaves the difference
+unchanged. Take this difference before the next normalization.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch03-15}]
+\phantomsection\label{sol:ch03-15}
+The winners $[0,1,2,1]$ give counts $[1,2,1,0]$. Row 1 takes
+expert 1's place, so row 3 overflows. Its logits $[-3,3,0,-2]$
+rank the experts $[1,2,3,0]$. Expert 2 already has row 2. The spare
+place belongs to expert 3, the third choice. Any positive winning
+score divided by itself gives one. The gate alone carries no
+information about the remaining scores or available places.
+\end{solutionbox}
+
+\input{listings/ch03/out-exercise_solutions}
+
+\clearpage
+\pdfbookmark[1]{Chapter 4 solutions}{solutions-ch04}
+\section*{Chapter 4 \enspace Top-1 routing and capacity}
+In the Chapter~4 code directory, run \texttt{exercise\_solutions.py}
+with Python to reproduce the arithmetic checks. Run the PyTorch
+experiments separately with \texttt{python -m pytest -q tests/test\_practice.py}.
+Rows and expert IDs start at zero.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-01}]
+\phantomsection\label{sol:ch04-01}
+The exponentials are $[4,2,1,1]$ and $[4,2,1,3]$. Expert 0 wins
+both times. Its gate falls from $4/8=1/2$ to $4/10=2/5$ as the
+denominator grows. The outputs are $3$ and $12/5$. Dividing the
+winning gate by itself would give 6 both times, concealing the
+effect of the losing logit on the branch.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-02}]
+\phantomsection\label{sol:ch04-02}
+The probability row is $[1/2,1/4,1/8,1/8]$. Multiplying
+$[1,0,0,0]$ minus this row by $-4(1/2)$ gives
+$[-1,1/2,1/4,1/4]$. Increasing a losing logit makes the negative
+output less negative. A common shift leaves softmax unchanged,
+so the directional derivative along the all-ones vector is zero.
+For $p/p$ every individual derivative is zero.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-03}]
+\phantomsection\label{sol:ch04-03}
+Logit 1 is largest. Its probability is
+$\exp(10^{-9})/(3+\exp(10^{-9}))$, about $1.875\times10^{-10}$
+above $1/4$. The others lie about $6.25\times10^{-11}$ below
+$1/4$. All four round to $1/4$ in \texttt{float32}. Taking the
+first maximum there gives ID 0. Dispatch ID 1 from the logits.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-04}]
+\phantomsection\label{sol:ch04-04}
+Column sums stay $[2,3,1,0]$ and still total six. Row 0 loses
+its only mark. Row 1 now requests experts 0 and 1. The row sums
+are $[0,2,1,1,1,1]$. For a Boolean tensor \texttt{mask}, use
+\texttt{assert (mask.sum(1) == 1).all()} to catch both violations
+before gathering.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-05}]
+\phantomsection\label{sol:ch04-05}
+The buckets are $[2]$, $[0,4]$, $[1]$ and $[3]$, so
+$q=[2,0,4,1,3]$. The packed values are $[30,10,50,20,40]$.
+Find where each original index occurs in $q$. Those positions give
+$s=[1,3,0,4,2]$, also returned by \texttt{torch.argsort(q)}.
+Applying $q$ again would put 50 first. The inverse must satisfy
+$q_{s_n}=n$ for every $n$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-06}]
+\phantomsection\label{sol:ch04-06}
+Expert 0 receives rows $[0,4]$. Original row 4 occupies packed
+position 1 and would receive $p_1\approx0.70415$.
+Its first expert feature is $4\sigma(2)$, producing about
+$2.48086$ with the misplaced gate. Using $p_4\approx0.87862$ gives
+$3.09554$. Gather gates with the same indices as inputs, or
+weight the outputs after scattering.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-07}]
+\phantomsection\label{sol:ch04-07}
+Row 3 sends $[-1,1]$ to expert 1. The derivative with respect to
+$p_3$ is $2\sigma(-1)-2\sigma(1)\approx-0.92423$. All other
+entries are zero. Rows 1 and 5 use the same expert, but each gate
+multiplies only its own output. The scatter restores the original
+row before we take the feature difference.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-08}]
+\phantomsection\label{sol:ch04-08}
+Expert 1 needs three places, so $\lceil 6\alpha/4\rceil\ge3$.
+The argument must strictly exceed two. Thus $\alpha>4/3$.
+At equality capacity is still two. The test factors give
+$\lceil1.995\rceil=2$ and $\lceil2.01\rceil=3$. Only row 5,
+the third request to expert 1, changes from rejected to admitted.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-09}]
+\phantomsection\label{sol:ch04-09}
+Expert 1 sees original rows $[1,3,5]$ first and $[5,3,1]$ after
+the swap. Only the first two requests fit. In original order,
+row 5 gains its branch output and row 1 loses its own. The
+request counts stay $[2,3,1,0]$ and rejections stay $[0,1,0,0]$.
+Retain token identities to find out who lost a place.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-10}]
+\phantomsection\label{sol:ch04-10}
+Row 5 overflows, so the scalar is $U_{5,0}+U_{5,1}$ in flat row
+notation. The derivative with respect to $U$ is $[1,1]$ on row 5
+and zero elsewhere. All derivatives with respect to $Z$ vanish.
+Multiplying the entire block output by zero would erase the residual
+gradient too. An overflow decision must leave the target in the loss.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-11}]
+\phantomsection\label{sol:ch04-11}
+Try $[0,0,0,1,1,1]$ and $[0,0,0,1,2,3]$. Both ratios are
+$3/(6/4)=2$, so neither triggers a strict warning above two.
+The first case admits four tokens and the second admits five.
+The rejection rates are $2/6$ and $1/6$. Of eight places, four
+and three remain idle, respectively. The peak misses how many
+experts reached it.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-12}]
+\phantomsection\label{sol:ch04-12}
+Expert 1 gets $[0.25,0.55]$ and $[0.40,0.40]$. Each matrix has
+column means $[0.60,0.40]$. Softmax of the log probabilities
+reproduces each row because its sum is one. The first run selects
+$[0,1]$, accepting both. The second selects $[0,0]$ and drops
+the second request. Every winner is unique.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-13}]
+\phantomsection\label{sol:ch04-13}
+Each small group has capacity one per expert and uses only one
+expert, so four of sixteen requests succeed. The combined group
+has capacity four per expert and admits all sixteen. The request
+histogram is $[4,4,4,4]$ either way. Check loads at the same
+group boundaries used for admission.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-14}]
+\phantomsection\label{sol:ch04-14}
+Write $v$ for the first coordinate vector and $g$ for the old
+FFN. Each row has logits $[1,-1,0,0]$. Expert 0 accepts position
+0 in each sequence, so each branch returns $[g(v),0,0]$ in
+row order. A shared counter at $c=1$ would let the first sequence
+take the only place and erase the entire second branch.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch04-15}]
+\phantomsection\label{sol:ch04-15}
+The routed mean is $(5\log 2+\log 8)/6=(4/3)\log 2\approx0.9242$
+nats. The dense mean is $\log(7/3)\approx0.8473$, which is lower.
+Removing the sixth target leaves the dense mean unchanged and
+reduces the routed mean to $\log 2\approx0.6931$. The ranking
+reverses because the comparison discarded a difficult target.
+\end{solutionbox}
+
+\input{listings/ch04/out-exercise_solutions}
+
+\clearpage
+\pdfbookmark[1]{Chapter 5 solutions}{solutions-ch05}
+\section*{Chapter 5 \enspace Top-2 routing and combination}
+From the Chapter~5 code directory, run \texttt{python exercise\_solutions.py}
+for the arithmetic and \texttt{python -m pytest -q tests/test\_practice.py}
+for the tensor checks. IDs, rows, slots and features start at zero.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-01}]
+\phantomsection\label{sol:ch05-01}
+Expert 1 still wins row 0. Top-1 counts stay $[1,3,0,0]$.
+Experts 2 and 3 tie for second place. The smaller ID wins, so
+$[1,3]$ becomes $[1,2]$. The top-2 counts change from $[1,3,2,2]$
+to $[1,3,3,1]$. Flatten the ID matrix before counting.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-02}]
+\phantomsection\label{sol:ch05-02}
+The router costs $4\cdot8\cdot4=128$ MACs either way.
+The experts cost $4K\cdot3\cdot8H$, so match $KH=12$ with
+$H=6$ for top-2. Both totals are 1,280 MACs. The banks store
+$4\cdot3\cdot8H$ weights, or 1,152 and 576 respectively.
+The router adds 32 weights to either bank.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-03}]
+\phantomsection\label{sol:ch05-03}
+Let $p$ weight the first expert. Solving $p+3(1-p)=1.5$
+gives $p=3/4$. Scores $[0.6,0.2]$ give $[3/4,1/4]$.
+The second feature must be $-3/4+3/4=0$. A value of $0.5$
+requires $p=5/8$, incompatible with the first feature.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-04}]
+\phantomsection\label{sol:ch05-04}
+Both pairs give $y=(5a-b)/(a+b)=3$. The score derivatives
+are $(5-y)/(a+b)$ and $(-1-y)/(a+b)$. The first pair gives
+$[20/9,-40/9]$ and the second gives $[40/9,-80/9]$. Halving
+both scores preserves the ratio but doubles sensitivity to a
+fixed absolute perturbation.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-05}]
+\phantomsection\label{sol:ch05-05}
+The bonus changes the IDs from $[0,1]$ to $[3,0]$.
+Gathering $[0.3,0.6]$ gives weights $[1/3,2/3]$ and output
+$12/3+2\cdot3/3=6$. Using $[0.7,0.6]$ gives
+$(7\cdot12+6\cdot3)/13=102/13$, an increase of $24/13$.
+Both weight pairs sum to one.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-06}]
+\phantomsection\label{sol:ch05-06}
+A joint reversal only reorders the summands. On row 3, expert 3
+moves to the first slot and its accepted weight moves with it.
+Feature 1 stays $0.3\cdot4\sigma(1)$. Leaving the gates behind
+instead gives this same expert $0.7$ and the feature becomes
+$0.7\cdot4\sigma(1)$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-07}]
+\phantomsection\label{sol:ch05-07}
+In token order, token 0 gets expert 1 before token 1 can ask.
+Token 1 loses its first choice, worth $0.75$. Serving first choices
+together lets token 1 claim expert 1. Token 0 then loses its second
+choice, worth $0.1$. Both rules reject one of four requests.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-08}]
+\phantomsection\label{sol:ch05-08}
+Write $s=4\sigma(1)$. Only the second path runs, giving
+$y=bs/(a+b)$. The rejected score still enters the denominator
+because normalization precedes admission. The derivatives are
+$[-bs,as]/(a+b)^2=[-0.3s,0.7s]$.
+Giving the survivor weight one makes $y=s$ and both derivatives
+zero while the decisions stay fixed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-09}]
+\phantomsection\label{sol:ch05-09}
+Both load vectors are $[2,2,2,2]$, giving entropy $\log 4$ nats.
+Four requests fail, each worth $1/2$. The lost weight per token is
+$4(1/2)/4=1/2$. The retained counts by row are $[2,2,0,0]$ and
+$[2,1,1,0]$. The numbers of full, partial and empty rows are
+therefore $[2,0,2]$ and $[1,2,1]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-10}]
+\phantomsection\label{sol:ch05-10}
+Expert 0 serves only row 0. The last two rows lose expert 0
+either way, so the rejection rate stays $2/6$. Moving that expert
+to the second slot reduces the mean discarded weight from
+$2(0.9)/3=0.6$ to $2(0.1)/3=1/15$, a ninefold reduction.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-11}]
+\phantomsection\label{sol:ch05-11}
+Pair $\{2,3\}$ fits. Each of $\{0,2\},\{0,3\},\{1,2\},\{1,3\}$
+loses one path. Only $\{0,1\}$ loses both, with probability $1/6$.
+The expected number rejected is $(0+4\cdot1+1\cdot2)/6=1$.
+Divide by four requests to get $1/4$. Token 0 always gets both paths.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-12}]
+\phantomsection\label{sol:ch05-12}
+Both direct sigmoid values round to zero, giving a zero denominator.
+The log affinities differ by approximately $\log 3$, so $w_0$
+rounds to $0.7500$. For logits $x_0,x_1$, the two derivatives are
+$w_0(1-w_0)[1-\sigma(x_0),-(1-\sigma(x_1))]$.
+They round to $[0.1875,-0.1875]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-13}]
+\phantomsection\label{sol:ch05-13}
+IDs $[3,2]$ win in double precision. The unit logit gap here
+gives weights close to $[0.73106,0.26894]$. The next more negative
+\texttt{float16} value after $-8192$ is $-8200$. All four inputs
+round to $-8192$, so IDs $[0,1]$ win with equal weights.
+Wider arithmetic cannot recover the lost ordering.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-14}]
+\phantomsection\label{sol:ch05-14}
+Logits $[2,-1,1,-2]$ select experts 0 and 2. Let
+$p=\sigma(2)/(\sigma(2)+\sigma(1))$. Each returns $\sigma(1)$
+on feature 0. The gates sum to one, so their derivatives cancel
+and the router gradient vanishes. The two $(0,0)$ entries receive
+$p\sigma(1)$ and $(1-p)\sigma(1)$ separately.
+Their sum recovers the derivative $\sigma(1)$ for a single copy.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch05-15}]
+\phantomsection\label{sol:ch05-15}
+The pairs are $[0,2],[0,3],[0,3]$. Set
+$q=\sigma(1)/(\sigma(2)+\sigma(1))$. The full call returns
+$[g(u),qg(v),0]$. Only expert 3 has room for the first $v$.
+The split gives $[g(u),g(v),0]$ because expert 0 starts the
+second call with a fresh place. To match the full call, carry
+the counts $[1,0,1,0]$ across the split and keep $c$ fixed.
+\end{solutionbox}
+
+\input{listings/ch05/out-exercise_solutions}
+\clearpage
+\pdfbookmark[1]{Chapter 6 solutions}{solutions-ch06}
+\section*{Chapter 6 \enspace Vectorized dispatch}
+Run \texttt{python exercise\_solutions.py} for the arithmetic in the Chapter~6
+code directory and \texttt{python -m pytest -q tests/test\_practice.py} for
+the tensor checks. All indices start at zero. Write $u=\sigma(1)$.
+
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-01}]
+\phantomsection\label{sol:ch06-01}
+Division by two gives $n=11$, $j=1$. Dividing $11$ by $5$ gives $b=2$, $t=1$. The group is $2\cdot4+2=10$. Request 22 shares its input and must choose a different expert.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-02}]
+\phantomsection\label{sol:ch06-02}
+The order is $[0,3,1,4,2,5]$. Request 8 reads flat row 4, now original row 2. The first feature is 3 instead of 5. A round trip on the permuted data succeeds. Check a row marker against a separately computed address.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-03}]
+\phantomsection\label{sol:ch06-03}
+The inverse maps 8 to 8 and 9 to 6. Reading the forward permutation at 6 returns 9. An accidental fixed point at 8 can hide a reversal of the two maps. Test all twelve positions.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-04}]
+\phantomsection\label{sol:ch06-04}
+The counts are $[2,0,3,1]$ and the starts are $[0,2,2,5]$. The order $[1,2,0,3,4,5]$ gives ranks $[0,1,0,1,2,0]$. Request 4 fails. Equal starts for groups 1 and 2 are harmless because group 1 has no entries.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-05}]
+\phantomsection\label{sol:ch06-05}
+Only the expert with ten requests can use the extra place. Admissions rise from 21 to 22 and unused places from 7 to 10. Four more slots cost $4\cdot48=192$ MACs. Only 48 of these MACs process an additional request.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-06}]
+\phantomsection\label{sol:ch06-06}
+Solve $7<6\alpha\leq8$. The interval is $(7/6,4/3]$. At the lower endpoint the quotient is exactly 7 and the ceiling remains 7. The floating-point expression \texttt{7/6} prints as $1.1666666666666667$. Treating those decimal digits as exact moves the result to 8.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-07}]
+\phantomsection\label{sol:ch06-07}
+Separate counters keep $[0,1,2,3,6,7,9,11]$. Pooled counters keep $[0,1,2,3,4,5,7,9]$. Requests 6 and 11 lose their places to 4 and 5. Both versions do eight useful evaluations.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-08}]
+\phantomsection\label{sol:ch06-08}
+At one place only expert 0 runs, giving $0.1u$. At two places expert 1 adds $0.9(2u)$, giving $1.9u$. Rescaling the survivor to one would add an erroneous $0.9u$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-09}]
+\phantomsection\label{sol:ch06-09}
+There are sixteen slots and twelve real requests. Changing all four features in the four unused slots alters sixteen entries. The gather reads only the twelve occupied slots, so every returned feature stays fixed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-10}]
+\phantomsection\label{sol:ch06-10}
+The correct value is $0.7(2u)+0.3(4u)=2.6u$. The exchanged gates produce $3.4u$, an increase of $0.8u$. No request, admission or padding count changes. Compare features.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-11}]
+\phantomsection\label{sol:ch06-11}
+With independent gates the feature is $w_{4,1}u$, giving $[0,u]$. For scores it is $bu/(a+b)$, giving $[-bu,au]/(a+b)^2=[-0.1u,0.9u]$. The first score affects the surviving gate through the denominator.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-12}]
+\phantomsection\label{sol:ch06-12}
+The loop never calls expert 3. Its gradient can be absent. The padded computation uses its weights and receives zero sensitivity, producing a zero tensor. An optimizer that skips absent gradients but applies weight decay to stored zeros can change only the latter weights.
+\end{solutionbox}
+
+\clearpage
+\begin{solutionbox}[to Exercise \ref{ex:ch06-13}]
+\phantomsection\label{sol:ch06-13}
+Both outputs vanish at $p=0$. Write the upstream vector as $[a,b]$. The derivative of the weighted sum is $a+2b$ for the original program and $2a+b$ for the other. Their difference is $b-a$. Thus $[1,1]$ gives 3 in both cases, while $[1,2]$ gives 5 and 4. An asymmetric probe catches this swap. To recover the two derivatives separately, repeat with $[1,0]$ and $[0,1]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-14}]
+\phantomsection\label{sol:ch06-14}
+The 500 empty positions account for $2\cdot500=1{,}000$ rejections. Each remaining rejection identifies one partial position, so there are $3{,}126-1{,}000=2{,}126$ partial and $10{,}288-500-2{,}126=7{,}662$ full positions. The bank processes $2(7{,}662)+2{,}126=17{,}450$ requests. The layout reserves $643\cdot4\cdot8=20{,}576$ slots. The unused fraction is therefore $3{,}126/20{,}576\approx15.19\%$. The two counts of 3,126 agree because this quota reserves exactly as many slots as there are requests.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch06-15}]
+\phantomsection\label{sol:ch06-15}
+The differences from dense are approximately $-1.17\times10^{-5}$ and $+2.37\times10^{-6}$ nats per target. Five more requests succeed. Four of the affected targets improve by a combined $0.03290$ nats. On window 489 at position 14, the loss for the character \texttt{b} rises from $1.30405$ to $1.48201$ nats. This one increase outweighs all four gains. Dividing the net change by 10,288 gives $+1.41\times10^{-5}$ nats per target. Admission depends only on whether a fixed rank is less than $c$. Every request admitted at 14 still qualifies at 15. The number of empty positions cannot rise and is already zero at both quotas.
+\end{solutionbox}
+
+\input{listings/ch06/out-exercise_solutions}
+\clearpage
+\pdfbookmark[1]{Chapter 7 solutions}{solutions-ch07}
+\section*{Chapter 7 \enspace Router training}
+Run \texttt{python exercise\_solutions.py} in the Chapter~7 code directory.
+Use \texttt{python -m pytest -q tests/test\_practice.py} for the PyTorch checks.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-01}]
+\phantomsection\label{sol:ch07-01}
+There are eight requests. Counts $[4,2,1,1]$ give shares $[1/2,1/4,1/8,1/8]$. The peak is twice the mean of two. No expert is idle. Every token requested expert 0, so its token fraction is one even though its request share is one half.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-02}]
+\phantomsection\label{sol:ch07-02}
+Truncating each entry at one gives $[1,1,0,0]$ and $[1,1,1,1]$. Six and four requests fail. The second admission histogram is uniform even though the two busiest experts each received triple the demand of either of the other two.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-03}]
+\phantomsection\label{sol:ch07-03}
+With one win each, $A=2(P_0+P_1)/2=1$. With three tokens, $f=[2/3,1/3]$ and $P=[1.03/3,1.97/3]$. This gives $A=2(2.06+1.97)/9\approx0.89556$. A smaller value alone cannot establish better balance.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-04}]
+\phantomsection\label{sol:ch07-04}
+Each row places two requests, so the shares sum to two. The value doubles to 3. Halving $\alpha$ compensates at this fixed $K$. It does not fix the reported shares or provide a common convention when $K$ changes.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-05}]
+\phantomsection\label{sol:ch07-05}
+The derivative is $(4/4)(1/8)(0-3/8)=-3/64$, so the change is approximately $-3\epsilon/64$. The logit starts at zero and reaches a tie at $\log 2$. Expert 1 keeps the tie. A further increase changes the selected set and invalidates the fixed-count formula across the boundary.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-06}]
+\phantomsection\label{sol:ch07-06}
+The change in $J$ is $0.03-0.5\alpha$. It is negative for $\alpha>0.06$. At equality the two totals coincide. The task loss rose by 0.03 nats per target at every coefficient in this comparison.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-07}]
+\phantomsection\label{sol:ch07-07}
+The admitted term is $\gamma=0\cdot(6/11)(1/2)+(5/11)\cdot1=5/11$. Since the first affinity is $4/5$, its log derivative is $1/5$. Differentiating the normalizer gives $-(6/11)(5/11)(1/5)=-6/121$. A rejected path can still change the surviving coefficient.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-08}]
+\phantomsection\label{sol:ch07-08}
+Exponentiating and summing gives one, so the log partition and its square are zero. Expert 0 wins the first slot and expert 1 wins the tie. Counts $[4,4,0,0]$ give peak ratio two and $A=2(0.97+0.01)=1.96$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-09}]
+\phantomsection\label{sol:ch07-09}
+The mean of the squares is 4. Squaring the mean gives zero. A shift changes that row's log partition one for one. The two derivatives are $2(2)/2=2$ and $2(-2)/2=-2$. A common shift of both rows would hide these opposing responses because the derivatives sum to zero.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-10}]
+\phantomsection\label{sol:ch07-10}
+At a tie the two answers are $1/4$ and $1/2$. The sharp row gives $e^{12}/(e^{12}+3)\approx0.99998$ but only $\sigma(12)/(\sigma(12)+1/2)\approx0.66667$. The second selected affinity is still $1/2$, and the first cannot exceed one.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-11}]
+\phantomsection\label{sol:ch07-11}
+The two batches have two and six requests. An unweighted mean gives four quarters. Adding the counts first gives $[1,1,3,3]/8$. The busiest expert has three requests against a mean of two, giving a ratio of 1.5.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-12}]
+\phantomsection\label{sol:ch07-12}
+Global shares are uniform, so $A=1$. Each window admits the first two tokens on both paths and drops four requests. The batch has eight drops and four empty token positions. A single counter per expert for the whole batch would hide all eight drops at a pooled quota of four.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-13}]
+\phantomsection\label{sol:ch07-13}
+Each expert can serve at most 64 requests. Experts 1 and 2 together must reject at least $(90-64)+(66-64)=28$. The count sum and peak ratio are correct, yet 26 drops are impossible. The measured 34 drops include six more failures because unused places cannot move between windows.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-14}]
+\phantomsection\label{sol:ch07-14}
+The count falls from 38 to 36. Subtracting task-only from combined gives approximately $+7.095744\times10^{-4}$ nats per target. Two more requests succeed while the prediction loss increases. Both conclusions concern these eight windows.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch07-15}]
+\phantomsection\label{sol:ch07-15}
+Every logit shifts by $v^\top x$. The ranking, softmax and hard counts stay fixed in exact arithmetic, so $A$ is unchanged. The log partition changes by $v^\top x$. Normalizing sigmoid affinities can change the selected gates, so distinct experts can change the prediction and its loss.
+\end{solutionbox}
+
+\input{listings/ch07/out-exercise_solutions}
+\clearpage
+\pdfbookmark[1]{Chapter 8 solutions}{solutions-ch08}
+\section*{Chapter 8 \enspace Shared and routed experts}
+Run \texttt{python exercise\_solutions.py} in the Chapter~8 code directory.
+Use \texttt{python -m pytest -q tests/test\_practice.py} for the PyTorch checks.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-01}]
+\phantomsection\label{sol:ch08-01}
+Write $u=\sigma(1)$. Both routed terms vanish, so $F(z)=[u,u]$. Adding the residual gives $[2+u,-1+u]$, approximately $[2.73106,-0.26894]$. The shared path survives.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-02}]
+\phantomsection\label{sol:ch08-02}
+Yes. Both hidden activations vanish, so the outer product has a zero factor. The gradient norm is zero even though the expert ran.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-03}]
+\phantomsection\label{sol:ch08-03}
+The first piece contains channels $0,1,2$ and the second contains $3,4,5,6$. The down matrices have shapes $(4,3)$ and $(4,4)$. The three projections together contain $3(4)(3+4)=84$ weights. A cut need not divide the width equally.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-04}]
+\phantomsection\label{sol:ch08-04}
+The gates multiply the scaled pieces, giving $(3/4)(2A)+(1/4)(2B)=[1.5,15]$. Subtract $[-1,14]$ to get $[2.5,1]$. The identity gives $0.5(A-B)$, the same vector.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-05}]
+\phantomsection\label{sol:ch08-05}
+Stored weights remain $3(32)(32+64)=9{,}216$. Active weights fall to $3(32)(32+16)=4{,}608$. The router still has 256 weights. The selected routed width falls from 32 to 16. The total active weight count falls by one quarter because the shared width is fixed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-06}]
+\phantomsection\label{sol:ch08-06}
+The adjusted value for expert 2 is first $0.35$, then $0.45$. Both are between $0.3$ and $0.6$. Both calls return $[0,2]$ and both use $[0.75,0.25]$. Divide the original $[0.6,0.2]$ by $0.8$ in either case.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-07}]
+\phantomsection\label{sol:ch08-07}
+The tie goes to ID 1, so the pair is $[0,1]$ with weights $[2/3,1/3]$. The new affinity of ID 2 is $5/16$. The selected IDs are now $[0,2]$. Dividing $[8/16,5/16]$ by $13/16$ gives $[8/13,5/13]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-08}]
+\phantomsection\label{sol:ch08-08}
+Across the window the useful channel count is $16(32+2\cdot16)=1{,}024$. The dispatcher reserves $4\cdot16$ routed slots of width 16 and evaluates 16 shared rows of width 32, giving 1,536 channels with padding. The projection work ratio is $1.5$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-09}]
+\phantomsection\label{sol:ch08-09}
+The two results are $Y_{11}=2U+S+R=[8,7]$ and $Y_{00}=2U=[4,6]$. All four corners contain the same extra $U$, which cancels along every edge. Comparing the disabled result with $U$ exposes the error.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-10}]
+\phantomsection\label{sol:ch08-10}
+Expert 2 contributes $0.25[0,8]=[0,2]$. Add $U+S=[3,2]$ to obtain $[3,4]$. Replacing the surviving gate by one gives $[3,10]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-11}]
+\phantomsection\label{sol:ch08-11}
+There are 27 spaces and 26 requests for expert 1. The token fraction is $26/27$. Each token contributes two requests but can choose ID 1 only once. The request fraction is $26/(2\cdot 27)=26/54$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-12}]
+\phantomsection\label{sol:ch08-12}
+Each group sends one request to each expert, so both group distributions and the batch distribution are uniform. The weighted TV is zero. The sets of pairs are disjoint, so knowing both IDs identifies the group exactly. Counting single IDs discards that information.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-13}]
+\phantomsection\label{sol:ch08-13}
+Expert 1 carries $2A$ in the second slot. Its gate is $1-0.54255=0.45745$, so the coefficient on $A$ is about $0.91490$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-14}]
+\phantomsection\label{sol:ch08-14}
+Both branches include $S$. The coefficient on each of $A$ and $B$ in their sum is $2g+2(1-g)=2$. Divide by two to obtain $S+A+B$. The final normalization and log probability are nonlinear. The measured mean of the two losses is about $0.2814494$, compared with $0.2812544$ for the dense branch.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch08-15}]
+\phantomsection\label{sol:ch08-15}
+The eight window means sum to $8\Delta$. Subtract $\delta_6$ and divide by seven to obtain $(8\Delta-\delta_6)/7\approx-6.04\times10^{-4}$ nats per target. The exchanged bank has lower loss on the full panel and the original arrangement has lower loss on the seven remaining windows.
+\end{solutionbox}
+
+\input{listings/ch08/out-exercise_solutions}
+\clearpage
+\pdfbookmark[1]{Chapter 9 solutions}{solutions-ch09}
+\section*{Chapter 9 \enspace Bias feedback}
+Run \texttt{python exercise\_solutions.py} in the Chapter~9 code directory.
+Use \texttt{python -m pytest -q tests/test\_practice.py} for the PyTorch checks.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-01}]
+\phantomsection\label{sol:ch09-01}
+At $x=\log 3$, solve $-0.02+(3/8)\alpha=0$ to get $\alpha=4/75$. Above this value the combined slope is positive. Descent decreases $x$, so the local task loss rises. Below it the step increases $x$ and the task loss falls.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-02}]
+\phantomsection\label{sol:ch09-02}
+The first total is $0.40+0.1(1.5)=0.55$. The second is $0.41+0.1(1.2)=0.53$. The penalty falls by $0.03$ after weighting, more than compensating for the $0.01$ increase in task loss. The first checkpoint predicts better on these targets.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-03}]
+\phantomsection\label{sol:ch09-03}
+The detached tensor still shares storage with $b$, so it reads $[0.01,-0.01]$ after the update. The clone owns a separate allocation and still reads $[0,0]$. Detaching stops gradient tracking. Cloning preserves the old values.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-04}]
+\phantomsection\label{sol:ch09-04}
+The projection has one row per routed expert, giving $16(512)=8{,}192$ trainable weights. The adjustment has 16 entries, one per row. Storing both takes $4(8{,}192+16)=32{,}832$ bytes. The shared experts bypass this router.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-05}]
+\phantomsection\label{sol:ch09-05}
+At $d=1/8$ the first three adjusted scores equal $1/2$. The tie rule gives $[0,1]$. Normalize $[5/8,4/8]$ to obtain $[5/9,4/9]$. At $3/16$ the two leaders score $9/16$ and $8/16$. Their IDs are $[2,1]$, so normalize $[3/8,4/8]$ to get $[3/7,4/7]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-06}]
+\phantomsection\label{sol:ch09-06}
+A common offset preserves pairwise score differences and leaves IDs $[2,1]$ selected. The gate on ID 1 stays at $0.50/(0.40+0.50)=5/9$. The faulty gate rises from $25/51$ to $0.70/(0.72+0.70)=35/71$.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-07}]
+\phantomsection\label{sol:ch09-07}
+ID 1 keeps its coefficient $5/9$. Its weighted answer is $(5/9)[0,9]=[0,5]$. Adding the shared answer and residual gives $[2,3]+[1,-1]+[0,5]=[3,7]$. Renormalizing the survivor would give $[3,11]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-08}]
+\phantomsection\label{sol:ch09-08}
+Ten requests give a target of $10/4=2.5$. Subtract four times each count from ten to get $[-2,-2,2,2]$. The next bias is $[-0.01,-0.01,0.01,0.01]$. These integer counts are as even as possible, yet every entry moves.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-09}]
+\phantomsection\label{sol:ch09-09}
+Each microbatch has target three. The directions are $[-1,1]$ for the first batch and $[1,-1]$ for the second. Adding them gives $[0,0]$. Pooling first gives counts $[7,5]$ and target six, hence $[-1,1]$. Taking signs discards the size of the imbalance.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-10}]
+\phantomsection\label{sol:ch09-10}
+Each step decreases expert 0's lead by $2(0.005)=0.01$ while it remains the winner. After two steps the scores tie, so the lower ID still wins. After the third step the gap is $-0.01$ and expert 1 wins. The next update reverses direction.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-11}]
+\phantomsection\label{sol:ch09-11}
+The target is 64. Training gives signs $[1,-1,0,0]$. Add $0.01$ times this vector to the current bias to obtain $[0.02,-0.02,-0.01,0.01]$. Using validation counts instead gives $[0.02,-0.02,-0.02,0.02]$. Watch IDs 2 and 3. Both hit the training target, so their entries must stay fixed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-12}]
+\phantomsection\label{sol:ch09-12}
+Only experts 1 and 2 exceed the pooled quota. Their excesses are $66-64=2$ and $76-64=12$. Pooling leaves 14 rejections. Local quotas cause another $22-14=8$. Those eight requests could use spare places in other windows at the same expert.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-13}]
+\phantomsection\label{sol:ch09-13}
+The decrease is $100(38-22)/256=6.25$ percentage points. Subtracting the task loss from the bias loss before rounding gives $+2.55837\times10^{-3}$ nats per target. Both the weights and the routing decisions can change, so dividing by 16 would not isolate the effect of one extra admission.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-14}]
+\phantomsection\label{sol:ch09-14}
+States 0 through 10 and 10 through 20 each span 11 recorded states. At two splits per state, each segment contributes 22 rows. Compare both copies of state 10 before retaining just one pair. The joined log has $22+22-2=42$ rows.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch09-15}]
+\phantomsection\label{sol:ch09-15}
+The router ranks before applying the quota, so the IDs and gates initially agree. Each expert receives at most one request per position. With 16 places all requests succeed. The first bias increment uses the same request counts. The extra answers can change the task gradient and thus the next $W$.
+\end{solutionbox}
+
+\input{listings/ch09/out-exercise_solutions}
+\clearpage
+\pdfbookmark[1]{Chapter 10 solutions}{solutions-ch10}
+\section*{Chapter 10 \enspace The complete decoder}
+Run \texttt{python exercise\_solutions.py} in the Chapter~10 code directory.
+Use \texttt{python -m pytest -q tests/test\_practice.py} for the PyTorch checks.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-01}]
+\phantomsection\label{sol:ch10-01}
+Three requests fit within the four available IDs. To match the shared width and three routed widths set $H=256+3(128)=640$. The extra choice adds $3(128)(128)=49{,}152$ active weights. Changing $K$ alone leaves the four stored experts and the router unchanged.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-02}]
+\phantomsection\label{sol:ch10-02}
+The window makes $256(2)=512$ requests and has $16(32)=512$ places. If every token selects IDs 0 and 1, each of those two experts admits 32 requests. That leaves $512-64=448$ rejections and $14(32)=448$ unused places in other queues.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-03}]
+\phantomsection\label{sol:ch10-03}
+The prefix occupies blocks 0 and 1. Routed blocks 2 through 5 each own 16 bias entries, for $4(16)=64$ in all. SGD changes none of them. In bias mode each block applies feedback once per training step using its own pre-admission counts.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-04}]
+\phantomsection\label{sol:ch10-04}
+The branch returns $[1,-1]+[4,0]=[5,-1]$. Adding $u$ gives $[7,2]$. Adding $u$ twice gives $[9,5]$. As a check, subtract $u$ from the block output. You should recover the branch answer $[5,-1]$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-05}]
+\phantomsection\label{sol:ch10-05}
+Demand is $[2,3,1,2]$. Expert 1 serves positions 0 and 1, so the second choice at position 2 has rank three and fails. Admissions are $[2,2,1,2]$. The unused place belongs to expert 2, which position 2 never requested.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-06}]
+\phantomsection\label{sol:ch10-06}
+Averaging the two penalties gives $2+0.1(2.30/2)=2.115$. Dividing by all three blocks gives $2+0.1(2.30/3)\approx2.07667$. That error reduces the penalty term by a third just because the stack includes a dense block.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-07}]
+\phantomsection\label{sol:ch10-07}
+Each block has $8/4=2$ requests per expert on average. The new biases are $[0,-0.01,0.01,0]$ and $[0,0.01,-0.01,0]$. Pooling gives $[4,4,4,4]$ and zero adjustment everywhere, even though ID 1 is overloaded in the first block and underloaded in the second.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-08}]
+\phantomsection\label{sol:ch10-08}
+The head produces $2(8)(29)=464$ logits. There are 16 targets and $16(2)=32$ requests per routed block. Every target has probability $1/29$, giving $-\log(1/29)\approx3.36730$ nats per target. Dividing the summed loss by 32 would halve it.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-09}]
+\phantomsection\label{sol:ch10-09}
+The target is $32/4=8$. The first update gives $[-0.01,-0.01,0.01,0.01]$. For $[8,9,8,7]$ the second increment is $[0,-0.01,0,0.01]$. Their sum is $[-0.01,-0.02,0.01,0.02]$. Leave it unchanged at the final evaluation.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-10}]
+\phantomsection\label{sol:ch10-10}
+The first crop is \texttt{da s}. Its positions are $[0,1,2,3]$. After appending \texttt{e} the full string is \texttt{ada se}, and the new crop is \texttt{a se} with positions $[0,1,2,3]$. The space moves from 2 to 1, so its position vector changes.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-11}]
+\phantomsection\label{sol:ch10-11}
+In reverse order, position 2 takes expert 0 and position 0 loses it. With $[0,1,1]$, position 2 takes expert 1 instead, so position 1 loses its place and position 0 regains expert 0. Chronological admission always serves positions 0 and 1 and rejects position 2.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-12}]
+\phantomsection\label{sol:ch10-12}
+With independent queues the admission flags are $[1,0]$ in both windows. A shared counter gives $[1,0]$ and $[0,0]$. Compare the second window alone with its result in the batch. Testing only the first window would miss the error.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-13}]
+\phantomsection\label{sol:ch10-13}
+Unused rows account for $(29+64-2)128=11{,}648$ entries. Subtracting gives $530{,}048$ distinct parameters. Tying saves $29(128)=3{,}712$ stored entries. The output head still uses every token row, so its lookup row is already counted in the head. The result is $530{,}048-128=529{,}920$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-14}]
+\phantomsection\label{sol:ch10-14}
+The packed buffer contains $2(4)(4)=32$ slots, of which $32-8=24$ are occupied. The eight empty slots cost $8(3)(128)(128)=393{,}216$ projection MACs if the kernel evaluates every slot. Empty slots equal rejected requests here because slots and requests both total 32.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch10-15}]
+\phantomsection\label{sol:ch10-15}
+The extra experts add $4(49{,}152)=196{,}608$ stored weights. Their router rows add $4(128)=512$ more. Storage grows by $197{,}120$ weights. Each token still requests two experts, so the active budget rises by the router's 512 weights alone. Packing now needs $2(8)(4)=64$ slots, up from 32.
+\end{solutionbox}
+
+\input{listings/ch10/out-exercise_solutions}
+
+\clearpage
+\pdfbookmark[1]{Chapter 11 solutions}{solutions-ch11}
+\section*{Chapter 11 \enspace Controlled comparisons}
+Run \texttt{python exercise\_solutions.py} in \texttt{ch11/01\_main-chapter-code/}.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-01}]
+\phantomsection\label{sol:ch11-01}
+One stores $3(16)(4)(32)=6{,}144$ expert weights. Thin halves the expert width, so it stores $3{,}072$. Both select $3(16)(32)=1{,}536$ per token. Each router adds 64 weights. The pair matches selected work, but varying fanout also changes expert width and bank size.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-02}]
+\phantomsection\label{sol:ch11-02}
+Before admission the gates are $0.6$ and $0.4$. The routed scalar is $2s_1/(s_0+s_1)=0.8$. Its derivative with respect to $s_0$ is $-2s_1/(s_0+s_1)^2=-0.8$. Even the rejected expert's affinity enters the denominator. Renormalizing after admission would give a constant output of 2 and derivative zero.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-03}]
+\phantomsection\label{sol:ch11-03}
+The indices are $j=1$ and $k=3$. Solving for the name gives $i=(3-1)\bmod 4=2$, so the held-out sentence is \texttt{cal gets hen.} The three training sentences with this verb and noun start with \texttt{ada}, \texttt{ben} and \texttt{dia}.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-04}]
+\phantomsection\label{sol:ch11-04}
+The first row of \texttt{next(batches(train, 0))} decodes to \texttt{dia sees fox.} At position 8 the input is a space and the target is \texttt{f}. The shuffle always starts with seed $101+0$. Only weight initialization uses the model seed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-05}]
+\phantomsection\label{sol:ch11-05}
+Each validation pass scores $16(12)=192$ targets. The five checks evaluate $5(192)=960$ loss terms but revisit the same 192 sentence-position pairs. Treating these as 960 distinct examples would overstate the size of the validation set by a factor of five.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-06}]
+\phantomsection\label{sol:ch11-06}
+With two requests per token, each uncovered token accounts for two rejections. This leaves $28-2(3)=22$ positions with one admitted expert and $192-3-22=167$ with both. Check the total from either direction, $22+2(167)=356=384-28$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-07}]
+\phantomsection\label{sol:ch11-07}
+The rejected requests carry about $192(0.076388)\approx14.6665$ units of gate weight. Dividing by 28 gives $0.5238$ per rejection. The original gates sum to one per token, so their mean is $192/384=0.5$. A rejected request here carries slightly more weight than the average request.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-08}]
+\phantomsection\label{sol:ch11-08}
+The contribution from prediction is zero. Both models start from identical weights, inputs and decisions. Their task losses agree at $3.694863$ nats per target. Aux adds $0.1(1.071391)\approx0.107139$ to the objective. Its gradient can change the next batch's predictions.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-09}]
+\phantomsection\label{sol:ch11-09}
+In seed order $17,29,43,61,83$, Bias prevents $38,50,46,30,18$ rejections. These sum to 182. Only seeds 43 and 83 also have lower loss. Each model still requests $5(384)=1{,}920$ assignments in total.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-10}]
+\phantomsection\label{sol:ch11-10}
+The five-pair mean is $+0.006666$. Removing seed 61, whose difference is $+0.046319$, gives $(5(0.006666)-0.046319)/4\approx-0.003247$. Every other deletion leaves a positive mean. Report all five pairs and the reversal under this deletion.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-11}]
+\phantomsection\label{sol:ch11-11}
+The \texttt{buys} and \texttt{cat} cell requests $\{0,2\}$. Each of four nouns supplies six verb pairs, worth two matches apiece if all sets agree. Only the three comparisons with the exceptional cell lose a match, giving $4(6)(2)-3=45$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-12}]
+\phantomsection\label{sol:ch11-12}
+At seed 17 moving the lone exception leaves the score at 45 for every one of the 13,824 assignments. At seed 29 only eight score at least 45. That grid contains more varied sets, so shuffling usually breaks agreement across verbs. Its mean score after shuffling is only 30.75.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-13}]
+\phantomsection\label{sol:ch11-13}
+Both rows request $[3,2]$ at the shared space. At the next position, \texttt{f} requests $[0,3]$ and \texttt{d} requests $[3,0]$. The order changes but the set remains $\{0,3\}$. Set overlap counts both IDs as matches and misses the reversal.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-14}]
+\phantomsection\label{sol:ch11-14}
+The copy still has five rows, but seed 17 would receive twice the weight and seed 83 none. The function raises \texttt{ValueError} as soon as it sees a duplicate. Removing the duplicate without restoring seed 83 would fail the separate check on the full seed set.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch11-15}]
+\phantomsection\label{sol:ch11-15}
+Both quotas give demand $[111,88,89,96]$. Rejections fall from 28 to zero, yet loss rises from $1.191421$ to $1.192080$. The sweep changes admission at fixed weights and bias. Training with $c=9$ could change the gradients and would require a new run.
+\end{solutionbox}
+
+\input{listings/ch11/out-exercise_solutions}
+
+\clearpage
+\pdfbookmark[1]{Chapter 12 solutions}{solutions-ch12}
+\section*{Chapter 12 \enspace Inference and scaling}
+Run \texttt{python exercise\_solutions.py} in \texttt{ch12/01\_main-chapter-code/}.
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-01}]
+\phantomsection\label{sol:ch12-01}
+The lengths are $9,10,11,12,12$. Replay processes all 54 positions. Reuse processes $9,1,1,1,12$ for a total of 24. The fourth prediction fills out the text to 13 characters. To predict the fifth, rebuild from its last twelve characters with positions starting at zero.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-02}]
+\phantomsection\label{sol:ch12-02}
+The gates share a positive denominator, so $s_2>s_3$. Expert 2 wins a tie by ID. For 3 to rank first, we need $s_3+0.08>s_2+0.07$. Combining the two inequalities gives $0<s_2-s_3<0.01$.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-03}]
+\phantomsection\label{sol:ch12-03}
+The first input takes expert 0's last slot. The admitted lists are $[3,0]$, $[2]$ and $[3]$. The final counters are $(6,6,5,5)$. The initial sum of 18 rises to 22, so four of the six new requests succeed.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-04}]
+\phantomsection\label{sol:ch12-04}
+Both rows are wrong. Originally row 0 receives $[2]$ and row 1 receives $[2,0]$. The stale counters reverse these outcomes. Expert 0 still serves one row, so aggregate load cannot detect this error. Reorder both counters and cached attention entries with the sequence.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-05}]
+\phantomsection\label{sol:ch12-05}
+There are $4(4)=16$ groups and $16-7=9$ are nonempty. They serve $1(1)+2(2)+3(1)+4(5)=28$ of $4(4)(2)=32$ requests. The mean over nonempty groups is $28/9\approx3.11$ assignments.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-06}]
+\phantomsection\label{sol:ch12-06}
+One extra key and value per layer add $2LD=64$ MACs. Removing one routed expert saves $3DR=768$. The net change is $64-768=-704$ MACs. The two totals are 9,424 and 8,720.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-07}]
+\phantomsection\label{sol:ch12-07}
+Weights occupy $2(11{,}072)=22{,}144$ bytes. Each sequence adds $2(2LDn)=128n$ bytes. The first batch exceeding the weight payload is $\lfloor22{,}144/(128n)\rfloor+1$, giving 20 sequences at nine positions and 15 at twelve.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-08}]
+\phantomsection\label{sol:ch12-08}
+At $n=11$, the work is $2(8{,}656)+2(9{,}424)=36{,}160$ MACs. Evaluating all requests costs $4(9{,}424)=37{,}696$. The difference is $1{,}536=2(768)$, exactly two evaluations of a routed SwiGLU.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-09}]
+\phantomsection\label{sol:ch12-09}
+Each vector costs $16(2)=32$ bytes. Dispatch sends 64 bytes from A to B and 32 in reverse. Replies transpose the traffic. Each direction carries $64+32=96$ bytes over both phases, or 192 bytes altogether.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-10}]
+\phantomsection\label{sol:ch12-10}
+Six assignments require a peak of at least three. Placing $\{0,3\}$ or $\{1,2\}$ on A gives loads $(3,3)$ at 192 bytes. The only 128-byte placement puts $\{1,3\}$ on A and yields $(2,4)$.
+\end{solutionbox}
+
+\clearpage
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-11}]
+\phantomsection\label{sol:ch12-11}
+Only $\{0,2\}$ and $\{1,3\}$ on A meet the limit, with respective loads $(47,56)$ and $(56,47)$. The first sends $27+24=51$ remote assignments and the second sends $23+29=52$. Their payloads differ by one round trip, $3{,}328-3{,}264=64$ bytes.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-12}]
+\phantomsection\label{sol:ch12-12}
+Five routed blocks each gain four expert functions and four router rows. Storage grows by $5(4)(3\cdot512^2+512)=15{,}738{,}880$. The selected functions have unchanged width. Scoring the extra rows adds $5(4)(512)=10{,}240$ selected weights.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-13}]
+\phantomsection\label{sol:ch12-13}
+The selected routed width stays at $1{,}024$, so the selected weight count stays at $34{,}818{,}048$. Storage falls by $5(16)(3)(512)(256)=31{,}457{,}280$ weights. Twice as many assignments now compete for slots.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-14}]
+\phantomsection\label{sol:ch12-14}
+The reset changes admissions and logits for eleven rows. All sixteen winning IDs survive. Comparing generated characters alone would pass. Compare the requested and admitted lists and the full logits at a common input prefix.
+\end{solutionbox}
+
+\begin{solutionbox}[to Exercise \ref{ex:ch12-15}]
+\phantomsection\label{sol:ch12-15}
+The paired ratios are $3,1,6$, so their median is 3. The separate medians are both 10 ms, giving a ratio of 1. The program reports the median of the paired ratios, which keeps each pair of measurements together.
+\end{solutionbox}
+
+\input{listings/ch12/out-exercise_solutions}

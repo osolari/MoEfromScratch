@@ -1,0 +1,77 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.480) {One change of expert frees a place for a later token};
+\node[pub note,anchor=east] at (14.300,5.480) {Training window 1, expert 1};
+\draw[pub rule] (0.000,5.180)--(14.300,5.180);
+\node[pub note] at (6.950,4.780) {Eight admitted requests in arrival order};
+\node[pub note] at (12.700,4.780) {Rejected};
+\draw[pub rule] (2.350,4.480)--(11.470,4.480);
+\draw[pub rule] (11.630,4.480)--(13.850,4.480);
+\node[pub label,anchor=west] at (0.030,3.910) {Step 10};
+\draw[pub trunk] (2.440,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (2.925,3.910) {$0$};
+\draw[pub trunk] (3.590,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (4.075,3.910) {$2$};
+\draw[pub trunk] (4.740,3.545) rectangle ++(0.970,0.730);
+\node[pub note] at (5.025,3.100) {Leaves};
+\node[pub label] at (5.225,3.910) {$4$};
+\draw[pub trunk] (5.890,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (6.375,3.910) {$5$};
+\draw[pub trunk] (7.040,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (7.525,3.910) {$7$};
+\draw[pub trunk] (8.190,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (8.675,3.910) {$8$};
+\draw[pub trunk] (9.340,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (9.825,3.910) {$9$};
+\draw[pub trunk] (10.490,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (10.975,3.910) {$10$};
+\draw[pub focus,densely dashed] (11.640,3.545) rectangle ++(0.970,0.730);
+\node[pub emphasis] at (12.125,3.910) {$12$};
+\draw[pub idle] (12.790,3.545) rectangle ++(0.970,0.730);
+\node[pub label] at (13.275,3.910) {$13$};
+\node[pub label,anchor=west] at (0.030,2.260) {Step 11};
+\draw[pub trunk] (2.440,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (2.925,2.260) {$0$};
+\draw[pub trunk] (3.590,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (4.075,2.260) {$2$};
+\draw[pub trunk] (4.740,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (5.225,2.260) {$5$};
+\draw[pub trunk] (5.890,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (6.375,2.260) {$7$};
+\draw[pub trunk] (7.040,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (7.525,2.260) {$8$};
+\draw[pub trunk] (8.190,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (8.675,2.260) {$9$};
+\draw[pub trunk] (9.340,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (9.825,2.260) {$10$};
+\draw[pub focus] (10.490,1.895) rectangle ++(0.970,0.730);
+\node[pub emphasis] at (10.975,2.260) {$12$};
+\draw[pub idle] (11.640,1.895) rectangle ++(0.970,0.730);
+\node[pub label] at (12.125,2.260) {$13$};
+\draw[pub trunk] (11.550,1.690)--(11.550,2.820);
+\draw[pub trunk] (11.550,3.350)--(11.550,4.410);
+\draw[pub arrow] (6.375,3.470)--(5.225,2.700);
+\draw[pub arrow] (7.525,3.470)--(6.375,2.700);
+\draw[pub arrow] (8.675,3.470)--(7.525,2.700);
+\draw[pub arrow] (9.825,3.470)--(8.675,2.700);
+\draw[pub arrow] (10.975,3.470)--(9.825,2.700);
+\draw[pub accent] (12.125,3.470)--(10.975,2.700);
+\draw[pub arrow] (13.275,3.470)--(12.125,2.700);
+\node[pub note] at (3.370,3.090) {Unchanged};
+\draw[pub rule] (0.030,1.610)--(14.300,1.610);
+\node[pub label,anchor=west] at (0.070,1.150) {Position 4};
+\node[pub label] at (4.690,1.150) {$[2,1]\ \to\ [2,0]$};
+\node[pub note,anchor=west] at (0.070,0.540) {Change in loss};
+\node[pub label] at (4.690,0.540) {$+0.00046$ nats};
+\node[pub label,anchor=west] at (7.530,1.150) {Position 12};
+\node[pub label] at (12.150,1.150) {$[3,1]\ \to\ [3,1]$};
+\node[pub note,anchor=west] at (7.530,0.540) {Change in loss};
+\node[pub emphasis] at (12.150,0.540) {$+0.03706$ nats};
+\draw[pub rule] (7.100,0.230)--(7.100,1.500);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[How a change at position 4 reaches position 12]{Each box gives a token position in the balance run. Position 4 leaves this queue. Position 12 moves into the last available place, and position 13 still fails. Both loss differences use the step 11 logits, with the new routing decisions compared against the old ones.}
+\label{fig:ch07-switch-trace}
+\end{figure}

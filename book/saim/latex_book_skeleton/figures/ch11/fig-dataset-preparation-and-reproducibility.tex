@@ -1,0 +1,73 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.5) {How many predictions fit in a sentence?};
+\node[pub note,anchor=east] at (14.3,5.5) {Validation row 0};
+\draw[pub rule] (0,5.2)--(14.3,5.2);
+\MoEMatrix{2.1}{3.24}{12}{1}{0.92}{0.9}
+\node[pub label,anchor=west] at (0.25,3.69) {Input};
+\node[pub label] at (2.56,3.69) {\texttt{a}};
+\node[pub note] at (2.56,4.51) {$0$};
+\node[pub label] at (3.48,3.69) {\texttt{d}};
+\node[pub note] at (3.48,4.51) {$1$};
+\node[pub label] at (4.4,3.69) {\texttt{a}};
+\node[pub note] at (4.4,4.51) {$2$};
+\node[pub label] at (5.32,3.69) {$\sqcup$};
+\node[pub note] at (5.32,4.51) {$3$};
+\node[pub label] at (6.24,3.69) {\texttt{s}};
+\node[pub note] at (6.24,4.51) {$4$};
+\node[pub label] at (7.16,3.69) {\texttt{e}};
+\node[pub note] at (7.16,4.51) {$5$};
+\node[pub label] at (8.08,3.69) {\texttt{e}};
+\node[pub note] at (8.08,4.51) {$6$};
+\node[pub label] at (9,3.69) {\texttt{s}};
+\node[pub note] at (9,4.51) {$7$};
+\node[pub label] at (9.92,3.69) {$\sqcup$};
+\node[pub note] at (9.92,4.51) {$8$};
+\node[pub label] at (10.84,3.69) {\texttt{f}};
+\node[pub note] at (10.84,4.51) {$9$};
+\node[pub label] at (11.76,3.69) {\texttt{o}};
+\node[pub note] at (11.76,4.51) {$10$};
+\node[pub label] at (12.68,3.69) {\texttt{x}};
+\node[pub note] at (12.68,4.51) {$11$};
+\MoEMatrix{3.02}{1.22}{12}{1}{0.92}{0.9}
+\node[pub label,anchor=west] at (0.25,1.67) {Target};
+\node[pub label] at (3.48,1.67) {\texttt{d}};
+\node[pub note] at (3.48,0.85) {$0$};
+\node[pub label] at (4.4,1.67) {\texttt{a}};
+\node[pub note] at (4.4,0.85) {$1$};
+\node[pub label] at (5.32,1.67) {$\sqcup$};
+\node[pub note] at (5.32,0.85) {$2$};
+\node[pub label] at (6.24,1.67) {\texttt{s}};
+\node[pub note] at (6.24,0.85) {$3$};
+\node[pub label] at (7.16,1.67) {\texttt{e}};
+\node[pub note] at (7.16,0.85) {$4$};
+\node[pub label] at (8.08,1.67) {\texttt{e}};
+\node[pub note] at (8.08,0.85) {$5$};
+\node[pub label] at (9,1.67) {\texttt{s}};
+\node[pub note] at (9,0.85) {$6$};
+\node[pub label] at (9.92,1.67) {$\sqcup$};
+\node[pub note] at (9.92,0.85) {$7$};
+\node[pub label] at (10.84,1.67) {\texttt{f}};
+\node[pub note] at (10.84,0.85) {$8$};
+\node[pub label] at (11.76,1.67) {\texttt{o}};
+\node[pub note] at (11.76,0.85) {$9$};
+\node[pub label] at (12.68,1.67) {\texttt{x}};
+\node[pub note] at (12.68,0.85) {$10$};
+\node[pub label] at (13.6,1.67) {\texttt{.}};
+\node[pub note] at (13.6,0.85) {$11$};
+\draw[pub residual] (2.56,3.17)--(3.48,2.19);
+\draw[pub residual] (6.24,3.17)--(7.16,2.19);
+\draw[pub accent] (9.92,3.17)--(10.84,2.19);
+\draw[pub residual] (12.68,3.17)--(13.6,2.19);
+\draw[pub focus] (9.46,3.24) rectangle ++(0.92,0.9);
+\draw[pub focus] (10.38,1.22) rectangle ++(0.92,0.9);
+\node[pub note,anchor=west] at (0.25,4.51) {Position};
+\node[pub note,anchor=west] at (0.25,0.85) {Position};
+\node[pub emphasis] at (7.34,0.3) {At position 8 a space predicts the first letter of the noun.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One shift gives twelve targets]{The two rows overlap on 11 of the 13 characters in \texttt{ada sees fox.} Follow a diagonal arrow from an input to its target. The symbol $\sqcup$ denotes a space.}
+\label{fig:ch11-dataset-preparation-and-reproducibility}
+\end{figure}

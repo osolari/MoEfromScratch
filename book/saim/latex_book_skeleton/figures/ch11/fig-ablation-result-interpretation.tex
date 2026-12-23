@@ -1,0 +1,58 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,6.28) {Did loss fall when fewer requests failed?};
+\node[pub note,anchor=east] at (14.3,6.28) {Bias minus Shared};
+\draw[pub rule] (0,5.98)--(14.3,5.98);
+\node[pub note] at (0.76,5.51) {Seed};
+\node[pub note] at (4.5,5.51) {Rejection rate (percentage points)};
+\draw[pub trunk] (5.32,1.35)--(5.32,4.97);
+\node[pub note] at (5.32,1.1) {$0$};
+\node[pub label] at (0.76,4.72) {$17$};
+\draw[pub accent trunk] (5.32,4.72)--(2.945,4.72);
+\draw[pub accent trunk] (2.945,4.633)--(2.945,4.807);
+\node[pub label] at (6.47,4.72) {$-9.90$};
+\node[pub label] at (0.76,3.95) {$29$};
+\draw[pub accent trunk] (5.32,3.95)--(2.195,3.95);
+\draw[pub accent trunk] (2.195,3.863)--(2.195,4.037);
+\node[pub label] at (6.47,3.95) {$-13.02$};
+\node[pub label] at (0.76,3.18) {$43$};
+\draw[pub accent trunk] (5.32,3.18)--(2.445,3.18);
+\draw[pub accent trunk] (2.445,3.093)--(2.445,3.267);
+\node[pub label] at (6.47,3.18) {$-11.98$};
+\node[pub label] at (0.76,2.41) {$61$};
+\draw[pub accent trunk] (5.32,2.41)--(3.445,2.41);
+\draw[pub accent trunk] (3.445,2.323)--(3.445,2.497);
+\node[pub label] at (6.47,2.41) {$-7.81$};
+\node[pub label] at (0.76,1.64) {$83$};
+\draw[pub accent trunk] (5.32,1.64)--(4.195,1.64);
+\draw[pub accent trunk] (4.195,1.553)--(4.195,1.727);
+\node[pub label] at (6.47,1.64) {$-4.69$};
+\node[pub note] at (10.87,5.51) {Validation loss (nats per target)};
+\draw[pub rule] (7.57,1.15)--(7.57,5.79);
+\draw[pub trunk] (9.13,1.35)--(9.13,4.97);
+\node[pub note] at (9.13,1.1) {$0$};
+\draw[pub trunk] (9.13,4.72)--(9.215,4.72);
+\draw[pub trunk] (9.215,4.633)--(9.215,4.807);
+\node[pub label] at (12.95,4.72) {$+0.0017$};
+\draw[pub trunk] (9.13,3.95)--(9.567,3.95);
+\draw[pub trunk] (9.567,3.863)--(9.567,4.037);
+\node[pub label] at (12.95,3.95) {$+0.0086$};
+\draw[pub accent trunk] (9.13,3.18)--(8.638,3.18);
+\draw[pub accent trunk] (8.638,3.093)--(8.638,3.267);
+\node[pub label] at (12.95,3.18) {$-0.0096$};
+\draw[pub trunk] (9.13,2.41)--(11.492,2.41);
+\draw[pub trunk] (11.492,2.323)--(11.492,2.497);
+\node[pub label] at (12.95,2.41) {$+0.0463$};
+\draw[pub accent trunk] (9.13,1.64)--(8.438,1.64);
+\draw[pub accent trunk] (8.438,1.553)--(8.438,1.727);
+\node[pub label] at (12.95,1.64) {$-0.0136$};
+\draw[pub rule] (0,0.81)--(14.3,0.81);
+\node[pub emphasis] at (4.22,0.37) {Fewer rejections for all five seeds};
+\node[pub emphasis] at (10.91,0.37) {Lower loss for two seeds};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Paired changes for five seeds]{Compare the final validation scores within each seed. Left of zero means Bias reduced the metric. Seed 61 shows how a fall in rejection can coincide with a rise in loss.}
+\label{fig:ch11-ablation-result-interpretation}
+\end{figure}

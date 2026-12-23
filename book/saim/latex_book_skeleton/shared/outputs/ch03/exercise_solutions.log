@@ -1,0 +1,15 @@
+3.1: copy_or_alias PASS
+3.2: wider_hidden PASS
+3.3: token_order PASS
+3.4: common_shift PASS
+3.5: zero_input PASS
+3.6: selection_margin PASS
+3.7: third_slot PASS
+3.8: swapped_records PASS
+3.9: fresh_accumulator PASS
+3.10: projection_cost PASS
+3.11: gate_derivatives PASS
+3.12: loss_direction PASS
+3.13: shared_gradient PASS
+3.14: perturb_one_clone PASS
+3.15: top_one_loads PASS

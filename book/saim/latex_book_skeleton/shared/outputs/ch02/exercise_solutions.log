@@ -1,0 +1,15 @@
+2.1: shifted_window PASS
+2.2: boundary PASS
+2.3: repeated_embedding PASS
+2.4: position_difference PASS
+2.5: hand_attention PASS
+2.6: mask_axis PASS
+2.7: future_gradient PASS
+2.8: gated_count PASS
+2.9: residual_identity PASS
+2.10: uniform_loss PASS
+2.11: manual_loss PASS
+2.12: eval_weighting PASS
+2.13: context_crop PASS
+2.14: model_count PASS
+2.15: cost_context PASS

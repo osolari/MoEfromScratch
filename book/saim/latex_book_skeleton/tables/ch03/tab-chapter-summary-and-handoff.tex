@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Cost of replacing the last FFN]{Chapter 2 uses $D=32$ and $H=64$. Each of the four cloned experts keeps this full hidden width. The last column counts only projections in the replacement branch for one token.}
+\label{tab:ch03-chapter-summary-and-handoff}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{Branch} & \textbf{Stored weights} & \textbf{Model parameters} & \textbf{MACs/token} \\
+\midrule
+Original FFN & 6,144 & 23,168 & 6,144 \\
+Four experts, top 2 & 24,704 & 41,728 & 12,416 \\
+Four experts, top 1 & 24,704 & 41,728 & 6,272 \\
+\bottomrule
+\end{tabularx}
+\end{table}

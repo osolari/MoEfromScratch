@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,3.25) {Available expert bank};
+  \node[pub title] at (10.0,3.25) {Active share};
+  \node[pub title] at (12.9,3.25) {Linear router};
+  \draw[pub rule] (0,3.0)--(15.5,3.0);
+  \foreach \E/\y/\fraction/\cost in {4/2.17/{50\%}/32,16/.67/{12.5\%}/128}{
+    \node[pub label,anchor=west] at (0,\y) {$E=\E$};
+    \pgfmathtruncatemacro{\last}{\E-1}
+    \foreach \e in {0,...,\last}{
+      \pgfmathsetmacro{\xx}{1.82+.48*\e}
+      \pgfmathtruncatemacro{\hit}{or(\e==0,\e==2)}
+      \ifnum\hit=1
+        \node[pub chosen cell,minimum width=4.6mm,minimum height=8mm,inner sep=0pt,font=\sffamily\footnotesize\bfseries] at (\xx,\y) {\e};
+      \else
+        \node[pub cell,minimum width=4.6mm,minimum height=8mm,inner sep=0pt,font=\sffamily\footnotesize] at (\xx,\y) {\e};
+      \fi
+    }
+    \node[pub label,anchor=west,text=MoEAccent,font=\sffamily\small\bfseries] at (10.2,\y) {$2/\E=\fraction$};
+    \node[pub label,anchor=west] at (12.75,\y) {\cost\ MACs};
+  }
+  \node[pub note,anchor=west] at (1.58,1.49) {2,048 stored expert weights};
+  \node[pub note,anchor=west] at (1.58,-.01) {8,192 stored expert weights};
+  \draw[pub rule] (0,-.23)--(15.5,-.23);
+  \node[pub note,anchor=west] at (0,-.53) {Experts 0 and 2 cost 1,024 MACs together. A linear router would add $DE$ MACs per token at $D=8$.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Expert bank size and active fraction]{Both banks use 1,024 expert weights for token 1. Enlarging the bank from four to sixteen experts cuts the active fraction from 50\% to 12.5\%. The last column estimates the extra work of a linear router. The program supplies scores directly.}
+\label{fig:ch01-conditional-compute-active-fractions}
+\end{figure}

@@ -1,0 +1,38 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (.75,2.72) {Input};
+  \node[pub title] at (4.04,2.72) {Expanded and activated};
+  \node[pub title] at (12.37,2.72) {Output};
+  \node[pub label,anchor=west] at (.75,2.25) {$X_{\mathrm{flat}}:4\times8$};
+  \node[pub label,anchor=west] at (4.04,2.25) {$A:4\times32$};
+  \node[pub label,anchor=west] at (12.37,2.25) {$F_{\mathrm{flat}}:4\times8$};
+  \MoEMatrix{.75}{.05}{8}{4}{.235}{.40}
+  \MoEMatrix{4.04}{.05}{32}{4}{.2075}{.40}
+  \MoEMatrix{12.37}{.05}{8}{4}{.235}{.40}
+  \foreach \t in {1,2,3,4}{
+    \pgfmathsetmacro{\yy}{1.45-(\t-1)*.40}
+    \node[pub note,anchor=east] at (.63,\yy) {$x_{\t}$};
+    \ifnum\t=1
+      \draw[pub arrow,draw=MoEAccent,line width=.95pt] (2.73,\yy)--(3.94,\yy);
+      \draw[pub arrow,draw=MoEAccent,line width=.95pt] (10.78,\yy)--(12.27,\yy);
+    \else
+      \draw[pub residual] (2.73,\yy)--(3.94,\yy);
+      \draw[pub residual] (10.78,\yy)--(12.27,\yy);
+    \fi
+  }
+  \foreach \left/\right in {.75/2.63,4.04/10.68,12.37/14.25}{
+    \draw[pub focus] (\left,1.25) rectangle (\right,1.65);
+  }
+  \node[pub note] at (3.34,1.92) {$W_1^{\mathsf T}$};
+  \node[pub note] at (11.52,1.92) {$W_2^{\mathsf T}$};
+  \node[pub note] at (1.69,-.21) {8 features};
+  \node[pub note] at (7.36,-.21) {32 features after ReLU};
+  \node[pub note] at (13.31,-.21) {8 features};
+  \node[pub emphasis,anchor=west] at (.75,-.66) {Both projections preserve the four token rows.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[FFN expansion and contraction]{Each grid cell represents one activation. The outlined row follows the first token as the FFN expands it to 32 features, applies ReLU and projects it back to eight features. The other rows follow the same operations independently.}
+\label{fig:ch01-dense-ffn-tensor-flow}
+\end{figure}

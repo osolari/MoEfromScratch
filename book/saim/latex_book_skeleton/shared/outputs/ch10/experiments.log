@@ -1,0 +1,7 @@
+dense  3.547062e+00  2.043709e+00  1.669444e+00
+aux    3.491064e+00  2.133887e+00  1.670154e+00
+bias   3.491064e+00  2.120251e+00  1.656390e+00
+Reload exact  greedy 'ada ssss'
+Prefix correct    0.0000e+00
+Prefix lookahead  1.7378e+00
+Prefix last_first 2.4158e-01

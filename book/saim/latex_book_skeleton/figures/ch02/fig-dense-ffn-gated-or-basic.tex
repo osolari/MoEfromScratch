@@ -1,0 +1,32 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub label] (z) at (.32,0) {$Z$};
+\coordinate (split) at (1.01,0);
+\draw[pub trunk] (z.east)--(split);
+\node[pub op,minimum width=19mm] (gate) at (2.62,.82) {$W_g$\\$(H,D)$};
+\node[pub op,minimum width=19mm] (up) at (2.62,-.82) {$W_u$\\$(H,D)$};
+\foreach \p in {gate,up}{\draw[pub arrow] (split)|-(\p.west);}
+\node[pub op,minimum width=14mm] (silu) at (7.69,.82) {SiLU};
+\node[pub sum,pub focus node,minimum size=7mm] (prod) at (9.22,0) {$\odot$};
+\node[pub op,minimum width=19mm] (down) at (12.68,0) {$W_d$\\$(D,H)$};
+\node[pub label] (out) at (14.16,0) {$F$};
+\foreach \y/\source in {.82/gate,-.82/up}{
+  \MoEMatrix{4.14}{\y-.355}{3}{1}{.77}{.71}
+  \draw[pub arrow] (\source.east)--(4.14,\y);}
+\foreach \i/\a in {0/-1,1/0,2/1}{
+  \node[pub label] at ({4.525+.77*\i},.82) {$\a$};
+  \node[pub label] at ({4.525+.77*\i},-.82) {$2$};}
+\draw[pub arrow] (6.45,.82)--(silu.west);
+\draw[pub accent] (silu.east)-|(prod.north);
+\draw[pub arrow] (6.45,-.82)-|(prod.south);
+\draw[pub arrow] (prod.east)--(down.west);
+\draw[pub arrow] (down.east)--(out.west);
+\node[pub label,anchor=west] at (9.66,.95) {Products $\approx(-0.538,0,1.462)$};
+\node[pub emphasis,anchor=west] at (9.66,-.95) {Full product $(B,T,H)$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Three projections in a SwiGLU branch]{Three features of one token have equal up values. The SiLU gate makes the first product negative, the second zero and the third positive. $W_d$ mixes all $H$ products.}
+\label{fig:ch02-dense-ffn-gated-or-basic}
+\end{figure}

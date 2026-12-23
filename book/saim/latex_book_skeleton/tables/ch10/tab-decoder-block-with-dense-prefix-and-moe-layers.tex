@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Admission by position in one window]{A quota of two places per expert. Each rank counts the current request and all earlier requests to the same expert. Only one rank exceeds two.}
+\label{tab:ch10-decoder-block-with-dense-prefix-and-moe-layers}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}rccX@{}}
+\toprule
+Position & Requested IDs & Ranks in slot order & Admitted IDs \\
+\midrule
+0 & $[1,0]$ & $[1,1]$ & $[1,0]$ \\
+1 & $[1,2]$ & $[2,1]$ & $[1,2]$ \\
+2 & $[3,1]$ & $[1,3]$ & $[3]$ \\
+3 & $[0,3]$ & $[2,2]$ & $[0,3]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

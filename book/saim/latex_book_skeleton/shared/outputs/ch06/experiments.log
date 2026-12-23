@@ -1,0 +1,9 @@
+c admitted rejected unused useful_MACs padded_MACs
+6 20 4 4 960 1152
+8 22 2 10 1056 1536
+10 24 0 16 1152 1920
+12 24 0 24 1152 2304
+Paired windows 46656
+Same total 28302
+Same total, changed mask 28302
+Second window loses a path 45840

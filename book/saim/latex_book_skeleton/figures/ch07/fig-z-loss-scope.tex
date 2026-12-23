@@ -1,0 +1,57 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.680) {Two routers with zero log partition};
+\node[pub note,anchor=east] at (14.300,4.680) {$L_{ne}=\ln p_{ne}$ on every row};
+\draw[pub rule] (0.000,4.380)--(14.300,4.380);
+\node[pub note] at (3.410,3.980) {Repeated distribution 1};
+\node[pub note,anchor=west] at (0.100,3.450) {Expert 0};
+\draw[pub rule] (1.750,3.300)--(5.520,3.300);
+\draw[pub focus] (1.750,3.300) rectangle ++(1.885,0.300);
+\node[pub label] at (6.170,3.450) {$0.50$};
+\node[pub note,anchor=west] at (0.100,2.890) {Expert 1};
+\draw[pub rule] (1.750,2.740)--(5.520,2.740);
+\draw[pub trunk] (1.750,2.740) rectangle ++(0.943,0.300);
+\node[pub label] at (6.170,2.890) {$0.25$};
+\node[pub note,anchor=west] at (0.100,2.330) {Expert 2};
+\draw[pub rule] (1.750,2.180)--(5.520,2.180);
+\draw[pub trunk] (1.750,2.180) rectangle ++(0.471,0.300);
+\node[pub label] at (6.170,2.330) {$0.125$};
+\node[pub note,anchor=west] at (0.100,1.770) {Expert 3};
+\draw[pub rule] (1.750,1.620)--(5.520,1.620);
+\draw[pub trunk] (1.750,1.620) rectangle ++(0.471,0.300);
+\node[pub label] at (6.170,1.770) {$0.125$};
+\draw[pub rule] (0.070,1.280)--(6.800,1.280);
+\node[pub label] at (0.860,0.870) {$h_n=0$};
+\node[pub label] at (3.470,0.870) {$A=1.50$};
+\node[pub label] at (5.760,0.870) {IDs $[0,1]$};
+\node[pub note] at (3.430,0.320) {Entropy $1.213$ nats};
+\node[pub note] at (10.800,3.980) {Repeated distribution 2};
+\node[pub note,anchor=west] at (7.490,3.450) {Expert 0};
+\draw[pub rule] (9.140,3.300)--(12.910,3.300);
+\draw[pub focus] (9.140,3.300) rectangle ++(3.657,0.300);
+\node[pub label] at (13.560,3.450) {$0.97$};
+\node[pub note,anchor=west] at (7.490,2.890) {Expert 1};
+\draw[pub rule] (9.140,2.740)--(12.910,2.740);
+\draw[pub trunk] (9.140,2.740) rectangle ++(0.038,0.300);
+\node[pub label] at (13.560,2.890) {$0.01$};
+\node[pub note,anchor=west] at (7.490,2.330) {Expert 2};
+\draw[pub rule] (9.140,2.180)--(12.910,2.180);
+\draw[pub trunk] (9.140,2.180) rectangle ++(0.038,0.300);
+\node[pub label] at (13.560,2.330) {$0.01$};
+\node[pub note,anchor=west] at (7.490,1.770) {Expert 3};
+\draw[pub rule] (9.140,1.620)--(12.910,1.620);
+\draw[pub trunk] (9.140,1.620) rectangle ++(0.038,0.300);
+\node[pub label] at (13.560,1.770) {$0.01$};
+\draw[pub rule] (7.460,1.280)--(14.190,1.280);
+\node[pub label] at (8.250,0.870) {$h_n=0$};
+\node[pub label] at (10.860,0.870) {$A=1.96$};
+\node[pub label] at (13.150,0.870) {IDs $[0,1]$};
+\node[pub note] at (10.820,0.320) {Entropy $0.168$ nats};
+\draw[pub rule] (7.130,0.100)--(7.130,4.210);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Zero penalty at different entropies]{Set the logits to the log probabilities. The exponentials then sum to one, giving $h_n=0$. Repeating either row sends all requests to the same two experts. Different softmax probabilities change the entropy and the auxiliary loss even at identical $z$ loss.}
+\label{fig:ch07-z-loss-scope}
+\end{figure}

@@ -1,0 +1,23 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub op,minimum width=21mm] (x) at (1.13,.50) {Input $X$};
+\node[pub op,minimum width=21mm] (y) at (1.13,-.93) {Target $Y$};
+\node[pub op,minimum width=22mm] (m) at (4.15,.50) {Dense LM};
+\node[pub op,minimum width=28mm] (ce) at (7.85,.50) {Cross-entropy};
+\node[pub op,minimum width=20mm] (bp) at (11.0,.50) {Backward};
+\node[pub op,pub focus node,minimum width=19mm] (adam) at (13.62,.50) {AdamW};
+\draw[pub arrow] (x)--(m);
+\draw[pub arrow] (m)--(ce) node[pos=.5,above=1pt,pub note] {$G$};
+\draw[pub arrow] (y.east)-|(ce.south);
+\draw[pub arrow] (ce)--(bp) node[pos=.5,above=1pt,pub note] {$\mathcal L$};
+\draw[pub arrow] (bp)--(adam);
+\draw[pub route,draw=MoEAccent] (adam.north)--(13.62,1.80)-|(m.north);
+\node[pub emphasis] at (8.85,2.13) {Updated parameters for the next step};
+\node[pub note] at (11.67,-.78) {Clear old gradients before\\the forward pass.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One parameter update]{The decoder sees the input $X$. The loss compares the resulting logits $G$ with the target $Y$. After backpropagation, AdamW updates the parameters for the next batch.}
+\label{fig:ch02-training-loop-and-sampling-baseline}
+\end{figure}

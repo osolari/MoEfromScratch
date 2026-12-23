@@ -1,0 +1,145 @@
+\section{Returning logits, losses and routing records}
+\label{sec:ch10-forward-pass-outputs-and-loss-dictionary}
+
+What changes when we supply the correct answers? The model can
+score its predictions and report what each router did. It must
+produce exactly the same predictions it would have made without
+the answers. Figure~\ref{fig:ch10-forward-pass-outputs-and-loss-dictionary} makes this a testable property of
+the two calls.
+\input{figures/ch10/fig-forward-pass-outputs-and-loss-dictionary}
+
+\paragraph{Keep the vocabulary axis.}
+Use $x_{bt}$ for the ID at position $t$ of window $b$.
+Let $W_{\rm tok}$ and $W_{\rm pos}$ contain one row per character
+and per position, respectively. Add the row for character
+$x_{bt}$ to the row for position $t$ to start the stack.
+Write $X^{(\ell)}$ for the state after $\ell$ blocks. A final
+normalization and a separate $V$ by $D$ output matrix turn
+$X^{(L)}$ into logits $O$.
+\input{equations/ch10/eq-readout}
+
+The input row for the letter \texttt{a} has $D$ entries.
+The row of logits it eventually produces has $V$ entries,
+including one for \texttt{a} itself. In
+Figure~\ref{fig:ch10-model-forward-shape-map} compare that
+vocabulary axis with the four columns of router scores. Those
+scores decide which experts the token requests in block 1.
+\input{figures/ch10/fig-model-forward-shape-map}
+
+Open \texttt{step\_03\_decoder.py}. We use the cross-entropy
+function on the logits directly. Applying a softmax before
+that call would make it interpret probabilities as new logits.
+\input{listings/ch10/lst-step-03-01}
+
+The module list registers every constructed block with its
+parent. This lets the optimizer and the checkpoint code find
+even the experts that receive no requests in a particular batch.
+The head has its own weights and no intercept.
+\input{listings/ch10/lst-step-03-02}
+
+\paragraph{Keep the block number.}
+Block 1 is the first routed block in Smoke. If we numbered
+only the routers, its record would get key 0. The training
+loop could then try to update the dense branch in block 0.
+Use the same index for the record and for the module list.
+\input{listings/ch10/lst-forward-pass-outputs-and-loss-dictionary}
+
+For target ID $y_{bt}$, subtract the log normalizer from
+the corresponding logit to obtain its log probability.
+The mean negative log probability $\mathcal L$ is in nats per
+target. Every position here has a target, including the final
+one in each row. We use equal-length windows without padding.
+\input{equations/ch10/eq-forward-pass-outputs-and-loss-dictionary}
+
+Flatten $(B,T,V)$ to $(BT,V)$ and the targets to $(BT)$.
+Row $bT+t$ must still predict $y_{bt}$. Slicing the last
+eight columns of a nine-column tensor leaves a gap in storage
+between rows. The call to \texttt{reshape} can copy the entries
+if a contiguous view is impossible.
+\input{listings/ch10/lst-step-03-04}
+
+Table~\ref{tab:ch10-forward-pass-outputs-and-loss-dictionary} gives the keys for a call with targets. The
+dense model returns an empty dictionary under
+\texttt{router\_metrics}. For a sparse model the entry for
+each routed block holds the counts, peak ratio and number of
+rejected requests.
+\input{tables/ch10/tab-forward-pass-outputs-and-loss-dictionary}
+
+\paragraph{Average over the blocks that contributed.}
+Recall that Chapter~7 computes $A_\ell$ by multiplying each
+expert's share of requests by its mean softmax probability,
+summing over experts and multiplying by $E$. The softmax in
+that diagnostic uses all router logits. The gates that weight
+the expert outputs still use the selected sigmoid values.
+
+In auxiliary mode there are $L-P>0$ routed blocks. Give their
+penalties equal weight in $\bar A$. Set $\alpha=0.1$ and
+backpropagate the objective $J$. The other modes skip the
+mean, so even the all-dense model with $P=L$ is well defined.
+\input{equations/ch10/eq-mean}
+
+Taking a mean keeps the coefficient on a common penalty fixed
+as we add layers. For example, if every routed block contributed
+1.2, the extra term would be 0.12 at any depth.
+Figure~\ref{fig:ch10-loss-dictionary-flow} works through a
+three-block decoder with two different contributions.
+\input{figures/ch10/fig-loss-dictionary-flow}
+
+Stack the scalar tensors before taking their mean. Converting
+each term to a Python number here would preserve the printed
+total while cutting off the balancing gradient.
+\input{listings/ch10/lst-step-03-05}
+
+\paragraph{Make the two sparse starts identical.}
+Use double precision on the CPU. Visit named parameters in
+lexicographic order. Fill each matrix in row order from a single
+random stream with seed 17. For a matrix with $d$ columns,
+divide each uniform draw in $[-1,1)$ by $\sqrt d$. Leave the
+normalization scales at one, the shifts at zero and the selection
+biases at zero. The model uses no dropout.
+\input{listings/ch10/lst-step-03-06}
+
+With this rule the two balancing methods start from identical
+weights. The dense and sparse models also share the draws for
+attention in both blocks. They first differ in the last
+feedforward branch. Once that branch consumes a different
+number of draws, the embeddings and head that follow it in
+name order start from different values.
+
+\paragraph{Check one target by hand.}
+Both example strings contain nine characters, including the
+trailing space. In the first row, input position 3 holds a
+space and its target is \texttt{s}. Since \texttt{a} has ID 3,
+\texttt{s} has ID 21. The last input is another \texttt{s}
+and its target is ID 0, the trailing space.
+\input{listings/ch10/lst-step-03-07}
+
+Run \texttt{python step\_03\_decoder.py}. This first interface
+test uses the preset quota of 32. It checks that providing
+targets leaves the logits unchanged. The next section sets
+the quota to four for training.
+\input{listings/ch10/lst-step-03-08}
+
+Count the outputs before interpreting a loss. If all 29 scores
+are equal, each correct character has probability $1/29$.
+The mean over 16 targets is then $\log 29$. The total below
+uses the separate two-penalty example with $\mathcal L=2$.
+\input{listings/ch10/out-check_3}
+
+\subsection*{Practice}
+
+\begin{exercise}[Which blocks enter the mean?]\label{ex:ch10-06}
+Two routed blocks contribute $1.20$ and $1.10$. There is also one dense block. For $\mathcal L=2$ and $\alpha=0.1$, compare averaging over routed blocks with dividing by all blocks.
+\par\hyperref[sol:ch10-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Do not pool layers]\label{ex:ch10-07}
+Two blocks receive $[2,3,1,2]$ and $[2,1,3,2]$ requests by expert. Starting from zero, compute both bias vectors after one step with $\gamma=0.01$. What would a pooled update miss?
+\par\hyperref[sol:ch10-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Which reduction?]\label{ex:ch10-08}
+Take a batch of two length-eight inputs from the 29-character alphabet. Count the vocabulary logits, the targets and the top-2 requests in one routed block. What is the loss if all vocabulary logits are equal?
+\par\hyperref[sol:ch10-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

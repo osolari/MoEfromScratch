@@ -1,0 +1,7 @@
+Logits 13920 max error 0.00e+00
+Decisions 480
+reset 1 4 2 6.9503e-01
+reset 2 8 1 4.7261e-01
+reset 3 11 0 1.1275e-01
+evict 4 10 0 1.7884e+00
+Retrained 48 'ada sees dog.'

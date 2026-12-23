@@ -1,0 +1,7 @@
+Input row 0 [0:4]  [-1.839e-01, 7.296e-01, 6.242e-01, 1.225e-01]
+Input row 0 [4:8]  [-3.144e-02, -7.410e-01, -1.357e+00, -2.200e-02]
+Z, A, F: torch.Size([4, 32]) torch.Size([4, 32]) torch.Size([1, 4, 8])
+Output row 0 [0:4]  [7.043e-02, 3.381e-02, 1.859e-01, -5.038e-02]
+Output row 0 [4:8]  [3.204e-01, 3.959e-01, -1.184e-01, -1.199e-01]
+{'params': 512, 'macs_per_token': 512, 'macs_batch': 2048}
+Max change in other rows: 0.00e+00

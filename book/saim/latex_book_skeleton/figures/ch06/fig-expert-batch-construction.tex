@@ -1,0 +1,36 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.080) {Expert 1 in two windows};
+\node[pub note,anchor=east] at (14.300,4.080) {Two places in both cases};
+\draw[pub rule] (0.000,3.780)--(14.300,3.780);
+\node[pub note] at (6.100,3.320) {Window 0};
+\draw[pub rule] (3.540,3.050)--(8.660,3.050);
+\node[pub note] at (11.550,3.320) {Window 1};
+\draw[pub rule] (8.990,3.050)--(14.110,3.050);
+\draw[pub rule] (8.820,0.060)--(8.820,3.570);
+\node[pub note,anchor=west] at (0.050,2.560) {Request order};
+\node[pub label,anchor=west] at (0.050,1.630) {Separate quotas};
+\node[pub label,anchor=west] at (0.050,0.610) {Pooled quota};
+\node[pub label] at (4.780,2.560) {Row $0$};
+\draw[pub trunk] (3.660,1.310) rectangle ++(2.240,0.640);
+\node[pub label] at (4.780,1.630) {Keep};
+\draw[pub trunk] (3.660,0.290) rectangle ++(2.240,0.640);
+\node[pub label] at (4.780,0.610) {Keep};
+\node[pub label] at (7.410,2.560) {Row $2$};
+\node[pub note] at (7.410,1.630) {Reject};
+\draw[pub focus] (6.290,0.290) rectangle ++(2.240,0.640);
+\node[pub label] at (7.410,0.610) {Keep};
+\node[pub label] at (10.240,2.560) {Row $3$};
+\draw[pub focus] (9.120,1.310) rectangle ++(2.240,0.640);
+\node[pub label] at (10.240,1.630) {Keep};
+\node[pub note] at (10.240,0.610) {Reject};
+\node[pub label] at (12.870,2.560) {Row $4$};
+\node[pub note] at (12.870,1.630) {Reject};
+\node[pub note] at (12.870,0.610) {Reject};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Equal totals with different admissions]{Expert 1 sees two requests in each window. Keeping one in each window admits rows 0 and 3. Pooling the two places and serving the flattened rows in order gives row 2 the place intended for row 3. Both policies admit two requests.}
+\label{fig:ch06-expert-batch-construction}
+\end{figure}

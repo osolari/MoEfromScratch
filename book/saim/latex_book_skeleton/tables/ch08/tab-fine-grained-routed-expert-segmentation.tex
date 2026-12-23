@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption[Three ways to spend the same expert budget]{Keep $D=32$, $M=1$ and $H_s=32$. The parameter counts cover the experts. The router column counts the extra projection weights. Sets ignore the order of the selected IDs.}
+\label{tab:ch08-fine-grained-routed-expert-segmentation}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
+\toprule
+Bank & $E$ & $K$ & $H_r$ & Stored & Active & Router & Sets \\
+\midrule
+Coarse & 2 & 1 & 32 & 9,216 & 6,144 & 64 & 2 \\
+Fine & 4 & 2 & 16 & 9,216 & 6,144 & 128 & 6 \\
+Finer & 8 & 4 & 8 & 9,216 & 6,144 & 256 & 70 \\
+\bottomrule
+\end{tabularx}
+\end{table}

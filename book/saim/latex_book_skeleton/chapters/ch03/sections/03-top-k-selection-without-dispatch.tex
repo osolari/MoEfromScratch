@@ -1,0 +1,151 @@
+\section{Selecting experts and normalizing gates}
+\label{sec:ch03-top-k-selection-without-dispatch}
+
+Suppose the router ranks expert 2 first and expert 0 second. If their
+scores are read back in column order, the first score will belong to
+expert 0. Everything still fits in a two-column tensor. How can we make
+the correspondence explicit before calling either expert?
+
+\paragraph{Choose a set and an order.}
+Retain $K=2$ entries per row. A \emph{slot} $j$ is a rank in the
+short list, from 0 through $K-1$. The integer in that slot is an
+expert ID. Figure~\ref{fig:ch03-top-k-selection-without-dispatch}
+marks the two entries to retain. In a tie we give the lower expert
+ID priority. Count the marks in column 2 before reading on.
+
+\input{figures/ch03/fig-top-k-selection-without-dispatch}
+
+Expert 2 appears in every row. The \emph{cutoff margin} is the
+second-largest affinity minus the third-largest one. A large positive
+margin lets the scores move slightly without changing the selected
+set. A margin of zero, as in row 2, requires an explicit tie rule.
+
+For any $K<E$, let $\Delta$ be the smallest selected affinity
+minus the largest excluded affinity. If each affinity
+changes by at most $\varepsilon$, the weakest selected score can
+fall by $\varepsilon$ and the strongest excluded score can rise by
+$\varepsilon$. The gap remains positive whenever $2\varepsilon<\Delta$.
+This protects membership. Two experts already inside the set could
+still exchange slots. Reordering whole ID--gate pairs leaves their
+weighted sum unchanged.
+
+\paragraph{Gather before dividing.}
+Write $I$ for the integer ID matrix and $V$ for the corresponding
+selected values. In this section $V$ holds affinities, distinct from
+the vocabulary size in Chapter~2. Both arrays have shape $(N,K)$.
+For row $n$ let $A_n$ be the selected sum. Divide by that sum to
+obtain the \emph{gates} $G$, which have the same shape as $V$.
+
+\input{equations/ch03/eq-top-k-selection-without-dispatch}
+
+In Equation~\ref{eq:ch03-top-k-selection-without-dispatch}, the sort
+returns column IDs in decreasing order of score. A stable sort preserves
+the incoming column order on ties. The gather reads column $I_{nj}$
+from the original row. Summing the resulting $G_{nj}$ over slots gives
+one for each token whenever $A_n$ is finite and positive.
+
+For row 2, the logits are $[1,1,2,-6]$. The ordered pair $[2,0]$
+therefore gives $V_{2,:}=[\sigma(2),\sigma(1)]$. Their sum is about
+$1.61186$. Figure~\ref{fig:ch03-topk-index-value-pair} follows the
+two values through division. Reading columns 0 and 2 in increasing
+ID order would reverse the two gates.
+
+\input{figures/ch03/fig-topk-index-value-pair}
+
+\paragraph{Follow a slot and an expert separately.}
+Hold all logits on row 2 fixed except $L_{2,1}$. Raise that entry
+from $0.99$ through $1$ to $1.01$. Watch slot 1 in
+Figure~\ref{fig:ch03-topk-selection-boundary}. Its gate changes only
+from about $0.4536$ to $0.4542$. Now follow expert 1. It starts with
+no assignment and ends with the entire weight of that slot.
+
+\input{figures/ch03/fig-topk-selection-boundary}
+
+What happens to the first feature of the mixture? The input is
+$[1,1]$. Equation~\ref{eq:ch03-coordinate} gives $\sigma(1)$,
+$2\sigma(1)$ and $3\sigma(1)$ for experts 0, 1 and 2. At the tie
+the first slot contributes $0.54645\cdot3\sigma(1)$ and the second
+contributes $0.45355\cdot\sigma(1)$. Just above the tie the latter
+term nearly doubles. Table~\ref{tab:ch03-top-k-selection-without-dispatch}
+shows the effect before we implement the expert loop.
+
+\input{tables/ch03/tab-top-k-selection-without-dispatch}
+
+As $L_{2,1}$ approaches 1 from above, the gate in slot 1 returns
+to about $0.45355$ while the slot still belongs to expert 1.
+The limiting output exceeds the value at the tie by
+$0.45355\cdot(2-1)\sigma(1)\approx0.33157$. The size of the jump
+depends on how far apart the experts' outputs are. Two identical
+experts could conceal this change of ID completely.
+
+\paragraph{Implement selection without dispatch.}
+Start \texttt{step\_03\_select.py} with a named tuple. Keeping values
+alongside IDs makes it possible to reconstruct a decision without
+running a single expert.
+
+\input{listings/ch03/lst-step-03-01}
+
+\input{listings/ch03/lst-step-03-02}
+
+We require an integer $K$ between 1 and $E$, inclusive. A sigmoid of
+a finite number is strictly positive in exact arithmetic. In finite
+precision it can round to zero. If all selected scores vanish, there
+is no normalized ratio to compute. If this happens in even one row, the
+function raises an exception for the call. Inspect the logits
+before continuing.
+
+\input{listings/ch03/lst-top-k-selection-without-dispatch}
+
+The stable full sort makes our tie convention visible. Its cost grows
+with the size of the entire bank. A direct top-$K$ operation can avoid
+sorting every entry. We use \verb|torch.topk| to compare the selected
+values and check our ID order separately. Two equally valued experts
+can occupy different positions under different tie conventions.
+
+\paragraph{Catch a silent broadcasting error.}
+Why keep the summed dimension? Take just two rows of retained values,
+$[0.9,0.6]$ and $[0.6,0.4]$. Their sums are $1.5$ and $1$.
+With \verb|keepdim=True|, the sums have shape $(2,1)$, so each
+row gets its own divisor and both gate rows are $[0.6,0.4]$.
+A flat vector of shape $(2,)$ aligns with the columns. The result
+then has rows $[0.6,0.6]$ and $[0.4,0.4]$. The shape is correct.
+Even the sum over the entire array is correct. Test each row.
+
+\input{listings/ch03/lst-step-03-04}
+
+Run \verb|python step_03_select.py|. The first three rows must have
+the same normalized values, yet their ID pairs differ. The fourth row
+uses $\sigma(3)$ and $\sigma(0)$.
+
+\input{listings/ch03/out-check-3}
+
+For $K=1$ the single positive score divides by itself. For $K=E$
+every expert gets a slot. Neither limit changes the structure of the
+returned record. We will now use each record to execute the calls.
+
+\subsection*{Practice}
+\begin{exercise}[Test a tie at zero input]\label{ex:ch03-05}
+Pass a single $[0,0]$ row of shape $(1,1,2)$ through a bias-free
+\texttt{Router(2, 4)}. Call \texttt{select(scores, 2)} on its affinities.
+Predict and check the IDs, selected values and gates separately.
+Would the expert outputs reveal a tie rule favoring larger IDs?
+\par\hyperref[sol:ch03-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Separate membership from slot order]\label{ex:ch03-06}
+Start from affinities $[0.4,0.6,0.9,0.1]$. Each may change
+independently by at most $\varepsilon$, staying in $[0,1]$. Select two
+experts, favoring the lower ID on ties. Prove that both slots are
+fixed at $\varepsilon=0.09$. At $0.10$, make the selected set change.
+At $0.15$, reverse the original pair without changing its members.
+\par\hyperref[sol:ch03-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Predict how a third slot changes both gates]\label{ex:ch03-07}
+Run \texttt{select} on the affinity row $[0.60,0.30,0.10,0.05]$
+with $K=2$ and $K=3$. Predict the new gates from the old ones.
+If the old selected sum is $A>0$ and the added score is $s$, what
+factor multiplies each old gate? Which ratio survives the change?
+\par\hyperref[sol:ch03-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

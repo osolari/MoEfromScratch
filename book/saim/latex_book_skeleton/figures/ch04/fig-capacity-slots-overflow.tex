@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.66) {Token rows in request order};
+\node[pub title] at (10.24,4.66) {Expert 0};
+\draw[pub rule] (0,4.36)--(9.70,4.36);
+\draw[pub rule] (10.24,4.36)--(14.37,4.36);
+\foreach \e in {0,1,2,3}{
+  \node[pub note] at ({3.42+1.74*\e},3.92) {Expert $\e$};}
+\MoEMatrix{2.55}{2.08}{4}{2}{1.74}{.72}
+\foreach \r/\y/\lab in {0/3.16/{Slot $0$},1/2.44/{Slot $1$},2/1.32/{$r_n=2$},3/.60/{$r_n=3$}}
+    \node[pub note,anchor=west] at (.18,\y) {\lab};
+\foreach \e/\one/\two in {0/0/3,1/1/{-},2/2/{-},3/{-}/{-}}{
+    \node[pub label] at ({3.42+1.74*\e},3.16) {$\one$};
+    \node[pub label] at ({3.42+1.74*\e},2.44) {$\two$};}
+\draw[pub idle] (0,1.88)--(9.70,1.88);
+\draw[pub focus] (2.55,.24) rectangle ++(1.74,1.44);
+\draw[pub rule] (2.55,.96)--(4.29,.96);
+\node[pub label] at (3.42,1.32) {$4$};
+\node[pub label] at (3.42,.60) {$5$};
+\node[pub emphasis] at (6.90,.96) {No third or fourth slot};
+\foreach \y/\lab/\v in {3.92/Requests/4,3.16/Admitted/2,2.44/Rejected/2}{
+    \node[pub note,anchor=west] at (10.24,\y) {\lab};
+    \node[pub label] at (13.90,\y) {$\v$};}
+\draw[pub rule] (10.24,1.88)--(14.37,1.88);
+\node[pub note,anchor=west] at (10.24,1.32) {Unused elsewhere};
+\node[pub label,anchor=west] at (10.24,.60) {$1+1+2=4$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four requests for two slots]{In a second example the winners are $[0,1,2,0,0,0]$. Read down each expert column in token order. Rows 4 and 5 exceed expert 0's limit even though four slots elsewhere are empty. A dash denotes an unused slot.}
+\label{fig:ch04-capacity-slots-overflow}
+\end{figure}

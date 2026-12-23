@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.91) {What changes when the decoder reads the next letter?};
+\node[pub note,anchor=east] at (14.3,5.91) {One window, quota 6};
+\draw[pub rule] (0,5.61)--(14.3,5.61);
+\node[pub note,anchor=west] at (0.14,5.11) {State};
+\node[pub note] at (5.66,5.11) {After the prompt};
+\node[pub note] at (9.13,5.11) {After \texttt{d}};
+\node[pub note] at (12.6,5.11) {After \texttt{o}};
+\node[pub label,anchor=west] at (0.14,4.35) {Cache length};
+\node[pub label] at (5.66,4.35) {9};
+\draw[pub arrow] (6.92,4.35)--(7.77,4.35);
+\node[pub label] at (9.13,4.35) {10};
+\draw[pub arrow] (10.39,4.35)--(11.24,4.35);
+\node[pub label] at (12.6,4.35) {11};
+\node[pub label,anchor=west] at (0.14,3.55) {Used slots};
+\node[pub label] at (5.66,3.55) {$(5,6,4,3)$};
+\draw[pub route] (6.92,3.55)--(7.77,3.55);
+\node[pub label] at (9.13,3.55) {$(6,6,4,4)$};
+\draw[pub route] (10.39,3.55)--(11.24,3.55);
+\node[pub label] at (12.6,3.55) {$(6,6,5,4)$};
+\node[pub label,anchor=west] at (0.14,2.75) {Admitted IDs};
+\node[pub label] at (5.66,2.75) {$3,2$};
+\node[pub label] at (9.13,2.75) {$3,0$};
+\node[pub label] at (12.6,2.75) {$2$};
+\draw[pub focus] (7.87,3.17) rectangle ++(2.52,0.76);
+\draw[pub focus] (11.36,2.39) rectangle ++(2.48,0.72);
+\draw[pub rule] (0,2.1)--(14.3,2.1);
+\node[pub label,anchor=west] at (0.14,1.57) {Fixed bias};
+\node[pub label] at (8.04,1.57) {$(-0.02,\ -0.06,\ +0.07,\ +0.08)$};
+\draw[pub rule] (0,1.05)--(14.3,1.05);
+\node[pub emphasis] at (7.15,0.525) {Expert 0 fills its last slot on \texttt{d}. It cannot serve the request from \texttt{o}.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[State carried across decode steps]{The checkpoint fixes the weights and the selection bias. Each prefix needs its own cache and counts in expert order $0,1,2,3$. The admitted IDs refer to the last input in each column.}
+\label{fig:ch12-inference-state-freeze}
+\end{figure}

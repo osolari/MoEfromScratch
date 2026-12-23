@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.31) {Trace feature 0 of row 0};
+\node[pub note,anchor=east] at (14.40,4.31) {$u=\sigma(1)$};
+\draw[pub rule] (0,3.98)--(14.40,3.98);
+\foreach \x/\hdr in {2.76/{Start},5.20/{From expert 1},7.63/{After first write},10.25/{From expert 3},13.22/{Final value}}{
+  \node[pub note] at (\x,3.56) {\hdr};}
+\foreach \x/\txt in {5.20/{0.8\cdot 2u},10.25/{0.2\cdot 4u}}{
+  \node[pub label] at (\x,3.08) {$\txt$};}
+\foreach \yy/\method/\out/\verbname/\extra in {2.24/Add/2.4/Add/{pub focus node},1.03/Overwrite/0.8/Set/{pub trunk}}{
+  \node[pub title] at (0,\yy) {\method};
+  \node[pub label] (start) at (2.76,\yy) {$0$};
+  \node[pub op,minimum width=21mm] (s) at (5.20,\yy) {\verbname{} $1.6u$};
+  \node[pub label] (mid) at (7.63,\yy) {$1.6u$};
+  \node[pub op,minimum width=21mm] (t) at (10.25,\yy) {\verbname{} $0.8u$};
+  \node[pub op,\extra,minimum width=19mm] (end) at (13.22,\yy) {$\out u$};
+  \draw[pub arrow] (start.east)--(s.west);
+  \draw[pub arrow] (s.east)--(mid.west);
+  \draw[pub arrow] (mid.east)--(t.west);
+  \draw[pub arrow] (t.east)--(end.west);}
+\node[pub note,anchor=west] at (0,.17) {The first write agrees.};
+\node[pub note,anchor=east] at (14.40,.17) {Only addition preserves the contribution from expert 1.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Adding and overwriting at a repeated address]{Process expert 1 first and expert 3 second. Assignment overwrites the first contribution. Reversing the order changes the erroneous result to $1.6u$. Addition gives $2.4u$ in either order.}
+\label{fig:ch05-top2-scatter-add}
+\end{figure}

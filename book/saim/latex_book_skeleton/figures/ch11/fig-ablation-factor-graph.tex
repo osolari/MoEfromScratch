@@ -1,0 +1,31 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.52) {Which comparisons isolate one change?};
+\node[pub note,anchor=east] at (14.3,5.52) {Matched seeds and batches};
+\draw[pub rule] (0,5.22)--(14.3,5.22);
+\node[pub op,minimum width=18.2mm,minimum height=8.7mm] (One) at (1.03,3.13) {One};
+\node[pub op,minimum width=18.2mm,minimum height=8.7mm] (Two) at (4.08,3.13) {Two};
+\draw[pub arrow] (One.east)--(Two.west);
+\node[pub note] at (2.555,3.93) {$K$ to 2};
+\node[pub op,minimum width=18.2mm,minimum height=8.7mm] (Thin) at (7.13,3.13) {Thin};
+\draw[pub arrow] (Two.east)--(Thin.west);
+\node[pub note] at (5.605,3.93) {Width to 16};
+\node[pub op,minimum width=18.2mm,minimum height=8.7mm] (Shared) at (10.18,3.13) {Shared};
+\draw[pub arrow] (Thin.east)--(Shared.west);
+\node[pub note] at (8.655,3.93) {Add shared};
+\node[pub op,minimum width=18.4mm,minimum height=8.7mm] (Aux) at (13.26,4.24) {Aux};
+\draw[pub arrow] (11.14,3.13)--(11.64,3.13)--(11.64,4.24)--(Aux.west);
+\node[pub note] at (13.26,4.98) {Penalty};
+\node[pub op,minimum width=18.4mm,minimum height=8.7mm,pub focus node] (Bias) at (13.26,2.02) {Bias};
+\draw[pub accent] (11.14,3.13)--(11.64,3.13)--(11.64,2.02)--(Bias.west);
+\node[pub note] at (13.26,1.28) {Feedback};
+\node[pub note] at (5.62,2) {The first change also alters the local router gradient.};
+\draw[pub rule] (0,0.92)--(14.3,0.92);
+\node[pub emphasis] at (7.15,0.46) {Comparing Dense with Bias changes several features together.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One design change per arrow]{Follow one arrow at a time. The quota remains six even when the number of requests doubles. Shared, Aux and Bias have identical shapes, so we can change one balancing rule at a time.}
+\label{fig:ch11-ablation-factor-graph}
+\end{figure}

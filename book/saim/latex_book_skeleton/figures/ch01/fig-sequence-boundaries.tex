@@ -1,0 +1,41 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \dx/\case in {0/0,7.65/1}{
+  \begin{scope}[shift={(\dx,0)}]
+  \ifnum\case=0
+   \node[pub title] at (0,4.24) {One sequence of four};
+  \else
+   \node[pub title] at (0,4.24) {Two sequences of two};
+  \fi
+  \node[pub note] at (3.60,3.72) {Source row};
+  \node[pub note,anchor=east] at (1.42,1.98) {Query\\row};
+  \MoEMatrix{2.04}{.48}{4}{4}{.78}{.68}
+  \foreach \i in {1,...,4}{
+   \node[pub label] at ({2.04+(\i-.5)*.78},3.44) {$\i$};
+   \node[pub label] at (1.78,{3.20-(\i-.5)*.68}) {$\i$};
+   \foreach \j in {1,...,4}{
+   \pgfmathtruncatemacro{\seen}{(\j<=\i)&&((\case==0)||(int((\i-1)/2)==int((\j-1)/2)))}
+   \ifnum\seen=1
+    \node[pub label] at ({2.04+(\j-.5)*.78},{3.20-(\i-.5)*.68}) {$\checkmark$};
+   \fi
+   }
+  }
+  \ifnum\case=0
+    \draw[pub focus] (2.04,1.16) rectangle (4.38,1.84);
+    \node[pub emphasis] at (3.6,.04) {Row 3 sees rows 1, 2 and 3.};
+  \else
+    \draw[pub trunk] (3.6,.48)--(3.6,3.2);
+    \draw[pub trunk] (2.04,1.84)--(5.16,1.84);
+    \draw[pub focus] (3.60,1.16) rectangle (4.38,1.84);
+    \node[pub emphasis] at (3.6,.04) {Row 3 sees only itself.};
+  \fi
+  \end{scope}
+}
+\draw[pub rule] (7.35,-.12)--(7.35,4.36);
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Sequence boundaries and causal attention]{A check mark indicates a position the query may read. The numbering follows the four original rows. Splitting them into two sequences blocks attention across the new boundary, even when the row values stay fixed.}
+\label{fig:ch01-sequence-boundaries}
+\end{figure}

@@ -1,0 +1,49 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.71) {Which rows does one new character need?};
+\node[pub note,anchor=east] at (14.3,5.71) {\texttt{ada sees d}, position 9};
+\draw[pub rule] (0,5.41)--(14.3,5.41);
+\node[pub note,anchor=west] at (0.14,4.79) {Block 1};
+\node[pub label] at (2.17,4.79) {Keys};
+\node[pub label] at (2.17,4.06) {Values};
+\MoEMatrix{3.3}{3.69}{10}{2}{0.86}{0.73}
+\draw[pub focus] (11.04,3.69) rectangle ++(0.86,1.46);
+\node[pub label] at (3.73,4.785) {$k_{0}$};
+\node[pub label] at (3.73,4.055) {$v_{0}$};
+\node[pub label] at (4.59,4.785) {$k_{1}$};
+\node[pub label] at (4.59,4.055) {$v_{1}$};
+\node[pub label] at (5.45,4.785) {$k_{2}$};
+\node[pub label] at (5.45,4.055) {$v_{2}$};
+\node[pub label] at (6.31,4.785) {$k_{3}$};
+\node[pub label] at (6.31,4.055) {$v_{3}$};
+\node[pub label] at (7.17,4.785) {$k_{4}$};
+\node[pub label] at (7.17,4.055) {$v_{4}$};
+\node[pub label] at (8.03,4.785) {$k_{5}$};
+\node[pub label] at (8.03,4.055) {$v_{5}$};
+\node[pub label] at (8.89,4.785) {$k_{6}$};
+\node[pub label] at (8.89,4.055) {$v_{6}$};
+\node[pub label] at (9.75,4.785) {$k_{7}$};
+\node[pub label] at (9.75,4.055) {$v_{7}$};
+\node[pub label] at (10.61,4.785) {$k_{8}$};
+\node[pub label] at (10.61,4.055) {$v_{8}$};
+\node[pub label] at (11.47,4.785) {$k_{9}$};
+\node[pub label] at (11.47,4.055) {$v_{9}$};
+\node[pub note] at (13.06,4.79) {Append};
+\node[pub emphasis] at (13.06,4.06) {row 9};
+\node[pub op,minimum width=21.6mm,minimum height=11mm] (query) at (1.2,2.06) {New query\\$q_9$};
+\node[pub op,minimum width=26.3mm,minimum height=11mm] (attn) at (4.54,2.06) {Attention\\and residual};
+\node[pub op,minimum width=33.5mm,minimum height=11mm,pub focus node] (moe) at (8.24,2.06) {Shared expert\\and experts $3,0$};
+\node[pub op,minimum width=33.4mm,minimum height=11mm] (head) at (12.49,2.06) {Residual, norm\\and output head};
+\draw[pub arrow] (query.east)--(attn.west);
+\draw[pub arrow] (4.54,3.69)--(attn.north);
+\draw[pub arrow] (attn.east)--(moe.west);
+\draw[pub arrow] (moe.east)--(head.west);
+\draw[pub rule] (0,1.02)--(14.3,1.02);
+\node[pub note] at (7.15,0.51) {One query attends to ten rows. The model emits 29 logits and chooses \texttt{o}.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One step with a key and value cache]{At the first generated input \texttt{d}, block 1 reads nine cached pairs and the new pair. Block 0 has its own cache. We omit the two input normalizations and show one attention head.}
+\label{fig:ch12-autoregressive-inference-with-sparse-ffns}
+\end{figure}

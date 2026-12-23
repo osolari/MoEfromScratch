@@ -1,0 +1,43 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.84) {How much data returns to the source?};
+\node[pub note,anchor=east] at (14.3,5.84) {Two devices, 32 bytes per vector};
+\draw[pub rule] (0,5.54)--(14.3,5.54);
+\node[pub title,anchor=center] at (3.07,5.07) {Dispatch};
+\MoEMatrix{1.44}{1.83}{2}{2}{1.63}{1.09}
+\node[pub note] at (2.255,4.46) {To A};
+\node[pub note,anchor=east] at (1.2,3.465) {From A};
+\node[pub label] at (2.255,3.465) {$0$};
+\node[pub label] at (2.255,2.375) {$1$};
+\draw[pub focus] (1.44,1.83) rectangle ++(1.63,1.09);
+\node[pub note] at (3.885,4.46) {To B};
+\node[pub note,anchor=east] at (1.2,2.375) {From B};
+\node[pub label] at (3.885,3.465) {$2$};
+\draw[pub focus] (3.07,2.92) rectangle ++(1.63,1.09);
+\node[pub label] at (3.885,2.375) {$3$};
+\node[pub label] at (3.07,1.29) {96 bytes};
+\node[pub title,anchor=center] at (12.47,5.07) {Return};
+\MoEMatrix{10.84}{1.83}{2}{2}{1.63}{1.09}
+\node[pub note] at (11.655,4.46) {To A};
+\node[pub note,anchor=east] at (10.6,3.465) {From A};
+\node[pub label] at (11.655,3.465) {$0$};
+\node[pub label] at (11.655,2.375) {$2$};
+\draw[pub focus] (10.84,1.83) rectangle ++(1.63,1.09);
+\node[pub note] at (13.285,4.46) {To B};
+\node[pub note,anchor=east] at (10.6,2.375) {From B};
+\node[pub label] at (13.285,3.465) {$1$};
+\draw[pub focus] (12.47,2.92) rectangle ++(1.63,1.09);
+\node[pub label] at (13.285,2.375) {$3$};
+\node[pub label] at (12.47,1.29) {96 bytes};
+\node[pub op,minimum width=24.8mm,minimum height=14.2mm] (ffn) at (7.02,2.92) {Run each\\expert batch};
+\draw[pub arrow] (4.8,2.92)--(ffn.west);
+\draw[pub arrow] (ffn.east)--(10.72,2.92);
+\draw[pub rule] (0,0.81)--(14.3,0.81);
+\node[pub emphasis] at (7.15,0.405) {Count the off-diagonal cells in both directions. The payload totals $6\times32=192$ bytes.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[The return exchange reverses the counts]{Rows give the sender and columns the destination. Each remote assignment sends one width-16 vector and receives one of the same size. The estimate excludes metadata, padding and protocol overhead.}
+\label{fig:ch12-all-to-all-dispatch-combine}
+\end{figure}

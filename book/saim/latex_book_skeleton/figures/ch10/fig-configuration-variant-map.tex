@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.000) {What changes between configurations?};
+\node[pub note,anchor=east] at (14.300,5.000) {All use $V=29$};
+\draw[pub rule] (0.000,4.700)--(14.300,4.700);
+\node[pub note] at (1.520,4.240) {Configuration};
+\node[pub note] at (4.560,4.240) {Width $D$};
+\node[pub note] at (6.680,4.240) {Blocks};
+\node[pub note] at (9.140,4.240) {Dense prefix};
+\node[pub note] at (12.380,4.240) {Routed choices};
+\node[pub op,minimum width=27mm,minimum height=8mm] (m0) at (1.520,3.530) {Dense};
+\node[pub label] at (4.560,3.530) {$128$};
+\node[pub label] at (6.680,3.530) {$2$};
+\node[pub label] at (9.140,3.530) {$2$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (k0) at (12.380,3.530) {None};
+\node[pub op,minimum width=27mm,minimum height=8mm,pub focus node] (m1) at (1.520,2.450) {Smoke};
+\node[pub label] at (4.560,2.450) {$128$};
+\node[pub label] at (6.680,2.450) {$2$};
+\node[pub label] at (9.140,2.450) {$1$};
+\node[pub op,minimum width=26mm,minimum height=8mm,pub focus node] (k1) at (12.380,2.450) {$2$ of $4$};
+\node[pub op,minimum width=27mm,minimum height=8mm] (m2) at (1.520,1.370) {$16{\times}2$};
+\node[pub label] at (4.560,1.370) {$512$};
+\node[pub label] at (6.680,1.370) {$6$};
+\node[pub label] at (9.140,1.370) {$1$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (k2) at (12.380,1.370) {$2$ of $16$};
+\draw[pub rule] (3.220,0.900)--(3.220,4.360);
+\draw[pub rule] (5.630,0.900)--(5.630,4.360);
+\draw[pub rule] (7.720,0.900)--(7.720,4.360);
+\draw[pub rule] (10.590,0.900)--(10.590,4.360);
+\draw[pub focus] (3.840,2.095) rectangle ++(1.440,1.790);
+\node[pub emphasis] at (4.560,0.510) {Same width};
+\node[pub note] at (9.140,0.510) {First $P$ blocks};
+\node[pub note] at (12.380,0.510) {Each later block};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Three configurations and one output alphabet]{The two small models have the same width and depth. Shortening the prefix from two blocks to one replaces the second dense branch with a sparse one. The larger configuration keeps one dense block and has five routed blocks.}
+\label{fig:ch10-configuration-variant-map}
+\end{figure}

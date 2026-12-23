@@ -1,0 +1,40 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,4.38) {Check by expert};
+\node[pub title] at (7.52,4.38) {Check by token};
+\draw[pub rule] (0,4.08)--(6.94,4.08);
+\draw[pub rule] (7.52,4.08)--(14.40,4.08);
+\draw[pub rule] (7.23,.10)--(7.23,4.52);
+\foreach \x/\t in {.50/{ID},2.25/{Correct},4.30/{Faulty},6.25/{Size}}
+  \node[pub note] at (\x,3.68) {\t};
+\foreach \e/\a/\b/\num in {0/{[0,4]}/{[0,1]}/2,1/{[1,3,5]}/{[1,3,5]}/3,2/{[2]}/{[2]}/1,3/{[\,]}/{[\,]}/0}{
+  \pgfmathsetmacro{\yy}{3.02-.69*\e}
+  \node[pub label] at (.50,\yy) {$\e$};
+  \node[pub label] at (2.25,\yy) {$\a$};
+  \node[pub label] at (4.30,\yy) {$\b$};
+  \node[pub label] at (6.25,\yy) {$\num$};}
+\draw[pub focus] (3.51,2.72) rectangle ++(1.58,.60);
+\draw[pub rule] (0,.52)--(6.94,.52);
+\node[pub note] at (3.40,.10) {Each plan lists six entries.};
+\node[pub note,anchor=west] at (7.50,3.68) {Row $n$};
+\node[pub note,anchor=west] at (7.50,2.99) {Correct};
+\node[pub note,anchor=west] at (7.50,2.23) {Faulty};
+\MoEMatrix{9.06}{1.85}{6}{2}{.88}{.76}
+\foreach \n/\v in {0/1,1/2,2/1,3/1,4/0,5/1}{
+  \pgfmathsetmacro{\xx}{9.50+.88*\n}
+  \node[pub note] at (\xx,3.68) {$\n$};
+  \node[pub label] at (\xx,2.99) {$1$};
+  \node[pub label] at (\xx,2.23) {$\v$};}
+\foreach \x/\txt in {10.38/{Twice},13.02/{Missing}}{
+  \draw[pub focus] ({\x-.38},1.91) rectangle ++(.76,.64);
+  \draw[pub accent] (\x,1.76)--(\x,1.29);
+  \node[pub emphasis] at (\x,.98) {\txt};}
+\draw[pub rule] (7.52,.52)--(14.40,.52);
+\node[pub note] at (10.96,.10) {Every original row should appear once.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Identical bucket sizes can hide a missing token]{The two plans request the same amount of expert work. The faulty plan repeats row 1 and loses row 4. Counting how often each original row occurs catches both errors before any expert runs.}
+\label{fig:ch04-expert-bucket-loads}
+\end{figure}

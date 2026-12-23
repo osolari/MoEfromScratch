@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption[Implementation stages and checks]{Each stage adds a component or changes the execution policy. The checks identify which quantities should agree across implementations.}
+\label{tab:ch01-the-minideepseekmoe-build-ladder}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{.07\textwidth}>{\raggedright\arraybackslash}p{.30\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ch.} & \textbf{Component} & \textbf{Check} \\
+\midrule
+2 & Dense decoder and training loop & Causal masking, next-token targets, finite loss and gradients. \\
+3 & Expert bank and router & Tensor dimensions, selected IDs, sparse forward and gradients. \\
+4--5 & Top-1 and top-2 variants & Assignment counts, gate alignment, dropped-route and mixture checks. \\
+6 & Grouped dispatch and capacity & Outputs and gradients agree with direct dispatch for matching policies. \\
+7 & Auxiliary loss and router training & Load counts, separate loss terms, router gradients. \\
+8 & Shared and routed experts & Count shared calls and compare projection work. \\
+9 & Dynamic router bias & Check bias direction, gate inputs and absence of bias gradients. \\
+10 & Integrated decoder MoE & Logit shape, next-token loss, sampling, checkpoint round-trip. \\
+11--12 & Experiments and inference & Measure latency, memory and quality separately from arithmetic counts. \\
+\bottomrule
+\end{tabularx}
+\end{table}

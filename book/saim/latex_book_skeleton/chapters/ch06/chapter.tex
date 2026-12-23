@@ -1,0 +1,38 @@
+\chapter[Vectorized dispatch, capacity, and routing efficiency]{Vectorized dispatch, capacity,\\and routing efficiency}
+\label{ch:ch06-vectorized-dispatch-capacity-and-routing-efficiency}
+\chapterpromise[Two windows, one dispatch]{Give each admitted request a place in an expert batch. Bring its answer back to the right token and find out how much work the empty places cost.}
+\begin{objectives}
+\begin{itemize}
+  \item Compute an expert's batch from a stable ordering of requests.
+  \item Enforce a separate quota in each window while processing the whole batch together.
+  \item Test the outputs and gradients against the token loop and account for padding.
+\end{itemize}
+\end{objectives}
+\raggedbottom
+
+Expert 1 has room for one token in each of two windows. Two tokens
+in the first window ask for it. So do two in the second.
+A program that serves the first two requests in the batch fills
+both places. It also lets the first window take the second
+window's place. The total looks right. The predictions can be wrong.
+
+Chapter~5 avoided this problem by calling the layer once per
+window. In each window, both admission and combination scanned
+the ID table once per expert.
+We will keep that implementation as a reference. To process all
+windows together, we need a way to represent the boundary between
+them after flattening the input.
+
+Work in \texttt{ch06/01\_main-chapter-code/} with the preceding
+chapters alongside it. We will use one small batch throughout,
+then return to the saved decoder. The six reader programs use
+PyTorch. The separate arithmetic checks follow individual requests
+so we can inspect intermediate results even before we have a
+working layer.
+
+\input{chapters/ch06/sections/01-flattened-tokens-as-the-dispatch-unit}
+\input{chapters/ch06/sections/02-expert-batch-construction}
+\input{chapters/ch06/sections/03-capacity-factors-and-overflow-policy}
+\input{chapters/ch06/sections/04-unpacking-and-weighted-combine}
+\input{chapters/ch06/sections/05-equivalence-tests-against-the-naive-layer}
+\input{chapters/ch06/sections/06-chapter-summary-and-handoff}

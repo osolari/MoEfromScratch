@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.15) {Can expert 1 serve position 12?};
+\node[pub note,anchor=east] at (14.30,5.15) {Window 0, state 20};
+\draw[pub rule] (0,4.86)--(14.30,4.86);
+\node[pub note] at (1,4.38) {Bias};
+\node[pub note] at (6.42,4.38) {Places at expert 1 in arrival order};
+\node[pub note] at (12.74,4.38) {Position 12};
+\foreach \i in {1,...,8}{
+  \node[pub note] at ({1.92+\i},3.85) {$\i$};
+}
+\node[pub label] at (1,3.12) {Saved};
+\node[pub label] at (1,1.89) {Zero};
+\foreach \n [count=\i] in {0,1,5,8,9,11}{
+  \draw[pub trunk] ({1.50+\i},2.76) rectangle ++(.84,.72);
+  \node[pub label] at ({1.92+\i},3.12) {$\n$};
+}
+\draw[pub focus] (8.50,2.76) rectangle ++(.84,.72);
+\node[pub emphasis] at (8.92,3.12) {$12$};
+\draw[pub idle,densely dashed] (9.50,2.76) rectangle ++(.84,.72);
+\foreach \n [count=\i] in {0,1,2,3,5,8,9,11}{
+  \draw[pub trunk] ({1.50+\i},1.53) rectangle ++(.84,.72);
+  \node[pub label] at ({1.92+\i},1.89) {$\n$};
+}
+\draw[pub accent trunk] (4.51,1.41)--(6.33,1.41);
+\draw[pub grid,densely dashed] (10.60,1.25)--(10.60,4.03);
+\node[pub emphasis] at (12.74,3.12) {Admitted};
+\node[pub label] at (12.74,1.89) {Rejected};
+\node[pub emphasis] at (5.42,.93) {Two earlier requests};
+\node[pub note] at (7.15,.26) {Each box holds the input position that took the place. The dashed box is free.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Same requests, different admissions]{Read each row from left to right. With the saved bias, the seventh request for expert 1 comes from position 12. After the reset it comes from position 9. The eighth request now arrives at position 11.}
+\label{fig:ch09-reset-admissions}
+\end{figure}

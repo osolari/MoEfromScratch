@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption[Calls, row evaluations and projection work]{Uncapped execution on six tokens. Every method spends 48 MACs on the router. The last column includes these and the three projections inside each expert.}
+\label{tab:ch04-dispatching-tokens-to-selected-experts}
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{Implementation} & \textbf{Calls} & \textbf{Rows evaluated} & \textbf{MACs} \\
+\midrule
+One call per token & 6 & 6 & 120 \\
+One call per occupied expert & 3 & 6 & 120 \\
+All four experts on all rows & 4 & 24 & 336 \\
+\bottomrule
+\end{tabularx}
+\end{table}

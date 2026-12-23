@@ -1,0 +1,29 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\foreach \x/\titletext/\w/\last/\other in {0/{Balanced example}/3/5/3,7.80/{Worked example}/1/3/{-}}{
+  \begin{scope}[shift={(\x,0)}]
+  \node[pub title] at (0,4.48) {\titletext};
+  \draw[pub rule] (0,4.17)--(6.55,4.17);
+  \node[pub note,anchor=west] at (0,3.73) {Winner for row 3};
+  \node[pub label,anchor=east] at (6.55,3.73) {Expert $\w$};
+  \node[pub note,anchor=west] at (0,3.00) {Expert};
+  \MoEMatrix{1.59}{1.11}{4}{2}{1.24}{.73}
+  \node[pub note,anchor=west] at (0,2.205) {Slot 0};
+  \node[pub note,anchor=west] at (0,1.475) {Slot 1};
+  \foreach \e/\a/\b in {0/0/4,1/1/\last,2/2/{-},3/\other/{-}}{
+    \node[pub note] at ({2.21+1.24*\e},3.00) {$\e$};
+    \node[pub label] at ({2.21+1.24*\e},2.205) {$\a$};
+    \node[pub label] at ({2.21+1.24*\e},1.475) {$\b$};}
+  \draw[pub focus] (2.89,1.17) rectangle ++(1.12,.61);
+  \draw[pub trunk] (5.37,1.90) rectangle ++(1.12,.61);
+  \end{scope}}
+\draw[pub arrow] (6.70,3.73)--(7.65,3.73);
+\node[pub note,anchor=west] at (0,.48) {Cells contain token row numbers.};
+\node[pub emphasis,anchor=west] at (7.80,.48) {Row 5 now overflows at expert 1.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One changed ID displaces a later row]{Change the winner for row 3 from expert 3 to expert 1. Row 3 takes the second slot at its new expert before row 5 arrives. Row 5 loses its place even though its own winner stays the same. Dashes mark unused slots.}
+\label{fig:ch04-imbalance-to-capacity}
+\end{figure}

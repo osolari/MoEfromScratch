@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption[Training and evaluation protocol]{Training draws windows with replacement. Evaluation visits every window once in each split.}
+\label{tab:ch02-training-loop-and-sampling-baseline}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Setting} & \textbf{Interpretation} \\
+\midrule
+Documents & 400 train, 112 held out & 2,301 and 643 windows of 17 IDs \\
+Batch & $B=T=16$ & 256 targets per update \\
+Updates & 200 & 51,200 training target occurrences \\
+AdamW & 0.003, 0.01 & Learning rate and weight decay \\
+Evaluation & 0, 50, 100, 150, 200 & Completed optimizer updates \\
+Seeds & 17, 21, 22, 23 & Split, initialization, batches, sampling \\
+\bottomrule
+\end{tabularx}
+\end{table}

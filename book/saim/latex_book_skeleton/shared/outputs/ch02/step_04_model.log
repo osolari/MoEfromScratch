@@ -1,0 +1,4 @@
+Logits: (2, 8, 29)
+FFN projection weights: 6144
+Parameters: 23168
+Every parameter tensor receives a gradient

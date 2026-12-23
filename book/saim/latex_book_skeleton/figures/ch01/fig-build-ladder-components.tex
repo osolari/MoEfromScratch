@@ -1,0 +1,37 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0,5.64) {Smoke configuration with two decoder blocks};
+\node[pub op,minimum width=22mm] (x) at (1.2,4.73) {Embeddings\\$B\times T\times128$};
+\node[pub op,minimum width=34mm] (dense) at (4.7,4.73) {Block 1\\Attention, dense FFN};
+\node[pub op,pub focus node,minimum width=34mm] (moe) at (9.0,4.73) {Block 2\\Attention, MoE};
+\node[pub op,minimum width=21mm] (lm) at (13.04,4.73) {LM head};
+\draw[pub arrow] (x.east)--(dense.west); \draw[pub arrow] (dense.east)--(moe.west); \draw[pub arrow] (moe.east)--(lm.west);
+\draw[pub rule] (0,3.87)--(14.25,3.87);
+\node[pub title] at (0,3.55) {One token in the second FFN};
+\node[pub op,minimum width=21mm] (z) at (1.2,.98) {FFN input\\$z_t$};
+\node[pub op,minimum width=23mm] (r) at (4.15,2.78) {Router\\top-2};
+\node[pub op,minimum width=23mm] (d) at (4.15,.98) {Dispatch};
+\foreach \e/\xx in {0/6.6,1/7.65,2/8.7,3/9.75}{
+\ifodd\e\node[pub op,pub idle,minimum width=8.5mm,minimum height=7mm] (e\e) at (\xx,.98) {$e_\e$};
+\else\node[pub op,pub focus node,minimum width=8.5mm,minimum height=7mm] (e\e) at (\xx,.98) {$e_\e$};\fi}
+\node[fit=(e0)(e1)(e2)(e3),inner sep=3pt,draw=MoEHairline,line width=.45pt] (bank) {};
+\node[pub note] at (8.17,1.84) {Selected experts 0 and 2};
+\node[pub op,minimum width=24mm] (w) at (12.48,.98) {Weighted sum};
+\node[pub op,minimum width=30mm] (shared) at (7.3,-.55) {Shared expert};
+\node[pub sum] (sum) at (12.48,-.55) {$+$};
+\node[pub op,minimum width=15mm] (out) at (12.48,-1.70) {$f_t$};
+\coordinate (j) at (2.55,.98);
+\draw[pub trunk] (z.east)--(j); \fill[MoEInk] (j) circle (1.1pt);
+\draw[pub arrow] (j)|-(r.west); \draw[pub arrow] (j)--(d.west);
+\draw[pub route] (r.south)--(d.north) node[midway,right=3pt,pub note] {IDs}; \draw[pub arrow] (j)|-(shared.west);
+\draw[pub arrow] (d.east)--(bank.west); \draw[pub accent] (bank.east)--(w.west);
+\draw[pub route] (r.east)-|(w.north) node[pos=.36,above=3pt,pub note] {gates from unbiased affinities};
+\draw[pub arrow] (w.south)--(sum.north); \draw[pub arrow] (shared.east)--(sum.west); \draw[pub arrow] (sum.south)--(out.north);
+\node[pub note,anchor=west] at (0,-1.70) {Dashed arrows carry IDs and gates.};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Planned smoke-model architecture]{In the planned two-block model, only the second block uses an MoE branch. For the token shown, the router selects experts 0 and 2. The shared expert always runs. Its output enters the sum without a gate, and the residual is added outside the branch.}
+\label{fig:ch01-build-ladder-components}
+\end{figure}

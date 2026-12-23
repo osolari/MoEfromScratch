@@ -1,0 +1,34 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.180) {One configuration fixes three decisions};
+\node[pub note,anchor=east] at (14.300,5.180) {Smoke};
+\draw[pub rule] (0.000,4.880)--(14.300,4.880);
+\node[pub op,minimum width=29mm,minimum height=18mm] (source) at (1.520,2.410) {Smoke\\Width $128$\\Context $64$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (k0) at (4.950,3.720) {Attention};
+\node[pub op,minimum width=34mm,minimum height=8mm] (d0) at (8.470,3.720) {Four heads};
+\draw[pub route] (3.35,2.41)|-(k0.west);
+\draw[pub arrow] (k0)--(d0);
+\node[pub label] at (12.360,3.720) {$128/4=32$};
+\node[pub op,minimum width=24mm,minimum height=8mm] (k1) at (4.950,2.410) {Depth};
+\node[pub op,minimum width=34mm,minimum height=8mm] (d1) at (8.470,2.410) {Two blocks};
+\draw[pub route] (source)--(k1);
+\draw[pub arrow] (k1)--(d1);
+\node[pub label] at (12.360,2.410) {One dense prefix block};
+\node[pub op,minimum width=24mm,minimum height=8mm,pub focus node] (k2) at (4.950,1.100) {Routing};
+\node[pub op,minimum width=34mm,minimum height=8mm,pub focus node] (d2) at (8.470,1.100) {$4$ routed, $1$ shared};
+\draw[pub route] (3.35,2.41)|-(k2.west);
+\draw[pub accent] (k2)--(d2);
+\node[pub emphasis] at (12.360,1.100) {Rank with bias};
+\fill[MoEInk] (3.35,2.41) circle (.037);
+\draw[pub rule] (10.440,0.540)--(10.440,4.360);
+\node[pub note] at (12.360,4.370) {Consequence};
+\node[pub note] at (4.950,4.370) {Choice};
+\node[pub note] at (8.470,4.370) {Setting};
+\node[pub note] at (8.470,0.380) {Every token also uses the shared expert};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Reading the Smoke configuration]{Follow the width into one attention head. Read depth separately from the dense prefix. The remaining block selects two of its four routed experts using adjusted scores and records the requests for its own bias update.}
+\label{fig:ch10-configuration-objects-and-model-variants}
+\end{figure}

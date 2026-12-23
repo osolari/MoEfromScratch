@@ -1,0 +1,33 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,5.100) {How often is the penalty added?};
+\node[pub note,anchor=east] at (14.300,5.100) {Two routed blocks};
+\draw[pub rule] (0.000,4.800)--(14.300,4.800);
+\node[pub op,minimum width=27mm,minimum height=8mm] (a0) at (1.500,3.620) {$A_1=1.20$};
+\node[pub op,minimum width=27mm,minimum height=8mm] (a1) at (1.500,2.300) {$A_2=1.10$};
+\node[pub op,minimum width=26mm,minimum height=8mm] (mean) at (5.030,2.960) {Mean $1.15$};
+\node[pub op,minimum width=21mm,minimum height=8mm] (mult) at (8.460,2.960) {$\times\,0.1$};
+\draw[pub trunk] (a0.east)--(3.28,3.62)--(3.28,2.96);
+\draw[pub arrow] (a1.east)--(3.28,2.30)|-(mean.west);
+\fill[MoEInk] (3.28,2.96) circle (.037);
+\draw[pub arrow] (mean)--(mult);
+\node[pub sum] (join) at (10.700,2.960) {$+$};
+\draw[pub accent] (mult)--(join);
+\node[pub op,minimum width=22mm,minimum height=8mm,pub focus node] (tot) at (12.980,2.960) {$2.115$};
+\draw[pub accent] (join)--(tot);
+\node[pub op,minimum width=26mm,minimum height=8mm] (task) at (5.030,1.030) {$\mathcal L=2.00$};
+\draw[pub arrow] (task.east)-|(join.south);
+\node[pub note] at (1.500,4.340) {Block penalties};
+\node[pub note] at (5.030,4.340) {\texttt{aux\_loss}};
+\node[pub note] at (8.460,4.340) {Coefficient};
+\node[pub note] at (12.980,4.340) {\texttt{total\_loss}};
+\node[pub emphasis] at (10.060,3.410) {$0.115$};
+\node[pub note] at (1.500,1.030) {\texttt{lm\_loss}};
+\node[pub note] at (8.280,1.420) {Task loss};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[One mean across routed blocks]{This example has a dense prefix and two routed blocks. Only the two routed blocks enter the mean. The training objective adds the weighted mean once. Dividing by all three blocks would give the wrong coefficient.}
+\label{fig:ch10-loss-dictionary-flow}
+\end{figure}

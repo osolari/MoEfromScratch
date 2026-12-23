@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{MoEFigureFit}
+\begin{tikzpicture}[pub base,x=1cm,y=1cm]
+\node[pub title] at (0.000,4.850) {Where to measure each quantity};
+\node[pub note,anchor=east] at (14.300,4.850) {One batch of 128 targets};
+\draw[pub rule] (0.000,4.550)--(14.300,4.550);
+\node[pub op,minimum width=28mm,minimum height=8mm] (area0) at (1.660,3.630) {Router logits};
+\node[pub note] at (1.660,2.390) {Full softmax};
+\node[pub op,minimum width=30mm,minimum height=8mm] (result0) at (1.660,1.320) {Mean entropy};
+\draw[pub rule] (1.660,3.150)--(1.660,2.710);
+\draw[pub residual] (1.660,2.080)--(1.660,1.780);
+\node[pub note] at (1.660,0.520) {Nats per row};
+\node[pub op,minimum width=28mm,minimum height=8mm] (area1) at (5.330,3.630) {Chosen IDs};
+\draw[pub arrow] (area0)--(area1);
+\node[pub note] at (5.330,2.390) {Request counts};
+\node[pub op,minimum width=30mm,minimum height=8mm,pub focus node] (result1) at (5.330,1.320) {Peak / mean};
+\draw[pub rule] (5.330,3.150)--(5.330,2.710);
+\draw[pub residual] (5.330,2.080)--(5.330,1.780);
+\node[pub emphasis] at (5.330,0.520) {Mean $=64$};
+\node[pub op,minimum width=28mm,minimum height=8mm] (area2) at (8.990,3.630) {Capacity};
+\draw[pub arrow] (area1)--(area2);
+\node[pub note] at (8.990,2.390) {Rejected slots};
+\node[pub op,minimum width=30mm,minimum height=8mm] (result2) at (8.990,1.320) {Drop rate};
+\draw[pub rule] (8.990,3.150)--(8.990,2.710);
+\draw[pub residual] (8.990,2.080)--(8.990,1.780);
+\node[pub note] at (8.990,0.520) {Divide by $256$};
+\node[pub op,minimum width=28mm,minimum height=8mm] (area3) at (12.630,3.630) {Decoder};
+\draw[pub arrow] (area2)--(area3);
+\node[pub note] at (12.630,2.390) {Target losses};
+\node[pub op,minimum width=30mm,minimum height=8mm] (result3) at (12.630,1.320) {Task loss};
+\draw[pub rule] (12.630,3.150)--(12.630,2.710);
+\draw[pub residual] (12.630,2.080)--(12.630,1.780);
+\node[pub note] at (12.630,0.520) {Divide by $128$};
+\end{tikzpicture}
+\end{MoEFigureFit}
+\caption[Four measurements at different points]{Entropy uses every expert probability. Peak demand uses selections before the quota. Divide rejections by the number of requests. Average the task loss over all targets, including those with no admitted requests. Throughput would require a separate timing measurement.}
+\label{fig:ch09-balance-quality-measurements}
+\end{figure}

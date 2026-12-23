@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption[Data recorded during the forward pass]{The last routed block is called once. Each row of the router logits corresponds to one target position, while the vocabulary logits have one entry per character in the alphabet.}
+\label{tab:ch07-integrating-auxiliary-loss-into-training}
+\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lrlX@{}}
+\toprule
+Record & Shape & Graph & Use \\
+\midrule
+Vocabulary logits & $(8,16,29)$ & Keep & Score the targets \\
+Router logits & $(128,4)$ & Keep & Compute both penalties \\
+Selected IDs & $(128,2)$ & Discrete & Count requests \\
+Admission mask & $(128,2)$ & Discrete & Count failures \\
+Total loss & Scalar & Keep & Differentiate once \\
+\bottomrule
+\end{tabularx}
+\end{table}
