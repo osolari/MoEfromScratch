@@ -1,22 +1,186 @@
-\section{Comparing top-1 and top-2 diagnostics}
+\section{What the load histogram leaves out}
 \label{sec:ch05-comparing-top-1-and-top-2-diagnostics}
 
-Use the same metrics to show how K changes load, drop rate, and routing entropy.
+Give each expert two places. Both top-1 and top-2 lose one
+request. Does sending a second request help? Count how many
+paths fail, which rows lose every path and how much weight
+the rejected paths carried.
 
-\input{figures/ch05/fig-comparing-top-1-and-top-2-diagnostics}
+\input{figures/ch05/fig-top1-top2-controlled-comparison}
 
-Run the same random batch through top-1 and top-2 routers with the same scores.
+\paragraph{Decide what stays fixed.}
+Figure~\ref{fig:ch05-top1-top2-controlled-comparison} compares
+two experiments. At fixed capacity $c=2$, both banks offer
+eight places. Top-1 requests four and top-2 requests eight.
+With capacity factor $\alpha$, give each expert
+$c=\lceil\alpha NK/E\rceil$ places in this single window.
+Set $\alpha=1$. This gives one
+for top-1 and two for top-2. The second comparison increases
+the available space along with the demand.
 
-\input{tables/ch05/tab-comparing-top-1-and-top-2-diagnostics}
+Keep the inputs, scores, experts and arrival order fixed.
+Normalize over the selected scores in both runs. For $K=1$ the
+gate is one. In Chapter~4 the gate was the winning softmax
+probability. Using that rule for top-1 here would confound the
+change in $K$ with a change in the total weight per token.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\input{figures/ch05/fig-topk-load-vs-unique-tokens}
+
+\paragraph{Count both sides of the assignment.}
+Read across a token in Figure~\ref{fig:ch05-topk-load-vs-unique-tokens}.
+Write $R_n$ for its number of admitted paths. A token with
+$0<R_n<K$ has a partial answer. If $R_n=0$, its branch is
+empty. These counts use the admission mask. The surviving
+weight $\rho_n$ also depends on the gates. A path with zero
+weight can occupy a place and contribute nothing.
 
 \input{equations/ch05/eq-comparing-top-1-and-top-2-diagnostics}
 
+In Equation~\ref{eq:ch05-comparing-top-1-and-top-2-diagnostics} the first fraction counts each of the
+$NK$ requests equally. The other two average over $N$ tokens.
+A missing weight of $0.01$ and a missing weight of $0.99$ cost
+one request each. Their contributions to $d_{\rm mass}$ differ
+by a factor of 99. None of these fractions by itself tells us
+how the prediction loss will change. The values and directions
+of the missing vectors also matter.
+
+\input{figures/ch05/fig-comparing-top-1-and-top-2-diagnostics}
+
+\paragraph{Read the actual counts.}
+At $c=2$ the two panels in Figure~\ref{fig:ch05-comparing-top-1-and-top-2-diagnostics} have the same
+rejected row at expert 1. On the left, row 3 loses its only
+path. On the right, its path to expert 3 still contributes.
+The fraction of requests rejected falls from $1/4$ to $1/8$, and the
+empty fraction falls from $1/4$ to zero. The lost weight per
+token falls from $1/4$ to $0.7/4=0.175$.
+
+\input{tables/ch05/tab-comparing-top-1-and-top-2-diagnostics}
+
+For the entropy in Table~\ref{tab:ch05-comparing-top-1-and-top-2-diagnostics}, draw one of the $NK$
+requests uniformly and read its destination. The probability of
+expert $e$ is $f_e=a_e/(NK)$. Sum $-f_e\log f_e$ over positive
+frequencies, using natural logarithms. For top-1 the nonzero
+fractions are $1/4$ and $3/4$. For top-2 they are $1/8,3/8,2/8,2/8$.
+Capacity changes the admissions and leaves this distribution of
+requests alone. Expert 1 still receives three requests and
+serves two at $c=2$. Its share of demand halves from $3/4$ to
+$3/8$ entirely because the denominator doubles. Its queue has
+gained no room.
+
+Within a token, the largest gate measures something different.
+For top-2 its mean across rows is $(0.8+0.6+0.51+0.7)/4=0.6525$.
+For our normalized top-1 control it is one. A gate can be
+concentrated on the first choice even when first choices are
+spread evenly across the bank.
+
+\paragraph{Make a paired comparison.}
+In \texttt{step\_04\_compare.py} import the same selection and
+admission functions for both values of $K$.
+
+\input{listings/ch05/lst-step-04-01}
+
+Take the sum over slots for coverage and flatten the IDs for
+expert demand. The Boolean complement of the admission mask
+selects the rejected weights directly. Summing them avoids
+subtracting two nearly equal numbers when few requests fail.
+
 \input{listings/ch05/lst-comparing-top-1-and-top-2-diagnostics}
 
-\begin{checkpointbox}
-Save a comparison table and one histogram per routing mode.
-\end{checkpointbox}
+Both examples have $N$ divisible by $E$, so use $c=N/E$ and
+$c=2N/E$ without rounding. Within each group of four records,
+compare equal values of $c$ to hold the number of places fixed.
+Compare the first and last records to hold $\alpha=1$ fixed.
 
-Once routing variants share diagnostics, the next challenge is making dispatch less loop-heavy.
+\input{listings/ch05/lst-step-04-03}
+
+To check that the interpretation carries over, construct a
+second matrix of sixteen rows. Draw the integers once with a
+local random generator. Reuse the matrix for every setting.
+Ties still go to the lower ID.
+
+\input{listings/ch05/lst-step-04-04}
+
+Run \verb|python step_04_compare.py|. It saves
+\texttt{comparison.json}. Use a fresh path with
+\verb|--output| for later runs. The scalar program uses the
+same random draws and exact ratios of integers.
+
+\input{listings/ch05/out-check_4}
+
+On the larger matrix at $c=4$, the number of empty rows
+\emph{increases} from four to six. An early second choice can
+take a place needed by a later first choice. At $c=8$ both
+runs cover every row, though three top-2 requests still fail.
+
+\paragraph{Change only the arrival order.}
+Take the four original rows at $K=2$ and try all $4!=24$ orders.
+Move each pair of requests together, with its gates, after scoring.
+Reordering characters before attention would also change the
+router inputs. Expert $e$ still rejects $\max(0,a_e-c)$ requests
+in every order.
+
+\input{figures/ch05/fig-orders}
+
+Read the left panel of Figure~\ref{fig:ch05-orders} at $c=1$.
+Ten orders leave two tokens with no paths. Fourteen leave
+one. To see how coverage can change, put row 2 first and
+row 0 second. Row 2 takes experts 1 and 2. Row 0 gets expert 3.
+Row 1 can still get expert 0, so only row 3 is empty.
+
+At $c=2$ expert 1 rejects just the last of rows 0, 2 and 3.
+Each is last in eight orders. Dividing their respective gates
+$0.80$, $0.51$ and $0.70$ by four gives lost weights of
+$20\%$, $12.75\%$ and $17.5\%$. Every row still has a path.
+
+\paragraph{Predict the mean without listing the orders.}
+For each expert let $b_e$ denote the sum of the original weights
+of requests addressed to it. Under a uniformly random order,
+each request to this expert is equally likely to occupy any of
+its $a_e$ places in line. Exactly $\min(c,a_e)$ of these places
+lead to admission. Multiply the remaining fraction by each
+request's weight and sum.
+
+\input{equations/ch05/eq-order-mean}
+
+Equation~\ref{eq:ch05-order-mean} uses linearity of expectation.
+It requires no independence between the ranks of a token's
+two requests. Moving that token changes its position in both queues.
+At $c=2$ only expert 1 contributes, giving
+$(0.80+0.51+0.70)/(3\cdot4)=0.1675$. Run
+\verb|python experiments.py| to check this prediction. Its
+second calculation, the change in weights under a common logit
+shift, is developed in Section~5.5.
+
+\input{listings/ch05/out-experiments}
+
+The order experiment uses exact ratios of integers for the
+weights. What if the router computes two distinct sigmoid
+affinities from logits and both round to zero?
+
+\subsection*{Practice}
+\begin{exercise}[Match the loads but change coverage]\label{ex:ch05-09}
+Use $c=1$ and equal gates on each pair. Compare the lists
+$(0,1),(2,3),(0,1),(2,3)$ and $(0,1),(0,2),(1,3),(2,3)$.
+Predict the request counts, entropy, number of rejections and
+mean lost weight. How many tokens in each list retain two,
+one or zero paths? Check with \texttt{measure}.
+\par\hyperref[sol:ch05-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Change the weight of a rejection]\label{ex:ch05-10}
+Use pairs $(0,1),(0,2),(0,3)$ with gates $[0.9,0.1]$ in every row
+and $c=1$. Reverse just the IDs in each pair to put expert 0
+second. Compare the rejection rates and the mean discarded
+weight. By what factor does the latter change?
+\par\hyperref[sol:ch05-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Count the overlaps]\label{ex:ch05-11}
+Two tokens independently choose a uniform unordered pair of
+distinct experts from four. Set $c=1$ and admit in token order.
+Given that token 0 chose $\{0,1\}$, enumerate the possible pairs
+for token 1. Find the probability it gets no path and the expected
+fraction of all four requests rejected.
+\par\hyperref[sol:ch05-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

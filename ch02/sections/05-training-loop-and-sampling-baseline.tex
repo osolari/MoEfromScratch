@@ -1,32 +1,151 @@
-\section{Training loop and sampling baseline}
+\section{Training and sampling}
 \label{sec:ch02-training-loop-and-sampling-baseline}
 
-Sections~\ref{sec:ch02-dataset-and-token-batches}--\ref{sec:ch02-dense-feed-forward-block-as-the-replacement-target} produced every piece the dense baseline needs: a $(B, T)$ batch loader with the shift identity, a $(B, T, D)$ embedding, a causally-masked $(B, T, D) \to (B, T, D)$ attention block, and the dense FFN sub-layer Chapter~3 will replace. The pieces have to actually \emph{train} before we can use them as a comparison anchor; until the dense model's loss curve and a sampled continuation exist, every MoE number later in the book is unmoored. This section wires the four pieces into a single \texttt{DenseLM}, runs the training loop for $200$ steps, and produces the first sample.
+The model returns 29 scores at each input position. We need a scalar
+loss that reflects the probability it assigns to the next character.
+Figure~\ref{fig:ch02-training-loop-and-sampling-baseline} follows one
+batch from the input IDs through a parameter update.
 
 \input{figures/ch02/fig-training-loop-and-sampling-baseline}
 
-Figure~\ref{fig:ch02-training-loop-and-sampling-baseline} draws the two harnesses on one page. The top row is the training loop: pull a $(B, T)$ batch, run the forward pass through the embed and the stack of decoder blocks, compute next-token cross-entropy, backpropagate, clip the gradient norm at $1.0$, step AdamW with $\eta = 10^{-2}$, repeat. The bottom row is sampling: crop the running prompt to $T_{\max}$, run the same forward, draw the next token via softmax + multinomial, append it, and repeat. Chapter~3 will swap the dense FFN inside the decoder block for an \texttt{MoELayer}; neither of these two harnesses changes by a single line.
-
-Take the chapter-2 anchor mini-example: $B = 2$, $T = 8$, $D = 16$, $H = 64$, $n_h = 2$ heads, $n_{\text{layers}} = 2$ decoder blocks, vocabulary $V = 19$ from the reference corpus. With those sizes the full \texttt{DenseLM} carries $7{,}040$ parameters: embedding tables $304 + 128 = 432$; per block, one QKV projection at $3 D^2 = 768$ plus one output projection at $D^2 = 256$ ($1024$ for attention) plus one FFN pair at $2 D H = 2048$ plus two LayerNorms at $2 D = 32$ each ($64$); two blocks give $2 \cdot 3{,}136 = 6{,}272$; the final LayerNorm adds $32$; the language-model head adds $D V = 304$. Summing: $432 + 6{,}272 + 32 + 304 = 7{,}040$.
-
-Name the new objects. We keep $B, T, D, H, V, T_{\max}$ from earlier sections. New here: $n_{\text{layers}}$, the number of decoder blocks; $\mathcal{L}(\theta)$, the next-token cross-entropy averaged over the $B \cdot T$ positions; $\eta$, the AdamW learning rate; and the gradient-norm clip $c$. Two helper functions support the loop: \texttt{train\_step(model, x, y, optimizer, grad\_clip)} performs one forward / backward / clip / step and returns the scalar loss, and \texttt{estimate\_loss(model, tokens, ...)} averages the loss over a few random batches with the model in eval mode.
-
-\input{tables/ch02/tab-training-loop-and-sampling-baseline}
-
-The loss is the standard next-token cross-entropy.
+\paragraph{Align logit rows with target IDs.}
+Let $G$ contain the logits with shape $(B,T,V)$ and $Y$ the target
+IDs with shape $(B,T)$. At position $t$ in row $b$, the model assigns
+the correct class probability
+$\exp(G_{bt,Y_{bt}})/\sum_{v=0}^{V-1}\exp(G_{btv})$.
+Taking the negative natural logarithm and averaging over the batch
+gives the cross-entropy in
+Equation~\ref{eq:ch02-training-loop-and-sampling-baseline}, measured
+in nats per target.
 
 \input{equations/ch02/eq-training-loop-and-sampling-baseline}
 
-Equation~\ref{eq:ch02-training-loop-and-sampling-baseline} has one subtlety worth flagging: the average is over $B \cdot T$ positions, not over $B$. Every position predicts a next token, so an $8$-step batch produces $16$ supervision signals per row, not one. With $V = 19$ vocabulary characters and a freshly initialised model, the logits are near-uniform and the loss starts at roughly $\ln V \approx 2.94$ nats; a working training loop pushes it well below that within a few hundred steps.
+Use the target at the same batch index $b$ and position $t$ as the
+logit row. We already shifted the targets when we sliced the windows.
+Shifting them again would pair the first input with the character two
+positions ahead. In Figure~\ref{fig:ch02-next-token-loss-shift} the
+three correct classes have probabilities $1/2$, $1/5$ and $1/3$.
+The mean loss is $\log(30)/3\approx1.134$ nats.
 
-The listing assembles the model and the training routine. The decoder block follows the standard pre-norm pattern (LayerNorm $\to$ attention $\to$ residual; LayerNorm $\to$ FFN $\to$ residual); the model stacks $n_{\text{layers}}$ of them between the embedding and the LM head. The single line worth circling is \texttt{self.ffn = DenseFFN(d\_model, hidden)} inside the block --- the Chapter-3 patch replaces \emph{only that line} with \texttt{self.ffn = MoELayer(d\_model, hidden, n\_experts, top\_k)}.
+\input{figures/ch02/fig-next-token-loss-shift}
+
+Start \texttt{step\_05\_train.py}. Flatten the first two axes of
+$G$ and the two axes of $Y$ in the same order. This gives $BT$ rows of
+$V$ logits and $BT$ target indices. Pass the logits directly to
+\texttt{cross\_entropy}, which evaluates the log probabilities in a
+numerically stable form. For equal logits the loss is $\log 29\approx
+3.367$ nats. A randomly initialized model can have a higher loss because
+its predicted probabilities need not be uniform.
+
+\input{listings/ch02/lst-step-05-01}
+
+\paragraph{Score every target occurrence.}
+At $T=16$, the validation split contains 643 windows. Grouping them
+into batches of 64 gives ten full batches and a final batch of three.
+Averaging the 11 batch means would give those three windows as much
+weight as a group of 64. Instead, sum the losses and divide by
+$643\cdot16=10{,}288$. We use the same procedure for the training split.
+
+Adjacent windows overlap. For five IDs $a_0,\ldots,a_4$ and $T=3$,
+the two windows score $(a_1,a_2,a_3)$ and $(a_2,a_3,a_4)$.
+The four target positions receive weights $(1,2,2,1)/6$.
+The two predictions of $a_2$ see prefixes of different lengths.
+Our \emph{window-averaged negative log-likelihood} (NLL) weights
+each occurrence equally, so it generally differs from a mean
+that scores each document position once.
+
+\input{listings/ch02/lst-step-05-02}
+
+\paragraph{Generate a continuation.}
+Training supplies the observed input at every position, a procedure
+called \emph{teacher forcing}. In generation, only the prompt is
+known initially. Take the last row of logits, apply softmax, sample
+one ID, append it and repeat (Figure~\ref{fig:ch02-training-and-generation-loop}).
+The model parameters stay fixed.
+
+\input{figures/ch02/fig-training-and-generation-loop}
+
+Pass a nonempty prompt from the supported alphabet. Once the sequence
+exceeds $C$ tokens, the model sees only the last $C$, with position
+IDs starting again at zero. The returned string retains the entire
+prompt and all generated characters. The routine recomputes the
+cropped sequence on each call. The \texttt{finally} blocks restore
+the previous mode even if evaluation or generation raises an exception.
+
+\input{listings/ch02/lst-step-05-03}
+
+\paragraph{Set up the CPU run.}
+We use AdamW \citep{loshchilov2019}, which applies weight decay
+separately from the adaptive gradient update. The code puts every
+trainable parameter in one group, including normalization parameters.
+Table~\ref{tab:ch02-training-loop-and-sampling-baseline} records the
+settings for this run. The generator for sampling a continuation is
+separate from the generator that selects training windows. Printing
+a sample therefore leaves the next batch draw unchanged.
+
+\input{tables/ch02/tab-training-loop-and-sampling-baseline}
+\input{listings/ch02/lst-step-05-04}
+
+A step counts completed optimizer updates. At step 0, evaluate the
+untrained model. Repeat after every 50 updates, always using the same
+prompt and resetting the sampling seed to 23. Each update draws
+16 windows with 16 targets apiece, for $200\cdot16\cdot16=51{,}200$
+training target occurrences in total.
 
 \input{listings/ch02/lst-training-loop-and-sampling-baseline}
 
-The example script under \texttt{examples/ch02/} runs the full anchor: it builds the model ($7{,}040$ parameters), prints the initial train and val loss (close to $\ln V = 2.94$; measured $3.19$ and $3.16$ on this run), runs $200$ AdamW steps with seed-$1$ batches, and prints the train-step loss every $50$ steps. At step $200$ the train loss settles at $1.01$ nats and the validation loss at $1.05$ --- the model has not memorised but has clearly learned the chapter's letter statistics. Sampling $32$ characters from the prompt \texttt{"the "} with sample-seed $7$ produces \texttt{"the the car d the og oarn the fat sa"}: the model has picked up the corpus's habit of starting clauses with \texttt{the}, and every emitted character lives inside the $19$-character training vocabulary.
+The timer includes batch selection, clearing gradients, the forward
+and backward passes and the optimizer step. It excludes evaluation
+and sampling. Record this time along with the configuration, the split
+fingerprint, the losses and the generated strings.
 
-\begin{checkpointbox}
-Track train and validation loss plus samples at fixed intervals. Run \texttt{python examples/ch02/section\_2\_5\_training\_loop\_and\_sampling.py} and verify the printed numbers: \texttt{model parameters: 7040}; \texttt{step 0: train\_loss = 3.1894    val\_loss = 3.1622    (ln(V) = 2.9444)}; \texttt{step 200: train\_loss = 1.0076    val\_loss = 1.0547}; the sample line starts with \texttt{"the the"} and contains $36$ characters total. Then \texttt{pytest tests/ch02/ -q} should add $19$ new tests (ch02 $72/72$) covering decoder-block shape and causality, full-model forward shape, initial-loss-near-ln-V, the single-batch overfit sanity, sampling-respects-context, deterministic \texttt{estimate\_loss}, and the end-to-end smoke-train drop on the reference corpus.
-\end{checkpointbox}
+\input{listings/ch02/lst-step-05-06}
 
-Now that the dense baseline works, the next chapter isolates the expert and router pieces.
+The final listing saves the weights in \texttt{weights.pt} and the
+record in \texttt{metrics.json}. These two files suffice for evaluation.
+Resuming training exactly would also require the optimizer and random
+generator states.
+
+\input{listings/ch02/lst-step-05-07}
+
+By default, the script creates \texttt{dense\_run/}. If the directory
+already exists, choose a new one with \verb|--output new_run|. Use
+the same path for the diagnostic in the next section.
+
+\input{listings/ch02/out-step_05_train}
+
+The validation NLL falls from about 3.685 to 0.302 nats per target.
+The final sample contains \texttt{ada holds a} and \texttt{fox.},
+but \texttt{ue} is absent from the list of colors. The text after
+the newline also departs from the grammar. A newline always ends
+a training document, so no training window asks the model to predict
+what follows it. Generation keeps going for the requested 24 characters.
+
+\subsection*{Practice}
+\begin{exercise}[Uniform logits]\label{ex:ch02-10}
+Set all logits to zero in a tensor of shape $(2,3,29)$. Derive the
+mean loss and check it with \texttt{loss\_fn} and any six valid targets.
+\par\hyperref[sol:ch02-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Cross-entropy by hand]\label{ex:ch02-11}
+For logits $[0,\log 3]$ and target class 1, compute the negative log
+probability and compare it with the PyTorch loss.
+\par\hyperref[sol:ch02-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Unequal evaluation batches]\label{ex:ch02-12}
+Evaluate 65 equal-length windows in two batches of 64 and one.
+How should you combine the two batch means? Compare with the result
+of evaluating all 65 windows in a single call.
+\par\hyperref[sol:ch02-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Generate beyond the context]\label{ex:ch02-13}
+Put a model with context length two in training mode. Starting with
+\texttt{ada\textvisiblespace}, including the final space, generate
+five more characters. Check the prefix, the total length and the
+model's training mode after generation.
+\par\hyperref[sol:ch02-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

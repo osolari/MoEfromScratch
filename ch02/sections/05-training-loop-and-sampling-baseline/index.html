@@ -6,11 +6,13 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A LaTeX-first technical book on Mixture-of-Experts models, developed section by section.">
+        <meta name="description" content="Build a mixture-of-experts language model in PyTorch. Read all 12 chapters and 72 sections of the C032 edition with code and experiments.">
       
       
-        <meta name="author" content="Omid Solari">
+        <meta name="author" content="Omid Shams Solari">
       
+      
+        <link rel="canonical" href="https://solari.stat.berkeley.edu/MoEfromScratch/ch02/sections/05-training-loop-and-sampling-baseline/">
       
       
         <link rel="prev" href="../04-dense-feed-forward-block-as-the-replacement-target/">
@@ -27,7 +29,7 @@
     
     
       
-        <title>2.5 Training loop and sampling baseline - MoE Models from Scratch</title>
+        <title>2.5 Training and sampling - MoE Models from Scratch</title>
       
     
     
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#25-training-loop-and-sampling-baseline" class="md-skip">
+        <a href="#training-and-sampling" class="md-skip">
           Skip to content
         </a>
       
@@ -116,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              2.5 Training loop and sampling baseline
+              2.5 Training and sampling
             
           </span>
         </div>
@@ -292,22 +294,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
     
     
       
@@ -320,9 +306,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
         
           
           <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
@@ -396,7 +380,7 @@
   <span class="md-ellipsis">
     
   
-    1.1 The dense FFN bottleneck
+    1.1 The cost of a dense FFN
   
 
     
@@ -424,7 +408,7 @@
   <span class="md-ellipsis">
     
   
-    1.2 Conditional compute as the central idea
+    1.2 Choosing which experts run
   
 
     
@@ -452,7 +436,7 @@
   <span class="md-ellipsis">
     
   
-    1.3 A tiny routing story
+    1.3 Combining two expert outputs by hand
   
 
     
@@ -480,7 +464,7 @@
   <span class="md-ellipsis">
     
   
-    1.4 What from scratch means for this book
+    1.4 Tracing and testing a routing decision
   
 
     
@@ -508,7 +492,7 @@
   <span class="md-ellipsis">
     
   
-    1.5 The MiniDeepSeekMoE build ladder
+    1.5 From a dense decoder to MiniDeepSeekMoE
   
 
     
@@ -536,7 +520,7 @@
   <span class="md-ellipsis">
     
   
-    1.6 Chapter summary and handoff
+    1.6 Verifying the routed branch
   
 
     
@@ -566,22 +550,6 @@
   
   
     
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -669,7 +637,7 @@
   <span class="md-ellipsis">
     
   
-    2.1 Dataset and token batches
+    2.1 From sentences to input and target batches
   
 
     
@@ -725,7 +693,7 @@
   <span class="md-ellipsis">
     
   
-    2.3 Causal self-attention as the context path
+    2.3 Causal self-attention
   
 
     
@@ -753,7 +721,7 @@
   <span class="md-ellipsis">
     
   
-    2.4 Dense FFN as the replacement target
+    2.4 Building the dense decoder block
   
 
     
@@ -783,6 +751,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.5 Training and sampling
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -790,7 +776,7 @@
   <span class="md-ellipsis">
     
   
-    2.5 Training loop and sampling baseline
+    2.5 Training and sampling
   
 
     
@@ -799,6 +785,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -819,7 +846,7 @@
   <span class="md-ellipsis">
     
   
-    2.6 Baseline diagnostics and comparison slots
+    2.6 Checking the dense baseline
   
 
     
@@ -848,12 +875,6 @@
   
     
     
-      
-        
-      
-        
-      
-    
     
     
       
@@ -866,9 +887,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
           <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
@@ -942,7 +961,147 @@
   <span class="md-ellipsis">
     
   
-    3.1 Expert MLPs as named FFNs
+    3.1 From one FFN to an expert bank
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/02-router-scores-and-tensor-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 Scoring experts with a trainable router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/03-top-k-selection-without-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3 Selecting experts and normalizing gates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/04-naive-token-by-token-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.4 Dispatching one token at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/05-shape-and-gradient-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.5 Which gradients reach the router?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.6 Replacing the last FFN in the decoder
   
 
     
@@ -971,10 +1130,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -987,9 +1142,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
           <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
@@ -1049,6 +1202,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/01-why-top-1-routing-is-the-simplest-sparse-case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Choosing one expert and its gate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/02-assignment-masks-and-expert-buckets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Assignment masks and expert buckets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/03-dispatching-tokens-to-selected-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Gathering inputs and restoring token order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/04-capacity-and-dropped-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 Capacity and overflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/05-load-histograms-and-failure-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Reading the load histogram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.6 Testing top-1 routing in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1064,10 +1385,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1080,9 +1397,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
           <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
@@ -1142,6 +1457,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/01-why-top-2-changes-the-routing-story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.1 Two requests for one token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/02-normalizing-selected-router-scores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.2 From selected scores to weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/03-dispatch-for-two-expert-paths-per-token/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.3 Adding two paths to one row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/04-comparing-top-1-and-top-2-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.4 What the load histogram leaves out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/05-numerical-stability-in-top-k-gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.5 Stable gates for extreme logits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.6 Testing the top-2 decoder branch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1157,10 +1640,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1173,9 +1652,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
           <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
@@ -1235,6 +1712,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/01-flattened-tokens-as-the-dispatch-unit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 Tokens, slots and request IDs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/02-expert-batch-construction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 Grouping requests by window and expert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/03-capacity-factors-and-overflow-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Capacity, overflow and unused slots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/04-unpacking-and-weighted-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Returning weighted answers to tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/05-equivalence-tests-against-the-naive-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Testing outputs and gradients
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Replacing the decoder dispatch loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1250,10 +1895,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1266,9 +1907,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
           <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
@@ -1328,6 +1967,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/01-expert-imbalance-as-a-training-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Measuring expert demand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/02-auxiliary-load-balancing-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 A differentiable balancing loss
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/03-integrating-auxiliary-loss-into-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Training the router in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/04-router-score-scale-and-z-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 What the router z-loss controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/05-routing-dashboards-and-training-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.5 Logging an update
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.6 Comparing three training runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1343,10 +2150,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1359,9 +2162,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
           <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
@@ -1421,6 +2222,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/01-the-role-of-shared-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 A shared path for every token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/02-fine-grained-routed-expert-segmentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Splitting an expert into narrower pieces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/03-the-minideepseekmoe-layer-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 The MiniDeepSeekMoE layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/04-combining-shared-and-routed-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.4 Combining the two paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/05-specialization-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.5 What can a routing heatmap tell us?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Testing the layer in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1436,10 +2405,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1452,9 +2417,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
         
           
           <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
@@ -1514,6 +2477,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/01-the-limitation-of-auxiliary-balancing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 What a balancing loss changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/02-router-bias-as-non-trainable-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Keeping bias outside the optimizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/03-biased-selection-and-unbiased-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.3 Selecting with bias and weighting without it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/04-dynamic-bias-update-from-expert-load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.4 Updating bias from requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/05-comparing-balancing-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.5 Comparing three balancing methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.6 Saving and testing a balanced router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1529,10 +2660,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1545,9 +2672,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
         
           
           <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
@@ -1607,6 +2732,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/01-configuration-objects-and-model-variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.1 Three configurations for one decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/02-decoder-block-with-dense-prefix-and-moe-layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.2 Building dense and routed blocks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/03-forward-pass-outputs-and-loss-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.3 Returning logits, losses and routing records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/04-training-and-sampling-scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.4 Training, saving and sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/05-full-model-smoke-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.5 Testing the complete model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.6 Counting stored and active parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1622,10 +2915,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1638,9 +2927,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
         
           
           <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
@@ -1700,6 +2987,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/01-experiment-design-for-a-from-scratch-book/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.1 What does the comparison hold fixed?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/02-dataset-preparation-and-reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.2 A reproducible split of complete sentences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/03-loss-curves-and-routing-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.3 Reading a training run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/04-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.4 Comparing seven decoder variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/05-interpreting-expert-behavior-carefully/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.5 What does an expert prefer?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.6 Checking the evidence before inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1715,10 +3170,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1731,9 +3182,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
         
           
           <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
@@ -1793,6 +3242,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/01-autoregressive-inference-with-sparse-ffns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.1 Generating one character at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/02-batching-routed-tokens-at-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.2 Grouping requests across sequences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/03-compute-memory-and-active-parameter-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.3 Counting weights, work and memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/04-expert-parallelism-and-all-to-all-communication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.4 Sending activations to the experts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/05-mapping-the-book-model-to-production-moe-families/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.5 Reading a published MoE architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/06-book-summary-and-next-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.6 Testing the complete decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1819,6 +3436,36 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -1882,161 +3529,143 @@
                   
 
 
-  
-    <a href="https://github.com/osolari/MoEfromScratch/edit/main/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
-    </a>
-  
-  
-    
-      
-    
-    <a href="https://github.com/osolari/MoEfromScratch/raw/main/book/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.md" title="View source of this page" class="md-content__button md-icon">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
-    </a>
-  
+
+<div class="edition">C032 &nbsp; / &nbsp; Chapter 2 &nbsp; / &nbsp; Section 2.5</div>
+
+<h1 id="training-and-sampling">Training and sampling<a class="headerlink" href="#training-and-sampling" title="Permanent link">&para;</a></h1>
+<p>The model returns 29 scores at each input position. We need a scalar loss that reflects the probability it assigns to the next character.</p>
+
+<div class="reading-links"><a class="jump" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=75">Open PDF · p. 49</a><a href="#program">Python program</a><a href="#output">Recorded output</a><a href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=426">Solutions</a></div>
+
+<p><a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=75" aria-label="Open printed page 49 in the book PDF"><img src="../../../reading/p75.webp" width="1191" height="1684" loading="eager" decoding="async" alt="Printed page 49 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=76" aria-label="Open printed page 50 in the book PDF"><img src="../../../reading/p76.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 50 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=77" aria-label="Open printed page 51 in the book PDF"><img src="../../../reading/p77.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 51 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=78" aria-label="Open printed page 52 in the book PDF"><img src="../../../reading/p78.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 52 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=79" aria-label="Open printed page 53 in the book PDF"><img src="../../../reading/p79.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 53 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=80" aria-label="Open printed page 54 in the book PDF"><img src="../../../reading/p80.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 54 of MoE Models from Scratch, Chapter 2"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=81" aria-label="Open printed page 55 in the book PDF"><img src="../../../reading/p81.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 55 of MoE Models from Scratch, Chapter 2"></a></p>
+<h2 id="program">Python program<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/ch02/01_main-chapter-code/step_05_train.py">step_05_train.py</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/README_COMPANION_CODE.md">Companion guide</a></p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">functional</span> <span class="k">as</span> <span class="n">F</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">step_01_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALPHABET</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="n">decode</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">encode</span><span class="p">,</span> <span class="n">windows</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">step_04_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span><span class="p">,</span> <span class="n">DenseLM</span>
 
 
-<h1 id="25-training-loop-and-sampling-baseline">2.5 Training loop and sampling baseline<a class="headerlink" href="#25-training-loop-and-sampling-baseline" title="Permanent link">&para;</a></h1>
-<p>Sections 2.1–2.4 produced every piece the dense baseline needs: a <span class="arithmatex">\((B, T)\)</span> batch loader with the shift identity, a <span class="arithmatex">\((B, T, D)\)</span> embedding, a causally-masked <span class="arithmatex">\((B, T, D) \to (B, T, D)\)</span> attention block, and the dense FFN sub-layer Chapter 3 will replace. The pieces have to actually <em>train</em> before we can use them as a comparison anchor; until the dense model's loss curve and a sampled continuation exist, every MoE number later in the book is unmoored. This section wires the four pieces into a single <code>DenseLM</code>, runs the training loop for 200 steps, and produces the first sample.</p>
-<blockquote>
-<p><strong>Figure 2.5</strong> — Top row: each training step pulls a <span class="arithmatex">\((B,T)\)</span> batch, runs the dense LM forward, computes next-token cross-entropy, backpropagates, clips the gradient norm, and steps AdamW. Bottom row: sampling crops the running prompt to <span class="arithmatex">\(T_{\max}\)</span>, runs the same forward, draws the next token via softmax + multinomial, and appends. Rendered via TikZ in the PDF version.</p>
-</blockquote>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>training loop  (repeat 200 steps, seed 0, clip = 1.0)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  ┌──────────┐    ┌────────────┐    ┌──────────────┐    ┌──────────────┐    ┌────────────┐
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  │ get_batch│──► │ DenseLM    │──► │ cross-entropy│──► │ backward +   │──► │ AdamW step │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  │  (B,T)   │    │  forward   │    │   loss       │    │ clip_grad    │    │  η=1e-2    │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  └────▲─────┘    └────────────┘    └──────────────┘    └──────────────┘    └─────┬──────┘
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>       │                                                                         │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>       └─────────────────────────────────────────────────────────────────────────┘
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>sampling   (after training, prompt = &quot;the &quot;)
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  ┌──────────┐    ┌─────────────┐    ┌──────────────┐    ┌────────────────┐
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  │ prompt   │──► │ DenseLM     │──► │ softmax +    │──► │ append, repeat │
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  │ &quot;the &quot;   │    │ crop to T_max│   │ multinomial  │    │   32 times     │
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  └────▲─────┘    └─────────────┘    └──────────────┘    └────────┬───────┘
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>       │                                                          │
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>       └──────────────────────────────────────────────────────────┘
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>   output: &quot;the the car d the og oarn the fat sa&quot;
+<span class="k">def</span><span class="w"> </span><span class="nf">loss_fn</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">logits</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)),</span>
+                           <span class="n">targets</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">reduction</span><span class="o">=</span><span class="n">reduction</span><span class="p">)</span>
+
+
+<span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">rows</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected windows with at least one target"</span><span class="p">)</span>
+    <span class="n">was_training</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">training</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="mi">64</span><span class="p">):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">r</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">r</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:],</span> <span class="s2">"sum"</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">total</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">was_training</span><span class="p">)</span>
+
+
+<span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">generator</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">prompt</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected a nonempty prompt"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected a nonnegative integer count"</span><span class="p">)</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">was_training</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">training</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+            <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">[:,</span> <span class="o">-</span><span class="n">model</span><span class="o">.</span><span class="n">cfg</span><span class="o">.</span><span class="n">context</span><span class="p">:])[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">next_id</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span>
+                                        <span class="n">generator</span><span class="o">=</span><span class="n">generator</span><span class="p">)</span>
+            <span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">ids</span><span class="p">,</span> <span class="n">next_id</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">was_training</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">cfg</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">DenseLM</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+    <span class="n">train_docs</span><span class="p">,</span> <span class="n">valid_docs</span> <span class="o">=</span> <span class="n">documents</span><span class="p">()</span>
+    <span class="n">tr</span> <span class="o">=</span> <span class="n">windows</span><span class="p">(</span><span class="n">train_docs</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>
+    <span class="n">va</span> <span class="o">=</span> <span class="n">windows</span><span class="p">(</span><span class="n">valid_docs</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">22</span><span class="p">)</span>
+    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.003</span><span class="p">,</span>
+                                  <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">update_seconds</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">50</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">step</span> <span class="o">==</span> <span class="n">steps</span><span class="p">:</span>
+            <span class="n">entry</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"step"</span><span class="p">:</span> <span class="n">step</span><span class="p">,</span> <span class="s2">"train_nll"</span><span class="p">:</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">tr</span><span class="p">),</span>
+                     <span class="s2">"valid_nll"</span><span class="p">:</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">va</span><span class="p">),</span>
+                     <span class="s2">"sample"</span><span class="p">:</span> <span class="n">generate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"ada "</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span>
+                                        <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">23</span><span class="p">))}</span>
+            <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">step</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">: train </span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'train_nll'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">, "</span>
+                  <span class="sa">f</span><span class="s2">"valid </span><span class="si">{</span><span class="n">entry</span><span class="p">[</span><span class="s1">'valid_nll'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"     sample:"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"sample"</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="n">step</span> <span class="o">==</span> <span class="n">steps</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">batch</span><span class="p">(</span><span class="n">tr</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">(</span><span class="n">set_to_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+        <span class="n">update_seconds</span> <span class="o">+=</span> <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"config"</span><span class="p">:</span> <span class="n">asdict</span><span class="p">(</span><span class="n">cfg</span><span class="p">),</span> <span class="s2">"alphabet"</span><span class="p">:</span> <span class="n">ALPHABET</span><span class="p">,</span>
+              <span class="s2">"steps"</span><span class="p">:</span> <span class="n">steps</span><span class="p">,</span> <span class="s2">"batch_size"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.003</span><span class="p">,</span>
+              <span class="s2">"weight_decay"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"seed"</span><span class="p">:</span> <span class="mi">21</span><span class="p">,</span> <span class="s2">"batch_seed"</span><span class="p">:</span> <span class="mi">22</span><span class="p">,</span>
+              <span class="s2">"split_seed"</span><span class="p">:</span> <span class="mi">17</span><span class="p">,</span> <span class="s2">"sample_seed"</span><span class="p">:</span> <span class="mi">23</span><span class="p">,</span>
+              <span class="s2">"train_windows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">tr</span><span class="p">),</span> <span class="s2">"valid_windows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">va</span><span class="p">),</span>
+              <span class="s2">"train_documents"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">train_docs</span><span class="p">),</span>
+              <span class="s2">"valid_documents"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid_docs</span><span class="p">),</span>
+              <span class="s2">"split_sha256"</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+                  <span class="p">[</span><span class="n">train_docs</span><span class="p">,</span> <span class="n">valid_docs</span><span class="p">])</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+              <span class="s2">"history"</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span> <span class="s2">"torch"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">),</span>
+              <span class="s2">"update_seconds"</span><span class="p">:</span> <span class="n">update_seconds</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">model</span><span class="p">,</span> <span class="n">record</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--output"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"dense_run"</span><span class="p">))</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">record</span> <span class="o">=</span> <span class="n">train</span><span class="p">()</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">(),</span> <span class="n">args</span><span class="o">.</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"weights.pt"</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"metrics.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
-<p>Take the chapter-2 anchor mini-example: <span class="arithmatex">\(B = 2\)</span>, <span class="arithmatex">\(T = 8\)</span>, <span class="arithmatex">\(D = 16\)</span>, <span class="arithmatex">\(H = 64\)</span>, <span class="arithmatex">\(n_h = 2\)</span> heads, <span class="arithmatex">\(n_{\text{layers}} = 2\)</span> decoder blocks, vocabulary <span class="arithmatex">\(V = 19\)</span> from the reference corpus. With those sizes the full <code>DenseLM</code> carries <span class="arithmatex">\(7{,}040\)</span> parameters: embedding tables <span class="arithmatex">\(304 + 128 = 432\)</span>; per block, one QKV projection at <span class="arithmatex">\(3 D^2 = 768\)</span> plus one output projection at <span class="arithmatex">\(D^2 = 256\)</span> (<span class="arithmatex">\(1024\)</span> for attention) plus one FFN pair at <span class="arithmatex">\(2 D H = 2048\)</span> plus two LayerNorms at <span class="arithmatex">\(2 D = 32\)</span> each (<span class="arithmatex">\(64\)</span>); two blocks give <span class="arithmatex">\(2 \cdot 3{,}136 = 6{,}272\)</span>; the final LayerNorm adds <span class="arithmatex">\(32\)</span>; the language-model head adds <span class="arithmatex">\(D V = 304\)</span>. Summing: <span class="arithmatex">\(432 + 6{,}272 + 32 + 304 = 7{,}040\)</span>.</p>
-<p>Name the new objects. We keep <span class="arithmatex">\(B, T, D, H, V, T_{\max}\)</span> from earlier sections. New here: <span class="arithmatex">\(n_{\text{layers}}\)</span>, the number of decoder blocks; <span class="arithmatex">\(\mathcal{L}(\theta)\)</span>, the next-token cross-entropy averaged over the <span class="arithmatex">\(B \cdot T\)</span> positions; <span class="arithmatex">\(\eta\)</span>, the AdamW learning rate; and the gradient-norm clip <span class="arithmatex">\(c\)</span>. Two helper functions support the loop: <code>train_step(model, x, y, optimizer, grad_clip)</code> performs one forward / backward / clip / step and returns the scalar loss, and <code>estimate_loss(model, tokens, ...)</code> averages the loss over a few random batches with the model in eval mode.</p>
-<p><strong>Table 2.5 — Training and sampling contract for the dense baseline.</strong> The numbers in the right column are what the seed-0 smoke run produces after 200 AdamW steps with <span class="arithmatex">\(\eta = 10^{-2}\)</span>.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Shape / type</th>
-<th>Role</th>
-<th>Anchor number (seed 0)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>DenseLM</code></td>
-<td><span class="arithmatex">\(\sim 7{,}040\)</span> params</td>
-<td>Full model: embed → <span class="arithmatex">\(n_{\text{layers}}\)</span> decoder blocks → LN → linear <span class="arithmatex">\(D \to V\)</span>.</td>
-<td><span class="arithmatex">\(7{,}040\)</span> (V=19, D=16, H=64, <span class="arithmatex">\(n_h\)</span>=2, <span class="arithmatex">\(n_{\text{layers}}\)</span>=2).</td>
-</tr>
-<tr>
-<td><code>logits</code></td>
-<td><span class="arithmatex">\((B, T, V)\)</span></td>
-<td><code>DenseLM(input_ids)</code>.</td>
-<td>Shape preserved by the decoder interface.</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\mathcal{L}(\theta)\)</span> initial</td>
-<td>scalar</td>
-<td>Cross-entropy averaged over <span class="arithmatex">\(B\cdot T\)</span> positions at random init.</td>
-<td><span class="arithmatex">\(\approx \ln V = 2.94\)</span> nats (measured <span class="arithmatex">\(3.19\)</span>).</td>
-</tr>
-<tr>
-<td><span class="arithmatex">\(\mathcal{L}(\theta)\)</span> after 200 steps</td>
-<td>scalar</td>
-<td>Same loss after AdamW + grad-clip at <span class="arithmatex">\(1.0\)</span>.</td>
-<td>Train <span class="arithmatex">\(1.01\)</span>, val <span class="arithmatex">\(1.05\)</span> (drop <span class="arithmatex">\(\approx 2.2\)</span> nats).</td>
-</tr>
-<tr>
-<td><code>sample(prompt, 32)</code></td>
-<td>$(1,</td>
-<td>\text{prompt}</td>
-<td>+32)$ long</td>
-</tr>
-<tr>
-<td>Failure mode</td>
-<td>—</td>
-<td>forgetting <code>optimizer.zero_grad()</code> or the grad clip.</td>
-<td>Loss plateaus or diverges; the smoke-train assertion fires.</td>
-</tr>
-<tr>
-<td><strong>Diagnostic</strong></td>
-<td>—</td>
-<td><em>Falsifiable:</em> initial loss <span class="arithmatex">\(\approx \ln V\)</span>; after 200 steps train loss drops by ≥ <span class="arithmatex">\(0.5\)</span> nats; sampled chars stay in the training vocabulary.</td>
-<td>Failures land in the assertions of the example and the pytest.</td>
-</tr>
-</tbody>
-</table>
-<p>The loss is the standard next-token cross-entropy.</p>
-<div class="arithmatex">\[
-\mathcal{L}(\theta)
-\;=\;
--\,\frac{1}{B\,T}\sum_{b=1}^{B}\sum_{t=1}^{T}
-   \log p_\theta\!\bigl(\mathrm{target}_{b,t}\,\bigm|\,\mathrm{input}_{b,:t}\bigr),
-\qquad
-p_\theta(\cdot \mid x)
-\;=\;
-\operatorname{softmax}\bigl(\mathrm{DenseLM}(x)\bigr)
-\;\in\; \mathbb{R}^{V}.
-\]</div>
-<p>The equation has one subtlety worth flagging: the average is over <span class="arithmatex">\(B \cdot T\)</span> positions, not over <span class="arithmatex">\(B\)</span>. Every position predicts a next token, so an <span class="arithmatex">\(8\)</span>-step batch produces <span class="arithmatex">\(16\)</span> supervision signals per row, not one. With <span class="arithmatex">\(V = 19\)</span> vocabulary characters and a freshly initialised model, the logits are near-uniform and the loss starts at roughly <span class="arithmatex">\(\ln V \approx 2.94\)</span> nats; a working training loop pushes it well below that within a few hundred steps.</p>
-<p>The listing assembles the model and the training routine. The decoder block follows the standard pre-norm pattern (LayerNorm → attention → residual; LayerNorm → FFN → residual); the model stacks <span class="arithmatex">\(n_{\text{layers}}\)</span> of them between the embedding and the LM head. The single line worth circling is <code>self.ffn = DenseFFN(d_model, hidden)</code> inside the block — the Chapter-3 patch replaces <em>only that line</em> with <code>self.ffn = MoELayer(d_model, hidden, n_experts, top_k)</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">DenseDecoderBlock</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Pre-norm: LN -&gt; attn -&gt; +residual; LN -&gt; FFN -&gt; +residual.&quot;&quot;&quot;</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">hidden</span><span class="p">,</span> <span class="n">context_length</span><span class="p">):</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">),</span> <span class="n">CausalSelfAttention</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">context_length</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ffn</span>  <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">),</span> <span class="n">DenseFFN</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">hidden</span><span class="p">)</span>   <span class="c1"># &lt;- swap for MoELayer in Ch.3</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                                                       <span class="c1"># (B, T, D)</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">ffn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="k">return</span> <span class="n">x</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">DenseLM</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vocab_size</span><span class="p">,</span> <span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">hidden</span><span class="p">,</span> <span class="n">n_layers</span><span class="p">,</span> <span class="n">context_length</span><span class="p">):</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">embed</span>    <span class="o">=</span> <span class="n">TokenPositionEmbedding</span><span class="p">(</span><span class="n">vocab_size</span><span class="p">,</span> <span class="n">d_model</span><span class="p">,</span> <span class="n">context_length</span><span class="p">)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span>   <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">([</span><span class="n">DenseDecoderBlock</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">hidden</span><span class="p">,</span> <span class="n">context_length</span><span class="p">)</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                                       <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_layers</span><span class="p">)])</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">ln_final</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">)</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">lm_head</span>  <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">vocab_size</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">context_length</span> <span class="o">=</span> <span class="n">context_length</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">):</span>                                               <span class="c1"># (B, T) -&gt; (B, T, V)</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">embed</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span> <span class="n">x</span> <span class="o">=</span> <span class="n">block</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lm_head</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln_final</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_ids</span><span class="p">,</span> <span class="n">target_ids</span><span class="p">):</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="n">logits</span> <span class="o">=</span> <span class="bp">self</span><span class="p">(</span><span class="n">input_ids</span><span class="p">)</span>                                                <span class="c1"># (B, T, V)</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">logits</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>                               <span class="n">target_ids</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">grad_clip</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">(</span><span class="n">set_to_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    <span class="n">loss</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">loss</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">);</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    <span class="k">if</span> <span class="n">grad_clip</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">max_norm</span><span class="o">=</span><span class="n">grad_clip</span><span class="p">)</span>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="c1"># Smoke train (seed 0, 200 AdamW steps, lr=1e-2): 3.19 -&gt; 1.01 nats;</span>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="c1"># sample(&quot;the &quot;) -&gt; &quot;the the car d ...&quot;</span>
+<h2 id="output">Recorded output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>  0: train 3.6729e+00, valid 3.6847e+00
+     sample: 'ada hvgrlttuuwwsxqfqean\nno.o'
+ 50: train 8.1481e-01, valid 8.1425e-01
+     sample: 'ada holulueue biray bay nox.'
+100: train 3.9780e-01, valid 4.0127e-01
+     sample: 'ada holds a ue fox.q.\nrdnox.'
+150: train 3.1943e-01, valid 3.2518e-01
+     sample: 'ada holds a ue birdq.\nrdnog.'
+200: train 2.9887e-01, valid 3.0196e-01
+     sample: 'ada holds a ue fox.\nrdog.\nrd'
 </code></pre></div>
-<p>The example script under <code>examples/ch02/</code> runs the full anchor: it builds the model (<span class="arithmatex">\(7{,}040\)</span> parameters), prints the initial train and val loss (close to <span class="arithmatex">\(\ln V = 2.94\)</span>; measured <span class="arithmatex">\(3.19\)</span> and <span class="arithmatex">\(3.16\)</span> on this run), runs <span class="arithmatex">\(200\)</span> AdamW steps with seed-1 batches, and prints the train-step loss every <span class="arithmatex">\(50\)</span> steps. At step <span class="arithmatex">\(200\)</span> the train loss settles at <span class="arithmatex">\(1.01\)</span> nats and the validation loss at <span class="arithmatex">\(1.05\)</span> — the model has not memorised but has clearly learned the chapter's letter statistics. Sampling <span class="arithmatex">\(32\)</span> characters from the prompt <code>"the "</code> with sample-seed <span class="arithmatex">\(7\)</span> produces <code>"the the car d the og oarn the fat sa"</code>: the model has picked up the corpus's habit of starting clauses with <code>the</code>, and every emitted character lives inside the <span class="arithmatex">\(19\)</span>-character training vocabulary.</p>
-<blockquote>
-<p><strong>Diagnostic.</strong> Track train and validation loss plus samples at fixed intervals. Run <code>python examples/ch02/section_2_5_training_loop_and_sampling.py</code> and verify the printed numbers: <code>model parameters: 7040</code>; <code>step 0: train_loss = 3.1894    val_loss = 3.1622    (ln(V) = 2.9444)</code>; <code>step 200: train_loss = 1.0076    val_loss = 1.0547</code>; the sample line starts with <code>"the the"</code> and contains 36 characters total. Then <code>pytest tests/ch02/ -q</code> should add 19 new tests (ch02 72/72) covering decoder-block shape and causality, full-model forward shape, initial-loss-near-ln-V, the single-batch overfit sanity, sampling-respects-context, deterministic <code>estimate_loss</code>, and the end-to-end smoke-train drop on the reference corpus.</p>
-</blockquote>
-<p>Now that the dense baseline works, the next chapter isolates the expert and router pieces.</p>
+<p><a href="../../chapter/">Chapter 2 overview</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/latex_book_skeleton/chapters/ch02/sections/05-training-loop-and-sampling-baseline.tex">Section source</a></p>
 
 
 
@@ -2072,7 +3701,7 @@ p_\theta(\cdot \mid x)
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../04-dense-feed-forward-block-as-the-replacement-target/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 2.4 Dense FFN as the replacement target">
+          <a href="../04-dense-feed-forward-block-as-the-replacement-target/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 2.4 Building the dense decoder block">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2082,20 +3711,20 @@ p_\theta(\cdot \mid x)
                 Previous
               </span>
               <div class="md-ellipsis">
-                2.4 Dense FFN as the replacement target
+                2.4 Building the dense decoder block
               </div>
             </div>
           </a>
         
         
           
-          <a href="../06-baseline-diagnostics-and-comparison-slots/" class="md-footer__link md-footer__link--next" aria-label="Next: 2.6 Baseline diagnostics and comparison slots">
+          <a href="../06-baseline-diagnostics-and-comparison-slots/" class="md-footer__link md-footer__link--next" aria-label="Next: 2.6 Checking the dense baseline">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                2.6 Baseline diagnostics and comparison slots
+                2.6 Checking the dense baseline
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2132,14 +3761,10 @@ p_\theta(\cdot \mid x)
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.path", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.action.edit", "content.action.view", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "navigation.path", "toc.follow", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
-      
-        <script src="../../../javascripts/mathjax.js"></script>
-      
-        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

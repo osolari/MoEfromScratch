@@ -1,22 +1,105 @@
-\section{Combining shared and routed outputs}
+\section{Combining the two paths}
 \label{sec:ch08-combining-shared-and-routed-outputs}
 
-Implement the forward pass that sums shared expert output and weighted routed output.
-
+Return to the example with $b_2=0.2$. Expert 0 has gate
+$3/4$ and expert 2 has gate $1/4$. Give one expert the first
+coordinate and the other the second. In
+Figure~\ref{fig:ch08-combining-shared-and-routed-outputs}, locate the two multiplications by gates
+and the shared contribution that bypasses them.
 \input{figures/ch08/fig-combining-shared-and-routed-outputs}
 
-Trace one token through shared expert s0 and routed experts e2/e7.
+\paragraph{Work toward the decoder output.}
+Use $U=[2,3]$ and a shared output $S=[1,-1]$. The routed
+experts return $[4,0]$ and $[0,8]$. These vectors are supplied
+for the arithmetic test. They need not come from the identity
+expert in Section~8.1. Weighting them gives $[3,0]$ and
+$[0,2]$. We now know three different answers. The routed
+sum is $[3,2]$, the branch returns $[4,1]$ and the decoder
+produces $[6,4]$.
 
-\input{tables/ch08/tab-combining-shared-and-routed-outputs}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+Introduce two switches $\lambda,\mu$ that take values zero or
+one. Cache the component outputs and switch them off after
+computing them. No router decision changes between calls.
 \input{equations/ch08/eq-combining-shared-and-routed-outputs}
 
+The two subscripts in Equation~\ref{eq:ch08-combining-shared-and-routed-outputs} say whether the
+shared path and the routed path are present, in that order.
+Keep $U$ fixed. First predict $Y_{00}$, then compare the
+other three states in Figure~\ref{fig:ch08-shared-routed-combine}.
+\input{figures/ch08/fig-shared-routed-combine}
+
+Subtract the tail of each arrow from its head. The residual
+and the contribution held fixed along that edge cancel.
+\input{equations/ch08/eq-additivity}
+
+Equation~\ref{eq:ch08-additivity} is a test of the addition
+itself. It still holds if we accidentally add the same extra
+vector to every case. This is why we also check $Y_{00}=U$.
+Try the test with a second copy of $U$ in every answer. The
+differences agree, but the lower left corner becomes $[4,6]$.
+
+\paragraph{Run the four interventions.}
+The helper in \texttt{step\_04\_combine\_paths.py} receives
+two tensors of identical shape. Rejecting a mismatch prevents
+an accidental broadcast across all token positions.
+\input{listings/ch08/lst-step-04-01}
 \input{listings/ch08/lst-combining-shared-and-routed-outputs}
 
-\begin{checkpointbox}
-Ablate shared\_out to zero and routed\_out to zero to confirm both paths affect output.
-\end{checkpointbox}
+The two selected vectors have shape $(1,2,2)$ here. The axes
+are row, slot and feature. The two gates have shape $(1,2)$.
+The extra axis added by \texttt{None} applies one scalar to
+every feature in a slot. Summing dimension one then removes
+the slot axis.
+\input{listings/ch08/lst-step-04-03}
 
-With two expert paths, diagnostics should separate shared and routed behavior.
+Run \texttt{python step\_04\_combine\_paths.py}. The two
+Booleans correspond to $\lambda$ and $\mu$. Compare the
+four outputs and the partial result with the direct calculation.
+\input{listings/ch08/out-check_4}
+
+\paragraph{Remove a single request.}
+Turning off the whole routed sum discards both answers. A
+quota can remove just one. In Figure~\ref{fig:ch08-residual-once},
+compare the first coordinate before and after expert 2 is
+rejected. The coefficient of expert 0 stays at $0.75$.
+\input{figures/ch08/fig-residual-once}
+
+Only the second coordinate changes, from 4 to 2. Suppose
+instead that the decoder returns $[7,2]$. Working backward,
+subtract $U+S=[3,2]$. The remaining $[4,0]$ is the full
+answer of expert 0. Check whether the code replaced the
+surviving gate by one. Table~\ref{tab:ch08-combining-shared-and-routed-outputs} gives three more
+errors with different signatures.
+\input{tables/ch08/tab-combining-shared-and-routed-outputs}
+
+\paragraph{Choose a place to measure.}
+These subtractions work before the final normalization.
+Normalizing $U+S+R$ recomputes its mean and variance across
+features. Even if $R$ changes only one feature, that change
+can reach every normalized coordinate.
+
+Even without that normalization, the loss need not be additive.
+For a small test, read the two entries of $Y$ directly as logits
+and take class 0 as the target. Its loss is $\log(1+\exp(y_1-y_0))$.
+With both paths, $[6,4]$ gives $0.12693$ nats. Remove the shared
+path and $[5,5]$ gives $0.69315$. Remove only the routed path
+and $[3,2]$ gives $0.31326$. These two increases sum to $0.75255$
+using unrounded losses. Remove both together and $[2,3]$ gives
+$1.31326$, an increase of $1.18633$. The vector addition passed
+its test. Taking the logarithm of the softmax changed the comparison.
+
+The test above tells us what an expert contributed to a
+single token. If it often receives the same kind of token,
+what else can we infer?
+\subsection*{Practice}
+
+\begin{exercise}[Two residuals]\label{ex:ch08-09}
+Use $U=[2,3]$, $S=[1,-1]$ and $R=[3,2]$. A layer returns $U+S+R$ to a decoder that adds $U$ again. Compute $Y_{11}$ and $Y_{00}$. Do the edge differences expose the bug?
+\par\hyperref[sol:ch08-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Which request failed?]\label{ex:ch08-10}
+Add the residual just once. Retain only expert 2 in Figure~\ref{fig:ch08-combining-shared-and-routed-outputs}. Find $Y$ with the original gate and then with the survivor incorrectly given weight one.
+\par\hyperref[sol:ch08-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

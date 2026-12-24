@@ -1,22 +1,105 @@
-\section{Router bias as non-trainable state}
+\section{Keeping bias outside the optimizer}
 \label{sec:ch09-router-bias-as-non-trainable-state}
 
-Define router bias as a per-expert control signal updated outside backpropagation.
-
+Where should a value live if the next prediction needs it but
+the optimizer should leave it alone? Look across the two tokens
+in Figure~\ref{fig:ch09-router-bias-as-non-trainable-state}. A single stored number changes the ranking
+score of expert 2 for both tokens.
 \input{figures/ch09/fig-router-bias-as-non-trainable-state}
 
-Use four experts with bias values that rise for underused experts and fall for overused experts.
-
-\input{tables/ch09/tab-router-bias-as-non-trainable-state}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+\paragraph{Find the right addition.}
+Flatten the normalized states in window order to obtain
+$Z\in\mathbb R^{N\times D}$, with $N=BT$ tokens from $B$
+windows of length $T$. The matrix $W$ has one row per expert.
+The projection gives logits $H$. Applying the sigmoid gives
+affinities $s$. Each column of $s$ receives one adjustment to
+form the ranking matrix $r$. All three arrays have shape $N\times E$.
 \input{equations/ch09/eq-router-bias-as-non-trainable-state}
 
+For an affinity of $0.40$, adding $0.12$ after the sigmoid
+gives $0.52$. Adding $0.12$ to the underlying logit gives
+$\sigma(\log(0.4/0.6)+0.12)\approx0.429$. With a competing
+rank of $0.50$, the first operation wins and the second loses.
+An intercept in the linear layer would implement the second.
+Keep \texttt{bias=False} on the projection. Use the buffer
+registered on the expert layer in Chapter~8 for the adjustment.
+
+\paragraph{One owner of the adjustment.}
+Start \texttt{step\_02\_state.py}. The wrapper checks that the
+layer owns a buffer named \texttt{bias} and that it does not
+require a gradient. It keeps a reference to the layer. Each
+call to \texttt{snapshot} makes a separate copy of the current
+entries.
 \input{listings/ch09/lst-router-bias-as-non-trainable-state}
 
-\begin{checkpointbox}
-Assert router\_bias.requires\_grad is false and optimizer does not update it.
-\end{checkpointbox}
+Try replacing \texttt{detach().clone()} with \texttt{detach()}.
+The result shares storage with the live buffer. Updating one
+entry in place changes that entry in every such snapshot.
+The tensors returned by \texttt{state\_dict()} also share storage.
+Clone them or serialize the state before continuing training.
+In Figure~\ref{fig:ch09-router-bias-state-lifecycle}, predict
+which tensor will change during the optimizer step.
+\input{figures/ch09/fig-router-bias-state-lifecycle}
 
-The key implementation detail is that bias changes selection but not final gates.
+\paragraph{Choose the trainable weights.}
+The Chapter~8 conversion freezes the decoder. Enable gradients
+only for the last router projection, a $4\times32$ matrix. Set the capacity
+to eight for each expert in each window. Plain stochastic
+gradient descent (SGD) will take steps of size $0.1$ without
+momentum or weight decay.
+\input{listings/ch09/lst-step-02-02}
+
+The optimizer receives exactly one tensor. The buffer moves
+with the layer when you change the layer's device or floating-point
+type. Its four entries appear in the saved layer state.
+Table~\ref{tab:ch09-router-bias-as-non-trainable-state} separates this persistent information from a
+measurement of one batch.
+\input{tables/ch09/tab-router-bias-as-non-trainable-state}
+
+\paragraph{Check one step in isolation.}
+Use a temporary model. Look for the buffer in the state
+dictionary and verify that no parameter is the buffer itself.
+Use \texttt{is} for object identity. Testing equality instead
+would compare tensor entries, even for unrelated parameters.
+\input{listings/ch09/lst-step-02-03}
+
+For this test alone, take the loss to be $\sum_{e,d}W_{ed}^2$.
+Its gradient is $2W$, so the step replaces $W$ by $0.8W$.
+The initial matrix has four entries of magnitude one and all
+others zero. Its Frobenius norm is two, so the norm of the
+change is $0.4$.
+\input{listings/ch09/lst-step-02-04}
+
+Run \texttt{python step\_02\_state.py}. Verify that all four bias
+entries stay zero. The scalar check constructs the nonzero
+weights explicitly and predicts the size of the change.
+\input{listings/ch09/out-check_2}
+
+\paragraph{Which version did validation see?}
+Let $t$ count completed updates. Evaluate training and validation
+at the same state $(W_t,b_t)$. Keep the training objective $J_t$
+and counts $m_t$ until both measurements finish. Section~9.4
+defines the adjustment $\Delta b(m_t)$.
+\input{equations/ch09/eq-timing}
+\input{figures/ch09/fig-bias-state-forward-read}
+
+Follow the training counts in Figure~\ref{fig:ch09-bias-state-forward-read}.
+They belong to $(W_t,b_t)$. Recomputing them after the weight
+step would use $(W_{t+1},b_t)$, a different router. Updating
+the bias inside the forward pass would also make the next
+prediction depend on how many times you inspected the model.
+A forward pass may report counts. The training loop decides
+when to use them.
+
+\subsection*{Practice}
+
+\begin{exercise}[A moving snapshot]\label{ex:ch09-03}
+Begin with a zero vector $b$ of length two. Keep two records, \texttt{b.detach()} and \texttt{b.detach().clone()}. Add $[0.01,-0.01]$ to $b$ in place. What does each record contain?
+\par\hyperref[sol:ch09-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[How large is the state?]\label{ex:ch09-04}
+Use the default branch with $D=512$ and $E=16$. How many trainable router weights and how many bias entries are there? Count their combined storage at four bytes per entry, ignoring gradients and optimizer state.
+\par\hyperref[sol:ch09-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

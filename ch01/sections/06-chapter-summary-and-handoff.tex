@@ -1,28 +1,100 @@
-\section{Chapter summary and handoff}
+\section{Verifying the routed branch}
 \label{sec:ch01-chapter-summary-and-handoff}
+\raggedbottom
 
-Section~\ref{sec:ch01-the-minideepseekmoe-build-ladder} named the destination --- \textsc{MiniDeepSeekMoE-16x2} --- and the twelve-rung path to it. Before climbing, take stock: Chapter~1 introduced fifteen symbols, four skeleton classes, two configurations, a twelve-rung build ladder, and one decoder-interface invariant. The risk now is that any of that drifts as the implementation gets bigger. This section closes the chapter by writing the vocabulary down in one place, locking the skeleton constructors with a runtime signature check, and answering the question that determines whether the build ladder is well-posed at all: \emph{which part of the dense decoder block are we actually replacing?}
+Can we quadruple an expert bank without quadrupling the projection
+work for each token? In Section~1.2 we grew the bank from four experts
+to sixteen. Each token still used two experts. With $p=2DH$ weights
+per bias-free ReLU expert, the bank stores $Ep$ weights while the
+selected projections cost $Kp$ MACs per token. Include a linear router and
+the work becomes $Kp+DE$ MACs per token. Quadrupling the bank
+adds $3DE$ MACs to the original cost even if $K$ stays fixed.
+Neither count measures the time spent moving tokens.
+
+Figure~\ref{fig:ch01-chapter-summary-and-handoff} summarizes the
+weighted example. Keep three axes distinct. Each token has $E$ scores,
+$K$ selected slots and $D$ features per expert output. Here $K=D=2$,
+so interchanging the last two roles can silently change the result.
 
 \input{figures/ch01/fig-chapter-summary-and-handoff}
 
-Figure~\ref{fig:ch01-chapter-summary-and-handoff} is the chapter on one page: tokens enter on the left, the router-top-$K$-softmax pipeline lives in the middle, the output exits on the right, and a side panel names what stays the same (residual, attention, $(B,T,D)$ interface) and what gets replaced (the dense FFN, and only that). The four-token example from Section~\ref{sec:ch01-a-tiny-routing-story} carries every symbol the rest of the book needs. With $N = 4$ tokens, $E = 4$ experts, and $K = 2$, that example produced a score tensor $s$ of shape $(N, E) = (4, 4)$, an index set $\mathcal{T}_t$ of shape $(N, K) = (4, 2)$, a gate tensor $g$ of shape $(N, K) = (4, 2)$ with rows summing to one, and an output tensor of shape $(N, D) = (4, 4)$ that --- because the experts were one-hot --- literally read out the gate matrix. Chapters~2--10 will replace each of those tensors with a real computation, but the symbols and shapes will not move.
+Table~\ref{tab:ch01-chapter-summary-and-handoff} names each tensor.
+For $N=BT$ token rows, $I$ contains the selected IDs and $V$ the
+corresponding affinities. In Equation~\ref{eq:ch01-chapter-summary-and-handoff},
+$G_{tj}=\alpha_{tj}$ is the gate for slot $j$ at position $t$, and
+$U_{tjd}$ is feature $d$ of that slot's output. In these equations
+positions and slots start at one, and expert IDs start at zero.
+Python indices start at zero on every axis.
 
 \input{tables/ch01/tab-chapter-summary-and-handoff}
 
-The shape pipeline of the layer fits in one equation.
-
 \input{equations/ch01/eq-chapter-summary-and-handoff}
 
-Equation~\ref{eq:ch01-chapter-summary-and-handoff} reads left-to-right: tokens $x$ go into the router and become scores $s$; top-$K$ selects an index set $\mathcal{T}$; softmax over the selected entries produces gates $g$; the weighted combine of expert outputs lands at $y$, of the same shape as $x$. Every arrow is the title of a section we have already seen.
+The equation describes a sum. An implementation can add each weighted
+contribution to the correct row as it becomes available, avoiding the
+need to store the entire tensor $U$ at once. To check such an
+implementation, we can compare it with the direct calculation here.
 
-The chapter is held together by two pieces of code. The first locks the constructors of the four skeleton classes so that later chapters cannot quietly change the contract; the second answers the reader checkpoint by walking the decoder paths and asserting that only one is replaced.
+\paragraph{Verify the complete branch.}
+Create \texttt{step\_06\_verify.py}.
+Listing~\ref{lst:ch01-chapter-summary-and-handoff} combines the functions
+from Sections~1.3 and~1.4. It checks the routing record and compares
+all four rows with the hand calculation in float64. The test allows
+absolute error up to $10^{-12}$ with zero relative tolerance.
 
 \input{listings/ch01/lst-chapter-summary-and-handoff}
 
-The signature check uses \texttt{inspect.signature} on \texttt{Router.\_\_init\_\_}, \texttt{ExpertMLP.\_\_init\_\_}, \texttt{MoELayer.\_\_init\_\_}, and \texttt{MiniDeepSeekMoE.\_\_init\_\_} and raises \texttt{AssertionError} on any drift. The replacement check returns \texttt{True} when exactly one decoder path is marked replaced and that path is the FFN; if a future chapter ever marks attention or the residual as replaceable, the predicate will fail and the diagnostic will catch the contradiction with the chapter-level invariant.
+\input{listings/ch01/out-step_06_verify}
 
-\begin{checkpointbox}
-Reader checkpoint: identify which part of the dense model will be replaced by MoE. Run \texttt{python examples/ch01/section\_1\_6\_chapter\_summary.py} and verify that the glossary lists 15 symbols, the four-token story prints with $s\!\in\!(4,4)$, $\mathcal{T}\!\in\!(4,2)$, $g\!\in\!(4,2)$, $y\!\in\!(4,4)$, the signature check passes silently, and the replacement plan reports \texttt{REPLACED} only on the \texttt{FFN} row. Then \texttt{pytest tests/ch01/ -q} should report at least 11 new tests (89 total in Chapter~1) covering glossary integrity, signature parity, and the FFN-only predicate.
-\end{checkpointbox}
+The largest absolute error in the reference run was
+$4.44\times10^{-16}$. To repeat the entire chapter, run
+\verb|python tools/run_chapter.py 1| from the companion root.
+This command executes the six scripts, diagnostics, solutions and
+tests, and saves their results in a new run directory.
 
-Next we build the dense decoder baseline so the replacement is meaningful.
+\subsection*{Practice}
+Work in a copy of the demonstration or in a new script in the chapter
+directory. Compare your results with the appendix and run
+\texttt{python exercise\_solutions.py} to check the reference answers.
+
+\begin{exercise}[Expert bank size]\label{ex:ch01-bank-size}
+Suppose each token selects exactly two equal-width routed experts from a bank of eight. What changes if we double the bank to sixteen but keep the same two calls? Consider the stored weights, expert projection work, active fraction, router cost and output shape. Use the estimator from Section~1.1 with $D=8$, $H=32$. Assume a bias-free linear router and print the expert and router projection counts for both banks.
+\par\hyperref[sol:ch01-bank-size]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[One selected expert]\label{ex:ch01-top-one}
+Predict the gate and branch output for \texttt{cat} with $K=1$.
+Pass \texttt{k=1} to both \texttt{trace\_moe} and \texttt{check\_trace}.
+Replace the top-2 comparison with an assertion for the first row.
+Print the selected gate and the branch row.
+\par\hyperref[sol:ch01-top-one]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Reshape the input]\label{ex:ch01-reshape}
+Reshape the same four input vectors into $(2,2,2)$ instead of $(1,4,2)$, leaving the score rows in the same order. Change the input to \texttt{x.reshape(2, 2, 2)} before calling the trace. Predict the output shape and the flattened values. Does this imply the same invariance for a complete language model?
+\par\hyperref[sol:ch01-reshape]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\paragraph{From four rows to a decoder.}
+In the last exercise the expert assignments stay fixed when the sequence
+boundaries change. A causal decoder has to respect those boundaries.
+Figure~\ref{fig:ch01-chapter-one-concept-map} marks the FFN branch
+we will eventually replace in that decoder.
+
+\input{figures/ch01/fig-chapter-one-concept-map}
+
+Figure~\ref{fig:ch01-sequence-boundaries} follows the third row.
+In a single sequence of
+length four, the third position can attend to the first two positions
+and itself. After the reshape it starts a new sequence and can attend
+only to itself. Even if its token ID stays fixed, it now has a different
+position and a different set of visible tokens. Its features can therefore
+change before they reach the FFN.
+
+\input{figures/ch01/fig-sequence-boundaries}
+
+Chapter~2 begins with text. We will turn each character into an ID,
+shift the targets by one position and build the dense decoder shown
+above. Once the model can predict and sample the next character, we
+will have a baseline for testing what changes when we route the FFN.
+\FloatBarrier

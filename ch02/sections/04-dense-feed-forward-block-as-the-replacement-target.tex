@@ -1,32 +1,114 @@
-\section{Dense feed-forward block as the replacement target}
+\section{Building the dense decoder block}
 \label{sec:ch02-dense-feed-forward-block-as-the-replacement-target}
 
-Section~\ref{sec:ch02-causal-self-attention-as-the-context-path} mixed positions across the sequence; what is left in a decoder layer is the per-token transformation that runs after attention. That block is the dense FFN of Section~\ref{sec:ch01-the-dense-ffn-bottleneck} --- the same class, the same constructor signature \texttt{DenseFFN(d\_model, hidden)}, the same $2 D H$ parameter count. Chapter~1 already counted what it costs; this section installs it inside the chapter-2 baseline and frames it as the \emph{replacement target}. Every MoE variant the rest of the book builds is a drop-in substitute for this object.
+We can now connect the attention module to the FFN. The decoder in
+Figure~\ref{fig:ch02-dense-feed-forward-block-as-the-replacement-target}
+takes character IDs and produces one vector of next-character logits
+at every position. Each block has an FFN with input and output shape $(B,T,D)$.
+We will replace only the last one first. No attention layer after
+it can carry a changed row into another position.
 
 \input{figures/ch02/fig-dense-feed-forward-block-as-the-replacement-target}
 
-Figure~\ref{fig:ch02-dense-feed-forward-block-as-the-replacement-target} draws the skeleton that survives unchanged into Chapter~3. Today (top row) a single \texttt{DenseFFN} sits between a \texttt{(B, T, D) $\to$ (B$\cdot$T, D)} flatten and the inverse unflatten; tomorrow (bottom row) the same skeleton wraps a bank of expert FFNs and a router picks $K$ of them per token. The $(B, T, D)$ tensor on either end of the skeleton does not move, which is the entire reason the FFN sub-layer can be swapped without touching attention, embeddings, or the training loop.
-
-Take the chapter-2 anchor mini-example: $B = 2$, $T = 8$, $D = 16$. Pick $H = 4 D = 64$, the standard expansion factor used throughout the book. The block stores $2 D H = 2048$ parameters and spends $2 D H = 2048$ multiply-adds per token, which is the cost we counted in Section~\ref{sec:ch01-the-dense-ffn-bottleneck} --- nothing has changed except where the module lives. For the full $B \cdot T = 16$ tokens of the anchor batch the dense FFN charges $2 N D H = 32{,}768$ multiply-adds.
-
-Name the new symbols. We keep $B, T, D, H, N$ from Section~\ref{sec:ch01-the-dense-ffn-bottleneck}. The only new objects here are the two helper functions: \texttt{flatten\_tokens(x)} returns the $(B \cdot T, D)$ view of $x$ along with the $(B, T)$ tuple needed to restore the shape, and \texttt{unflatten\_tokens(flat, (B, T))} is its inverse. We will use this pair literally unchanged when Chapter~6 vectorises dispatch.
+\paragraph{Choose a small configuration.}
+Table~\ref{tab:ch02-dense-feed-forward-block-as-the-replacement-target}
+defines the two-block CPU model for this experiment. It has its own
+dimensions, smaller than the smoke-test and teaching models defined in
+Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute}.
+We use the same character alphabet throughout the chapter.
 
 \input{tables/ch02/tab-dense-feed-forward-block-as-the-replacement-target}
 
-The block is one tensor equation written per-token.
+Begin \texttt{step\_04\_model.py} with a frozen configuration object.
+Saving these fields with the weights lets us reconstruct all the module
+shapes when we reload the model.
 
-\input{equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target}
+\input{listings/ch02/lst-step-04-01}
 
-Equation~\ref{eq:ch02-dense-feed-forward-block-as-the-replacement-target} reads carefully: the subscript $(b, t)$ on the left and the right makes the per-token structure explicit. The right-hand side never indexes another row of the batch and never indexes another position in the sequence. Cross-token mixing is the job of attention; the FFN sub-layer is purely a token-wise non-linearity. That is the property the MoE replacement preserves --- the per-token \emph{transformation} can change from token to token, but the transformation is still per-token.
+\paragraph{Build a gated FFN.}
+Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute} used
+two projections with a ReLU between them. Here we use SwiGLU
+\citep{shazeer2020glu}, which computes two parallel projections of
+the same input. The gate and up matrices $W_g,W_u$ each have shape
+$(H,D)$, where $H$ is the hidden width. We apply
+$\operatorname{SiLU}(a)=a/(1+\exp(-a))$ to the gate projection,
+multiply the two paths feature by feature and project back to width
+$D$ with $W_d$ of shape $(D,H)$. The gate in
+Figure~\ref{fig:ch02-dense-ffn-gated-or-basic} modulates individual
+features within one FFN. A router will later choose among whole FFNs.
 
-The listing re-exports \texttt{DenseFFN} from Chapter~1 (the constructor signature is locked by Section~\ref{sec:ch01-chapter-summary-and-handoff}) and adds the flatten / unflatten pair.
+\input{figures/ch02/fig-dense-ffn-gated-or-basic}
+
+Each matrix contains $DH$ weights. One branch stores $3DH$ weights
+and uses $3DH$ projection MACs per token. With $D=32$ and $H=64$,
+the three projections cost $3\cdot32\cdot64=6{,}144$ MACs.
+This count excludes SiLU and the elementwise product.
 
 \input{listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target}
 
-The example script under \texttt{examples/ch02/} threads the seed-$0$ anchor batch through embed $\to$ attention $\to$ dense FFN, prints the parameter count, and verifies two things at once: the output shape is exactly $(B, T, D)$, and the FFN output is byte-identical whether the input is given as a $(B, T, D)$ tensor or as a flattened $(B \cdot T, D)$ tensor followed by an unflatten. That equality is the strongest possible test of ``per-token'' --- any cross-token mixing inside the block, intentional or accidental, breaks it.
+\paragraph{Normalize each branch input.}
+Layer normalization \citep{ba2016} acts across the features of a single
+token. For a vector $x$ of width $D$, compute its mean
+$\mu=D^{-1}\sum_d x_d$ and variance
+$\nu=D^{-1}\sum_d(x_d-\mu)^2$. Feature $d$ of the output is
+$\gamma_d(x_d-\mu)/\sqrt{\nu+\epsilon}+\beta_d$, where
+$\epsilon>0$ keeps the denominator positive. The learned scale
+$\gamma$ and offset $\beta$ each contain $D$ parameters.
 
-\begin{checkpointbox}
-Confirm FFN preserves the final $D$ dimension. Run \texttt{python examples/ch02/section\_2\_4\_dense\_ffn\_replacement\_target.py} and verify the printed lines: \texttt{D=16  H=64  T=8  B=2}; \texttt{embed}, \texttt{attn}, and \texttt{ffn} all report shape $(2, 8, 16)$; \texttt{params: 2*D*H = 2048    counted = 2048    MADs/token = 2048    total MADs = 32768}; the byte-identical equivalence line prints; and the second configuration ($D=32$, $H=128$) reports $8192$ parameters with shape preserved. Then \texttt{pytest tests/ch02/ -q} should add $12$ new tests (ch02 $53/53$) covering the re-export identity, the flatten/unflatten round trip, per-token equivalence, and the $2 D H$ parameter formula on multiple configs.
-\end{checkpointbox}
+We use pre-normalization \citep{xiong2020}. In
+Equation~\ref{eq:ch02-dense-feed-forward-block-as-the-replacement-target},
+$R$ denotes the block input. The attention call now receives the
+normalized state $\operatorname{LN}_1(R)$. Adding its output to $R$
+gives $U$. A second normalization produces the FFN input $Z$.
+The symbol $\odot$ denotes elementwise multiplication. The FFN returns
+$F$, and the block adds it to $U$ to form $R'$.
 
-Attention and FFN combine inside a residual decoder block.
+\input{equations/ch02/eq-dense-feed-forward-block-as-the-replacement-target}
+
+All five tensors $R,U,Z,F,R'$ have shape $(B,T,D)$.
+Trace the two skip connections in Figure~\ref{fig:ch02-dense-decoder-pre-norm}.
+If a replacement FFN added its own residual, the block would count
+an extra copy of the branch input. The code keeps both additions in
+\texttt{Block.forward}.
+
+\input{figures/ch02/fig-dense-decoder-pre-norm}
+\input{listings/ch02/lst-step-04-03}
+
+\paragraph{Connect the decoder to the vocabulary.}
+Start with $H^{(0)}$ and pass the result of each block to the next.
+A final LayerNorm and a bias-free linear layer map every row to $V$
+logits, giving an output of shape $(B,T,V)$. The head has its own
+weights, independent of the token table. We return the logits directly
+because the training loss will normalize them. This version omits
+dropout and key--value caching.
+
+\input{listings/ch02/lst-step-04-04}
+
+For a first check, use two sequences of eight zeros. ID 0 is a space.
+Backpropagating the mean squared logit checks whether every parameter
+tensor has a path to the scalar objective. Individual gradient entries
+can still be zero.
+
+\input{listings/ch02/lst-step-04-05}
+\input{listings/ch02/out-step_04_model}
+
+The reported FFN count agrees with our calculation. We will account
+for all 23,168 parameters in Section~\ref{sec:ch02-baseline-diagnostics-and-comparison-slots}.
+The tests also change the last input ID and compare the earlier logits
+with those obtained by passing just the prefix through the full decoder.
+
+\subsection*{Practice}
+\begin{exercise}[Count a gated FFN]\label{ex:ch02-08}
+Set $D=8$ and $H=16$. Count the weights in the three bias-free
+projections and verify the output shape for input shape $(2,3,8)$.
+Compare the count with a two-projection ReLU FFN of the same widths.
+\par\hyperref[sol:ch02-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Test the residual path]\label{ex:ch02-09}
+Zero the attention output projection and the FFN down projection in a
+block. Assume that all intermediate values remain finite. What should
+the block return? Check your prediction on a random input.
+\par\hyperref[sol:ch02-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

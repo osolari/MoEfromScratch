@@ -1,22 +1,230 @@
-\section{Comparing balancing methods}
+\section{Comparing three balancing methods}
 \label{sec:ch09-comparing-balancing-methods}
 
-Design a fair chapter experiment comparing no balance, auxiliary loss, and router-bias balancing.
+How many more requests can the decoder serve, and what
+happens to its predictions? Begin each run from the same
+split decoder. In Figure~\ref{fig:ch09-balancing-method-matrix},
+trace what changes between the three rows.
+\input{figures/ch09/fig-balancing-method-matrix}
 
-\input{figures/ch09/fig-comparing-balancing-methods}
+\paragraph{Fix the comparison.}
+Use the Chapter~2 weights and Chapter~8 split with one shared
+expert of width 32 and four routed experts of width 16. Each
+token requests two. Freeze everything except the final router
+matrix $W$. Give every expert eight places per window and
+reset the places at each window boundary. Process positions
+in order. An earlier position has priority over a later one.
 
-Run three short smoke experiments with identical seeds and report the same diagnostics.
+Use the Chapter~7 split with seed 17. Take windows
+$0,11,\ldots,77$ from each split. Each window has
+17 character IDs and supplies 16 next-character targets.
+Repeat the same eight training windows for twenty full-batch
+SGD steps of size $0.1$ in double precision. This makes changes
+in demand easy to trace to a change in the router. Seven of
+the eight validation strings also occur in the dense decoder's
+training pool. These windows test the effect of a change to
+the model on fixed inputs. They cannot establish generalization
+to unseen text.
 
-\input{tables/ch09/tab-comparing-balancing-methods}
+Open \texttt{step\_05\_compare.py}. Each pair in \texttt{RUNS}
+is $(\alpha,\gamma)$. The diagram writes $L$ as
+$\mathcal L_{\rm LM}$. The task run differentiates $L$.
+The auxiliary run differentiates $L+0.1A$. The bias run
+differentiates $L$ and updates $b$ separately with $\gamma=0.01$.
+\input{listings/ch09/lst-step-05-01}
 
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Follow a prediction.}
+Run the first block and the attention part of the second.
+Save $U$ for the residual addition and compute the normalized
+states $Z$. The input shape is $(8,16)$ and $Z$ has shape
+$(8,16,32)$. Flatten only the first two axes to project 128
+rows through the router.
+\input{listings/ch09/lst-step-05-02}
 
+Read the request counts from the $128\times2$ selected IDs.
+Dispatch with the original gates and per-window quota.
+Even if both requests fail, the residual and shared answer
+reach the head. Locate each measurement
+in Figure~\ref{fig:ch09-balance-quality-measurements}.
+\input{listings/ch09/lst-step-05-03}
+\input{figures/ch09/fig-balance-quality-measurements}
+
+\paragraph{Keep the denominators visible.}
+For peak demand, divide the largest count by $256/4=64$.
+For the rejection rate, divide the number of false entries
+in \texttt{keep} by 256. For entropy, compute
+$-\sum_e p_{ne}\log p_{ne}$ over the full softmax and average
+over 128 tokens. This measures how concentrated the underlying
+router probabilities are. It does not see the bias directly.
+Finally average the next-character loss over the same 128
+positions. A token can lose two requests but contributes
+exactly one target.
+\input{listings/ch09/lst-step-05-04}
+
+\paragraph{Check the gradient by hand.}
+Hold the two selected IDs and their admission decisions fixed
+for row $n$. Write $g_n$ for the first gate, so the second is
+$1-g_n$. Let $v_{nj}$ be the expert output in slot $j$ or
+the zero vector if rejected. The state before final normalization
+is $y_n=u_n+S(z_n)+v_{n2}+g_n(v_{n1}-v_{n2})$.
+Let $\ell_n$ be the negative log probability of its target.
+
+Treat the output vectors and $\nabla_{y_n}\ell_n$ as columns
+for the following inner product. The derivative with respect
+to $g_n$ measures a small transfer of weight from slot 2 to
+slot 1. To see where the factors below come from, write
+$g_n=\sigma(\log s_{n i_1}-\log s_{n i_2})$.
+Differentiating the outer sigmoid gives $g_n(1-g_n)$.
+Each log affinity contributes the derivative
+$\frac{d}{dh}\log\sigma(h)=1-\sigma(h)$.
 \input{equations/ch09/eq-comparing-balancing-methods}
 
+If both requests fail, the difference vector vanishes. If only
+the second fails, the first gate still depends on \emph{both}
+affinities. The rejected expert's logit can receive a task
+gradient through the denominator even though its output
+contributes nothing.
+
+The task derivative is zero on every unselected logit in this
+region. Add the Chapter~7 derivative of the auxiliary term,
+treating the observed shares $f_e$ as fixed.
+\input{equations/ch09/eq-update}
+
+Collect these entries in an $N\times E$ matrix $Q$. Since
+$H=ZW^\top$, the gradient of the router matrix is $Q^\top Z$,
+of shape $4\times32$. The reference program uses this expression.
+One centered directional difference at each of the 63 training
+states agreed within $6.6\times10^{-12}$. Both perturbations
+preserved the choices and the admission masks. A perturbation
+that changes either would test a different calculation.
+
+\paragraph{Record a state before taking a step.}
+A run begins at state zero and ends at state 20. The loop
+accepts an inclusive interval so that we can also start at a
+saved state.
+\input{listings/ch09/lst-step-05-05}
+
+Measure training first. Preserve \texttt{loss} and
+\texttt{counts} while evaluating the validation windows.
+Assigning validation counts to the same variable would silently
+change the direction of the next adjustment.
+\input{listings/ch09/lst-step-05-06}
+
+Only the training pass supplies a gradient and requests for
+feedback. At the last state there is nothing left to update.
 \input{listings/ch09/lst-comparing-balancing-methods}
 
-\begin{checkpointbox}
-Produce a table with LM loss, aux loss if used, load balance score, entropy, and drop rate.
-\end{checkpointbox}
+Training counts $[38,90,66,62]$ give $b_1=[0.01,-0.01,-0.01,0.01]$. The next training
+counts are $[40,88,64,64]$. Experts 2 and 3 hit the target,
+so their entries stay fixed for this update. Check that both
+rows at state 2 use those unchanged entries.
 
-The next chapter assembles the full MiniDeepSeekMoE model around this final layer.
+\paragraph{Start all three runs from the same weights.}
+Construct a fresh model for every method. This also resets
+all four entries of the adjustment.
+\input{listings/ch09/lst-step-05-08}
+\input{listings/ch09/lst-step-05-09}
+
+Write one row per method, state and split. Each row stores
+the bias used to make the recorded decisions. Preserve the
+floating-point values in the CSV and round only the console
+display.
+\input{listings/ch09/lst-step-05-10}
+
+Run \texttt{python step\_05\_compare.py} in a directory without
+a previous \texttt{runs.csv}, or pass a new path with
+\texttt{--output}. Expect $3\times21\times2=126$ rows.
+Check the common starting values first. The auxiliary total
+already differs at state zero because its coefficient differs.
+
+\paragraph{Check the first row by hand.}
+In \texttt{runs.csv}, find the validation row at state zero.
+The request counts are $[41,87,77,51]$. Their sum is 256 and
+the peak ratio is $87/64=1.359375$. The 38 rejections give
+a rate of $38/256$, about $14.84\%$. The log stores the count
+in \texttt{dropped}. The console prints the fraction.
+
+\paragraph{Read the trajectories.}
+Look at the right panel of Figure~\ref{fig:ch09-comparing-balancing-methods}. At state 4 the
+bias run still rejects 35 requests. By state 8 it rejects 22.
+Where is its prediction loss relative to the initial value?
+\input{figures/ch09/fig-comparing-balancing-methods}
+\input{tables/ch09/tab-comparing-balancing-methods}
+
+In Table~\ref{tab:ch09-comparing-balancing-methods}, the bias run admits 16 more requests than the
+task run. The rejection rate falls from $38/256$ to $22/256$,
+a difference of 6.25 percentage points. Mean loss rises by
+$2.56\times10^{-3}$ nats per target. The auxiliary and task
+runs finish with the same counts and rejections but different
+losses. Matching counts cannot tell us which tokens received
+which outputs or how much those outputs were weighted.
+
+\paragraph{Account for the remaining rejections.}
+Let $m_{we}$ count requests in window $w$ for expert $e$.
+Then $m_e=\sum_w m_{we}$. Use $(x)_+=\max(0,x)$ and compare
+the actual count $D_{\rm local}$ with the count $D_{\rm pool}$
+if all $B$ windows could share the $Bc$ places of each expert.
+\input{equations/ch09/eq-quota}
+
+For any expert, summing positive excesses discards negative
+terms that could have canceled them. This proves the inequality.
+The bias run ends at $[62,66,76,52]$. Only experts 1 and 2
+exceed 64, by two and twelve. Thus $D_{\rm pool}=14$.
+The measured $D_{\rm local}=22$ splits into those 14 and
+$22-14=8$ extra rejections from keeping windows separate.
+For one expert, imagine pairing each waiting request with a
+spare place in another window. Only the smaller of those two
+counts can be matched. Any request left over contributes to
+pooled excess. This accounting uses the original requests
+throughout. Rerouting to a different expert would be a new
+experiment. The following check uses the saved records.
+\input{listings/ch09/out-check_5}
+
+\paragraph{Look for a reversal.}
+At state 9, experts 0 and 1 receive 61 and 67 training
+requests. One more step takes them to 67 and 61. The
+direction changes. Compare the next two points in each panel of
+Figure~\ref{fig:ch09-feedback}.
+\input{figures/ch09/fig-feedback}
+
+Near the end the counts repeat on alternate steps. The
+matrix $W$ is still changing, so repeated counts alone
+do not establish a cycle of the whole model. Compare six choices
+of $\gamma$ with the same number of updates.
+In Figure~\ref{fig:ch09-rates}, find the minimum in each panel.
+\input{figures/ch09/fig-rates}
+
+At $\gamma=0.005$ the final number of rejections is 21, one
+fewer than at $0.01$. Its loss is slightly higher. A larger
+step can cross several selection boundaries at once. None of
+the five positive rates improves the endpoint loss over the
+task run here. These runs isolate changes to the router.
+Testing whether the experts learn from the additional traffic
+would require training their weights too and evaluating on
+fresh text.
+
+\paragraph{Stop one update earlier.}
+At state 19 the two rates, 0.005 and 0.01, reject 22 and 20
+requests respectively. At state 20 they reject 21 and 22.
+Across states 15 through 20 their averages are 22.17 and 21.33
+out of 256. The smaller rate wins the last comparison and loses
+the six-state comparison. At each rate, the six observations
+come from successive states of a single run.
+
+\subsection*{Practice}
+
+\begin{exercise}[Which counts were used?]\label{ex:ch09-11}
+At state 1 the bias run records training counts $[40,88,64,64]$ and validation counts $[42,86,74,54]$. Starting from $b_1=[0.01,-0.01,-0.01,0.01]$, compute $b_2$ using each panel. Which entries expose a leak?
+\par\hyperref[sol:ch09-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Count the unavoidable rejections]\label{ex:ch09-12}
+At state 20 the bias run has validation counts $[62,66,76,52]$. Each expert has 64 places across eight windows. How many requests must fail even with pooling? How many more fail under separate window quotas?
+\par\hyperref[sol:ch09-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Price of the extra admissions]\label{ex:ch09-13}
+Compare the task and bias validation rows at state 20. How many percentage points does the rejection rate fall? What is the change in mean task loss? Use the CSV records.
+\par\hyperref[sol:ch09-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

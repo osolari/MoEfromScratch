@@ -1,22 +1,167 @@
-\section{Capacity and dropped tokens}
+\section{Capacity and overflow}
 \label{sec:ch04-capacity-and-dropped-tokens}
 
-Introduce the capacity factor and the consequences of too many tokens choosing the same expert.
+Expert 1 receives rows 1, 3 and 5. Suppose it can process just two.
+Do we serve the two largest gates or the first two arrivals? Both
+policies admit two rows and reject one. Only the first-arrival rule lets us decide
+whether row 1 runs before seeing the rest of the sequence.
 
 \input{figures/ch04/fig-capacity-and-dropped-tokens}
 
-Set capacity=2 for four experts and show what happens when four tokens select expert 0.
+\paragraph{Choose an admission order.}
+We will serve requests in increasing token order. As shown in
+Figure~\ref{fig:ch04-capacity-and-dropped-tokens}, the gate for
+row 5 exceeds that for row 1. By the time row 5 arrives, both slots
+have been taken. We never displace an earlier request and never
+try another expert. This rule can favor early positions. In return,
+an admission decision at a fixed capacity depends only on requests
+seen up to that position.
 
-\input{tables/ch04/tab-capacity-and-dropped-tokens}
+\paragraph{Count earlier requests to the same expert.}
+Let a \emph{routing group} be the $N$ positions that share a set of
+limits. All experts in the group get the same integer capacity $c$.
+We start with the mean demand $N/E$, multiply by a positive
+\emph{capacity factor} $\alpha$ and round up once. Keep $c$ distinct
+from the decoder context length $C$.
 
-The planned mechanics should introduce the equation before the implementation listing.
+Define $r_n$ as the number of earlier requests for the winner $i_n$.
+This is the zero-based slot the token would occupy with unlimited
+capacity. The Boolean $m_n$ says whether the request is admitted.
 
 \input{equations/ch04/eq-capacity-and-dropped-tokens}
 
+The sum in Equation~\ref{eq:ch04-capacity-and-dropped-tokens}
+is empty for row 0, so its slot is zero. For row 5, column 1 of
+the mask has two earlier ones. At $\alpha=1$ we have
+$c=\lceil6/4\rceil=2$. Slots 0 and 1 are valid. Slot 2 is the
+first one outside the limit. Using $r_n\le c$ would grant each
+busy expert an extra place.
+
+Table~\ref{tab:ch04-capacity-and-dropped-tokens} shows why a change
+to the factor can leave every assignment untouched. The factors
+$1$ and $1.25$ give the same integer capacity. For this group,
+a third place appears only when $\alpha>4/3$.
+
+\input{tables/ch04/tab-capacity-and-dropped-tokens}
+
+\paragraph{Separate requests from admissions.}
+For expert $e$, let $b_e$ count the admitted rows and $d_e$ the
+rejected rows. With our policy the only possible reason for rejection
+is a full bucket. Write $(x)_+=\max(x,0)$.
+
+\input{equations/ch04/eq-admission}
+
+Equation~\ref{eq:ch04-admission} counts token requests. A call on
+a batch of two consumes two places. The number of unused places
+at expert $e$ is $c-b_e$. These places belong to that expert.
+A free slot at expert 3 does nothing for a token that chose expert 1.
+
+Consider a second group with IDs $[0,1,2,0,0,0]$. The four requests
+for expert 0 come from rows $0,3,4,5$. In
+Figure~\ref{fig:ch04-capacity-slots-overflow}, check both sides of
+the accounting. Two requests fail and four slots remain unused.
+The difference, two, is exactly the excess of total slots over
+total requests.
+
+\input{figures/ch04/fig-capacity-slots-overflow}
+
+\paragraph{Apply the limit before the call.}
+Create \texttt{step\_04\_capacity.py}. Compute the quota for the group
+once. We require a positive integer for an explicit limit and use
+\texttt{None} to request the earlier uncapped behavior.
+
+Treat a decimal setting as written. For 25 requests, four experts
+and $\alpha=1.12$, the quotient is exactly seven. Binary floating-point
+multiplication can put it just above seven, so rounding up gives
+eight. Converting the decimal string to a fraction before multiplying
+avoids the extra slot.
+
+\input{listings/ch04/lst-step-04-01}
+
+A cumulative sum down each column includes the current row. Subtract
+one and then read the array at the true entries of the mask.
+Those entries occur once per row in row order, so the result has
+length $N$. Some entries outside the mask can be negative. We never
+read them.
+
 \input{listings/ch04/lst-capacity-and-dropped-tokens}
 
-\begin{checkpointbox}
-Report dropped\_token\_count and per-expert accepted counts.
-\end{checkpointbox}
+The layer owns the router and the bank. Use a separate module for
+each expert even when two start with equal weights. We will need
+that independence for the decoder comparison.
 
-Capacity exposes routing imbalance; histograms make the imbalance easy to see.
+\input{listings/ch04/lst-step-04-03}
+
+For each bucket, index the admission vector by its original token
+IDs. Use the resulting local Boolean vector to retain just the rows
+that can be processed. The optional unit gate gives the earlier
+control. The returned \verb|choice| still describes all requests,
+including those that failed.
+
+\input{listings/ch04/lst-step-04-04}
+
+Filtering before dispatch saves the expert computations for rejected
+rows. Processing every request and zeroing the rejected outputs
+afterward could give the same values. The call shapes would expose
+the extra work. With our six inputs the shapes entering the three
+active modules change from $(2,2),(3,2),(1,2)$ to
+$(2,2),(2,2),(1,2)$.
+
+\paragraph{Follow a rejected token.}
+At the decoder boundary $U$ is the state after the attention residual,
+$Z=\operatorname{LN}_2(U)$ is the input to the FFN and $R'=U+F(Z)$
+is the block output. The dispatcher initialized row 5 to zero and
+never wrote into it. Follow the upper path in
+Figure~\ref{fig:ch04-dropped-token-residual}.
+
+\input{figures/ch04/fig-dropped-token-residual}
+
+The block returns $U$ at that position. The vocabulary head still
+receives a state after the final normalization. Its prediction still
+has a target. If the loss sends a derivative back through the block,
+the identity path passes that derivative to $U$. The skipped expert
+gets no contribution from this row. This is the precise meaning of
+a dropped token here. Only its request for an FFN evaluation failed.
+
+\input{listings/ch04/lst-step-04-05}
+
+\input{listings/ch04/lst-step-04-06}
+
+Run \verb|python step_04_capacity.py|. The retained rows should
+match uncapped execution. On row 5, feature 1 changes from about
+$6.1929$ to zero at the branch output. The following arithmetic
+also checks the four-request example.
+
+\input{listings/ch04/out-check-4}
+
+A count of one rejection tells us that a limit was reached.
+It leaves open whether the concentration was exceptional for a
+group this small. We need to examine the full distribution of requests.
+
+\subsection*{Practice}
+\begin{exercise}[Find the capacity threshold]\label{ex:ch04-08}
+For the six probe rows, solve for all positive factors $\alpha$
+that admit every request. Is the lower endpoint included? Test
+\texttt{capacity} and \texttt{admit} at $1.33$ and $1.34$ and
+identify the token whose status changes.
+\par\hyperref[sol:ch04-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Swap two requests to the same expert]\label{ex:ch04-09}
+Run \texttt{fixture()} at $c=2$ on the original probe and again after
+swapping rows 1 and 5. Undo the swap on the second output and
+admission mask. Predict which original rows now have different
+outputs. Can the per-expert request and rejection counts expose this
+change?
+\par\hyperref[sol:ch04-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Follow the residual at overflow]\label{ex:ch04-10}
+Make $U$ and $Z$ independent trainable copies of the probe to
+isolate the two inputs to $U+F(Z)$. With $c=2$, sum both features
+of output row 5. Predict the derivatives with respect to both input
+tensors, then check with autograd. What changes if you multiply this
+loss by the admission indicator of row 5?
+\par\hyperref[sol:ch04-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

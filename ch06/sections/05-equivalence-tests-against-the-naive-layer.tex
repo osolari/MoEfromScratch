@@ -1,22 +1,171 @@
-\section{Equivalence tests against the naive layer}
+\section{Testing outputs and gradients}
 \label{sec:ch06-equivalence-tests-against-the-naive-layer}
 
-Prove the vectorized implementation matches the simple implementation in the no-overflow case.
+If two dispatchers agree on the loss, do they agree on the
+layer? Begin with the much smaller comparison in
+Figure~\ref{fig:ch06-equivalence-tests-against-the-naive-layer}. Hold the inputs and decisions fixed
+and compare the two implementations at each return address.
 
 \input{figures/ch06/fig-equivalence-tests-against-the-naive-layer}
 
-Use fixed router scores and identical expert weights for both layers.
+\paragraph{Why the forward calculations agree.}
+Fix the IDs, gates, expert functions, admission order and
+window quota. Assume each expert applies its own deterministic function
+independently to each row. This excludes, for example, a
+normalization that estimates its statistics across rows
+including padding. In that case even a zero padding row
+could change the mean used to transform a real row.
 
-\input{tables/ch06/tab-equivalence-tests-against-the-naive-layer}
+Section~6.2 showed that a request's rank equals the counter
+in the loop before the request arrives. Both methods therefore
+choose the same set of admitted requests. Section~6.3 gave each
+accepted request a unique address. The value at this address
+is the expert's output on exactly the input row used by the
+loop. Section~6.4 multiplies it by the same gate and adds it
+to the same destination. For each token the two sums contain
+the same terms, including when neither sum has any terms.
 
-The planned mechanics should introduce the equation before the implementation listing.
+The argument holds in exact arithmetic for every positive
+quota, including one large enough to admit all requests. In floating-point arithmetic a batched matrix
+product can accumulate terms in a different order. Require
+integer IDs and masks to agree exactly. Compare the floating
+results at an explicit tolerance.
+
+\input{figures/ch06/fig-naive-vectorized-oracle}
+
+\paragraph{Make one mistake on purpose.}
+In Figure~\ref{fig:ch06-naive-vectorized-oracle}, reverse the
+order of the two requests to expert 1 in the second window.
+At $c=1$, request 8 now enters and request 6 fails. Feature 1
+falls from $2.6u$ to $1.2u$ on row 3 and rises from $0.1u$
+to $1.9u$ on row 4, where $u=\sigma(1)$. The histogram
+cannot reveal this mistake. A Boolean comparison locates
+both changed decisions before any matrix multiplication.
+
+Start \texttt{step\_05\_check.py} by resetting the Chapter~5
+counters at each window. Compute the reference mask directly
+from the ID table. Passing the new implementation's mask to
+the old loop would hide mistakes in admission.
+
+\input{listings/ch06/lst-step-05-01}
+
+\paragraph{Test the backward calculation.}
+Let $\theta$ stand for the input, gates or expert parameters.
+With the discrete decisions fixed, the two branches compute
+the same differentiable function of these variables. Their
+Jacobians agree wherever the derivatives exist. This argument
+also applies through a differentiable router within a region
+of fixed selection. It says nothing about a perturbation that
+changes which experts win.
+
+Form a scalar loss $\mathcal L$ by multiplying each output
+feature by a known coefficient $v_{nd}$ and summing. Write
+$J_\theta$ for the Jacobian of the flattened output with
+respect to the flattened variables. The entries of $v$ increase
+in row order so that exchanging two rows can affect the result.
 
 \input{equations/ch06/eq-equivalence-tests-against-the-naive-layer}
 
+Equation~\ref{eq:ch06-equivalence-tests-against-the-naive-layer} tests a vector--Jacobian product without
+materializing the Jacobian. One probe checks one linear
+combination of its rows. Different mistakes can cancel in that
+combination. Keep the analytic argument, the exact integer
+checks and the unequal-output examples as separate tests.
+
+For a single admitted request $r=nK+j$, hold the other gates
+fixed. Its contribution to the scalar is
+$w_{nj}\langle v_n,Y^{\rm flat}_{\ell_r}\rangle$. Differentiate
+once with respect to its gate and once with respect to the
+returned expert vector.
+
+\input{equations/ch06/eq-adjoint}
+
+The two expressions in Equation~\ref{eq:ch06-adjoint}
+describe the two paths through multiplication. A rejected
+\emph{gate entry} receives zero derivative here. Before
+normalization a rejected \emph{score} can still affect
+another gate, as Exercise~5.8 demonstrated.
+
+\input{figures/ch06/fig-gradient-parity-oracle}
+
+Figure~\ref{fig:ch06-gradient-parity-oracle} isolates feature 1
+of row 4. Its coefficient is $18/24$. The surviving gate
+therefore receives $3u/4$ from that coordinate alone. For the
+full derivative include the other three features. Expert 0
+takes $[5,1,0,-1]$, so the dot product is
+$(17\cdot25\sigma(5)+18u+20\sigma(-1))/24\approx18.36223$.
+
+\paragraph{Compare gradients without an optimizer step.}
+Use \verb|torch.autograd.grad| to evaluate the product. A loop
+can skip an expert entirely, leaving its parameters disconnected
+from the loss. The packed path can compute its padded rows
+and pass zero sensitivity back through them. For the numerical
+comparison, replace a missing derivative by a tensor of zeros.
+
+\input{listings/ch06/lst-step-05-02}
+
+This convention lets us compare mathematical derivatives.
+For example, let a weight start at 2. An optimizer that
+skips absent gradients leaves it at 2. If a stored zero triggers
+a decay factor of $0.99$, that same weight becomes $1.98$. A comparison of training runs would have to specify
+the update rule for idle experts.
+
+\input{tables/ch06/tab-equivalence-tests-against-the-naive-layer}
+
+Table~\ref{tab:ch06-equivalence-tests-against-the-naive-layer} gives the order in which to investigate a
+difference. Use double precision on the CPU with zero relative
+tolerance and absolute tolerance $10^{-10}$. Construct two
+graphs from the same leaf tensors. Separate calls to
+\verb|autograd.grad| return the two sets of derivatives
+without accumulating into parameter buffers.
+
 \input{listings/ch06/lst-equivalence-tests-against-the-naive-layer}
 
-\begin{checkpointbox}
-Fail if max\_abs\_diff exceeds tolerance in no-overflow settings.
-\end{checkpointbox}
+\input{listings/ch06/lst-step-05-04}
 
-With efficient dispatch available, we can focus on the training losses that shape router behavior.
+Run \verb|python step_05_check.py| to compare the output,
+input gradient, independent gate gradients and every bank
+parameter gradient. For an independent numerical test,
+\verb|python check_math.py 5| perturbs 24 input entries, 12 gate entries
+and four expert multipliers at each quota. Each multiplier
+scales a whole identity down projection. This last test checks
+one direction per expert, while the PyTorch test compares
+all entries.
+
+\input{listings/ch06/out-check_5}
+
+The scalar test uses a centered difference with step $10^{-4}$
+and an absolute error threshold of $10^{-8}$. Finite differences
+introduce truncation and subtraction error. The tighter
+tolerance above applies to comparisons between the two
+differentiated tensor programs.
+
+\paragraph{Check the scale of a difference.}
+With $c=1$, increase and decrease the independent gate of
+request 9 by $10^{-4}$, leaving all other entries fixed.
+The scalar is linear in that gate. From the dot product above,
+the two scalar values should differ by
+$2\times10^{-4}\times18.36223\approx3.67245\times10^{-3}$.
+The same perturbation of gate 8 should produce no change.
+If both differences vanish, check that the gate values still
+come from the original request IDs after sorting.
+
+\subsection*{Practice}
+
+\begin{exercise}[Check a gate derivative]\label{ex:ch06-11}
+Use $c=1$ and observe only feature 1 of row 4. Treat its two gates as independent variables. Compute the two derivatives. Then take the gates to be normalized scores $a=0.9$ and $b=0.1$. Compute the score derivatives.
+\par\hyperref[sol:ch06-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An expert with no input]\label{ex:ch06-12}
+Send every token to experts 0 and 1 only. With a positive quota, compare the derivatives of expert 3 in the two implementations. How can the parameter updates differ even if mathematical gradients agree?
+\par\hyperref[sol:ch06-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A failed gradient test]\label{ex:ch06-13}
+Consider $y=[p,2p]$ and a program returning $[2p,p]$. At $p=0$, compare outputs and derivatives for upstream vectors $[1,1]$ and $[1,2]$. Which test catches the error?
+\par\hyperref[sol:ch06-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier
+
+\clearpage

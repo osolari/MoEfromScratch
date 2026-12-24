@@ -1,22 +1,125 @@
-\section{Decoder block with dense prefix and MoE layers}
+\section{Building dense and routed blocks}
 \label{sec:ch10-decoder-block-with-dense-prefix-and-moe-layers}
 
-Assemble layers so early dense computation can precede sparse MoE layers if configured.
-
+Which module adds the residual? An extra addition preserves
+every tensor shape but can change the final logits.
+Follow the two sums in Figure~\ref{fig:ch10-decoder-block-with-dense-prefix-and-moe-layers} before connecting an
+expert bank to the decoder.
 \input{figures/ch10/fig-decoder-block-with-dense-prefix-and-moe-layers}
 
-Use one dense prefix layer followed by MoE blocks in the default config.
-
-\input{tables/ch10/tab-decoder-block-with-dense-prefix-and-moe-layers}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+\paragraph{Add both residuals inside the block.}
+Let $X$ be the input to block $\ell$, counting from zero.
+Write $U$ for the state just after attention, $Z$ for the
+normalized input to the feedforward network and $Y$ for the
+state that leaves the block. Each has shape $(B,T,D)$.
+The two layer normalizations have separate scales and shifts.
+They act on the last axis with $\epsilon=10^{-5}$.
 \input{equations/ch10/eq-decoder-block-with-dense-prefix-and-moe-layers}
 
+At the boundary $P$, only the type of $F_\ell$ changes.
+Count the routers in Figure~\ref{fig:ch10-decoder-layer-stack}.
+In the larger preset, a token asks for two experts in each
+of five blocks. A choice of ID 3 in block 1 and ID 3 in block 2
+addresses two different sets of weights.
+\input{figures/ch10/fig-decoder-layer-stack}
+
+In \texttt{step\_02\_block.py} we translate the common
+configuration into the smaller record that the expert layer
+already understands. Notice the order of the routed and shared
+widths.
+\input{listings/ch10/lst-step-02-01}
+
+Create a fresh branch inside every block constructor. Repeating
+a list containing one constructed block would reuse its
+parameters and its selection bias at every depth.
 \input{listings/ch10/lst-decoder-block-with-dense-prefix-and-moe-layers}
 
-\begin{checkpointbox}
-List layer types during model initialization.
-\end{checkpointbox}
+For ordinary prediction the branch returns $F_\ell(Z)$. The
+block adds $U$ and returns the resulting state with two
+\texttt{None} entries for the unused record and loss.
+\input{listings/ch10/lst-step-02-03}
 
-The model forward pass must carry routing metrics out of each MoE layer.
+Test the addition with a single coordinate, as in
+Figure~\ref{fig:ch10-decoder-block-residual-paths}. A second
+test is to zero the output projections of every expert in the
+Smoke block. With attention active, the block must return $U$.
+Zero the attention output as well and it must return $X$.
+\input{figures/ch10/fig-decoder-block-residual-paths}
+
+\paragraph{Keep the surviving gate.}
+For one normalized row $z$, let $q_e$ be its router logit for
+expert $e$. Rank the adjusted sigmoid scores $\sigma(q_e)+b_e$
+from largest to smallest. Keep the first $K$ IDs as $I$,
+favoring the lower ID at an exact tie. Compute $g_e$ from the
+original sigmoids. Write $S_j$ and $R_e$ for the shared and
+routed functions. The admission flag $a_e$ depends on earlier
+requests in this window, a dependence we omit from $F_\ell(z)$.
+\input{equations/ch10/eq-row}
+
+Take sigmoid scores $[0.1,0.5,0.4,0.2]$ and add $0.2$ to
+expert 2 for ranking. ID 2 comes first, followed by ID 1.
+Their gates are $0.4/0.9=4/9$ and $0.5/0.9=5/9$. The first
+choice has the smaller gate.
+
+Let the row of $U$ be $[2,3]$, the shared output $[1,-1]$
+and the routed outputs $[9,0]$ and $[0,9]$. If ID 2 is full,
+only $[0,5]$ survives. The branch gives $[1,4]$ and the block
+gives $[3,7]$. Resetting the surviving gate to one would give
+$[3,11]$. If both requests fail, the block still returns $[3,2]$.
+
+\paragraph{Count in time order.}
+Let $I_{bt}$ be the requested set at position $t$ of window $b$.
+For a requested expert $e$, its rank $r_{bte}$ counts requests
+up to and including this one. This rank starts at one.
+Subtract one to get the zero-based slot from Chapter~6.
+Thus $r_{bte}\le c$ here and $q_p<c$ there give the same
+decision. An indicator $\mathbf{1}$ is one
+when the condition in braces holds and zero otherwise.
+\input{equations/ch10/eq-place}
+
+Read down Table~\ref{tab:ch10-decoder-block-with-dense-prefix-and-moe-layers}. Expert 1 has already served positions
+0 and 1 when position 2 arrives. The remaining place at expert 2
+cannot serve a request addressed to expert 1.
+\input{tables/ch10/tab-decoder-block-with-dense-prefix-and-moe-layers}
+
+When the caller requests a report, count the IDs before
+dispatch. The Boolean tensor \texttt{keep} has shape $(BT,K)$. Summing its complement counts rejected
+requests, including two if a token loses both choices.
+\input{listings/ch10/lst-step-02-04}
+
+The peak statistic divides the largest demand by the mean
+$NK/E$. In the four-row example the peak is $3/2$. Counting
+only the admitted IDs would hide the third request to expert 1.
+The auxiliary term, when present, stays connected to the logits
+so its gradient can reach the router.
+\input{listings/ch10/lst-step-02-05}
+
+Run \texttt{python step\_02\_block.py}. The identical zero inputs
+make ties easy to trigger. With zero initial shifts, bias-free
+linear maps and the stable ordering, all 16 rows choose IDs 0
+and 1. The resulting counts are $[16,16,0,0]$. With four
+places per expert per window, 16 of the 32 requests fail.
+\input{listings/ch10/lst-step-02-06}
+
+The following check instead uses the four distinct request
+pairs in the table. Its last two lines repeat the vector
+calculation, first with just ID 1 and then with both IDs.
+\input{listings/ch10/out-check_2}
+
+\subsection*{Practice}
+
+\begin{exercise}[Move the boundary]\label{ex:ch10-03}
+For six blocks and a dense prefix of length two, list the routed block indices. With $E=16$, how many scalar entries do the bias buffers contain? How many of those entries does SGD update?
+\par\hyperref[sol:ch10-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Keep one contribution]\label{ex:ch10-04}
+Use $u=[2,3]$, $S=[1,-1]$ and the two gate-weighted vectors $[4,0]$ and $[0,5]$ before admission. Only the first request succeeds. What are the branch and block outputs? What would adding $u$ twice produce?
+\par\hyperref[sol:ch10-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[An earlier place]\label{ex:ch10-05}
+Process $[1,0],[1,2],[3,1],[0,3]$ in that order with $c=2$. Count the requests to each expert, locate the rejected request and count admissions by expert.
+\par\hyperref[sol:ch10-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

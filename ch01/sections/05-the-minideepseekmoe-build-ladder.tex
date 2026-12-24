@@ -1,30 +1,154 @@
-\section{The MiniDeepSeekMoE build ladder}
+\section{From a dense decoder to MiniDeepSeekMoE}
 \label{sec:ch01-the-minideepseekmoe-build-ladder}
+\raggedbottom
 
-Section~\ref{sec:ch01-what-from-scratch-means-for-this-book} declared four skeleton classes and an interface invariant; what it did not do is name the order in which we fill them in or the model we are aiming at. This section does both. The target model is \textsc{MiniDeepSeekMoE-16x2}: six decoder layers, model width $256$, sixteen routed experts per MoE layer with top-$K{=}2$, one shared expert that always runs. We will not write that model first. We will start from a much smaller smoke configuration --- two layers, four routed experts, one shared expert --- and grow it one rung at a time, keeping a runnable diagnostic at every rung.
+Our four-token example uses fixed scores. To learn a routing rule we
+need a model, data and a training objective. Our target,
+\emph{MiniDeepSeekMoE}, is a small causal decoder inspired by the shared
+and routed experts of DeepSeekMoE \citep{deepseekmoe2024}.
+Figure~\ref{fig:ch01-the-minideepseekmoe-build-ladder} traces the
+intermediate models. Each gives us a comparison for the next change.
 
 \input{figures/ch01/fig-the-minideepseekmoe-build-ladder}
 
-Figure~\ref{fig:ch01-the-minideepseekmoe-build-ladder} colours the rungs by build phase: gray for the dense baseline, purple for routed top-$K$, gold for capacity and load, green for shared experts and bias balancing, red for evaluation and inference. Begin at the bottom of the ladder. Chapter~2 builds the dense Transformer baseline: tokenizer, embeddings, causal self-attention, the dense FFN whose cost we already counted in Section~\ref{sec:ch01-the-dense-ffn-bottleneck}, and a training loop that runs on a laptop. The MoE layer has nowhere to live without that scaffold, and Chapter~2's diagnostic --- a loss curve that decreases on a tiny dataset --- becomes the comparison point for every later experiment. From there the ladder climbs through routed experts (Ch.~3--6), training stabilisers (Ch.~7), shared and fine-grained experts (Ch.~8), and auxiliary-loss-free balancing (Ch.~9) before the full model is assembled in Chapter~10. Chapters~11 and~12 are evaluation and inference rather than construction; they consume the model rather than add to it.
+\paragraph{From a dense decoder to a learned router.}
+Chapter~2 builds a dense decoder and trains it to predict the next token.
+In Chapter~3 we introduce a trainable router and check the branch one
+token at a time. Chapters~4 and~5 compare one selected expert with two
+and revisit the weighting rule from Section~1.3.
 
-The notation does not change at the top of the ladder; it only adds two symbols. We keep $B, T, D, N, E, K$ from earlier sections. Chapter~8 introduces $S$, the number of shared experts (always $\ge 0$; the book uses $S=1$). Chapter~9 introduces a router-bias buffer $b \in \mathbb{R}^E$ that nudges expert selection without entering the gate-weighted combine. The full forward equation for one MoE layer follows.
+Chapter~6 groups the tokens assigned to each expert into a batch. For
+the same assignments and gates, this should preserve the result up to
+roundoff. Limiting the number of tokens an expert can accept is a
+different change. If the limit drops an assignment, the output may
+change. Chapter~7 introduces auxiliary losses to distribute assignments
+more evenly.
+
+\paragraph{Add shared experts.}
+Chapter~8 introduces narrower routed experts and \emph{shared experts}
+that process every token. Chapter~9 adjusts the selection scores in
+response to measured loads. Chapter~10 assembles the full decoder.
+
+Figure~\ref{fig:ch01-build-ladder-components} shows the Smoke configuration from Table~\ref{tab:intro-decoders}. We use this configuration for a quick check
+that the parts work together, often called a \emph{smoke test}.
+Both blocks have causal attention and width 128. The first has a dense
+FFN. The second selects two of four routed experts and also runs one
+shared expert. The shared expert sits outside the selection pool,
+bringing the total to three expert evaluations per token when both
+requests succeed.
+
+\input{figures/ch01/fig-build-ladder-components}
+
+In a pre-normalized block, distinguish the residual row
+$x_t\in\mathbb R^D$ from the normalized row $z_t\in\mathbb R^D$
+supplied to the FFN. Let $g_e$ be one of $E$ routed experts and $h_m$
+one of $M$ shared experts. All map $D$ features to $D$ features.
+The target router transforms $z_t$ into $E$ logits and applies a sigmoid
+to obtain affinities $s_t\in\mathbb R^E$. In exact arithmetic finite
+logits yield affinities strictly between zero and one.
+
+A vector $b\in\mathbb R^E$ adjusts the ranking. For token $t$,
+$I_{tj}$ is the expert ID in slot $j$ of the $K$ selections and
+$\alpha_{tj}$ is its gate. Summing the two groups of expert outputs
+gives the branch row $f_t$, which the decoder adds to $x_t$ to form
+$y_t$. The following rule assumes all selected assignments run.
 
 \input{equations/ch01/eq-the-minideepseekmoe-build-ladder}
 
-Equation~\ref{eq:ch01-the-minideepseekmoe-build-ladder} packs the entire build into one line. The residual $x_t$ comes from Chapter~2. The shared-expert sum $\sum_{j=1}^{S} \mathrm{shared}_j(x_t)$ comes online in Chapter~8 and runs for every token regardless of routing. The routed-expert combine $\sum_{i \in \mathcal{T}_t} g_{t,i}\,\mathrm{routed}_i(x_t)$ is built up across Chapters~3--6, weighted by gates that we already computed by hand in Section~\ref{sec:ch01-a-tiny-routing-story}. The two annotations under $\mathcal{T}_t$ and $g_{t,i}$ are the only subtle part: the top-$K$ selection uses the \emph{biased} score $s_{t,i} + b_i$ (Chapter~9), but the gates are softmax over the \emph{unbiased} selected scores $s_{t,i}$. That asymmetry is the MiniDeepSeekMoE invariant we will protect for the rest of the book.
+In Equation~\ref{eq:ch01-the-minideepseekmoe-build-ladder},
+$\operatorname{TopKIndices}$ selects the $K$ largest entries of $s_t+b$.
+To compute the gates, gather the selected entries from the
+\emph{original} affinities $s_t$. A change to $b$ can change the
+selected set. If the set stays fixed, each expert keeps its original
+gate. Shared outputs enter the sum without gates. Following
+\citet{wang2024balance}, we update $b$ from observed expert loads
+outside backpropagation. We still train the model on next-token
+prediction.
 
-\input{tables/ch01/tab-the-minideepseekmoe-build-ladder}
+Figure~\ref{fig:ch01-selection-bias} applies this rule to the scores
+for \texttt{cat}. Expert 1 now ranks second. Which number should
+multiply its output? Follow its ID back to the original row before
+dividing by the selected sum.
 
-The table maps each chapter to its build step and its falsifiable diagnostic. The diagnostic column matters: Section~\ref{sec:ch01-what-from-scratch-means-for-this-book} promised that every section ships a runnable check, and the build ladder promises that every chapter ships one of these milestone diagnostics on top of the section-level ones.
+\input{figures/ch01/fig-selection-bias}
 
-Both configurations are declared today. The smoke configuration is what the example script for this section instantiates so we can read off the active fraction and the activated-parameter count; \textsc{MiniDeepSeekMoE-16x2} is declared alongside it as a forward reference.
+\paragraph{Check two model sizes.}
+The smoke configuration uses four attention heads and a context of up
+to 64 positions. Its routed and shared hidden widths are 128 and 256.
+The default \texttt{MiniDeepSeekMoE-16x2} uses six layers, width 512,
+eight heads and a context of up to 256 positions. Each MoE layer
+selects two of sixteen routed experts of hidden width 512 and runs
+two shared experts of hidden width 1,024 each. In both models, the
+first block is dense and all subsequent blocks use MoE.
+
+Create \texttt{step\_05\_config.py}.
+Listing~\ref{lst:ch01-the-minideepseekmoe-build-ladder} records the
+dimensions without allocating decoder weights. These configurations
+are separate from the dense example in Chapter~2, which uses 29
+character IDs, width 32 and layer normalization. Its character mapping is independent of
+the vocabulary chosen for the larger model.
 
 \input{listings/ch01/lst-the-minideepseekmoe-build-ladder}
 
-The constructor in the listing enforces every constraint Section~\ref{sec:ch01-what-from-scratch-means-for-this-book} said the interface needs: positive sizes, $K \le E$, $S \ge 0$, $D$ divisible by the number of attention heads. The example script under \texttt{examples/ch01/} prints both configurations, the active fraction $K/E$, and the chapter milestones in order; the matching tests under \texttt{tests/ch01/} pin those numbers down so a future config edit cannot silently drift.
+Listing~\ref{lst:ch01-step-05-check} checks integer dimensions,
+requires the head count to divide the model width and enforces
+$1\leq K\leq E$. Subtracting the dense prefix depth from the total
+depth gives the number of MoE layers. Multiply by $K$ for the routed
+calls per token and by $M$ for the shared calls per token.
 
-\begin{checkpointbox}
-Milestone checklist that marks which diagnostics appear by each chapter. Run \texttt{python examples/ch01/section\_1\_5\_build\_ladder.py} and verify the printed active fractions ($0.5$ for the smoke config; $0.125$ for \textsc{MiniDeepSeekMoE-16x2}), the activated expert-parameter counts $\bigl(K+S\bigr)\cdot 2 D H$ for both, and the twelve milestone rows in chapter order $1 \to 12$. Then \texttt{pytest tests/ch01/ -q} should add at least 20 new tests covering config invariants, parameter-scaling properties, and milestone integrity.
-\end{checkpointbox}
+\input{listings/ch01/lst-step-05-check}
 
-The first build step is a dense Transformer baseline that gives the MoE layer somewhere to live.
+Listing~\ref{lst:ch01-step-05-run} checks both models, then tries
+to select five experts from a bank of four.
+
+\input{listings/ch01/lst-step-05-run}
+
+\input{listings/ch01/out-step_05_config}
+
+The smoke model has head width $128/4=32$. Its single MoE layer
+uses half of the routed bank for each token. The default model has
+head width $512/8=64$ and uses one eighth of each routed bank.
+Over five MoE layers each token visits ten routed experts and ten
+shared experts. A shared expert has twice the hidden width of a routed
+expert, so equal call counts imply different projection costs here.
+The last line confirms that the checker rejected the invalid selection.
+
+Table~\ref{tab:ch01-the-minideepseekmoe-build-ladder} pairs each
+stage with a check on its implementation.
+
+\input{tables/ch01/tab-the-minideepseekmoe-build-ladder}
+
+\paragraph{Scope of the model.}
+We use causal multi-head attention and learned position embeddings
+to keep the attention path fixed while studying routing.
+Figure~\ref{fig:ch01-build-ladder-reference-mapping} compares this design
+with the larger system described in the DeepSeek-V3 report
+\citep{deepseekv32024}. Multi-head latent attention, multi-token
+prediction and custom communication kernels fall outside the
+implementation in this book.
+
+\input{figures/ch01/fig-build-ladder-reference-mapping}
+
+Chapter~11 will use the integrated implementation for controlled experiments,
+and Chapter~12 will distinguish arithmetic counts from measured inference
+performance. Both depend on the dense baseline developed next.
+
+
+\subsection*{Practice}
+\begin{exercise}[Account for shared gated experts]\label{ex:ch01-gated-accounting}
+Use \texttt{DEFAULT} from \texttt{step\_05\_config.py}. Assume
+bias-free three-projection gated experts and a bias-free linear router.
+For one MoE layer, count the weights in each bank and in the router.
+Compute projection MACs per token. Compare $K/E$ with the fraction of
+all these projection weights used by one token.
+\par\hyperref[sol:ch01-gated-accounting]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Preview selection-only bias]\label{ex:ch01-selection-bias}
+Take affinities $s=[0.6,0.5,0.2]$, bias $b=[0,-0.4,0.35]$ and
+$K=2$. Compute the selected IDs before and after adding the bias.
+Normalize the original affinities at the new IDs. How would the gates
+differ if you normalized the adjusted scores?
+\par\hyperref[sol:ch01-selection-bias]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

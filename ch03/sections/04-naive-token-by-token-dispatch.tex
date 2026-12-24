@@ -1,22 +1,153 @@
-\section{Naive token-by-token dispatch}
+\section{Dispatching one token at a time}
 \label{sec:ch03-naive-token-by-token-dispatch}
 
-Implement dispatch with loops first so the control flow is unmistakable.
+The selected IDs and gates contain no transformed token features.
+We still have to send each row to its chosen experts, multiply their
+results by the corresponding gates and return each mixture to its
+original position. We will do this with a pair of Python loops so we
+can stop at any individual call.
+
+\paragraph{Follow the second call for row 0.}
+The record for that row is $[0,2]$. For slot $j=1$ the ID is 2
+and the gate is about $0.45355$. The slot indexes the short list.
+The ID indexes the bank. Figure~\ref{fig:ch03-naive-token-by-token-dispatch}
+shows the two lookups. Calling expert 1 in slot 1 would give a plausible
+two-feature vector with the wrong value.
 
 \input{figures/ch03/fig-naive-token-by-token-dispatch}
 
-For each token and selected expert, call the expert and add gate-weighted output.
-
-\input{tables/ch03/tab-naive-token-by-token-dispatch}
-
-The planned mechanics should introduce the equation before the implementation listing.
+The input to every selected expert is the same $X_{n,:}$, even after
+one expert has returned a result. Feeding the result of the first call
+into the second would compose two functions. Our goal is a weighted sum
+of functions evaluated at the original input.
 
 \input{equations/ch03/eq-naive-token-by-token-dispatch}
 
+In Equation~\ref{eq:ch03-naive-token-by-token-dispatch}, $F(Z)$ has
+shape $(B,T,D)$. Each scalar $G_{nj}$ multiplies all $D$ coordinates
+of its expert output. Summing over $j$ removes the slot axis.
+The block will add the residual outside this function.
+
+\paragraph{Predict the calls.}
+Read the ID matrix from left to right, one token row at a time.
+You should visit $0,2,1,2,2,0,1,2$. The adjacent calls to expert 2
+use $[0,1]$ at the end of sequence 0 and $[1,1]$ at the start of
+sequence 1. Both calls use the same expert parameters. Figure~\ref{fig:ch03-naive-token-dispatch-trace} gives the
+corresponding order and call counts.
+
+\input{figures/ch03/fig-naive-token-dispatch-trace}
+
+There is no capacity limit here. Every assignment executes, even if
+one expert receives all four rows. Each column in the figure marks one call.
+Reading the totals by expert gives $[2,2,4,0]$, which must sum to
+$NK=8$. Exchange the first calls of rows 0 and 1. Expert 0 now
+receives $[0,1]$ and expert 1 receives $[1,0]$. Every count still
+passes. Log the triple (row, slot, ID) at the call site and compare
+it with the selection record before checking the output.
+
+\paragraph{Register the bank.}
+In \texttt{step\_04\_dispatch.py}, construct a separate module for each
+expert. Store the number of slots once, so the selector and loop
+use the same value.
+
+\input{listings/ch03/lst-step-04-01}
+
+Pass both logits and scores to the selector. The expert loop walks the
+same logical order as the router's reshape. Reset the accumulator
+inside the token loop and outside the slot loop.
+
 \input{listings/ch03/lst-naive-token-by-token-dispatch}
 
-\begin{checkpointbox}
-Compare output shape to dense FFN output and inspect gates per token.
-\end{checkpointbox}
+Only the integer ID passes through \verb|.item()|. Python needs it
+to choose a module. The gate stays a tensor, preserving the connection
+between the weighted result and the scoring projection. The update
+creates a new sum at each step. Stacking the completed rows gives
+$(N,D)$ before the final reshape restores $(B,T,D)$.
 
-The naive layer works, but the router choices are still fragile; top-1 routing exposes this clearly.
+\paragraph{Test the accumulator.}
+An assignment such as \verb|mix = weight * expert(row)| produces the
+right output shape. It also erases every earlier contribution. On the
+first feature of row 0 the first contribution is
+$0.54645\times0.73106\approx0.3995$. The second is
+$0.45355\times2.19318\approx0.9947$. We need their sum, about
+$1.3942$ (Figure~\ref{fig:ch03-naive-combine-dataflow}).
+
+\input{figures/ch03/fig-naive-combine-dataflow}
+
+To reproduce these numbers in a fresh process, give the router and
+all four experts the same weights we used in the preceding sections.
+We will also reuse this function for the gradient checks.
+
+\input{listings/ch03/lst-step-04-03}
+
+\paragraph{Measure the calls.}
+Reading the IDs tells us what the loop \emph{should} do. An
+implementation could produce the same numbers by running all four
+experts on every row and discarding half the results. To find out
+which modules actually run, attach a forward hook to each one.
+The hook runs when its module returns.
+
+\input{listings/ch03/lst-step-04-04}
+
+Each call to \verb|record(e)| creates a hook with its own value of
+$e$. The hook appends that ID to the list and returns nothing, leaving
+the expert output alone. Remove the hooks in a \verb|finally| block
+so even a failed forward pass cannot change what the next pass records.
+
+\input{listings/ch03/lst-step-04-05}
+
+Run \verb|python step_04_dispatch.py|. Compare the observed order
+with the eight IDs predicted above. Then compare the first output
+with the arithmetic check. Swapping the two gates would preserve
+the entire call trace while changing the first feature from about
+$1.3942$ to $1.5300$.
+
+\input{listings/ch03/out-check-4}
+
+\paragraph{Trace the row with a negative feature.}
+Row $n=3$ belongs at $b=1,t=1$. Its IDs are $[1,2]$.
+With $p\approx0.6558$ on expert 1, their scale factors average to
+$2p+3(1-p)=3-p$. From Equation~\ref{eq:ch03-coordinate}, the two
+features before scaling are $\sigma(-1)$ and $\sigma(1)$. The
+mixture is approximately $[0.6305,1.714]$. A sign error here could
+go unnoticed on all three earlier rows.
+
+\input{tables/ch03/tab-naive-token-by-token-dispatch}
+
+Table~\ref{tab:ch03-naive-token-by-token-dispatch} counts one MAC for
+each projection weight used on one row. Expert 3 stays idle, so the
+loop touches only 36 of the 48 expert weights. The router still uses
+all eight of its own weights. Sorting, nonlinearities, indexing,
+weighting and additions are outside these counts. Eight separate
+small calls can take longer than a single larger operation. The loop
+establishes the intended computation before we consider speed.
+
+\subsection*{Practice}
+\begin{exercise}[Find a routing error that preserves the counts]\label{ex:ch03-08}
+Run \texttt{fixture()(inputs())}. In a separate calculation, swap the
+complete routing records of rows 0 and 1, keeping the inputs fixed.
+Compare the per-expert counts and the gate rows. Using the same
+experts, compute the change in feature 0 of row 0, taking the faulty
+result minus the original. Which assertion would catch this swap?
+\par\hyperref[sol:ch03-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Locate an accumulation bug]\label{ex:ch03-09}
+Two tokens have gates $[3/4,1/4]$ and scalar outputs $[4,8]$ and
+$[-4,8]$ in slot order. Compute both mixtures. Predict the two saved
+scalars if the loop overwrites the sum at every slot, then if it adds
+correctly but initializes the sum only once per batch. With
+\texttt{fixture()}, compare row 1 of \texttt{inputs()} alone and after
+row 0. Which bug can this comparison expose?
+\par\hyperref[sol:ch03-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Measure expert calls and count projection work]\label{ex:ch03-10}
+Run \texttt{fixture(k)} on \texttt{inputs()} for $K=1,2,4$.
+Attach a forward hook to each expert and count its calls. Remove
+the hooks after each run. Include the router when computing projection
+MACs. What fraction of the $K=4$ total does each smaller run use?
+Why does halving $K$ save less than half the MACs?
+\par\hyperref[sol:ch03-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

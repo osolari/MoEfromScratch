@@ -1,22 +1,246 @@
-\section{Chapter summary and handoff}
+\section{Testing the top-2 decoder branch}
 \label{sec:ch05-chapter-summary-and-handoff}
 
-Lock in the top-2 routing contract used by MiniDeepSeekMoE.
+Can a gate move from $0.73$ to $0.50$ without changing the
+output? Suppose both selected experts return the same vector
+$v$. If both paths survive, their sum is $0.73v+0.27v=v$,
+just as $0.50v+0.50v=v$. If only the second path survives, the result changes from
+$0.27v$ to $0.50v$. Follow the addition in Figure~\ref{fig:ch05-chapter-summary-and-handoff}.
 
 \input{figures/ch05/fig-chapter-summary-and-handoff}
 
-Trace one token through score, top-2 indices, gates, two experts, and final output.
+\noindent\textbf{Where should the residual go?}
+Let $U$ be the state entering the FFN sublayer. In one feature
+suppose $U_{n,d}=4$ and each expert returns 2. If just the path of
+weight $0.30$ survives, the block should return
+$4+0.30\cdot2=4.60$. Adding the residual inside each expert
+would return $0.30(4+2)=1.80$. Both implementations give 6
+when the two weights sum to one. Testing a partial row exposes
+a mistake that an uncapped test misses.
 
-\input{tables/ch05/tab-chapter-summary-and-handoff}
+\paragraph{Build the projection and the branch.}
+Create \texttt{step\_06\_layer.py}. The top-2 layer will own a
+bias-free router matrix of shape $(E,D)$ and a separate module
+for each of the $E$ experts. Each module has the same input and
+output width $D$. They need not have equal weights.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\input{listings/ch05/lst-step-06-01}
 
-\input{equations/ch05/eq-chapter-summary-and-handoff}
+Keep the constructor of the earlier router for its trainable
+projection. The new forward method flattens the input, computes
+the logits and produces two $(N,K)$ arrays. A separate $K$
+argument lets us vary the number of selected experts.
+
+\input{listings/ch05/lst-step-06-02}
+
+Set $K=2$ in the layer itself. Each call treats all $BT$ input
+rows as one group. Return $F$ with the same shape as $Z$ and
+retain the ID, gate and admission tables for inspection. The
+caller will add the residual.
 
 \input{listings/ch05/lst-chapter-summary-and-handoff}
 
-\begin{checkpointbox}
-Reader checkpoint: explain why gates sum to one after selecting top-k only.
-\end{checkpointbox}
+\paragraph{Change one ingredient in the small example.}
+Keep the inputs and the four distinguishable experts. Replace
+the supplied affinities with the Chapter~3 projection. The first
+row now has logits $[2,-1,1,-2]$. Predict the new pair before
+running the program.
 
-The next chapter keeps the same math but changes the implementation to vectorized dispatch and capacity-aware batching.
+\input{listings/ch05/lst-step-06-04}
+
+\input{figures/ch05/fig-top2-summary}
+
+Figure~\ref{fig:ch05-top2-summary} follows the first feature.
+The selected experts are now 0 and 2. Their values are $u$ and
+$3u$, where $u=\sigma(1)$. The gate on expert 0 is
+$\sigma(2)/(\sigma(2)+\sigma(1))\approx0.54645$. The weighted
+sum is about $1.39420$, as in the Chapter~3 token loop.
+Section~5.1 gave $1.75454$ for this same input because we
+supplied scores that selected experts 1 and 3.
+
+\paragraph{Restore the decoder boundary.}
+In the final block, $U$ is the state after the attention residual.
+The branch receives $Z$, the result of applying the second
+layer normalization to $U$. Now copy the trained FFN $g$ into each expert.
+While the copies agree, the same vector $g(Z_n)$ occurs in
+every surviving term and can be factored out.
+
+\input{equations/ch05/eq-chapter-summary-and-handoff}
+
+Equation~\ref{eq:ch05-chapter-summary-and-handoff} gives an independent reference for the
+output $U'$ of the converted block. With unlimited capacity
+the weights sum to one and the block recovers the original
+dense output. With a limit, subtract the original block output
+from the new one, keeping the same input to the block.
+
+\input{equations/ch05/eq-difference}
+
+Equation~\ref{eq:ch05-difference} predicts an entire vector
+before the final normalization and vocabulary projection.
+At an empty row $\rho_n=0$, so the block returns $U_n$.
+At a partially served row the difference has magnitude
+$(1-\rho_n)\lVert g(Z_n)\rVert$ in any norm.
+This identity depends on equal expert outputs. It generally
+ceases to hold once the copies receive different updates.
+
+With both paths admitted, swapping the gates between identical
+copies leaves the sum unchanged. Use the unequal experts of
+Section~5.3 to catch that bug. With just one path admitted,
+a swap can alter $\rho_n$ even when the copies still agree.
+
+\paragraph{Give each window its own counters.}
+The decoder passes independent windows to its last FFN.
+Pooling their quotas would let one sequence occupy a place
+needed by another. Split the batch so each call handles one
+window. Return the features to the block for residual addition.
+
+\input{listings/ch05/lst-step-06-05}
+
+Use the Chapter~4 scoring directions $[z_0,-z_0,z_1,-z_1]$
+on a feature vector $z$. These directions are fixed for the
+comparison. Each expert receives a separate copy of the trained
+weights. The original model remains available as a reference.
+
+\input{listings/ch05/lst-step-06-06}
+
+The dense decoder stores 23,168 parameters. Three additional
+FFNs of $3\cdot32\cdot64=6{,}144$ weights and a $4$ by $32$
+router bring the total to 41,728. Increasing $K$ from one to
+two at fixed bank size adds no parameters. A fully served row
+now uses $128+2\cdot6{,}144=12{,}416$ projection MACs in the
+branch, including routing.
+
+\input{tables/ch05/tab-chapter-summary-and-handoff}
+
+\paragraph{Score every position.}
+In Table~\ref{tab:ch05-chapter-summary-and-handoff}, $c=16$ admits every request because
+each of the 16 positions can ask a given expert at most once.
+At $c=8$, $4\cdot8=32$ places match $16\cdot2=32$ requests
+per window, yet 500 positions lose both paths. At $c=4$ the
+bank offers the same 16 places as capped top-1 in Chapter~4.
+
+Pass all 643 validation windows to the decoder at once.
+Only the final FFN splits this batch into individual windows. A temporary
+forward hook records IDs, gates and admissions for each window.
+The wrapper passes only the branch tensor back to the decoder.
+Remove the hook even if an exception interrupts evaluation.
+
+\input{listings/ch05/lst-step-06-07}
+
+Concatenate corresponding tables in window order. Check every
+vocabulary logit in the uncapped control, then compare the
+requested IDs across all three capacities. The input to the
+router precedes the changed operation in the last block.
+A capacity change here should leave those requests alone.
+
+\input{listings/ch05/lst-step-06-08}
+
+The vocabulary contains 29 characters. The uncapped test therefore
+compares $10{,}288\cdot29=298{,}352$ logits. Cross-entropy
+then takes one target per position. The 20,576 requests influence
+the computation, but the loss denominator stays at 10,288.
+An empty row still has a target. The repeated occurrences in
+overlapping windows count as in Chapter~2.
+
+\input{listings/ch05/lst-step-06-09}
+
+Run \verb|python step_06_layer.py| to write
+\texttt{decoder.json}. Use \verb|--output| with a new path to
+repeat it. The scalar check below computes the first feature of
+the small layer and the totals implied by the decoder dimensions.
+Use the saved model to measure the losses.
+
+\input{listings/ch05/out-check_6}
+
+Compare \texttt{full}, \texttt{8} and \texttt{4} with Table~\ref{tab:ch05-chapter-summary-and-handoff}.
+For these three settings, tightening the quota raises the mean loss.
+Rejections and empty rows can only increase or stay fixed.
+Removing a path can raise or lower the probability of the
+correct character.
+
+\Needspace{270pt}
+\subsection*{Practice}
+\begin{exercise}[Follow a gradient into two copies]\label{ex:ch05-14}
+In \texttt{fixture()}, copy the weights of expert 0 into expert 2
+without tying their parameters. Use one row $[1,0]$ with unlimited
+capacity. For feature 0 of the branch, predict the router gradient
+and the derivatives of entry $(0,0)$ in both down projections.
+What does their sum recover?
+\par\hyperref[sol:ch05-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Split a sequence between calls]\label{ex:ch05-15}
+Call the converted decoder's last \texttt{ffn} at $c=1$ on one
+sequence with rows $u,v,v$. The first two features of $u,v$ are
+$[2,1]$ and $[2,-1]$, with zeros elsewhere. Repeat as two calls
+on $[u]$ and $[v,v]$. Write both results using the dense FFN $g$.
+What must the dispatcher remember to make the split invisible?
+\par\hyperref[sol:ch05-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\Needspace{114pt}
+\paragraph{Check the chapter.}
+Run \verb|python tools/run_chapter.py 5| from the companion root.
+Read \texttt{compare\_paths.log} for the routing and decoder checks.
+The tests compare outputs and derivatives with the token loop.
+At fixed capacity, neither a later token nor another window
+should affect an earlier prediction.
+
+\noindent\textbf{Reproduce the decoder comparison.}
+The following command uses the Python standard library and the
+saved dense weights. Run it in the Chapter~5 code directory.
+\par\noindent\verb|python ../../tools/audit_frozen.py|\par
+The first calculation evaluates the last FFN once per
+position in double precision and multiplies its result by the
+surviving mass $\rho_n$ from Equation~\ref{eq:ch05-chapter-summary-and-handoff}.
+Table~\ref{tab:ch05-chapter-summary-and-handoff} reports those calculations. The program
+also packs and evaluates the accepted paths separately at the
+three quotas. The largest absolute difference between corresponding
+logits across these comparisons was below $5\times10^{-15}$.
+Chapter~6 examines the intermediate quotas.
+
+\noindent\textbf{Recover the missing counts.}
+Open \texttt{decoder.json}. Can we tell how many tokens received
+exactly one answer even though the file has no \texttt{partial}
+field? Read \texttt{dropped} as a count $d$ of rejected requests
+and \texttt{empty} as a count $b$ of empty rows among $N$ targets.
+Each empty row accounts for two rejections. Every remaining
+rejection belongs to a different partially served row. This leaves
+$d-2b$ partial rows and $N-d+b$ fully served rows. At $c=8$
+in Table~\ref{tab:ch05-chapter-summary-and-handoff}, this predicts
+$3{,}126-2(500)=2{,}126$ partial rows.
+
+Try the sixteen-row example from Section~5.4 at $K=2$ and $c=4$.
+Figure~\ref{fig:ch05-coverage-from-rejections} groups the same requests
+two ways. Count the occupied places across the top. Then count
+the rejected paths by column below.
+
+\input{figures/ch05/fig-coverage-from-rejections}
+
+There are sixteen rejections and six empty rows. Twelve rejections
+belong to the empty rows, leaving four partial rows and six full
+rows. Count the work again from the accepted side. Six pairs and
+four single answers give sixteen admitted requests. All sixteen
+places are occupied even though six tokens receive nothing.
+
+The same reasoning bounds the mean lost weight. An empty row loses
+one unit. A partial row loses between zero and one. Dividing
+the total by $N$ gives a lower bound of $b/N$ and an upper bound
+of $(d-b)/N$. In this example the observed $0.52956$ lies between
+$6/16$ and $10/16$. The bounds use only counts. Recovering the
+exact value requires knowing which gates were lost.
+
+\noindent\textbf{Locate a discrepancy.}
+If the counts disagree, inspect the admission mask and the points
+where counters reset. If the counts agree but the lost weight
+differs, compare the rejected pairs $(n,j)$ and their gates.
+If these agree as well, compare each weighted expert vector
+before addition. A wrong return address can preserve every
+count and every gate while changing the prediction.
+
+Both \texttt{admit} and \texttt{combine} scan the entire ID table once
+per expert. Each scan visits $NK$ entries, so each function
+examines $ENK$ entries in its loop. Chapter~6 will pack the requests into one ordered
+array. Which fields must travel with each request to preserve
+the admission decisions, outputs and gradients?
+\FloatBarrier

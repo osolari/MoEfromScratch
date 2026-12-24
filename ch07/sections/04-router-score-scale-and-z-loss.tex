@@ -1,22 +1,144 @@
-\section{Router score scale and z-loss}
+\section{What the router z-loss controls}
 \label{sec:ch07-router-score-scale-and-z-loss}
 
-Introduce a simple regularizer for overly large router logits or scores.
+Start with the repeated row $\ell$ and subtract $\log 8$
+from each of its four entries. Figure~\ref{fig:ch07-router-score-scale-and-z-loss} follows
+the change through both normalizations. Predict the two
+answers before you look at the gates.
 
 \input{figures/ch07/fig-router-score-scale-and-z-loss}
 
-Compare a modest logit row with a very large logit row that creates near-hard routing.
+The softmax is unchanged because we have divided every
+exponential by eight. The selected sigmoid affinities
+change from $4/5,2/3$ to $1/3,1/5$. The first gate now
+equals $5/8$ instead of $6/11$. The same two experts run.
+The auxiliary loss stays fixed while the first expert gains
+$5/8-6/11=7/88$ of the mixture.
 
-\input{tables/ch07/tab-router-score-scale-and-z-loss}
-
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Penalize the log partition.}
+The sum of the exponentials on one row is its partition
+function. Write $h_n$ for its natural logarithm. The router
+z-loss used in ST-MoE \citep{zoph2022} averages the squares
+of these log partitions. Give it a separate coefficient
+$\beta\geq0$.
 
 \input{equations/ch07/eq-router-score-scale-and-z-loss}
 
+The sum inside the logarithm in Equation~\ref{eq:ch07-router-score-scale-and-z-loss} runs
+over all experts, including those that receive no request.
+Shift the entire row by a scalar $a$. This multiplies the
+partition function by $\exp a$ and adds $a$ to $h_n$.
+Along this direction the penalty for one row is a parabola
+with its minimum at $a=-h_n$.
+
+\input{figures/ch07/fig-shift}
+
+For Figure~\ref{fig:ch07-shift} we started from the shifted
+row $\ell-\log 8$, whose exponentials already sum to one.
+Compare the markers at $-2$ and $+2$. The right panel
+gives a loss of four in both cases. In the left panel
+the first gate moves toward one half as the two selected
+sigmoids approach saturation.
+
+\paragraph{Compute a large partition safely.}
+Adding 1,000 to a logit need not present a problem until we
+exponentiate it. Let $m$ be the largest entry on a row.
+Subtract $m$, compute the log of the new exponential sum,
+then add $m$ back. Every exponential is now at most one,
+and at least one equals one.
+
+\input{figures/ch07/fig-router-logsumexp-path}
+
+In Figure~\ref{fig:ch07-router-logsumexp-path}, subtracting the
+maximum leaves exponentials $1,1/2,1/4,1/4$. Their sum is two.
+Restoring the maximum gives $1000+\log 4+\log 2=1000+\log 8$.
+
+Start \texttt{step\_04\_zloss.py}. PyTorch's
+\texttt{logsumexp} implements the stable reduction. Reduce
+the expert axis first. The vector $h$ has length $N$.
+Square each entry before averaging. Otherwise large positive
+and negative log partitions could cancel. At $h\approx1002$
+the square overflows binary16. Promote before computing $h$
+and reject a nonfinite penalty, even at zero weight. Multiplying
+infinity by zero would produce a NaN. The log partition, its
+square and the reduction must fit the working precision.
+Promotion cannot restore distinctions lost in the input.
+
 \input{listings/ch07/lst-router-score-scale-and-z-loss}
 
-\begin{checkpointbox}
-Track router score max, entropy, and z-loss over training.
-\end{checkpointbox}
+\input{listings/ch07/lst-step-04-02}
 
-The regularizers become useful only if the diagnostics are visible during training.
+The objective function extends the existing dictionary.
+If $\beta=0$, a finite penalty remains available for logging
+and contributes no gradient to the update.
+
+\paragraph{Distinguish the penalty from confidence.}
+Take any strictly positive probability row. Its logarithms
+are logits with $h=0$. One such row can be almost uniform,
+another almost concentrated on a single expert.
+Figure~\ref{fig:ch07-z-loss-scope} uses this construction
+to keep the penalty fixed while changing the probabilities.
+
+\input{figures/ch07/fig-z-loss-scope}
+
+Scaling the logits gives a different test. Multiply $\ell$
+by 20. The largest exponential is now $4^{20}$ and the
+second largest is $2^{20}$. The full softmax puts almost
+all its probability on expert 0. Both selected sigmoid
+affinities are nearly one, so the two experts split the
+mixture almost evenly.
+
+\input{tables/ch07/tab-router-score-scale-and-z-loss}
+
+Use Table~\ref{tab:ch07-router-score-scale-and-z-loss} to check both effects. The first column
+of numbers measures one entry of a distribution over four
+experts. The second measures a weight among the two selected
+experts.
+
+\input{listings/ch07/lst-step-04-03}
+
+\paragraph{Which direction can the penalty change?}
+The derivative of the logarithm gives the reciprocal of
+$\sum_e \exp L_{ne}$. Differentiating the sum with respect
+to $L_{ni}$ gives $\exp L_{ni}$. Their product is $p_{ni}$.
+The square contributes a factor of $2h_n$.
+
+\input{equations/ch07/eq-z-grad}
+
+Sum the derivatives over a row in Equation~\ref{eq:ch07-z-grad}.
+The sum $2h_n/N$ tells us how the penalty responds to a
+common shift of this row. If $h_n>0$, shifting the logits
+down a little reduces the penalty. If $h_n<0$, shifting
+them up a little does. The derivative of $A$ along that
+same direction is always zero.
+
+\input{listings/ch07/lst-step-04-04}
+
+Run \verb|python step_04_zloss.py|. A residual very close to
+zero can arise from subtracting logarithms in floating-point
+arithmetic. The scalar check displays the penalty as zero
+when $|h_n|\leq 10^{-14}$.
+
+\input{listings/ch07/out-check_4}
+
+A falling z-loss tells us about a mean square. To find
+out whether the largest absolute logit has also fallen,
+record it separately at each step.
+
+\subsection*{Practice}
+
+\begin{exercise}[Zero penalty, sharp choice]\label{ex:ch07-08}
+Let the logits be the logarithms of $[0.97,0.01,0.01,0.01]$. Compute the log partition and its squared penalty. If all four rows match, find the selected IDs, peak ratio and $A$.
+\par\hyperref[sol:ch07-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Square before averaging]\label{ex:ch07-09}
+Two rows have log partitions $+2$ and $-2$. Compute the correct penalty and the square of the mean. How does the derivative of the correct penalty respond to a separate common shift of each row?
+\par\hyperref[sol:ch07-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Two ways to be confident]\label{ex:ch07-10}
+Compare logits $[0,0,0,0]$ and $[12,0,0,0]$. Find the first full-softmax probability and the first selected sigmoid gate for each. Why is the second gate still substantial in the sharper row?
+\par\hyperref[sol:ch07-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

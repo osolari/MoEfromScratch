@@ -1,22 +1,183 @@
-\section{Load histograms and failure modes}
+\section{Reading the load histogram}
 \label{sec:ch04-load-histograms-and-failure-modes}
 
-Make expert collapse and underuse visible with simple diagnostics.
+Look at the admissions $[2,2,1,0]$. The first two experts appear
+equally busy. Which one faced greater demand? An admission count
+cannot answer once both reach their limit. Start by recording the
+requests before capacity and keep the rejected counts beside them.
 
-\input{figures/ch04/fig-load-histograms-and-failure-modes}
+\input{figures/ch04/fig-imbalance-to-capacity}
 
-Create a synthetic router that sends most tokens to one expert and plot the load.
+In Figure~\ref{fig:ch04-imbalance-to-capacity}, changing one
+decision at row 3 makes a different token lose its expert.
+This is one way a change to the router at a single position can
+alter another position's output. Comparing the two versions of
+row 5 alone would leave the rejection unexplained.
 
-\input{tables/ch04/tab-load-histograms-and-failure-modes}
+\paragraph{Choose the denominator.}
+There are six requests and eight available places. Five are matched.
+Figure~\ref{fig:ch04-load-count-conservation} uses the same numerator
+for two distinct fractions. The share of requests served is $5/6$.
+Only $5/8$ of the available places are used. The three
+empty places belong to experts 2 and 3, so none of them can serve
+the rejected request to expert 1. We will call that second
+fraction slot utilization. It describes a logical allocation.
+Our variable-size calls compute no padded rows.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\input{figures/ch04/fig-load-count-conservation}
+
+\paragraph{Distinguish a probability from an assignment.}
+Write $f_e$ for the fraction of rows choosing expert $e$ and
+$\overline P_e$ for the mean of its router probabilities. Both
+vectors have $E$ entries summing to one. Define $\lambda$ as the
+largest request count divided by mean demand. Let $\mathcal H(f)$
+be the entropy of the empirical winner distribution, measured in
+nats with natural logarithms.
 
 \input{equations/ch04/eq-load-histograms-and-failure-modes}
 
+Equation~\ref{eq:ch04-load-histograms-and-failure-modes} omits
+zero fractions from the entropy sum because $x\log x$ tends to
+zero as $x$ decreases to zero. With one winner for every row,
+$\mathcal H=0$ if all rows choose the same expert. The largest
+possible entropy for a probability distribution over $E$ experts
+is $\log E$. Six discrete choices cannot make four integer loads
+equal, so the most balanced six-row example falls short of $\log 4$.
+
+Consider six rows of equal logits. Every probability is $1/4$.
+The first maximum rule sends every token to expert 0.
+Figure~\ref{fig:ch04-probability-and-load} makes the difference
+visible. Sampling an expert from the probabilities would produce
+a different experiment. This router takes a maximum.
+
+\input{figures/ch04/fig-probability-and-load}
+
+Table~\ref{tab:ch04-load-histograms-and-failure-modes} returns to
+the original example. A high peak and low entropy both suggest
+concentration. Neither identifies which positions lost their FFN
+contribution. Preserve the per-token admission vector when debugging.
+
+\input{tables/ch04/tab-load-histograms-and-failure-modes}
+
+\paragraph{Log a complete set of counts.}
+Start \texttt{step\_05\_loads.py} with separate counts from the
+complementary parts of the mask. Computing both parts independently
+lets us test their sum against the original demand.
+
+\input{listings/ch04/lst-step-05-01}
+
+For the summary, form frequencies from all requests, including those
+that exceeded capacity. Retain the full softmax matrix until after
+taking its mean. Averaging only the winning gates would discard
+the probability mass assigned to the losing experts.
+
 \input{listings/ch04/lst-load-histograms-and-failure-modes}
 
-\begin{checkpointbox}
-Save a histogram and a warning if max load is much larger than average load.
-\end{checkpointbox}
+\paragraph{Hold the number of requests fixed.}
+Now specify four sets of winners. Give each desired winner logit
+2 and every other expert logit 0. This makes every winning probability
+$\exp(2)/(\exp(2)+3)\approx0.71123$. The \texttt{worked} case
+reproduces the original IDs with these new synthetic logits. Its
+gate values therefore differ from those of the two-feature router.
 
-Top-1 is simple but brittle; top-2 routing gives each token a backup path and a weighted combine.
+\input{listings/ch04/lst-step-05-03}
+
+We choose to warn when demand at the busiest expert exceeds twice
+the mean. This is a diagnostic convention. At equality the program
+stays silent. At $N=6,E=4$ the first count that triggers the warning
+is four. An expert can overflow at three.
+
+\input{listings/ch04/lst-step-05-04}
+
+\input{listings/ch04/lst-step-05-05}
+
+Run \verb|python step_05_loads.py|. It creates a directory called
+\texttt{loads} with a CSV file and a plot. To repeat the experiment,
+supply a fresh name with \verb|--output|. The arithmetic check uses
+the same four synthetic cases and threshold.
+
+\input{listings/ch04/out-check-5}
+
+\paragraph{Read the histogram.}
+In Figure~\ref{fig:ch04-load-histograms-and-failure-modes}, the
+height of a bar counts the winners for that expert. The hatched
+part shows how many requests failed. Multiplying $\overline P_e$
+by $N$ gives the diamond's height on the same scale. It is the
+expected count if each row were sampled from its probabilities.
+
+\input{figures/ch04/fig-load-histograms-and-failure-modes}
+
+In the last panel, expert 0 wins all six comparisons. Its softmax
+mass sums to only $6\cdot0.71123\approx4.27$. The other three
+experts receive some probability on every row and no calls at all.
+In contrast, the first panel distributes six requests as evenly as
+integer counts permit. Here and below a request refers to one token,
+even when an implementation processes several together.
+
+\paragraph{How surprising is an overflow?}
+Suppose the six winning IDs are independent uniform draws from
+$\{0,1,2,3\}$. This describes variability in winners across groups.
+It does not describe six identical score rows resolved by a tie.
+The $4^6=4{,}096$ ordered assignments now have equal probability.
+We can count them exactly.
+
+With two slots per expert, only two patterns fit, up to permutation.
+For $(2,2,2,0)$ there are four choices of empty expert and
+$6!/(2!2!2!)$ ways to place the six token labels, giving 360 lists.
+For $(2,2,1,1)$ choose the two busiest experts in six ways and
+arrange the tokens in $6!/(2!2!)$ ways, giving 1,080 lists.
+The remaining $4{,}096-1{,}440=2{,}656$ lists have an overflow.
+
+\input{figures/ch04/fig-occupancy}
+
+Figure~\ref{fig:ch04-occupancy} counts groups on the left and
+reports the fraction affected on the right. To check the expected
+\emph{number of rejected rows}, fix one expert. Its request count
+has a binomial distribution with $N$ trials and success probability
+$1/E$. Each count $k>c$ costs $k-c$ rejections. Add the expectations
+for all experts, writing $D_{\mathrm{drop}}$ for the total.
+
+\input{equations/ch04/eq-occupancy}
+
+The loads are dependent because they sum to $N$. Linearity of
+expectation still permits the sum in Equation~\ref{eq:ch04-occupancy}.
+The companion program \texttt{occupancy.py} compares the binomial
+calculation with exhaustive enumeration at each integer capacity.
+
+\input{listings/ch04/out-occupancy}
+
+At $c=2$, about $64.84\%$ of groups lose at least one request.
+The mean fraction of rows lost is only $0.84766/6\approx14.13\%$.
+A single overflow is weak evidence of persistent concentration.
+To examine a trained router, record many groups in their original
+order and compare their demands and rejections. Tokens in a sentence
+need not make independent or uniform choices.
+
+\subsection*{Practice}
+\begin{exercise}[Compare equal peaks]\label{ex:ch04-11}
+Construct two six-token ID vectors whose attempted histograms are
+$[3,3,0,0]$ and $[3,1,1,1]$. Compute the peak-to-mean ratios,
+rejection rates at $c=2$ and number of idle slots. Verify with
+\texttt{counts}. Would a warning triggered only above a ratio of two
+detect either overflow?
+\par\hyperref[sol:ch04-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Match the mean probabilities]\label{ex:ch04-12}
+Two tokens choose between two experts. The probabilities of expert 0
+are $[0.75,0.45]$ in one run and $[0.60,0.60]$ in another. Complete
+each probability matrix. Pass its logarithm to \texttt{choose}.
+Compare mean probabilities, assignments and drops at $c=1$.
+Can ties explain the difference?
+\par\hyperref[sol:ch04-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Find overload hidden by aggregation]\label{ex:ch04-13}
+Make four groups of four tokens each. In group $j$ all four tokens
+choose expert $j$. Use $\alpha=1$. Compare the total accepted count
+when you admit separately in each group and when you concatenate
+the groups before computing capacity. Does the aggregate request
+histogram tell you which rule ran?
+\par\hyperref[sol:ch04-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

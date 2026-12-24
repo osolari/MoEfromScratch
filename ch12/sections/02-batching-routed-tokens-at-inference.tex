@@ -1,22 +1,103 @@
-\section{Batching routed tokens at inference}
+\section{Grouping requests across sequences}
 \label{sec:ch12-batching-routed-tokens-at-inference}
 
-Show why MoE inference wants tokens for the same expert to be grouped efficiently.
+Take the first four validation prompts. They begin with the same
+name and use different verbs. All four completions begin with
+\texttt{do}. At position ten the decoder therefore reads the same
+letter in all four rows. Will the rows visit the same experts?
 
+\paragraph{Decide which rows can run.}
+Figure~\ref{fig:ch12-batching-routed-tokens-at-inference} gives the requests and the slots left just before
+the letter \texttt{o}. Compare the first two sequences. Both ask
+for experts 2 and 0. Only the second can use expert 0.
 \input{figures/ch12/fig-batching-routed-tokens-at-inference}
-
-Two prompts in a batch route their next token to different experts.
-
-\input{tables/ch12/tab-batching-routed-tokens-at-inference}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+We can apply an expert to a group of rows at once if we preserve
+the decision for each sequence. Start a list for each of the $E=4$
+experts. The constant \texttt{C} gives the quota of six admitted
+assignments per expert \emph{per sequence} in a window.
+\input{listings/ch12/lst-step-02-01}
+For sequence $i$, let $s_{ie}$ be the sigmoid of the router logit
+for expert $e$. The saved offset $b_e$ enters the ranking.
+To compute a gate $g_{ie}$, return to the original scores of the
+two IDs in the ordered list $\mathcal I_i$.
 \input{equations/ch12/eq-batching-routed-tokens-at-inference}
-
+The sort is stable. Starting from increasing IDs therefore resolves
+a tie in favor of the smaller ID. At the end of prefill, sequence
+zero ranks expert 3 ahead of 2 but gives them gates of about
+$0.499$ and $0.501$. The larger offset for expert 3 explains the
+apparent reversal. The helper \texttt{selected\_weights} uses
+the original logits for a stable ratio when one score is tiny.
+It rejects zero total selected mass before assigning slots.
+\input{listings/ch12/lst-step-02-02}
+Let $c_{ie}$ count slots used \emph{before} this input. Form the
+batch $\mathcal B_e$ of rows that expert $e$ will actually see.
+Its size is $M_e$, and $c'_{ie}$ is the count after admission.
+\input{equations/ch12/eq-groups}
+A batch of four sequences has sixteen counters at this block,
+one per (sequence, expert) pair. A place used by sequence 0
+leaves sequence 1's allowance unchanged. No row repeats an
+expert ID, so an in-place increment is safe. Copy the counts into the trace. Saving a reference
+to the live list would make earlier steps appear to use the final
+counts.
 \input{listings/ch12/lst-batching-routed-tokens-at-inference}
 
-\begin{checkpointbox}
-Histogram expert batch sizes over a generated sequence.
-\end{checkpointbox}
+\paragraph{Recover the right gate.}
+Figure~\ref{fig:ch12-inference-batch-grouping} follows the surviving
+requests. In sequence 2, the first choice fails. The surviving
+expert 3 still has the gate from the \emph{second} slot, about
+$0.424$. Assigning it the first gate would give it $0.576$.
+Renormalizing after rejection would give it $1$.
+\input{figures/ch12/fig-inference-batch-grouping}
+Let $z_i$ be the normalized input to the feedforward branch.
+Starting from the shared expert output, add each routed expert's
+contribution to its original row. The result before adding the
+residual is
+\input{equations/ch12/eq-scatter}
+The code stores the gate itself alongside the row index. This saves
+a second lookup by choice slot. It visits experts in increasing
+order, so the additions occur in a reproducible order even when
+the router ranks expert 3 first.
+\input{listings/ch12/lst-step-02-04}
 
-Compute and memory estimates clarify where the toy implementation stops scaling.
+\paragraph{Measure the batches that reached the experts.}
+Run the same generator with $B$ prompts. At each prediction record
+one group size per expert. We count the position that predicts each
+new character, including the last space of the prompt. The first
+eight prefill positions are outside this particular count.
+\input{listings/ch12/lst-step-02-05}
+\input{listings/ch12/lst-step-02-06}
+\input{listings/ch12/out-check_2}
+At $t=10$, six assignments survive eight requests. With sixteen
+prompts the same fraction survives, but
+Figure~\ref{fig:ch12-inference-small-batch-utilization} shows
+that the largest group grows from three to twelve.
+\input{figures/ch12/fig-inference-small-batch-utilization}
+Table~\ref{tab:ch12-batching-routed-tokens-at-inference} gives all four positions. At $t=11$, twenty
+assignments survive among sixteen sequences. Can we conclude that
+every sequence has a routed output? Inspect row 9, counting from zero.
+Both requests fail. Its shared path still runs.
+\input{tables/ch12/tab-batching-routed-tokens-at-inference}
+Across four positions and four experts there are sixteen possible
+groups for each batch size. Figure~\ref{fig:ch12-batching} counts
+how many are empty, how many contain one row and how many can
+use a larger matrix.
+\input{figures/ch12/fig-batching}
+For four prompts, allocating four rows to every expert on every
+step would reserve 64 rows for 28 assignments. Compact groups
+avoid that padding. Whether the saving outweighs gathering and
+scattering the rows depends on the implementation. Our scalar
+program exposes the group sizes and preserves the prediction for
+each prompt when its neighbors change.
+
+\subsection*{Practice}
+
+\begin{exercise}[Reorder two sequences]\label{ex:ch12-04}
+At $t=10$ the first two rows both request $[2,0]$. Their prior counters for expert 0 are six and five. Swap the input rows but leave the counters in place. Which rows get the wrong experts after undoing the swap?
+\par\hyperref[sol:ch12-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Read a histogram]\label{ex:ch12-05}
+For four prompts the histogram of group sizes zero through four is $(7,1,2,1,5)$ over four prediction steps. How many groups are nonempty? How many of the requested assignments run?
+\par\hyperref[sol:ch12-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

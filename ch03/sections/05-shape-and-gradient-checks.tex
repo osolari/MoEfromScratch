@@ -1,22 +1,208 @@
-\section{Shape and gradient checks}
+\section{Which gradients reach the router?}
 \label{sec:ch03-shape-and-gradient-checks}
 
-Make the first MoE layer testable before introducing more routing variants.
+A router can choose the intended experts and produce exactly the
+expected outputs while receiving no useful training signal.
+Converting a gate to a Python number is one way to cause that failure.
+We need a test for which we know the sign and size of the derivatives
+before asking PyTorch to compute them.
+
+\paragraph{Choose a scalar that distinguishes the experts.}
+Use only the first token as a new batch of shape $(1,1,2)$.
+Let $J=F(Z)_{0,0,0}$, the first coordinate of the branch output.
+This scalar is a diagnostic objective. Training a language model
+would supply derivatives from the vocabulary loss instead.
+Figure~\ref{fig:ch03-shape-and-gradient-checks} follows the two
+products that contribute to $J$.
 
 \input{figures/ch03/fig-shape-and-gradient-checks}
 
-Run a two-layer smoke model and confirm all experts receive gradients when selected.
+If a gate $p$ multiplies an expert coordinate $u$, the derivative of
+$pu$ with respect to $u$ is $p$. The derivative with respect to $p$
+is $u$. The former goes into the expert. The latter must travel back
+through the normalization and sigmoid before reaching the router.
 
-\input{tables/ch03/tab-shape-and-gradient-checks}
-
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Differentiate within a fixed selection.}
+Suppress the row index. Let $\ell_i$ denote logit $i$, let
+$s_i=\sigma(\ell_i)$ and let $\mathcal I$ be the selected ID set.
+Let $u_i$ be feature 0 of expert $i$ on this fixed input. Write
+$A=\sum_{q\in\mathcal I}s_q$ and $f=\sum_{q\in\mathcal I}s_q u_q/A$,
+so $J=f$. Hold the input and expert outputs fixed. For any small
+perturbation that leaves the selected set unchanged, the quotient
+rule gives the first line of Equation~\ref{eq:ch03-shape-and-gradient-checks}.
+The second uses $\sigma'(\ell_i)=s_i(1-s_i)$.
 
 \input{equations/ch03/eq-shape-and-gradient-checks}
 
+Increasing an affinity moves the mixture toward that expert's output.
+On the first row, $u_0\approx0.7311$, $f\approx1.3942$ and
+$u_2\approx2.1932$. The derivative for expert 0 is negative and the
+one for expert 2 is positive. Figure~\ref{fig:ch03-router-gradient-path}
+shows where those signs enter. The other two logits have no local
+effect on the selected sigmoid values.
+
+\input{figures/ch03/fig-router-gradient-path}
+
+This derivative concerns changes in the logits with the input held
+fixed. Differentiating with respect to the input would also have
+to follow both experts' dependence on that input. At a change of
+membership, differentiating just the branch selected by a tie rule
+need not describe the behavior on the other side.
+
+\paragraph{From one feature to the full router matrix.}
+A language-model loss $\mathcal L$ sends a row of derivatives
+$\delta_n=\partial\mathcal L/\partial F_n$ back to the branch, where
+$F_n$ denotes all $D$ features at flat row $n$. For a selected expert
+$i$, increasing its affinity moves each feature toward the corresponding
+feature of $g_i(X_{n,:})$. Multiply each movement by the derivative
+for that feature and add. This is the inner product in
+Equation~\ref{eq:ch03-router-matrix-gradient}. Let $R$ hold the
+resulting logit derivatives, with one row per token and one column
+per expert. Here $\mathcal I_n$ contains the IDs selected for row $n$.
+As before, keep the selection fixed and consider the loss
+path through the mixture alone.
+
+\input{equations/ch03/eq-router-matrix-gradient}
+
+The first line explains why distinct expert outputs can give zero
+signal. Their difference from the mixture might lie entirely in
+features to which the loss is insensitive. The last line follows
+from $L_{ni}=\sum_d X_{nd}(W_r)_{id}$. Multiply each $R_{ni}$ by
+the input feature $X_{nd}$, then sum over tokens. The product
+$(E,N)(N,D)$ has exactly the shape of $W_r$. Contributions from
+different tokens can cancel even if neither is zero.
+
+For our one-token objective, $\delta_0=[1,0]$ picks the first
+output feature. Separately, $X_{0,:}=[1,0]$ picks the first column
+of the weight gradient. That column gives the four logit derivatives
+directly. Every entry in the second column should be zero.
+
+In \texttt{step\_05\_gradients.py}, construct a fresh layer for each
+test. The optional copy operation makes all experts compute the same
+function while keeping their parameter objects independent.
+
+\input{listings/ch03/lst-step-05-01}
+
+\paragraph{Distinguish a zero entry from an unused module.}
+The chosen scalar depends on feature 0 alone. The input has a zero
+second coordinate. Even an expert with a nonzero gradient can have
+several zero entries in its weight gradient.
+Figure~\ref{fig:ch03-expert-gradient-audit} shows why the two selected
+down projections have a nonzero entry in just one place.
+
+\input{figures/ch03/fig-expert-gradient-audit}
+
+The unselected modules did not participate in this forward computation.
+On a fresh module their parameter gradients remain \texttt{None}.
+The router, in contrast, owns a single matrix. Its unselected rows
+occur as zeros in the gradient tensor of that matrix.
+
 \input{listings/ch03/lst-shape-and-gradient-checks}
 
-\begin{checkpointbox}
-Count selected expert IDs and check nonzero gradients for selected expert parameters.
-\end{checkpointbox}
+The nonzero norm test is specific to the input, weights and objective
+chosen here. Other objectives can give a selected expert a zero gradient
+when the relevant activation is zero.
 
-The next chapter simplifies to top-1 routing to teach sparse dispatch one expert at a time.
+\input{tables/ch03/tab-shape-and-gradient-checks}
+
+Table~\ref{tab:ch03-shape-and-gradient-checks} gives two controls
+where zero is exactly the desired answer. With one selected expert,
+the normalized gate is one. With identical experts, each $u_i=f$.
+Both remove the local dependence on the router. Detaching the gates
+would instead break the computational path even when the two values
+differ.
+
+\paragraph{Take one step with the router alone.}
+Can a change in the weights reduce $J$ without changing either ID?
+Start again with the two distinct experts and subtract the gradient
+from $W_r$ once. This is a gradient descent step of size one, chosen
+so we can see the effect. Leave both experts and the input fixed.
+The negative entry raises logit 0 from 2 to about $2.04320$. The
+positive entry lowers logit 2 from 1 to about $0.90254$.
+
+\input{listings/ch03/lst-step-05-03}
+
+In Figure~\ref{fig:ch03-gate-step}, let $p$ be the gate on expert 0.
+The first output is $J=p u_0+(1-p)u_2$. Its slope with respect to
+$p$ is $u_0-u_2<0$. The update increases $p$ by about $0.00797$.
+Multiplying by the slope predicts a decrease of about $0.01165$.
+This is a change in one feature of the small example. The saved
+decoder and its language-model loss play no role in this step.
+
+\input{figures/ch03/fig-gate-step}
+
+The function \verb|torch.autograd.grad| returns the requested weight
+derivative directly. The in-place subtraction runs under
+\verb|no_grad| so we can evaluate the new weights without recording
+the update itself. The earlier \verb|audit| calls instead use
+\verb|backward| to populate the parameters' \verb|.grad| fields.
+
+\input{listings/ch03/lst-step-05-04}
+
+Run \verb|python step_05_gradients.py|. The two controls allow for
+floating-point roundoff. On the distinct-expert example, check both
+the signs and magnitudes against the first line of the arithmetic
+check. The last two lines give the prediction after the update. The
+middle two lines test the derivative at the original weights.
+
+\input{listings/ch03/out-check-5}
+
+\paragraph{How small should a perturbation be?}
+To check the calculation independently, perturb one logit in both
+directions. In Equation~\ref{eq:ch03-central-difference}, $\ell$ is
+the vector of logits, $\mathbf e_i$ has one in coordinate $i$ and
+zeros elsewhere, and $h$ is the step size. Compute the selected IDs
+again on each side.
+
+\input{equations/ch03/eq-central-difference}
+
+For row 0 we vary $\ell_0$ and compare $D_h$ with the derivative
+above. The second line of the arithmetic check reports the maximum
+absolute error over all four coordinates at $h=10^{-5}$.
+For row 2, take feature 0 of that row as the objective and perturb
+$\ell_1$ about its tie with $\ell_0$. One side selects expert 0 and
+the other selects expert 1. Their outputs differ by $\sigma(1)$ in
+this feature, with a limiting gate of about $0.45355$. The numerator
+therefore approaches about $0.3316$ even as $h$ approaches zero.
+
+\input{figures/ch03/fig-difference}
+
+Figure~\ref{fig:ch03-difference} uses fourteen step sizes in a
+double-precision scalar calculation. On the left, smaller steps
+initially help, then subtraction loses significant digits. On the
+right, a finite jump divided by $2h$ grows approximately tenfold
+whenever $h$ shrinks tenfold. The derivative at this tie does not exist. In exact arithmetic,
+perturbing one logit by less than a positive cutoff margin in
+logits keeps membership fixed. Rounded sigmoid values can tie.
+Check the IDs on both sides before interpreting a numerical gradient.
+
+\subsection*{Practice}
+\begin{exercise}[Differentiate two gates]\label{ex:ch03-11}
+Select both experts in a two-expert bank. Their logits are
+$[\log 3,0]$ and their scalar outputs are $[1,6]$. Let $J$ be the
+mixture with normalized sigmoid gates. Compute $J$ and both logit
+derivatives. Compare autograd through \texttt{select} with centered
+differences in double precision at $h=10^{-5}$.
+\par\hyperref[sol:ch03-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Distinguish a zero derivative from a broken path]\label{ex:ch03-12}
+Let $V$ have rows $[2,1]$ and $[2,5]$. Set
+\texttt{requires\_grad=True} for $V$ and the scalar $p=1/4$.
+Use \texttt{torch.stack} to form $w=[p,1-p]$.
+Differentiate each coordinate of $wV$ separately with respect to $p$.
+Repeat for the second coordinate after detaching $w$ alone. What
+does \texttt{torch.autograd.grad} return for $(p,V)$ with
+\texttt{allow\_unused=True}?
+\par\hyperref[sol:ch03-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Trace cancellation across tokens]\label{ex:ch03-13}
+Give a bias-free \texttt{Router(2, 4)} two copies of $[1,0]$. For
+router logits $L$, use the sum $J=-0.3L_{00}+0.3L_{10}$. Compute
+each token's contribution to row 0 of the weight gradient. Retain
+the logit gradients and check both tensors after backpropagation.
+Repeat with the second input changed to $[1,1]$.
+\par\hyperref[sol:ch03-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

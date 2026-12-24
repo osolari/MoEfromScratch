@@ -1,30 +1,138 @@
-\section{Expert MLPs as named FFNs}
+\section{From one FFN to an expert bank}
 \label{sec:ch03-expert-mlps-as-named-ffns}
 
-Section~\ref{sec:ch02-baseline-diagnostics-and-comparison-slots} closed the dense baseline as the first row of the comparison table. The MoE rows that the next eight chapters will add to that table differ from the dense row in exactly one place: the FFN sub-layer. This section makes the smallest possible move toward that difference --- it clones the dense FFN four times and labels the copies expert $0$ through expert $3$. No router yet, no selection logic, no dispatch. The point of starting here is to show that an ``expert'' is not a new kind of object; it is the FFN from Section~\ref{sec:ch02-dense-feed-forward-block-as-the-replacement-target}, instantiated $E$ times under a list-indexed name.
+In Chapter~2 every position in one block used the same three
+FFN matrices. Attention had already mixed information across
+positions. The FFN transformed each resulting row independently,
+so we can choose a separate function for each row without changing
+attention or the width of the residual stream. We will use the integer $e$ as an \emph{expert ID}.
+An expert is an FFN whose parameters we can address by this ID.
+Figure~\ref{fig:ch03-expert-mlps-as-named-ffns} shows what changes
+when we give the decoder four choices.
 
 \input{figures/ch03/fig-expert-mlps-as-named-ffns}
 
-Figure~\ref{fig:ch03-expert-mlps-as-named-ffns} shows the move on one page. On the left, Chapter~2's single \texttt{DenseFFN}. On the right, four \texttt{ExpertMLP} instances stacked in an \texttt{ExpertBank}, each with its own $W_1^{(i)}$ and $W_2^{(i)}$ but the same shape contract as the dense block. Today every expert sees every token (the faint arrows from $x$ fan out to all four); Section~\ref{sec:ch03-router-scores-and-tensor-shapes} will replace those fans with a sparse selection.
-
-Take the chapter-3 anchor mini-example: keep the chapter-2 shape constants $B = 2$, $T = 8$, $D = 16$, $H = 64$ and add $E = 4$ experts. The bank stores $E \cdot 2 D H = 4 \cdot 2{,}048 = 8{,}192$ parameters, the four-times-larger version of the $2{,}048$-parameter dense FFN. The \emph{total} column of the comparison table moves; the \emph{active per token} column will catch up only when a router lands.
-
-Name the new objects. We keep $B, T, D, H$ from earlier chapters. The constants $E$ (the number of routed experts, declared in Section~\ref{sec:ch01-conditional-compute-as-the-central-idea}) and $K$ (the top-$K$ choice, declared in the same section) finally enter live code; for this section we use $E = 4$ and have not yet introduced selection, so $K$ does not appear until Section~\ref{sec:ch03-top-k-selection-without-dispatch}. One new code object: \texttt{ExpertBank}, an \texttt{nn.ModuleList} of $E$ \texttt{ExpertMLP} instances exposed through \texttt{bank[i]} for any expert index $i \in \{0, \dots, E-1\}$ and through \texttt{forward\_all(x)} as a diagnostic helper that runs every expert on the same input.
-
-\input{tables/ch03/tab-expert-mlps-as-named-ffns}
-
-A single expert is identical, line for line, to the dense FFN of Section~\ref{sec:ch02-dense-feed-forward-block-as-the-replacement-target}.
+\paragraph{Keep the interface.}
+Let $z$ be the row of $D$ features that the FFN receives after the
+second normalization. Each expert $g_e$ returns a row of the same
+width so the block can add it to the residual. We keep the SwiGLU
+form from Chapter~2. The gate and up projections $W_{g,e}$ and $W_{u,e}$
+each have shape $(H,D)$. The down projection $W_{d,e}$ has shape
+$(D,H)$. Here $H$ is the hidden width. PyTorch stores one output
+feature per weight row, which accounts for the transposes in
+Equation~\ref{eq:ch03-expert-mlps-as-named-ffns}. The symbol $\odot$
+multiplies corresponding entries.
 
 \input{equations/ch03/eq-expert-mlps-as-named-ffns}
 
-Equation~\ref{eq:ch03-expert-mlps-as-named-ffns} is the dense-FFN equation from Section~\ref{sec:ch01-the-dense-ffn-bottleneck} with a per-expert superscript on the weights. Nothing else changes. In particular, the constructor signature \texttt{ExpertMLP(d\_model, hidden)} is the one locked in Section~\ref{sec:ch01-chapter-summary-and-handoff}: \texttt{ch03.ExpertMLP} is a subclass of the Chapter~1 skeleton, so \texttt{isinstance(expert, ch01.ExpertMLP)} holds and \texttt{check\_signatures()} from Section~\ref{sec:ch01-chapter-summary-and-handoff} still passes after Chapter~3 lands. The 'expert' framing is purely organisational --- which expert this MLP represents is the position of its module in the bank's list, not a field stored inside the module.
+The gate \emph{inside} this equation acts on $H$ features of one expert.
+The router will later supply a \emph{single number} multiplying that
+expert's entire result. These two operations live on different axes.
+
+\paragraph{Count the weights a token can use.}
+Use $E=4$ experts, numbered 0 through 3. For the hand calculation
+choose $D=H=2$. Table~\ref{tab:ch03-expert-mlps-as-named-ffns} counts
+the weights, excluding biases because all three projections are
+bias-free. Calling the same expert twice uses its weights twice while
+leaving that count unchanged.
+
+\input{tables/ch03/tab-expert-mlps-as-named-ffns}
+
+\paragraph{Check that the weights can change independently.}
+Four references to one module can look like a bank of four experts.
+For example, \verb|[ffn] * 4| repeats the same object. To expose this
+mistake, begin with four equal down projections and edit one coefficient
+through expert 2. Figure~\ref{fig:ch03-expert-bank-parameter-layout}
+shows the two possible outcomes. Equal values at initialization tell
+us nothing about whether the weights can later change independently.
+
+\input{figures/ch03/fig-expert-bank-parameter-layout}
+
+\paragraph{Build inputs we can check by hand.}
+Create \texttt{step\_01\_experts.py}. The short path change lets Python
+load the same \texttt{DenseFFN} used in Chapter~2. Importing a class gives us its
+definition. Each new instance starts with fresh weights. We will
+use \texttt{DenseLM} and the character encoder \texttt{encode} when
+we load the saved decoder in Section~3.6. The supplied
+\texttt{moefs\_display.py} controls only the printed precision.
+
+\input{listings/ch03/lst-step-01-01}
+
+The input $Z$ has shape $(B,T,D)$ with $B=2$ sequences, $T=2$ positions
+each and $D=2$ features. There is no padding. These four rows stand in
+for inputs to the branch. We chose them for simple dot products and
+do not pass them through another normalization. From now on, token
+rows, expert IDs, feature indices and selection slots all start at zero.
+
+\paragraph{Make the outputs distinguishable.}
+Set both input projections to the $2\times 2$ identity. Set the down
+projection of expert $e$ to $(e+1)$ times that identity. On the first
+row $z=[1,0]$, the hidden vector is $[\sigma(1),0]$ because
+$\operatorname{SiLU}(x)=x\sigma(x)$ and the up vector is $[1,0]$.
+Here $\sigma(x)=1/(1+\exp(-x))$. Expert 2 returns three times the
+output of expert 0 (Figure~\ref{fig:ch03-expert-evaluation-single-row}).
+
+\input{figures/ch03/fig-expert-evaluation-single-row}
+
+The same argument works for either coordinate of any row. If $x$ is
+one coordinate, both input projections return $x$ there. Their product
+after SiLU is $x^2\sigma(x)$. For this particular choice of matrices
+we can therefore predict each output without multiplying a matrix.
+
+\input{equations/ch03/eq-coordinate}
+
+Try $x=-1$ in Equation~\ref{eq:ch03-coordinate}. The SiLU value and
+the up projection are both negative. Expert 0 returns
+$\sigma(-1)\approx0.26894$ in this coordinate. This gives us a check
+on the last row that the three nonnegative inputs cannot provide.
 
 \input{listings/ch03/lst-expert-mlps-as-named-ffns}
 
-The diagnostic for this section is the strongest possible no-collusion check: run every expert on the same input and verify that (a) each output preserves the $(B, T, D)$ shape, and (b) no two experts produce the same output. Property (b) is what makes the bank useful --- if random initialisation collapsed every expert onto the same function, dispatch would be meaningless. With $E = 4$ and seed $0$ all $\binom{4}{2} = 6$ pairs produce distinct outputs on a fresh $(B, T, D)$ batch.
+Inheritance supplies the projections and the forward method. The helper
+writes fixed values into existing parameters under \verb|no_grad|.
+Later calls can still differentiate through those parameters. Only the
+small worked example calls this helper with its two-by-two matrices.
 
-\begin{checkpointbox}
-Run all experts on the same token and compare output shapes. Run \texttt{python examples/ch03/section\_3\_1\_expert\_mlps\_as\_named\_ffns.py} and verify the printed lines: \texttt{E=4  D=16  H=64  T=8  B=2}; \texttt{bank parameters: counted = 8192    formula = E * 2 * D * H = 8192}; \texttt{ExpertMLP.\_\_init\_\_ signature: ('self', 'd\_model', 'hidden')}; \texttt{forward\_all(x).shape = (4, 2, 8, 16)    expected = (4, 2, 8, 16)}; \texttt{distinct expert outputs on x: 6 / 6 pairs differ}. Then \texttt{pytest tests/ch03/ -q} should add at least $17$ new tests (ch03 $17/17$) covering the locked Chapter-1 signature, parameter scaling in $E$, the \texttt{forward\_all} shape contract, independence of expert parameters, and the row-selective gradient pattern when only one expert runs.
-\end{checkpointbox}
+\paragraph{Test the shape with unequal widths.}
+If $D=H$, swapping the roles of the input and hidden widths leaves
+every matrix square. First give one fresh expert $D=3$ and $H=5$.
+For four rows its two projections each produce a $4\times5$ array.
+Their elementwise product still has five columns. Only the down
+projection brings us back to three. This probe uses the inherited
+forward method. The bank below it returns to $D=H=2$.
 
-Experts need a token-dependent selection mechanism: the router.
+\input{listings/ch03/lst-step-01-03}
+
+Run \verb|python step_01_experts.py|. The generator constructs a new
+module at each iteration. A \texttt{ModuleList} registers those modules
+so their parameters appear in the bank's parameter iterator. The final
+assertion checks that the four down matrices start at distinct memory
+addresses. In this example each matrix owns its entire allocation.
+
+\input{listings/ch03/out-check-1}
+
+Look at the first coordinates. They form four equally spaced values.
+The second coordinates must all be zero. This diagnostic deliberately
+runs every expert on the same row. Our next problem is deciding which
+of those calls a token needs.
+
+\subsection*{Practice}
+\begin{exercise}[Find shared weights with one edit]\label{ex:ch03-01}
+Build two \texttt{ModuleList} banks of four \texttt{ExpertMLP(2, 2)}
+entries. Use fresh modules in one and repeat a single module in the
+other. Call \texttt{set\_example(0)} on every entry. How many distinct
+\texttt{down.weight.data\_ptr()} values do you expect? Under
+\texttt{torch.no\_grad()}, zero entry $(0,0)$ of expert 1's down matrix.
+Compare all four outputs on $[1,0]$ before and after the edit.
+\par\hyperref[sol:ch03-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Widen an expert without changing its output]\label{ex:ch03-02}
+Widen each of four bias-free experts from $H=2$ to $H=3$ at $D=2$.
+Keep the old weights. How many weights does the bank gain? Choose
+the new weights so that any finite value of the extra hidden feature
+leaves the output unchanged. Check one widened \texttt{ExpertMLP}
+against the original on all four rows of \texttt{inputs()}.
+\par\hyperref[sol:ch03-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

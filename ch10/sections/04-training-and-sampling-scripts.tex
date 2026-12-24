@@ -1,22 +1,154 @@
-\section{Training and sampling scripts}
+\section{Training, saving and sampling}
 \label{sec:ch10-training-and-sampling-scripts}
 
-Create runnable scripts that match the source codebase style: minimal, readable, and chapter-scoped.
-
+Suppose we save the model just after the second update. Which
+requests determined the bias in that file? Trace the arrows in
+Figure~\ref{fig:ch10-training-and-sampling-scripts}. The answer depends on where we draw the
+boundary between training steps.
 \input{figures/ch10/fig-training-and-sampling-scripts}
 
-Run train.py with a smoke config and sample.py from the saved checkpoint.
+Open \texttt{step\_04\_train.py}. We shorten the queues while
+keeping both embedding tables, both decoder blocks and the
+output head at their preset sizes.
+\input{listings/ch10/lst-step-04-01}
 
-\input{tables/ch10/tab-training-and-sampling-scripts}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+\paragraph{Use one forward pass for both updates.}
+Let $s$ count completed training steps, $w^{(s)}$ collect the
+trainable parameters and $b^{(s)}$ collect the selection biases.
+One forward pass with this pair supplies the objective and the
+pre-admission counts $m^{(s)}_{\ell e}$. For the bias run we
+use plain stochastic gradient descent (SGD) with $\eta=0.02$,
+followed by a sign update with $\gamma=0.01$.
 \input{equations/ch10/eq-training-and-sampling-scripts}
 
+Take the gradient with the selection bias fixed. In
+\texttt{bias} and \texttt{both} modes,
+apply the second line once to each routed block. An expert
+above its target gets a smaller bias. At equality the sign is
+zero. Use the same counts even though the weights have changed.
+\input{listings/ch10/lst-step-04-02}
+
+Why keep one count vector per block? In
+Figure~\ref{fig:ch10-training-script-state} expert 1 needs
+fewer requests in one block and more in another. The pooled
+counts are perfectly uniform. Applying feedback to the pooled
+vector would leave both imbalances untouched.
+\input{figures/ch10/fig-training-script-state}
+
+\paragraph{Follow expert 1 across two steps.}
+The two length-eight windows give a target of
+$16(2)/4=8$ requests per expert. Table~\ref{tab:ch10-training-and-sampling-scripts} reports
+three measurements on this same batch. Read the counts in
+one row and look for their effect on the bias in the next.
+\input{tables/ch10/tab-training-and-sampling-scripts}
+
+Expert 1 receives fourteen requests, then nine. Both counts
+exceed eight, so its bias falls twice. Expert 0 receives ten,
+then eight. Its bias falls once and stays there. The final
+eleven requests for expert 1 are a measurement at state 2.
+Feeding them back before saving would pair the weights after
+two updates with the bias after three.
+\input{listings/ch10/out-check_4}
+
+\paragraph{How much did the bias change?}
+Hold $w^{(1)}$ fixed and evaluate the same batch twice.
+With $b^{(0)}=0$, demand is $[8,10,7,7]$. Replacing it with
+$b^{(1)}$ gives $[8,9,8,7]$. Only one token changes its
+requested set. Of the five requests that expert 1 lost, four
+were already gone after the weight update alone.
+
+The bias change reduces rejections from eight to seven while
+task loss rises from $2.119085$ to $2.120251$ nats per target.
+This comparison isolates the immediate effect of the bias at
+the new weights. It says nothing about training a separate
+model without feedback. To reproduce it, run
+\texttt{python scripts/check\_decoder\_counts.py} from the
+root of the full repository.
+
+\paragraph{Save enough to repeat the prediction.}
+The configuration determines the layer types and the quota.
+An incorrect quota can change a prediction while leaving every
+weight shape unchanged. Save the configuration together with
+the persistent tensors and the completed step count.
+A temporary quota override must be undone before saving. For a
+permanent change, build a new decoder with
+\texttt{replace(cfg, capacity=7)} and load the original weights.
+Version 2 also records each routed block's live quota for a
+cross-check. Version 1 relies on the saved configuration alone.
+\input{listings/ch10/lst-step-04-03}
+
+Rebuild in double precision before loading. A copy into
+single-precision tensors followed by a conversion to double
+would already have lost bits. Strict loading checks the keys.
+It cannot detect a different character-to-ID convention, so
+the version here assumes the Chapter~2 alphabet.
+\input{listings/ch10/lst-step-04-04}
+
+The attention mask follows from the context limit. The selection
+biases depend on earlier batches, so the checkpoint includes
+them. To continue this run, switch the restored model back to
+training mode and recreate plain SGD at $\eta=0.02$. We reuse
+the batch and have no momentum. With shuffling, momentum or
+a changing learning rate, also save the data position, random
+state, optimizer state and schedule as applicable.
+
+\paragraph{Predict one more character.}
+Give \texttt{sample} a private CPU generator and remember the
+model's incoming mode. The decorator suppresses gradient
+recording during the call. The \texttt{finally} clause restores
+the original mode even if generation raises an exception.
+\input{listings/ch10/lst-step-04-05}
+
+Let $w_{\rm in}$ denote the current window of at most $C$
+characters and $o$ its last row of vocabulary logits. At
+positive temperature $\tau$, sample the next ID from the
+following distribution.
+\input{equations/ch10/eq-sampling}
+
+At $\tau=0$ we choose the ID with the largest logit. For
+$\tau>0$, the odds of ID $j$ relative to ID $i$ are
+$\exp((o_j-o_i)/\tau)$. If those odds are three to one at
+$\tau=1$, lowering $\tau$ to $0.5$ makes them nine to one.
+For $\tau\leq1$, subtract the maximum before dividing so the
+largest value stays zero. For $\tau>1$, divide first to limit
+the spread before subtraction. Tied maxima are equally likely
+at positive temperature. Greedy decoding takes the first.
+\input{listings/ch10/lst-step-04-06}
+
+Figure~\ref{fig:ch10-sampling-script-loop} uses $C=4$ to show the
+first crop. We recompute every visible position starting at
+zero. The space moves from position 3 to position 2, so even
+its input embedding changes. The discarded character no longer
+uses a place in any queue. Reusing the old position vectors
+or queue counts would give a different sampling rule.
+\input{figures/ch10/fig-sampling-script-loop}
+
+\paragraph{Run the entire loop.}
+The optimizer now receives every trainable tensor, including
+the embeddings. Each step reuses the same two strings so that
+the effect of the update is visible on exactly the examples
+that produced its gradient.
 \input{listings/ch10/lst-training-and-sampling-scripts}
 
-\begin{checkpointbox}
-Verify checkpoint reload produces logits of the same shape.
-\end{checkpointbox}
+Run \texttt{python step\_04\_train.py} for an in-memory
+round trip. The two printed losses are the values \emph{before}
+the two updates. The equality check uses the state after both.
+\input{listings/ch10/lst-step-04-08}
 
-A full model needs full-model smoke tests before experiments are trusted.
+To keep the checkpoint, run
+\texttt{python train.py --output tiny.pt} in this directory,
+then \texttt{python sample.py tiny.pt}. Use a fresh filename
+for each run. The default prompt ends with a space.
+
+\subsection*{Practice}
+
+\begin{exercise}[Read the correct state]\label{ex:ch10-09}
+The bias run starts with counts $[10,14,3,5]$ and then gives $[8,9,8,7]$. Starting from a zero bias, compute the two successive bias vectors for $\gamma=0.01$.
+\par\hyperref[sol:ch10-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A sliding prompt]\label{ex:ch10-10}
+Given $C=4$ and the string \texttt{ada s}, which four characters and position IDs does the model see? Suppose the next character is \texttt{e}. Repeat the calculation.
+\par\hyperref[sol:ch10-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

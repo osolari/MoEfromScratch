@@ -1,22 +1,133 @@
-\section{Ablation matrix: dense, top-1, top-2, shared, and bias-balanced}
+\section{Comparing seven decoder variants}
 \label{sec:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
 
-Plan the central comparison table for the book without pretending small runs settle model quality.
-
+Which comparison tests the value of a second expert? Trace the
+widths in Figure~\ref{fig:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}. Moving from One to Two keeps every
+weight shape fixed and doubles demand from twelve to 24 requests
+per window. With four experts and six places each, Two can serve every
+request only when demand balances exactly. A single shift
+from $(6,6,6,6)$ to $(7,5,6,6)$ leaves one request waiting
+and one place unused.
 \input{figures/ch11/fig-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
 
-Run five variants for the same token budget and record comparable metrics.
+\paragraph{Read one change at a time.}
+In One, the selected affinity is divided by itself. The gate equals
+one wherever the chosen ID is fixed, so its derivative is zero.
+There is no auxiliary gradient in this arm. The router matrix stays
+at its initial value for all 48 updates. Its input changes as earlier
+layers learn, so its decisions can still change. Chapter~4 used the
+winner's probability from a softmax over the entire bank. That
+choice allows a gradient through a single admitted gate.
 
+In Two, both selected affinities appear in the denominator of a
+surviving gate. Even the rejected expert's score can receive a
+gradient, as in Exercise~\ref{ex:ch11-02}. Moving from One to Two
+therefore changes the gradient as well as the number of available
+paths. Figure~\ref{fig:ch11-ablation-factor-graph} traces the other
+comparisons. Adding the shared expert to Thin also adds 32 active
+units. Start at Shared to change the balancing rule while keeping all widths fixed.
+\input{figures/ch11/fig-ablation-factor-graph}
+
+\paragraph{Take one step.}
+Let $a$ count completed updates and $\theta_a$ collect the
+trainable weights. For each token, apply softmax to the four
+router logits. Average the resulting probability of expert $e$
+over the batch to get $\bar p_e$. Aux sets $\lambda=0.1$ and treats
+the request fractions $f_e$ as constants when differentiating
+the objective $J_a$. All other models minimize $\ell_a$ alone.
+\input{equations/ch11/eq-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+The softmax here supplies a smooth balancing signal. The output
+mixture still uses the selected sigmoid scores. Use plain stochastic
+gradient descent with no momentum, weight decay or dropout.
+
+Bias takes a second step outside the gradient calculation. Let
+$n_{e,a}$ be the requests made in the forward pass that produced
+the gradient. With $N=48$ and $K=2$, the target is 24 per expert.
+Use $\gamma=0.01$ for Bias and zero for other routed models.
+\input{equations/ch11/eq-feedback}
+A count of 27 lowers that expert's selection bias by $0.01$.
+A count of 24 leaves the bias unchanged. The underlying affinity
+may change in either case when the weights change. Apply the adjustment once per training
+batch and freeze it throughout validation. Both updates use the
+same forward pass.
+In each engine, only the latest unused training pass may update
+the model. A validation call invalidates any pending update.
+To check the rates, compare $J_a-\ell_a$ with \texttt{ALPHA}
+times the penalty and inspect the signed changes in the offsets.
+Setting \texttt{GAMMA} to zero must leave every offset unchanged.
+
+\paragraph{Run the loop.}
+The outer loop makes five passes. Index zero skips training and
+records the initial model. Indices one through four train with
+shuffle indices zero through three. Keep a short record of each
+pass and a detailed validation trace at the beginning and end.
+\input{listings/ch11/lst-step-04-01}
+\input{listings/ch11/lst-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+Record validation after exiting the inner loop. The evaluation
+branch has no call to \texttt{update}.
+\input{listings/ch11/lst-step-04-03}
+A trace must preserve the correspondence between an expert ID
+and its gate. Store the weights in request order even if only one
+expert was admitted.
+\input{listings/ch11/lst-step-04-04}
+The same saved Bias model can now score the validation rows with
+different quotas. Keep those observations in a separate file so that
+the row for six places cannot enter our endpoint average twice.
+\input{listings/ch11/lst-step-04-05}
+Repeat the run that supplied Table~\ref{tab:ch11-loss-curves-and-routing-dashboards}.
+Check the four demand counts at every evaluation. Each row should
+sum to 384.
+\input{listings/ch11/lst-step-04-06}
+\input{listings/ch11/out-check_4}
+
+\paragraph{Repeat the comparison.}
+Run \texttt{python experiments.py --output study} with a fresh
+directory name to train all 35 models. Add \texttt{--jobs 4} to
+use four worker processes. To compare with the tensor implementation,
+use \texttt{--backend torch} and another output directory. Without
+arguments the program summarizes the supplied records.
+\input{listings/ch11/out-experiments}
+There are $35(48+5)=1{,}855$ rows in \texttt{runs.jsonl}.
+Keep the validation record at step 48 for each model and seed. Table~\ref{tab:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+averages the task loss and each routing statistic across seeds.
+An average of five entropies measures within-run balance. Pooling
+counts across seeds could hide a different overloaded expert in each run.
 \input{tables/ch11/tab-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
 
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Read paired differences before ranking means.}
+Figure~\ref{fig:ch11-ablation-result-interpretation} shows that
+every Bias run rejected fewer requests than its Shared partner.
+At seed 61, that improvement accompanied the largest increase in
+loss. Only two of the five loss differences are negative.
+\input{figures/ch11/fig-ablation-result-interpretation}
+Apply the flags from the previous section to these 35 records.
+At seed 61, Thin, Shared and Aux reject more than a quarter of
+their requests. One at seed 17 exceeds twice the mean demand on
+its busiest expert, yet rejects only six of 192 requests. Keep
+all four records.
 
-\input{equations/ch11/eq-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+Figure~\ref{fig:ch11-contrasts} adds the other models. Dense achieves
+the lowest mean loss on this split. Its gap from Bias combines the
+effects of several architectural choices. Even at matched active
+width, this experiment cannot assign the gap to feedback alone.
+\input{figures/ch11/fig-contrasts}
+If traffic has spread across experts, have the experts divided up
+the language task? We can ask which requests recur on a particular
+word without assigning a meaning to an expert in advance.
+\subsection*{Practice}
 
-\input{listings/ch11/lst-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced}
+\begin{exercise}[Compare objectives]\label{ex:ch11-08}
+Read the first training rows for Aux and Shared at seed 17. How much of the difference in their objectives comes from next-character prediction?
+\par\hyperref[sol:ch11-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
 
-\begin{checkpointbox}
-Flag any run with unstable loss, high drop rate, or extreme expert collapse.
-\end{checkpointbox}
+\begin{exercise}[Count paired wins]\label{ex:ch11-09}
+Pair final Bias and Shared validation rows by seed. At which seeds does Bias lower both rejections and prediction loss? How many rejections does it prevent overall?
+\par\hyperref[sol:ch11-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
 
-Expert behavior should be interpreted with both numbers and examples.
+\begin{exercise}[Remove one seed]\label{ex:ch11-10}
+Compute Bias minus Shared for final validation loss. Omit each pair in turn and average the other four. Which omission reverses the sign? What would you report?
+\par\hyperref[sol:ch11-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

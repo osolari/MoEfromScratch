@@ -1,22 +1,160 @@
-\section{Routing dashboards and training logs}
+\section{Logging an update}
 \label{sec:ch07-routing-dashboards-and-training-logs}
 
-Create the standard diagnostic views used for every later MoE experiment.
+Can an exactly balanced batch still lose half its requests?
+In Figure~\ref{fig:ch07-routing-dashboards-and-training-logs}, each expert receives four requests
+across two windows. The two panels differ in where the
+requests occur. Give each expert two places per window.
 
 \input{figures/ch07/fig-routing-dashboards-and-training-logs}
 
-Log one training batch with load histogram, gate entropy, drop count, and loss terms.
+Each window in the first arrangement overloads two experts
+and leaves the other two idle. Eight requests fail. In the
+second arrangement each expert gets two requests in each window
+and none fail. Both arrangements have $R=1$ and $A=1$.
+We will compute the auxiliary loss over the full batch and
+measure actual rejections with the per-window mask.
 
-\input{tables/ch07/tab-routing-dashboards-and-training-logs}
+Would averaging the two window losses give the same answer?
+In the first arrangement use exponentials $[4,2,1,1]$ on
+every row of the first window and $[1,1,4,2]$ on every row
+of the second. Each window puts $3/4$ of its softmax mass
+on its two busy experts. Its own balancing loss is
+$4(1/2)(3/4)=1.5$. Averaging gives 1.5, even though
+the pooled loss is one.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Keep the reductions visible.}
+A larger batch might be processed in several pieces.
+Figure~\ref{fig:ch07-routing-log-pipeline} illustrates why
+a simple average of reported fractions can mislead.
+The three-token piece contains three times as many requests
+as the one-token piece.
+
+\input{figures/ch07/fig-routing-log-pipeline}
+
+For the entire batch, add the request counts and divide by
+the total number of requests. Add probability sums and divide
+by the total number of valid tokens. Multiply the two
+resulting vectors only after those reductions. Even weighting
+the separate products by piece size would generally give a
+different answer.
+
+Besides the counts, log two summaries of the raw logits.
+Let $H$ be the mean entropy in nats of the full softmax on
+each token, using $0\log 0=0$. Write $M_{\max}$ for the
+largest absolute router logit anywhere in the batch.
 
 \input{equations/ch07/eq-routing-dashboards-and-training-logs}
 
+In Equation~\ref{eq:ch07-routing-dashboards-and-training-logs}, averaging happens after calculating
+entropy on each row. A router could assign nearly all its
+probability to one expert per token and alternate the winner
+evenly. Its mean row entropy would be small, although the
+entropy of its mean probability vector could be as large
+as $\log E$. Chapter~11 reports a third quantity. It counts
+requested IDs, pools the counts and normalizes their entropy
+by $\log E$. Use the two rows in
+Section~\ref{sec:ch11-loss-curves-and-routing-dashboards}
+to check the distinction.
+
+\input{tables/ch07/tab-routing-dashboards-and-training-logs}
+
+Table~\ref{tab:ch07-routing-dashboards-and-training-logs} uses the eight-window training batch.
+There are $128\cdot2=256$ requests. Across all windows a
+single expert can serve at most $8\cdot8=64$. This gives
+a quick lower bound on failures before we inspect any mask.
+
+\paragraph{Take a snapshot.}
+Begin \texttt{step\_05\_update.py}. The following function
+builds a record of numbers from the loss dictionary.
+The \texttt{no\_grad} decorator keeps these logging
+operations out of the graph. The losses already in the
+dictionary remain available for backpropagation.
+
+\input{listings/ch07/lst-step-05-01}
+
+\input{listings/ch07/lst-step-05-02}
+
+The record has no references to intermediate tensors. We
+can retain it after the optimizer step. Storing the original
+dictionary on every iteration would also retain its tensors.
+
+\paragraph{Define the time of a measurement.}
+Call the initial matrix $W_0$. State $s$ is the matrix
+after $s$ completed updates. Figure~\ref{fig:ch07-dashboard-readout-guide}
+places the training and validation measurements on the same
+side of the update. Using the newer weights for just one
+of them would shift the two curves by one step.
+
+\input{figures/ch07/fig-dashboard-readout-guide}
+
+Use stochastic gradient descent (SGD) with learning rate
+$\eta=0.1$, no momentum and no weight decay. For this
+diagnostic we repeatedly use one fixed batch, so there is
+no sampling noise between steps. Recall that $L=XW^\top$.
+
+\input{equations/ch07/eq-sgd}
+
+In Equation~\ref{eq:ch07-sgd} the transpose gives a $4$ by
+$128$ matrix of logit sensitivities. Multiplication by the
+$128$ by $32$ input accumulates all token contributions
+into the $4$ by $32$ weight gradient. We have already divided
+by the number of tokens in the losses. Do not divide again
+after this multiplication.
+
 \input{listings/ch07/lst-routing-dashboards-and-training-logs}
 
-\begin{checkpointbox}
-Generate a dashboard PDF or image after a short smoke run.
-\end{checkpointbox}
+Clear stale gradients before the backward pass. The only
+parameter in the optimizer must receive a finite gradient.
+An absent gradient here suggests a disconnected loss. A
+zero gradient is a computed result that needs a different
+investigation.
 
-The next chapter changes the expert architecture itself by adding shared and fine-grained routed experts.
+\input{listings/ch07/lst-step-05-04}
+
+Run \verb|python step_05_update.py|. The call to
+\texttt{clone()} matters. Detaching the old matrix by
+itself would leave it sharing storage with the updated
+one. Subtracting the two could then give zero.
+
+\input{listings/ch07/out-check_5}
+
+There are still 34 rejections after the first update.
+The entropy and maximum have changed, as has the weight
+matrix. A flat count does not mean the parameters stood
+still.
+
+\paragraph{Read a longer run.}
+Figure~\ref{fig:ch07-dashboard} follows the same batch for
+twenty updates with $\alpha=0.1$ and $\beta=0.01$.
+The plotted data come from the explicit derivative
+calculation in the next section. First read the two
+bottom panels together.
+
+\input{figures/ch07/fig-dashboard}
+
+The penalty falls from about 3.85 to 3.38, while the
+largest absolute logit rises from about 2.84 to 2.87.
+One is a mean squared log partition and the other a single
+extreme coordinate. Both can move this way in the same run.
+In the top panels one more request fits at state 8 and the
+task loss rises. At states 10 and 15 another request fits
+and the loss falls. Which tokens changed their routes?
+
+\subsection*{Practice}
+
+\begin{exercise}[Merge unequal batches]\label{ex:ch07-11}
+A one-token batch chooses 0 and 1. Three other tokens each choose 2 and 3. Compare the unweighted mean of the two request-share vectors with the correct pooled shares. Recover the correct peak ratio.
+\par\hyperref[sol:ch07-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Local quotas, global balance]\label{ex:ch07-12}
+Use two four-token windows with $c=2$. Every token in the first window requests 0 and 1. Every token in the second requests 2 and 3. Find the batch auxiliary value, dropped requests and empty token positions. Assume any full-softmax probabilities consistent with those choices.
+\par\hyperref[sol:ch07-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A log with inconsistent fields]\label{ex:ch07-13}
+A record for the 128-target panel reports $[38,90,66,62]$, peak ratio $1.40625$ and 26 drops. Can this record be correct at $c=8$ in each of eight windows? Obtain a lower bound before examining individual windows.
+\par\hyperref[sol:ch07-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

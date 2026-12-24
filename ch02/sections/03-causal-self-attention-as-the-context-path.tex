@@ -1,32 +1,135 @@
-\section{Causal self-attention as the context path}
+\section{Causal self-attention}
 \label{sec:ch02-causal-self-attention-as-the-context-path}
 
-Section~\ref{sec:ch02-token-and-position-embeddings} produced a $(B, T, D)$ sequence in which every position carries its own embedded representation but no two positions can yet see each other. A decoder language model needs exactly one path that mixes information across positions --- and exactly one rule that prevents that mixing from reaching forward in time. Self-attention is that path; the causal mask is that rule. Chapter~1 promised the FFN sub-layer would be the only thing we eventually swap for MoE; that promise relies on attention staying a fixed, minimal piece of the baseline, which is what we build here.
+The target at position $t$ is also the input at $t+1$ whenever that
+position exists. A model that can read one position ahead could simply
+copy the answer. Causal self-attention lets each position draw information
+from its own and earlier rows while excluding all later rows.
+
+We will implement scaled dot-product attention \citep{vaswani2017} with
+explicit matrix operations. Figure~\ref{fig:ch02-causal-self-attention-as-the-context-path}
+separates the feature projections from the operation that mixes positions.
+The entire attention path will stay in place when we introduce routed FFNs.
 
 \input{figures/ch02/fig-causal-self-attention-as-the-context-path}
 
-Figure~\ref{fig:ch02-causal-self-attention-as-the-context-path} shows the central step on one $T \times T$ slice. The raw scores $Q K^{\top}/\sqrt{d_{\text{head}}}$ are added to a mask whose strict upper triangle is $-\infty$ (red cells); the row-wise softmax then drives those entries to exactly $0$ (gray cells on the bottom-right grid) while the lower-triangular weights (gold) sum to one per row. Row $t$ becomes a probability distribution over positions $\{0, \dots, t\}$ only.
+\paragraph{Project the features and split the heads.}
+Write $R$ for the real-valued input to this attention call, of shape
+$(B,T,D)$. Each row produces a query, a key and a value. A query scores
+the keys to determine how much each corresponding value will contribute
+to the output. We compute all three projections with one bias-free
+weight matrix of shape $(3D,D)$, then split its output along the feature
+axis into three tensors of shape $(B,T,D)$.
 
-Take the chapter-2 anchor mini-example: $B = 2$, $T = 8$, $D = 16$. Pick $n_h = 2$ attention heads, so $d_{\text{head}} = D / n_h = 8$. One QKV projection (a single linear of width $3D$) plus one output projection (linear of width $D$) is all the parameter mass we need for this section --- $4 D^2 = 1024$ weights.
+For $h$ heads, choose $D$ divisible by $h$ and write $d_h=D/h$.
+Reshape each tensor to $(B,T,h,d_h)$ and transpose the two middle axes.
+Figure~\ref{fig:ch02-attention-qkv-shapes} shows the result. Every head
+sees the same positions with its own projected features.
 
-Name the new symbols. We keep $B, T, D$ from Section~\ref{sec:ch02-token-and-position-embeddings} and $T_{\max}$ from the embedding's position table. Three new symbols enter: $n_h$, the number of heads; $d_{\text{head}} = D / n_h$, the per-head channel width (the constructor refuses any $D$ not divisible by $n_h$); and $M \in \mathbb{R}^{T \times T}$, the additive causal mask whose upper triangle is $-\infty$ and lower triangle (including the diagonal) is $0$. The mask is registered as a buffer, not a parameter --- it moves to the right device but never receives a gradient.
+\input{figures/ch02/fig-attention-qkv-shapes}
 
-\input{tables/ch02/tab-causal-self-attention-as-the-context-path}
+\paragraph{Exclude future keys before normalization.}
+In batch element $b$ and head $j$, let $q^{(j)}_{bt}$ be the query at
+position $t$. At position $u$, let $k^{(j)}_{bu}$ and $v^{(j)}_{bu}$ be
+the key and value. Each vector has $d_h$ components. If the components
+of both queries and keys were mutually independent, with zero mean and
+unit variance, their dot product would have variance $d_h$. Dividing by
+$\sqrt{d_h}$ gives unit variance under those assumptions. This motivates
+the scale factor even though learned features can be correlated.
 
-The block's tensor equation reads in one line.
+In Equation~\ref{eq:ch02-causal-self-attention-as-the-context-path}, the
+additive mask $m$ sets forbidden scores to $-\infty$. We apply softmax
+to the masked scores $S$ over the key positions, indexed by $w$ in the
+denominator. The resulting weights $A$ multiply the values to produce
+the head output $c$ at the query position.
 
 \input{equations/ch02/eq-causal-self-attention-as-the-context-path}
 
-Equation~\ref{eq:ch02-causal-self-attention-as-the-context-path} reads strictly left-to-right and the order matters: the mask $M$ is \emph{added} to the scaled scores \emph{before} softmax, so the $-\infty$ entries become exact zeros in the probability matrix --- not small numbers that round to zero. Applying the mask after softmax (a common bug) would leave the probabilities renormalised over all $T$ positions, then zero out the upper triangle without renormalising; the row sums would no longer equal one and gradients would still propagate from future tokens.
+The diagonal is always available. For finite unmasked scores, every row
+therefore has a positive normalization denominator. The exponential of a
+masked score is zero. Figure~\ref{fig:ch02-attention-causal-mask} shows
+what happens when all allowed scores are zero. Query 2 has three allowed
+keys, so its row is $(1/3,1/3,1/3,0)$. Now apply
+softmax first and zero the last entry afterward. With four
+zero scores the first three weights are $1/4$ each. Change only
+the forbidden score to $\log 3$ and they fall to $1/6$ each.
+Even a constant value of one at each allowed key gives away the
+future, since the output falls from $3/4$ to $1/2$. Mask the
+scores before softmax so the forbidden key never enters the sum.
 
-The implementation in \texttt{src/moe\_from\_scratch/ch02/attention.py} packs the equation into a small \texttt{nn.Module}. Two utility moves are worth flagging: a single \texttt{Linear(D, 3D)} produces $Q$, $K$, $V$ in one matmul (then \texttt{chunk}), and the \texttt{(B, T, D) $\to$ (B, n\_h, T, d\_head)} reshape happens by \texttt{view} + \texttt{transpose}, so heads run in parallel without an explicit loop.
+\input{figures/ch02/fig-attention-causal-mask}
+
+\paragraph{Combine the values.}
+For two available scores $0$ and $\log 3$, the exponentials are $1$ and
+$3$. Dividing by their sum gives weights $1/4$ and $3/4$. With scalar
+values $2$ and $6$, the result is $2/4+18/4=5$
+(Figure~\ref{fig:ch02-attention-context-combine}). For $d_h>1$, each
+weight multiplies every component of its value vector.
+
+\input{figures/ch02/fig-attention-context-combine}
+
+Concatenate the $h$ head outputs at each position to recover $D$
+features, then apply the output projection. In
+Table~\ref{tab:ch02-causal-self-attention-as-the-context-path}, $V$ in
+the triple $Q,K,V$ denotes the tensor of values. Elsewhere the scalar
+$V$ denotes the vocabulary size.
+
+\input{tables/ch02/tab-causal-self-attention-as-the-context-path}
+
+\paragraph{Implement the masked operation.}
+Create \texttt{step\_03\_attention.py}. The code represents allowed
+positions by a lower triangular Boolean matrix. Registering it as a
+buffer lets it move with the module. Setting \texttt{persistent=False}
+omits it from the saved state dictionary because the constructor can
+recreate it from the context length.
+
+\input{listings/ch02/lst-step-03-01}
+
+The product of queries with transposed keys has shape $(B,h,T,T)$.
+Slice the mask to the current $T$ and broadcast it across batches and
+heads. The expression \texttt{softmax(dim=-1)} normalizes each query
+row over its keys. After multiplying by the values, transpose the axes
+back and use \texttt{reshape} to join the heads. This operation can copy
+data if the transposed layout requires it.
 
 \input{listings/ch02/lst-causal-self-attention-as-the-context-path}
 
-The section's diagnostic is the strongest possible end-to-end test of the mask: \emph{perturbing the input at position $t$ must leave every output at positions $s < t$ byte-identical}. If the mask is missing, on the wrong axis, applied after softmax, or registered with the wrong shape, future-token information leaks back into the past and this diagnostic fires immediately. The example script under \texttt{examples/ch02/} runs the chapter anchor batch through embeddings and then through \texttt{CausalSelfAttention}, perturbs only $x[:, T{-}1, :]$ by a fresh random vector, and verifies that $\max_{t < T-1} \lVert y_t - y_t' \rVert_\infty = 0$ exactly while the last-position drift is positive (so the perturbation is felt where it should be).
+\paragraph{Test causality directly.}
+With four inputs, add 10 to every feature of the last row. If any
+of the first three outputs changes beyond rounding tolerance, the
+implementation has allowed information to flow backward in the sequence.
 
-\begin{checkpointbox}
-Check that a token cannot attend to future positions. Run \texttt{python examples/ch02/section\_2\_3\_causal\_self\_attention.py} and verify the printed lines: \texttt{D=16  n\_heads=2  d\_head=8  T\_max=8}; attention input and output shapes both equal $(2, 8, 16)$; row sums of the attention weights equal $1.0$ everywhere; strict-upper-triangle attention weight is exactly $0$; \texttt{max |y - y'|} at positions $0..T{-}2$ is $0.000\mathrm{e}{+}00$ and at position $T{-}1$ is positive. Then \texttt{pytest tests/ch02/ -q} should add $18$ new tests (ch02 $41/41$) covering construction, shape preservation, attention-row sums, the strict-upper-triangle property, the first-token-attends-only-to-itself check, the no-future-leak property at every $t$, gradient flow through QKV and the output projection, and the mask-is-a-buffer-not-a-parameter check.
-\end{checkpointbox}
+\input{listings/ch02/lst-step-03-03}
+\input{listings/ch02/out-step_03_attention}
 
-After attention mixes context, the dense FFN transforms each token independently.
+The largest absolute weight above the diagonal is zero. That check
+alone would also pass for the incorrect mask in
+Figure~\ref{fig:ch02-attention-causal-mask}. Each row of the first head sums
+to one to the displayed precision. The companion tests also remove the
+mask as a negative control. On that example, changing the final input
+does change earlier outputs. A separate test compares the implementation
+with a loop that constructs each head one query at a time using only the
+available prefix.
+
+\subsection*{Practice}
+\begin{exercise}[Compute one attention output]\label{ex:ch02-05}
+Reproduce Figure~\ref{fig:ch02-attention-context-combine} with a
+two-element tensor of scores $[0,\log 3]$ and scalar values $[2,6]$.
+Check both softmax weights and the weighted sum.
+\par\hyperref[sol:ch02-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Find the softmax axis]\label{ex:ch02-06}
+For a sequence of four positions, check that all weights strictly
+above the diagonal are zero and every row sums to one. Would normalizing
+over the query axis give the same result?
+\par\hyperref[sol:ch02-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Differentiate a prefix output]\label{ex:ch02-07}
+Sum the attention output features at position 1 of a four-position
+sequence. Differentiate this scalar with respect to the input tensor.
+Predict and check the gradients at positions 2 and 3.
+\par\hyperref[sol:ch02-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

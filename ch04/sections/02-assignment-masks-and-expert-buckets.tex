@@ -1,22 +1,124 @@
 \section{Assignment masks and expert buckets}
 \label{sec:ch04-assignment-masks-and-expert-buckets}
 
-Convert token expert IDs into per-expert token groups.
+A token asks which expert it should visit. An expert needs the
+opposite lookup. Which input rows should it process together?
+In the winner vector $[0,1,2,1,0,1]$, the requests for expert 1
+occur at positions 1, 3 and 5. Slicing from position 1 through 5
+would also send rows 2 and 4 to the wrong expert.
 
 \input{figures/ch04/fig-assignment-masks-and-expert-buckets}
 
-Bucket six token indices into four expert lists.
-
-\input{tables/ch04/tab-assignment-masks-and-expert-buckets}
-
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Turn an ID into a column.}
+Figure~\ref{fig:ch04-assignment-masks-and-expert-buckets} represents
+the six choices by a Boolean \emph{assignment mask} $M$ of shape
+$(N,E)$. A true entry occupies the winning column of each row.
+Let $\mathcal B_e$ denote the ordered list of token indices for
+expert $e$, its \emph{bucket}. Let $a_e$ count those requests.
+For sums, interpret true as one and false as zero.
 
 \input{equations/ch04/eq-assignment-masks-and-expert-buckets}
 
+Read the two sums in
+Equation~\ref{eq:ch04-assignment-masks-and-expert-buckets}
+in different directions. Across experts, row 3 sums to one.
+Down the column for expert 1, we see $[0,1,0,1,0,1]$ with sum
+three. Extract the \emph{positions} of the ones to obtain $[1,3,5]$.
+Extracting the entries themselves would give $[1,1,1]$ and lose
+the token identities.
+
+\input{figures/ch04/fig-assignment-mask-to-buckets}
+
+Figure~\ref{fig:ch04-assignment-mask-to-buckets} gives a reason to
+preserve the order within a bucket. With a limit of two rows, the
+first two positions in the list get the two places. Sorting by
+probability would change who gets served. We will return to this
+choice when we introduce capacity.
+
+\paragraph{Keep empty experts addressable.}
+Create \texttt{step\_02\_buckets.py}. Give \verb|one_hot| the width
+of the entire bank. Inferring the width from the largest observed
+ID would stop at column 2 in this example, making expert 3 disappear.
+We want four buckets, the last of length zero.
+
 \input{listings/ch04/lst-assignment-masks-and-expert-buckets}
 
-\begin{checkpointbox}
-Sum the mask across experts to confirm each token is assigned once.
-\end{checkpointbox}
+Iterating over \verb|mask.T| yields one column at a time. The
+nonzero indices for a single column arrive as an $(a_e,1)$ tensor.
+Flattening yields a vector even at $a_e=1$ and $a_e=0$.
+An unrestricted squeeze could turn the one-row bucket into a scalar.
 
-Once tokens are bucketed, expert modules process only their assigned tokens.
+Table~\ref{tab:ch04-assignment-masks-and-expert-buckets}
+compares four ways of looking up the same requests. The mask is
+convenient for tracing where rows go. It occupies $NE$ logical
+entries even though exactly $N$ are true. The list of buckets
+stores $N$ indices in total. Our implementation keeps both so
+that later checks can examine the mask directly.
+
+\input{tables/ch04/tab-assignment-masks-and-expert-buckets}
+
+\paragraph{Test the partition before moving features.}
+The loads $[2,3,1,0]$ sum to six. Do they prove that every token
+has one destination? Figure~\ref{fig:ch04-expert-bucket-loads}
+changes just one stored index. The faulty buckets still have the
+correct lengths, yet one input would be evaluated twice and another
+would be missed entirely.
+
+\input{figures/ch04/fig-expert-bucket-loads}
+
+Concatenate the buckets in expert order to obtain a vector $\pi$.
+Each entry tells us which original row to put at packed position
+$j$. For a complete top-1 assignment, sorting $\pi$ must return
+$[0,1,\ldots,N-1]$. Use the original ID vector to find $N$. Counting
+the packed rows would let a lost final row pass unnoticed. Also
+check that $i_n=e$ for every member $n$
+of $\mathcal B_e$. A valid permutation alone cannot detect an
+exchange between experts.
+
+\paragraph{Construct the inverse.}
+Let $\rho_n$ be the packed position carrying original row $n$.
+Write $X^{\mathrm{pack}}$ for the matrix in bucket order. Both
+matrices have shape $(N,D)$. We can describe the two lookups
+without moving a single feature.
+
+\input{equations/ch04/eq-inverse}
+
+For our six rows $\pi=[0,4,1,3,5,2]$. The index 4 occurs at
+position 1, so $\rho_4=1$. Sorting the entries of $\pi$ with
+\verb|argsort| returns the positions of $0,1,\ldots,5$ in that
+order. This is exactly the inverse in Equation~\ref{eq:ch04-inverse}.
+
+\input{listings/ch04/lst-step-02-02}
+
+\input{listings/ch04/lst-step-02-03}
+
+Run \verb|python step_02_buckets.py|. Compare the returned
+permutation and its inverse with the arithmetic below. Test the
+round trip on the original row numbers. Repeated expert IDs can
+conceal exchanges between two positions in the same bucket.
+
+\input{listings/ch04/out-check-2}
+
+The last line numbers the requests within each expert's list,
+starting at zero. The first three tokens all occupy position 0,
+each in a different bucket. We can use the lists directly to run
+the experts and write their outputs back.
+
+\subsection*{Practice}
+\begin{exercise}[Corrupt the mask without changing its histogram]\label{ex:ch04-04}
+Build the mask for the six rows of \texttt{probe()} using
+\texttt{buckets}. Move the mark in column 0 from row 0 to row 1.
+Predict which row sums and column sums change. Would a check for
+six total assignments catch the error? Write an assertion that does.
+\par\hyperref[sol:ch04-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Undo a packing permutation]\label{ex:ch04-05}
+For IDs $[1,2,0,3,1]$, concatenate the four buckets in expert order
+to obtain a vector $q$. Find the vector $s$ that puts
+$[10,20,30,40,50]$ back in its original order after indexing by $q$.
+Check with \texttt{torch.argsort}. Why would indexing twice by $q$
+fail here?
+\par\hyperref[sol:ch04-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

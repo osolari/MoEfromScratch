@@ -1,56 +1,159 @@
-\section{Baseline diagnostics and comparison slots}
+\section{Checking the dense baseline}
 \label{sec:ch02-baseline-diagnostics-and-comparison-slots}
 
-Section~\ref{sec:ch02-training-loop-and-sampling-baseline} trained the dense baseline and printed two numbers --- a train loss and a sampled continuation. Two numbers is not yet a baseline: a baseline is the row of a comparison table whose schema every later variant agrees to fill in. Without that shared schema, the Chapter~11 ablation matrix becomes a pile of ad-hoc print statements, and the central MoE claim --- ``\emph{total} parameters grow with $E$, \emph{active} parameters per token stay near the dense number'' --- has no consistent column to live in. This section locks the schema, fills its first row, and ships the chapter-2 glossary.
+Before changing the FFN, check three properties of the dense model
+(Figure~\ref{fig:ch02-baseline-diagnostic-map}). Earlier predictions
+must be independent of future inputs. The parameter count should agree
+with the sum over the implemented tensors. Reloading the weights and
+reconstructing the split should reproduce the recorded held-out loss.
 
-\input{figures/ch02/fig-baseline-diagnostics-and-comparison-slots}
+\input{figures/ch02/fig-baseline-diagnostic-map}
 
-Figure~\ref{fig:ch02-baseline-diagnostics-and-comparison-slots} draws the data flow. On the left, the seven fields of \texttt{BaselineMetrics}. On the right, the first row, filled by the chapter-2 anchor: $7{,}040$ total parameters, the same $7{,}040$ active per token (every parameter is touched per token in a dense model), train loss $1.0076$, val loss $1.0547$, a positive throughput, and the sampled continuation from Section~\ref{sec:ch02-training-loop-and-sampling-baseline}. Below, the empty rows Chapters~3--10 will fill: top-$1$ naive, top-$2$ naive, top-$2$ with capacity, top-$2$ with auxiliary load loss, top-$2$ with shared experts, and the auxiliary-loss-free bias-balanced variant.
+\paragraph{Account for the weights.}
+The token table and the untied vocabulary head each contribute $VD$
+parameters. The position table contributes $CD$. In each of the $L$
+blocks, the query, key, value and output projections store $4D^2$
+weights and the gated FFN stores $3DH$. Two LayerNorm modules contribute
+$4D$ parameters per block, counting both scale and offset. The final
+LayerNorm adds $2D$.
 
-Take the chapter-2 anchor mini-example: the model is the $7{,}040$-parameter \texttt{DenseLM} from Section~\ref{sec:ch02-training-loop-and-sampling-baseline}, trained for $200$ seed-$1$ AdamW steps. The new symbols in this section are field names rather than tensor dimensions: $P_{\text{total}}$ for total parameters, $P^{\text{token}}_{\text{active}}$ for parameters touched per token, $\rho$ for forward-only throughput in tokens / second, $s$ for the sampled prefix string. For a dense model $P^{\text{token}}_{\text{active}} = P_{\text{total}}$ exactly; the Chapter~3 MoE rows will be the first time the two columns diverge.
+\paragraph{Count the forward matrix operations.}
+The attention score product costs $T^2d_h$ MACs per head and sequence.
+The product of the weights and values costs the same. Summing over
+$h$ heads and dividing by $T$ gives $2TD$ MACs per token per block.
+Our implementation computes both full products even though the mask
+zeros the upper triangle of the weights. Other implementations may
+skip part of that work.
 
-\input{tables/ch02/tab-baseline-diagnostics-and-comparison-slots}
-
-A row of the comparison table is just the tuple of fields with one invariant.
+Equation~\ref{eq:ch02-baseline-diagnostics-and-comparison-slots}
+collects the stored parameter count $P_{\mathrm{total}}$, the forward
+matrix MACs per token $C_{\mathrm{matmul}}(T)$ and the window perplexity
+$\mathrm{PPL}_{\mathrm{win}}$, obtained by exponentiating the held-out
+NLL $\mathcal L_{\mathrm{valid}}$ in nats per target.
 
 \input{equations/ch02/eq-baseline-diagnostics-and-comparison-slots}
 
-Equation~\ref{eq:ch02-baseline-diagnostics-and-comparison-slots} writes the schema as a tuple and ends with the only invariant that survives across all variants: $P^{\text{token}}_{\text{active}} \le P_{\text{total}}$. The dataclass constructor refuses any row that violates it; an MoE row that reports more active per-token compute than the bank itself stores is a bug, not a configuration. The full row for the dense baseline has $P^{\text{token}}_{\text{active}} = P_{\text{total}}$ as a tight equality, which is what makes the baseline ``the most expensive everything is active'' anchor.
+Each block stores $4{,}096+6{,}144+128=10{,}368$ parameters.
+The two blocks plus the embeddings, final normalization and head give
+$2\cdot10{,}368+2{,}432=23{,}168$. The linear projections alone
+cost $2(4{,}096+6{,}144)+928=21{,}408$ MACs per token.
+At $T=16$, the attention products add $2{,}048$, for a total of
+$23{,}456$. These counts exclude embedding lookups, normalization,
+softmax, activation functions, elementwise products, residual additions
+and backward computation. They do not measure elapsed time.
 
-The listing implements the schema and the three helpers that fill it. The \texttt{estimate\_active\_parameters} body is one line today --- it returns the total --- but the comment flags the MoE override that lands in Chapter~3.
+\paragraph{Reconstruct the saved experiment.}
+Start \texttt{step\_06\_diagnostics.py}. The first function counts
+entries in the parameter tensors. In the MAC calculation the local
+variable \texttt{h} stands for the hidden width \texttt{cfg.hidden},
+denoted by uppercase $H$ in the equations.
+
+\input{listings/ch02/lst-step-06-01}
+
+Rebuild the model from the saved dimensions and load the state
+dictionary. The fingerprint checks both document membership and order.
+Recompute the validation NLL and require an absolute difference below
+$10^{-6}$ from the final recorded value on the reference CPU.
 
 \input{listings/ch02/lst-baseline-diagnostics-and-comparison-slots}
 
-The example script under \texttt{examples/ch02/} runs the chapter-2 anchor end-to-end one more time, fills out \texttt{BaselineMetrics}, asserts the deterministic fields (total $= 7040$, active $=$ total, train $\approx 1.0076$, val $\approx 1.0547$, sample begins with \texttt{"the the"}), and prints the formatted single-row table. That printed line is literally the first row of every comparison table the rest of the book will produce.
+If you chose \texttt{new\_run/} for training, append \texttt{new\_run}
+to the command below. The default path is \texttt{dense\_run/}.
 
-Before the chapter closes, write the new vocabulary down. Chapter~1's glossary covered $\{B, T, D, H, N, E, K, S, \alpha, x, s, \mathcal{T}_t, g, b, y\}$; Chapter~2 added the following:
+\input{listings/ch02/lst-step-06-03}
+\input{listings/ch02/out-step_06_diagnostics}
 
-\medskip
-\noindent
-\begin{tabular}{p{0.13\textwidth} p{0.34\textwidth} p{0.16\textwidth} p{0.30\textwidth}}
-\toprule
-\textbf{Symbol} & \textbf{Meaning} & \textbf{Shape} & \textbf{Code object} \\
-\midrule
-$V$                            & vocabulary size                          & scalar          & \texttt{tokenizer.vocab\_size} \\
-$N_{\text{train}}, N_{\text{val}}$ & train / val token-stream lengths       & scalars         & \texttt{split.train.numel()} \\
-$T_{\max}$                     & maximum context length                   & scalar          & \texttt{config.context\_length} \\
-$n_h$                          & number of attention heads                & scalar          & \texttt{config.n\_heads} \\
-$d_{\text{head}}$              & per-head channel width $D / n_h$         & scalar          & \texttt{attn.d\_head} \\
-$M$                            & additive causal mask ($-\infty$ above diag.) & $(T_{\max}, T_{\max})$ bool & \texttt{attn.causal\_mask} \\
-$n_{\text{layers}}$            & number of decoder blocks                 & scalar          & \texttt{config.n\_layers} \\
-$\mathcal{L}(\theta)$          & next-token cross-entropy avg over $B\,T$ & scalar          & \texttt{model.loss(x, y)} \\
-$\eta$                         & AdamW learning rate                      & scalar          & \texttt{optimizer.defaults["lr"]} \\
-$c$                            & gradient-norm clip                       & scalar          & \texttt{grad\_clip} \\
-$P_{\text{total}}$             & total learnable parameters               & scalar          & \texttt{count\_parameters(model)} \\
-$P^{\text{token}}_{\text{active}}$ & parameters touched per token         & scalar          & \texttt{estimate\_active\_parameters(model)} \\
-$\rho$                         & forward-only throughput                   & scalar (tok/s) & \texttt{measure\_tokens\_per\_sec(\dots)} \\
-$s$                            & sampled continuation prefix              & string          & \texttt{tokenizer.decode(model.sample(\dots))} \\
-\bottomrule
-\end{tabular}
-\medskip
+The parameter count agrees with the derivation. Both routing fields
+are \texttt{None} because a dense model has no expert assignments.
+A zero drop count would describe a different situation, one in which
+a router assigned tokens and all assignments were processed.
 
-\begin{checkpointbox}
-Write the first baseline row in the experiment comparison table. Run \texttt{python examples/ch02/section\_2\_6\_baseline\_diagnostics.py} and verify the printed row: \texttt{DenseLM-anchor    7040    7040    1.0076  1.0547   $\rho$   'the the car d the og oarn the fat sa'}. Then \texttt{pytest tests/ch02/ -q} should add $14$ new tests (ch02 $86/86$) covering parameter counting, active-equals-total for dense, throughput positivity and training-mode restoration, the dataclass invariant ($P^{\text{token}}_{\text{active}} \le P_{\text{total}}$), and the multi-row stacking that lets later chapters extend the table.
-\end{checkpointbox}
+\paragraph{Interpret the validation curve.}
+Figure~\ref{fig:ch02-baseline-diagnostics-and-comparison-slots} plots
+the evaluation loss over \emph{all} windows in each split at five
+checkpoints. At update 200 the held-out NLL exceeds the training NLL
+by about 0.00309 nats per target. How much of the held-out material
+is actually new?
 
-The next chapter replaces the dense FFN with a small expert bank and a router.
+\input{figures/ch02/fig-baseline-diagnostics-and-comparison-slots}
+
+Figure~\ref{fig:ch02-window-overlap} shows an exact match. The names
+differ, but the window starts after the names. Both documents therefore
+yield the same supervised example at this offset.
+\input{figures/ch02/fig-window-overlap}
+
+From the companion root, run \verb|python tools/window_overlap.py|.
+The script checks whether each validation window of 17 IDs occurs
+anywhere in the training window bank.
+
+\input{listings/ch02/out-window-overlap}
+
+Counting each distinct string once gives 239 matches among 465
+validation strings. The loss counts every occurrence, including repeats,
+so the relevant count is 411 matches among 643 validation windows.
+A match means the window was available for training. We did not record
+whether that window was sampled. Rescoring the saved weights gives a mean NLL of
+0.262457 for these 411 windows and 0.371940 for the other 232.
+Recover the overall mean by weighting the two losses by
+$411/643$ and $232/643$. Each window supplies sixteen terms,
+so those weights also give the fractions of target occurrences.
+The groups differ in content as well as overlap, so the difference
+alone cannot establish a causal effect of repetition. The aggregate
+loss describes this grammar and windowing rule.
+
+From \texttt{book/saim/} with \texttt{moefs} active, run\\
+\verb|python tools/verify_dense_reference.py|\\
+to reload the weights and evaluate both groups in double precision.
+
+\paragraph{How much did the model see at prediction time?}
+A match on all seventeen characters is a demanding test.
+For the first prediction the model has seen just one character.
+Look up that character and its target together in the training
+windows, then repeat with the first two inputs and their target.
+For each prefix length through twelve, all 643 pairs have a match.
+Across all lengths, 9,883 of 10,288 pairs occur in the training
+pool. Their mean loss is 0.280 nats, compared with 0.849 for the
+405 misses. Replaying the original sampler, we find that 9,732
+of the 10,288 validation pairs occur in the replayed draws. A document can be new even when
+most of its next-character questions are familiar.
+
+\paragraph{Specify the comparison.}
+Table~\ref{tab:ch02-baseline-diagnostics-and-comparison-slots}
+records the dense result. The routed column describes the quantities
+to measure when we have a trained expert model.
+
+\input{tables/ch02/tab-baseline-diagnostics-and-comparison-slots}
+
+For the first comparison, keep the data, context, attention path,
+initialization protocol, target budget and evaluation rule fixed
+(Figure~\ref{fig:ch02-baseline-comparison-controls}). Matching the
+number of stored parameters and matching per-token work answer different
+questions. Each may require a different choice of FFN width.
+
+\input{figures/ch02/fig-baseline-comparison-controls}
+
+\subsection*{Practice}
+\begin{exercise}[Count the full model]\label{ex:ch02-14}
+Derive the total parameter count using the embedding tables, both
+blocks, the final normalization and the independent vocabulary head.
+Verify the result with \texttt{count\_parameters}.
+\par\hyperref[sol:ch02-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Change the sequence length]\label{ex:ch02-15}
+Keep the model and its position table fixed. Reduce the evaluated
+sequence length $T$ from 16 to 8. Compute the new forward matrix MACs
+per token. Does parameter storage change?
+\par\hyperref[sol:ch02-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\Needspace{110pt}
+\paragraph{Check the complete decoder.}
+Run \verb|python -m pytest -q tests| in the Chapter~2 code directory.
+To execute all six stages, the exercise checks and the tests together,
+run \verb|python tools/run_chapter.py 2| from the companion root.
+The runner writes a fresh checkpoint and logs. In Chapter~3 we will
+build a learned router and a bank of FFNs that preserve the $(B,T,D)$
+branch interface. The attention and residual paths established here
+will stay in the decoder block.
+\FloatBarrier

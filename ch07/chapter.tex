@@ -1,15 +1,34 @@
-\chapter{Router training and load-balancing losses}
+\chapter[Router training and load-balancing losses]{Router training and\\load-balancing losses}
 \label{ch:ch07-router-training-and-load-balancing-losses}
-
-\ChapterCovers{
+\chapterpromise[Teach the router]{Change one matrix in the decoder. Find out which expert receives the next request and what that decision costs the language model.}
+\begin{objectives}
 \begin{itemize}
-  \item Why next-token loss alone may not balance expert use.
-  \item How auxiliary load-balancing losses and router regularizers are implemented.
-  \item How routing diagnostics become part of the training loop.
+  \item Measure demand before capacity hides it.
+  \item Build and differentiate two router penalties.
+  \item Compare training runs at the same initialization and trace a change in loss to the tokens that caused it.
 \end{itemize}
-}
+\end{objectives}
+\raggedbottom
 
-Teach the router to avoid expert collapse before moving to auxiliary-loss-free balancing.
+Suppose the dispatcher fills all eight places at an expert.
+Did eight tokens request it, or did all sixteen tokens in
+the window? Both cases fill the same eight slots. Counting
+only completed work hides the requests that the router
+could send elsewhere.
+
+In Chapter~6 we wanted two implementations to agree on every
+request. Now we want some requests to change. We will count
+them before the dispatcher drops any, build a loss from those
+counts and train the router in the saved decoder. We can then
+ask a separate question. Does the next character become easier
+to predict when more requests succeed?
+
+Work in \texttt{ch07/01\_main-chapter-code/}. Keep the earlier
+chapters and the \texttt{reference} directory beside Chapter~7.
+The six PyTorch files build one experiment. The companion also
+contains a second calculation with explicit derivatives. We
+will use it to check the loss values and explain a jump in
+the training curve.
 
 \input{chapters/ch07/sections/01-expert-imbalance-as-a-training-problem}
 \input{chapters/ch07/sections/02-auxiliary-load-balancing-loss}

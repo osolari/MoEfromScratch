@@ -1,30 +1,114 @@
-\section{What from scratch means for this book}
+% Keep the section anchor, title and opening example on one page.
+\Needspace{148pt}
+\section{Tracing and testing a routing decision}
 \label{sec:ch01-what-from-scratch-means-for-this-book}
+\raggedbottom
 
-Sections~\ref{sec:ch01-conditional-compute-as-the-central-idea} and~\ref{sec:ch01-a-tiny-routing-story} introduced two new objects --- a router and a per-token gate --- and the temptation now is to reach for a library that wraps both behind a single call. We will not do that. The point of this book is the opposite: every tensor that crosses an MoE boundary is named, shaped, and assertable, and every line of model code mirrors a listing the reader has already read. A one-line library call hides the failure mode at the centre of MoE engineering (whose gates? which experts? how is the bias used?); a transparent router-dispatch-expert-combine pipeline exposes it. The price is that we write more code; the payoff is that we can debug what we wrote.
+Suppose we swap the two gates for \texttt{cat} and leave the IDs
+in place. Both gates still sum to one. Yet the first coordinate
+becomes $(8\cdot2+9\cdot6)/17=70/17$ instead of $66/17$.
+Where can we catch the swap?
+
+For a small example we can compare every number with a hand calculation.
+For a larger model it helps to inspect the intermediate decisions.
+Figure~\ref{fig:ch01-what-from-scratch-means-for-this-book} shows how
+we use the small implementation to check each new version, including
+changes in how tokens reach their experts.
 
 \input{figures/ch01/fig-what-from-scratch-means-for-this-book}
 
-Figure~\ref{fig:ch01-what-from-scratch-means-for-this-book} draws the build as a three-rung ladder with a banner naming the contract and a strip naming the explicit out-of-scope. The build proceeds in three rungs. The first is the by-hand example we just finished in Section~\ref{sec:ch01-a-tiny-routing-story}: a $(4, 4)$ score matrix, top-$K$ chosen by inspection, gates printed as decimals. The second is vectorized PyTorch: the same logic written with \texttt{torch.topk}, \texttt{F.softmax}, batched dispatch into expert MLPs, and a weighted combine. The third is the assembled reference model and the things you do with it once it runs: training script, smoke tests, dashboards. We climb the ladder one rung at a time so each rung is testable on its own.
+\paragraph{What we implement.}
+PyTorch supplies tensors, linear layers, automatic differentiation and
+optimizers. We write the operations that turn a set of FFNs into a
+mixture. The router scores experts, selects IDs and computes gates.
+Dispatch sends each token to the selected experts. The combination step
+weights the outputs and adds them at the original positions. We also
+implement the loss, balancing rules, training loop and evaluation.
+Figure~\ref{fig:ch01-from-scratch-code-boundary} identifies where the
+code calls library operations.
 
-Before declaring any new class, take inventory of what is already named. Sections~\ref{sec:ch01-the-dense-ffn-bottleneck}--\ref{sec:ch01-a-tiny-routing-story} introduced $B, T, D, H, N$; the constants $E$ (routed experts) and $K$ (top-$K$); and three tensors --- router scores $s \in \mathbb{R}^{N \times E}$, the index set $\mathcal{T}_t \subset \{1,\dots,E\}$ of size $K$, and the gate matrix $g \in \mathbb{R}^{N \times K}$. With those names settled, the rest of the book lives inside one promise: the MoE layer keeps the decoder interface intact.
+\input{figures/ch01/fig-from-scratch-code-boundary}
 
-\input{tables/ch01/tab-what-from-scratch-means-for-this-book}
-
-That interface is the only equation Chapter~1 actually pins down --- everything else in the book is filling it in.
+\paragraph{Keep the decoder interface stable.}
+Flattening the first two axes of the input $X$ gives $N=BT$ rows of
+width $D$. Dispatch can create several assignments per row. After
+combination the decoder needs exactly one result for each original
+position. Let $\mathcal F$ denote the FFN branch, $F$ its output and
+$Y$ the state after the residual addition. Omitting normalization as in
+Section~1.1, we obtain Equation~\ref{eq:ch01-what-from-scratch-means-for-this-book}.
 
 \input{equations/ch01/eq-what-from-scratch-means-for-this-book}
 
-Equation~\ref{eq:ch01-what-from-scratch-means-for-this-book} says exactly two things. First, every \texttt{MoELayer} in this book is a drop-in replacement for the dense FFN of Section~\ref{sec:ch01-the-dense-ffn-bottleneck}: same input shape, same output shape. Second, this is not just a comment in a docstring --- the listing below builds it into a base class that wraps subclass implementations with a runtime assertion. A subclass that drops or duplicates tokens raises \texttt{RuntimeError} immediately; a caller that hands a wrong-rank tensor raises \texttt{ValueError}.
+A dense FFN and a routed FFN can satisfy the same shape requirement
+while computing different functions. In both cases, add the branch
+output to the state once, outside the FFN. In a pre-normalized block
+the FFN receives a normalized copy of the state, while the residual
+path carries the original state.
+
+Table~\ref{tab:ch01-what-from-scratch-means-for-this-book} lists the
+first checks for each component. All examples here run on one device.
+
+\input{tables/ch01/tab-what-from-scratch-means-for-this-book}
+
+\paragraph{Trace a decision.}
+Create \texttt{step\_04\_trace.py}.
+Listing~\ref{lst:ch01-what-from-scratch-means-for-this-book} defines
+\texttt{RoutingTrace}, a record containing the selected IDs, normalized
+gates and branch output. The function \texttt{trace\_moe} checks for
+one row of scores per flattened position and one column per expert,
+then calls the functions from Section~1.3.
 
 \input{listings/ch01/lst-what-from-scratch-means-for-this-book}
 
-The listing declares the four objects every later chapter will fill in: \texttt{Router} (Chapter~3.2), \texttt{ExpertMLP} (Chapter~3.1), \texttt{MoELayer} (Chapters~3--6), and \texttt{MiniDeepSeekMoE} (Chapter~10). All four exist in \texttt{src/moe\_from\_scratch/ch01/from\_scratch\_skeleton.py} today and instantiate cleanly; their \texttt{forward} methods raise \texttt{NotImplementedError} until the chapter that builds them. The skeleton is what we hand to readers who jump to Chapter~7: they can read the interface without skimming Chapters~3--6.
+Listing~\ref{lst:ch01-step-04-check} verifies the shapes and checks
+that each row contains distinct, valid IDs. It gathers their affinities
+and requires exact agreement with the sorted top-$K$ values. This permits
+ties but rejects a near miss. The checker then normalizes the gathered
+values in the original slot order and compares them with the recorded
+gates. The separate hand calculation checks the branch arithmetic.
 
-The diagnostic for this section is meta. Section 1.4 promises that every section in the book ships a fixed set of artifacts; the diagnostic is a function that verifies the promise on a real section. The example script under \texttt{examples/ch01/} runs \texttt{checklist\_from\_index} against the section index for Section~1.1 and asserts that all eleven items (section \texttt{.tex}, section \texttt{.md}, \texttt{chapter.tex}, \texttt{chapter.md}, figure, table, listing, equation, code, example, test) are present. It then runs the same check on Section~4.1 (the first section of Chapter~4, not yet drafted) and confirms that the checklist correctly reports \texttt{md} as missing, so a not-yet-drafted section cannot silently masquerade as done.
+\input{listings/ch01/lst-step-04-check}
 
-\begin{checkpointbox}
-Checklist that every chapter must include shapes, a code path, and a verification artifact. Run \texttt{python examples/ch01/section\_1\_4\_from\_scratch\_contract.py} and verify Section~1.1 reports \texttt{OK} for all eleven items while Section~4.1 reports \texttt{missing = ['md', 'code', 'example', 'test']}. Then \texttt{pytest tests/ch01/ -q} should add at least 20 new tests covering skeleton instantiation, interface assertions, and the checklist's correctness against the live repository.
-\end{checkpointbox}
+\paragraph{Test a deliberate error.}
+For \texttt{cat}, reversing the gates changes $[9/17,8/17]$ to
+$[8/17,9/17]$. If the IDs remain $[0,2]$, expert 2 now receives the
+larger coefficient. The first feature changes from $66/17$ to
+$(8\cdot2+9\cdot6)/17=70/17$. Figure~\ref{fig:ch01-from-scratch-reproduction-loop}
+shows two ways to catch the error. The alignment check can detect the
+swapped gates even before we recompute the branch.
 
-With the boundary defined, we can plan the exact model we will build.
+\input{figures/ch01/fig-from-scratch-reproduction-loop}
+
+Listing~\ref{lst:ch01-step-04-run} computes one residual addition
+using the correct mixture, then makes a copy of the record with only
+the gate order reversed. The checker must reject the copy.
+
+\input{listings/ch01/lst-step-04-run}
+
+\input{listings/ch01/out-step_04_trace}
+
+The IDs and gates both have shape $(4,2)$ and the branch has shape
+$(1,4,2)$. For the first token we add $[2,1]$ to $[66/17,26/17]$,
+giving $[100/17,43/17]$, approximately $[5.882,2.529]$.
+The last line confirms that the checker caught the swap.
+
+To run all Chapter~1 tests, enter \texttt{python -m pytest -q tests}
+in the chapter directory. The independent diagnostic
+\texttt{diagnose\_chapter\_contract.py} repeats the checks using a
+separate implementation. Pass \texttt{--json results.json} to save
+its numerical results.
+
+\subsection*{Practice}
+\begin{exercise}[Permute IDs and gates together]\label{ex:ch01-paired-permutation}
+Reverse the selected-slot order of both \texttt{ids} and \texttt{gates}. Recompute the branch and call \texttt{check\_trace}. Restore the original IDs, keep the reversed gates and repeat the check. Explain which operation changes the mixture and why.
+\par\hyperref[sol:ch01-paired-permutation]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Residual addition]\label{ex:ch01-residual-once}
+Using \texttt{trace\_moe}, calculate $X+F$ and $X+2F$ on the
+two-feature example. Find the first row of each. Explain why only the
+first expression implements the decoder update. Check that subtracting
+the first result from the second gives $F$.
+\par\hyperref[sol:ch01-residual-once]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

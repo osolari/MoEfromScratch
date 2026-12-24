@@ -1,32 +1,105 @@
-\section{Dataset and token batches}
+\section{From sentences to input and target batches}
 \label{sec:ch02-dataset-and-token-batches}
 
-Chapter~\ref{ch:ch01-from-dense-compute-to-conditional-compute} ended with a contract: MoE will replace the FFN sub-layer of a dense decoder block, keep the $(B, T, D)$ decoder interface, and stay falsifiable at every rung of the ladder. Before the first expert can be wired in, that dense block needs an input to consume. This chapter builds the dense baseline; this section builds its data pipeline. The whole pipeline lives behind one function, \texttt{get\_batch}, which returns a $(B, T)$ tensor of input token IDs and a parallel $(B, T)$ tensor of target IDs shifted by one position. Every later model variant in the book --- top-1, top-2, shared experts, MiniDeepSeekMoE --- consumes batches with exactly these shapes.
+Given the first three characters of \texttt{ada sees}, what should the
+model predict next? The fourth character is a space. We also know which
+characters followed the first two positions. A single span of four
+characters therefore gives us three training targets.
+Figure~\ref{fig:ch02-dataset-and-token-batches} shows how to turn this
+example into a batch of sequences with $T$ targets apiece.
 
 \input{figures/ch02/fig-dataset-and-token-batches}
 
-Figure~\ref{fig:ch02-dataset-and-token-batches} draws the four stages we will implement in this section: raw text $\to$ tokenized stream $\to$ train / val split $\to$ random-offset slicing into a $(B, T)$ \texttt{input} window and a $(B, T)$ \texttt{target} window. The faint arrows between the two windows show the one-position shift that defines the next-token objective.
+\paragraph{Encode each sentence.}
+Use one token per character. We fix the alphabet before generating any
+data. Space, period and newline have IDs 0, 1 and 2, followed by the 26
+lowercase English letters. The vocabulary size is $V=29$. For example,
+\texttt{ada} maps to $[3,6,3]$. An unsupported character raises a
+\texttt{KeyError}. Start \texttt{step\_01\_data.py} with these two
+functions. The decoder expects a one-dimensional tensor of valid IDs.
 
-Take the chapter's anchor mini-example: $B = 2$ samples, $T = 8$ tokens per sample. We tokenize a short corpus, split tail $10\%$ for validation, sample two random start offsets from the train half, and slice two parallel windows of length $T$ at each offset. The reference corpus is deliberately written from \texttt{cat}, \texttt{sat}, \texttt{code}, \texttt{runs} (the four words from Section~\ref{sec:ch01-a-tiny-routing-story}) so the reader can carry the same vocabulary across chapters.
+\input{listings/ch02/lst-step-01-01}
 
-Name the new symbols before writing the equation. We keep $B$ (batch size) and $T$ (sequence length, also called the block size) from Chapter~1. Two new constants enter the book here: $V$, the vocabulary size --- the number of distinct token IDs the tokenizer emits, used as the row count of the embedding matrix in Section~\ref{sec:ch02-token-and-position-embeddings} and the column count of the language-model head; and $N_{\text{tokens}} = N_{\text{train}} + N_{\text{val}}$, the length of the token stream after splitting. The model width $D$ from Chapter~1 has not appeared yet --- it enters at the embedding step.
+\paragraph{Split documents before extracting windows.}
+Combine eight names, four verbs, four colors and four nouns. This gives
+$8\cdot4\cdot4\cdot4=512$ distinct documents. Each consists of one sentence
+ending in a period and a newline. Shuffle the documents with a local
+random generator and set aside the last 112 for validation.
 
-\input{tables/ch02/tab-dataset-and-token-batches}
+\input{listings/ch02/lst-step-01-02}
 
-The next-token objective is purely an indexing relation between two slices of the same stream.
+No sentence appears in both splits. Shorter strings such as
+\texttt{a red fox} can still occur in both. We will measure how often
+the two splits share complete training windows when we interpret the loss.
+
+\paragraph{Shift targets by one character.}
+For a document of length $L_i$, a window of $T+1$ IDs can start at
+positions $0$ through $L_i-T-1$, inclusive. The document contributes
+$\max(0,L_i-T)$ windows. We stop at the document boundary, so the model
+never receives a target from the next sentence.
+Figure~\ref{fig:ch02-dataset-token-window} shows the first window for
+$T=3$. We use \texttt{\textvisiblespace} to mark a space when its
+position matters.
+
+\input{figures/ch02/fig-dataset-token-window}
+
+Slide the start forward by one. In \texttt{ada sees}, the first
+three inputs \texttt{ada} predict \texttt{da\textvisiblespace}.
+The next three inputs \texttt{da\textvisiblespace} predict
+\texttt{a\textvisiblespace s}. The same space is a target twice
+already, once after \texttt{ada} and once after \texttt{da}.
+
+Stack the $W$ windows of a split into an integer matrix $r$ with
+$W$ rows and $T+1$ columns. To construct a batch of size $B$, sample
+a row index $i_b$ uniformly with replacement for each batch element $b$.
+Equation~\ref{eq:ch02-dataset-and-token-batches} pairs the input ID
+$X_{bt}$ at position $t$ with the next character $Y_{bt}$.
 
 \input{equations/ch02/eq-dataset-and-token-batches}
 
-Equation~\ref{eq:ch02-dataset-and-token-batches} says exactly one thing: \texttt{input} and \texttt{target} are slices of the same token stream that differ by a single position. The boxed identity \texttt{target[t] == input[t+1]} for $t \in \{0, \dots, T{-}2\}$ is the section's falsifiable diagnostic. Break the \texttt{+1} on the target slice --- accidentally pass the same start offset for both --- and the identity fails on every row.
+Table~\ref{tab:ch02-dataset-and-token-batches} gives the shapes.
+We store both inputs and targets as \texttt{torch.long} tensors.
+These IDs select embedding rows on input and identify classes in the loss.
 
-The listing realises the equation in seven lines of PyTorch. It mirrors \texttt{src/moe\_from\_scratch/ch02/dataset.py} exactly, including the function name \texttt{get\_batch} and the keyword-only \texttt{generator} parameter we use to make the example script reproducible.
+\input{tables/ch02/tab-dataset-and-token-batches}
+
+The slices in Figure~\ref{fig:ch02-dataset-batch-shapes} overlap.
+For $0\leq t<T-1$, $X_{b,t+1}=Y_{bt}$. The last target comes from the
+extra column, which never enters the corresponding input.
+
+\input{figures/ch02/fig-dataset-batch-shapes}
+
+The function \texttt{windows} skips documents that are too short and
+raises an error if the entire split yields no complete window. The
+function \texttt{batch} draws the row indices once and uses that same
+selection for both slices.
 
 \input{listings/ch02/lst-dataset-and-token-batches}
 
-Running the example script under \texttt{examples/ch02/} on the reference corpus prints a 19-character vocabulary, 162 train tokens, 18 val tokens, and then a $(2, 8)$ batch. With seed $0$ the first input row decodes to \texttt{"an on th"} and the corresponding target row decodes to \texttt{"n on the"} --- the target is the input shifted left by one character, which is exactly what the equation promises. The final \texttt{assert} in the script checks the shift identity on \emph{both} rows of the batch at once via \texttt{torch.equal(target[:, :-1], input[:, 1:])}; the \texttt{pytest} suite under \texttt{tests/ch02/} adds an independent random-seed check and rejects bad inputs (zero \texttt{block\_size}, $2$-D \texttt{tokens}, etc.).
+For the first run, use $B=2$ and $T=8$. Decode the first sampled pair
+and check the overlap across both rows. Keeping the batch generator
+separate makes its draws independent of the model initialization.
 
-\begin{checkpointbox}
-Print the first input-target pair and decode it to verify shifting. Run \texttt{python examples/ch02/section\_2\_1\_dataset\_and\_token\_batches.py} and verify the printed lines: \texttt{vocab} has $19$ characters; \texttt{train tokens: 162; val tokens: 18}; the seed-$0$ first input row decodes to \texttt{"an on th"} and the first target row decodes to \texttt{"n on the"}; the closing assertion \texttt{target[:, t] == input[:, t+1]} passes. Then \texttt{pytest tests/ch02/ -q} should report at least $11$ new tests (ch02 $11/11$) covering the tokenizer round trip, train/val split shapes, batch shapes, the shift identity, seed determinism, and input validation.
-\end{checkpointbox}
+\input{listings/ch02/lst-step-01-04}
+\input{listings/ch02/out-step_01_data}
 
-Token IDs become vectors through embeddings and positions.
+The leading space in \texttt{\textvisiblespace gray do} has ID 0.
+The target drops that space and adds \texttt{g}, ID 9, at the end.
+The overlap assertion checks the interior positions. Decoding the pair
+also lets us inspect the two ends, which that assertion does not cover.
+
+\subsection*{Practice}
+\begin{exercise}[Shift a window]\label{ex:ch02-01}
+Take the first four characters of \texttt{ada sees}. Write the input
+and target strings for $T=3$, marking any spaces. Check your answer
+with \texttt{windows} and \texttt{decode}.
+\par\hyperref[sol:ch02-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Keep document boundaries]\label{ex:ch02-02}
+Build windows with $T=2$ from the two documents \texttt{abc} and
+\texttt{def}. How many complete windows do you get? Which additional
+windows would concatenating the documents introduce?
+\par\hyperref[sol:ch02-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

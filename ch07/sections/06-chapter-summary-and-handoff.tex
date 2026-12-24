@@ -1,22 +1,223 @@
-\section{Chapter summary and handoff}
+\section{Comparing three training runs}
 \label{sec:ch07-chapter-summary-and-handoff}
 
-Frame auxiliary balancing as the baseline that auxiliary-loss-free balancing will later improve on.
+An extra accepted request sounds like good news. Will it
+lower the loss? Start with the two paths in
+Figure~\ref{fig:ch07-chapter-summary-and-handoff}. The signed effect of changing the FFN
+contribution depends on what the output head predicts.
 
 \input{figures/ch07/fig-chapter-summary-and-handoff}
 
-Compare training metrics with aux\_coef=0 and aux\_coef>0 in a smoke run.
+With both paths admitted, the coefficient on the original
+FFN is $(6/11)(1/2)+(5/11)(1)=8/11$. With only the second
+path it is $5/11$. Adding the missing contribution moves the
+state along $F(X_n)$. The final normalization and vocabulary
+head determine whether the target becomes more likely.
 
-\input{tables/ch07/tab-chapter-summary-and-handoff}
+\paragraph{Restart from the same weights.}
+In \texttt{step\_06\_compare.py} run three versions. The
+first trains on the language-model loss alone. The second
+adds the balancing term. The third retains the balancing
+term and adds the z-loss. We can attribute the second
+difference to adding the z-loss at this particular value
+of $\alpha$. We have no run with the z-loss alone.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\input{listings/ch07/lst-step-06-01}
 
-\input{equations/ch07/eq-chapter-summary-and-handoff}
+Rebuild the model and optimizer inside each comparison.
+Use the same eight training windows in the same order at
+every step. The validation windows enter only the measurement.
 
 \input{listings/ch07/lst-chapter-summary-and-handoff}
 
-\begin{checkpointbox}
-Reader checkpoint: explain why aux\_loss must be logged separately from LM loss.
-\end{checkpointbox}
+\input{listings/ch07/lst-step-06-03}
 
-MiniDeepSeekMoE keeps the routing lessons but changes expert structure before changing the balancing method.
+The validation calculation runs under \texttt{no\_grad}.
+The subsequent update uses the graph saved on the training
+batch. The loop stops after measuring state 20. With the
+initial measurement we get $3\cdot21\cdot2=126$ records.
+
+\input{listings/ch07/lst-step-06-04}
+
+The initial raw terms must agree across runs. Their
+weighted totals usually differ even when the models are
+identical. The check skips only the run name and total
+within each split at state zero.
+
+\input{listings/ch07/lst-step-06-05}
+
+\input{listings/ch07/lst-step-06-06}
+
+Run \verb|python step_06_compare.py|. Use
+\verb|--output| with a fresh filename to repeat the run.
+The program stores unrounded records in \texttt{training.csv}
+and prints the endpoints. For the plots compare each state
+to its own starting point on the same panel.
+
+\input{equations/ch07/eq-chapter-summary-and-handoff}
+
+The differences in Equation~\ref{eq:ch07-chapter-summary-and-handoff} have different units.
+One measures nats per target and the other counts requests.
+The denominators stay fixed even for tokens that lose both
+expert paths.
+
+\paragraph{Check the result.}
+Run \verb|python ../../tools/audit_training.py --check|
+with Python 3.12 or later. This calculation reads the same
+23 arrays from the saved checkpoint as Chapter~6. It caches
+$U_n$, $X_n$ and $F(X_n)$ since all three stay fixed.
+It then trains a separate copy of $W$ for each run.
+
+To obtain the task derivative, change the scalar
+$\gamma_n$ in Equation~\ref{eq:ch07-scale}. The derivative
+of the state with respect to that scalar is just $F(X_n)$.
+The program carries this direction through the final
+normalization and linear head. It takes the dot product
+with the vocabulary probabilities minus the one-hot target,
+then uses Equation~\ref{eq:ch07-task-grad} to reach each
+selected logit. Add the two penalty derivatives and apply
+the matrix update from Section~7.5.
+
+\input{listings/ch07/out-training}
+
+The last line checks the combined objective on the initial
+training batch. Each of the 128 weights moves by $10^{-6}$
+in both directions. The program confirms that the selected
+IDs and admissions stay fixed for every perturbation. This
+checks the explicit derivative at that state. Comparing
+the two complete training histories additionally tests
+the PyTorch implementation and the packed dispatch.
+
+\input{tables/ch07/tab-chapter-summary-and-handoff}
+
+Table~\ref{tab:ch07-chapter-summary-and-handoff} uses the independent calculation. Compare
+the first and last trained rows. The combined run rejects
+two fewer of the 256 requests than the task-only run.
+Its task loss is higher by about $7.10\times10^{-4}$ nats
+per target.
+The separate arithmetic check uses the full stored values.
+
+\input{listings/ch07/out-check_6}
+
+\input{figures/ch07/fig-training}
+
+In Figure~\ref{fig:ch07-training}, the final validation
+losses of all three runs exceed the starting value.
+Within a single run the loss can move either way when a
+request starts to fit. We have deliberately repeated a
+small batch to expose the mechanics. These curves cannot
+tell us which coefficient to use on a new corpus.
+
+\paragraph{Complete the fourth run.}
+What happens if we add the partition penalty without balancing?
+In a separate experiment, start from the same weights and repeat
+the same twenty updates.
+With balance weight zero, setting the partition weight to 0.01
+raises validation task loss from 0.290229 to 0.291588. With
+balance weight 0.1, the same change lowers it from 0.291603
+to 0.290939. In each comparison exactly one more request fits
+out of 256. Even the sign of the loss change depends on the
+other term in the objective.
+
+\paragraph{Explain one jump.}
+Consider the run with balancing alone, on its training
+batch. Between states 10 and 11 the number of rejections
+falls from 33 to 32. Inspect expert 1 in the second
+window, numbered 1. Its quota is eight.
+
+\input{figures/ch07/fig-switch-trace}
+
+In Figure~\ref{fig:ch07-switch-trace}, position 4 switches
+from $[2,1]$ to $[2,0]$. This frees a place for position
+12. Its selected pair $[3,1]$ has stayed fixed, yet the
+second expert now runs. One changed pair affects two
+positions. The later position accounts for most of the
+change in loss.
+
+We can separate two effects without training again.
+Write $C_{i,j}$ for the mean task loss computed from
+the logits of state $i$, but with the selected IDs and
+admission mask saved at state $j$. Recompute the weights
+of that selected pair from the logits of state $i$.
+The mixed case $C_{11,10}$ uses the new logits to weight
+the old choices.
+
+\input{equations/ch07/eq-decision}
+
+The middle value cancels in Equation~\ref{eq:ch07-decision}.
+The split depends on the order in which we change gates
+and decisions. Here we change the gates first. Run
+\verb|python experiments.py| to recover the three values.
+
+\input{listings/ch07/out-experiments}
+
+At fixed decisions, $C_{11,10}-C_{10,10}$ is
+$-2.82309\times10^{-6}$ nats per target. At fixed new logits,
+$C_{11,11}-C_{11,10}$ is $+2.93116\times10^{-4}$. Adding the
+two gives $+2.90293\times10^{-4}$ to the precision shown.
+Of the second change, about $0.03706/128$ comes from position
+12 alone. Its IDs never changed. Its admission depended on the
+choice made eight positions earlier. A derivative on the old
+route describes the first effect and misses the second.
+
+\paragraph{Can the counts identify the event?}
+Return to Figure~\ref{fig:ch07-dashboard}. The jump at state 8
+occurred in the run with both penalties. Find the first
+drop from 34 rejections to 33 in the training records of
+each regularized run. Compare the four expert counts before
+and after each update. Can you tell which token gained a path?
+
+\input{figures/ch07/fig-same-counts-different-routes}
+
+Figure~\ref{fig:ch07-same-counts-different-routes} shows that
+the combined run encounters the same queue change at state 8
+that we just traced at state 11 in the balance run. The
+earlier gain at state 5 in the balance run involved only
+one token.
+
+\Needspace{56pt}
+To recover these positions, compare \texttt{ids}
+and \texttt{keep} from consecutive training calls to
+\texttt{capture}. Divide the flattened row index by 16.
+The quotient gives the window and the remainder gives
+the position. Check both arrays. A slot can stay occupied
+even as its expert changes.
+
+\input{figures/ch07/fig-router-training-summary}
+
+Trace the three derivatives in
+Figure~\ref{fig:ch07-router-training-summary} for a row
+that loses both paths. Its target still contributes to
+the task loss. Its local task derivative with respect to
+the router logits vanishes. Both training penalties can
+still affect that row.
+
+\subsection*{Practice}
+
+\begin{exercise}[Read a paired change]\label{ex:ch07-14}
+At state 20 compare the validation rows for the task-only and combined runs. How many fewer requests fail? How much does the combined run change task loss per target? Use the unrounded records.
+\par\hyperref[sol:ch07-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A common motion of all weights]\label{ex:ch07-15}
+Add the same vector $v$ to all four rows of the router matrix. For input $x$ find the change to the logits, $p$, $A$ and the log partition. Must the task loss stay fixed?
+\par\hyperref[sol:ch07-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\Needspace{110pt}
+\paragraph{Run the chapter.}
+From the companion root, run
+\verb|python tools/run_chapter.py 7|. The runner compares
+the 126 records from the three original runs. To include the
+fourth run and check all 168 records, use a fresh output folder.\\
+\verb|python tools/c032_early.py runs/extra7 --chapter 7|\\
+If a comparison fails, find the first
+state that differs. Check the counts, then compare the
+ordered IDs and admission masks before interpreting
+differences in loss.
+
+Our current layer can leave a token with just the residual.
+Chapter~8 gives every token a shared expert path. If we
+hold projection work per token fixed, how much hidden
+width can the routed paths still use?
+\FloatBarrier

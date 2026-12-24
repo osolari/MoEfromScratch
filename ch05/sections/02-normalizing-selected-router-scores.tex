@@ -1,22 +1,139 @@
-\section{Normalizing selected router scores}
+\section{From selected scores to weights}
 \label{sec:ch05-normalizing-selected-router-scores}
 
-Turn top-2 scores into gates that sum to one for each token.
+If a token selects experts 1 and 3, should the score of expert 2
+affect their relative weights? Start with Figure~\ref{fig:ch05-normalizing-selected-router-scores}.
+Read the winning columns from the original row before deciding
+which scores belong in the denominator.
 
 \input{figures/ch05/fig-normalizing-selected-router-scores}
 
-Normalize selected scores [0.8, 0.2] and [0.51, 0.49] and compare combines.
-
-\input{tables/ch05/tab-normalizing-selected-router-scores}
-
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Normalize the selected pair.}
+Let $s_{nj}$ be the affinity of the expert in slot $j$ of token
+$n$. Gathering the selected columns gives a matrix $s$ of shape
+$(N,K)$. Store its row sums $S_n$ in a column of shape $(N,1)$.
+Division then broadcasts the same divisor to all slots on a row.
+Assume finite, nonnegative affinities with at least one positive
+selected score per row.
 
 \input{equations/ch05/eq-normalizing-selected-router-scores}
 
+The lookup in Equation~\ref{eq:ch05-normalizing-selected-router-scores} uses an expert ID.
+The sum runs over slots. Changing one unselected score has no
+effect while it stays outside the selected set. In Chapter~4
+even a losing logit entered the full softmax denominator.
+
+\input{tables/ch05/tab-normalizing-selected-router-scores}
+
+The first four score pairs in Table~\ref{tab:ch05-normalizing-selected-router-scores} all happen to
+sum to one. Returning the scores unchanged would pass all four rows. Halve the entire first row. The ranking stays
+the same and the selected sum becomes $0.50$. Recover
+$0.40/0.50=0.80$ and $0.10/0.50=0.20$. A check on the ranking
+alone would miss the missing division.
+
+\input{figures/ch05/fig-selected-score-normalization}
+
+\paragraph{What does a weight measure?}
+In Figure~\ref{fig:ch05-selected-score-normalization} the two
+scores $[0.51,0.49]$ give slot 1 almost half the weight. With the same two outputs $2u$ and $4u$ as before,
+this would give $2.98u$. This comparison holds the outputs fixed
+to isolate the effect of the weights. The actual third row has
+a different input and a different second expert.
+
+\input{figures/ch05/fig-normalized-gate-contrast}
+
+Return to row 0. Its four affinities sum to $1.25$.
+Dividing by that sum gives
+$[0.64,0.16]$ for the two winning columns in Figure~\ref{fig:ch05-normalized-gate-contrast}.
+Their ratio is still four. Their sum is $0.80$, so the result is
+$0.80$ times our mixture. Renormalizing those two numbers would
+cancel the common divisor. Keeping them as they are would change
+the scale of the contribution added to the residual.
+
+\paragraph{How does one score move the output?}
+Hold the selected IDs and expert outputs fixed. Omit $n$ and
+write $v_j$ for a single feature from slot $j$. Its mixture
+is $y=\sum_j s_jv_j/S$, with $S=\sum_j s_j$. The derivatives
+of the numerator and denominator with respect to $s_j$ are
+$v_j$ and one. Apply the quotient rule.
+
+\input{equations/ch05/eq-sensitivity}
+
+The first identity in Equation~\ref{eq:ch05-sensitivity} compares
+an expert with the current mixture. For row 0 the derivative
+with respect to the score of expert 1 is $2u-2.4u=-0.4u$.
+For expert 3 it is $4u-2.4u=1.6u$. Increasing the first score
+moves the feature toward the smaller endpoint. This sign depends
+on the feature we chose. A loss also supplies its own derivative
+with respect to every output feature.
+
+Multiply by $s_j$ and sum over slots. The result is zero because
+$\sum_j s_jv_j=Sy$. This checks that rescaling all scores together
+does not move $y$. The derivative assumes fixed membership.
+A change of winners at a selection boundary can make $y$ jump.
+
+\paragraph{Implement the ratio.}
+In \texttt{step\_02\_gates.py}, validate the selected matrix.
+Perform the division with at least single precision and preserve
+double precision for the small derivative tests.
+
+\input{listings/ch05/lst-step-02-01}
+
+Dividing every entry by the same positive maximum cancels out of
+the ratio. The largest rescaled entry is one, so the new sum
+lies between one and $K$. This also handles two large scores
+whose direct sum could overflow. Reject an all-zero row. There
+is no ratio to recover from it.
+
+\input{listings/ch05/lst-step-02-02}
+
+Use the original affinities for the gather. In later chapters an
+extra preference may affect which IDs win. A preference used
+only for selection must stay out of the weights. Exercise~5.5
+tests this distinction with four numbers.
+
 \input{listings/ch05/lst-normalizing-selected-router-scores}
 
-\begin{checkpointbox}
-Assert torch.allclose(gates.sum(-1), ones).
-\end{checkpointbox}
+Ask for the gradient of feature 0 of row 0 with respect to the
+entire score matrix $A$. The dot product
+in the last line checks the rescaling identity. The two unused
+columns and all other rows should receive zero.
 
-The normalized gates weight two expert outputs per token.
+\input{listings/ch05/lst-step-02-04}
+
+Run \verb|python step_02_gates.py|. The independent check uses
+a centered difference on each selected score, with a step of
+$10^{-5}$ and an absolute error threshold of $10^{-9}$.
+
+\input{listings/ch05/out-check_2}
+
+Both expert IDs and weights now travel in slot order. Grouping
+the inputs by expert changes their order again. Which address
+must stay attached to each contribution?
+
+\subsection*{Practice}
+\begin{exercise}[Recover the gates from two features]\label{ex:ch05-03}
+Two experts return $[1,-1]$ and $[3,3]$. Feature 0 of their
+normalized mixture is $1.5$. Find both gates and feature 1. Could $[1.5,0.5]$ be a valid mixture? Supply one pair
+of positive scores that reproduces the valid output.
+\par\hyperref[sol:ch05-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Rescale the scores and differentiate]\label{ex:ch05-04}
+The selected scores $[a,b]=[0.6,0.3]$ weight scalar outputs
+$5$ and $-1$. Compute the normalized output and its derivatives
+with respect to the two scores. Repeat at $[0.3,0.15]$, treating
+the new scores as independent variables. Check with
+\texttt{normalize} and autograd.
+\par\hyperref[sol:ch05-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Separate priority from affinity]\label{ex:ch05-05}
+Start with affinities $[0.6,0.55,0.4,0.3]$. Add $0.4$ to expert 3
+for selection alone. Gather the original affinities at the new
+IDs and normalize. If the expert outputs are $[3,6,9,12]$ in ID
+order, how much would the result change if the bonus also entered
+the gates?
+\par\hyperref[sol:ch05-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

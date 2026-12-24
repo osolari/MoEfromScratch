@@ -6,11 +6,13 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A LaTeX-first technical book on Mixture-of-Experts models, developed section by section.">
+        <meta name="description" content="Build a mixture-of-experts language model in PyTorch. Read all 12 chapters and 72 sections of the C032 edition with code and experiments.">
       
       
-        <meta name="author" content="Omid Solari">
+        <meta name="author" content="Omid Shams Solari">
       
+      
+        <link rel="canonical" href="https://solari.stat.berkeley.edu/MoEfromScratch/ch01/sections/05-the-minideepseekmoe-build-ladder/">
       
       
         <link rel="prev" href="../04-what-from-scratch-means-for-this-book/">
@@ -27,7 +29,7 @@
     
     
       
-        <title>1.5 The MiniDeepSeekMoE build ladder - MoE Models from Scratch</title>
+        <title>1.5 From a dense decoder to MiniDeepSeekMoE - MoE Models from Scratch</title>
       
     
     
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#15-the-minideepseekmoe-build-ladder" class="md-skip">
+        <a href="#from-a-dense-decoder-to-minideepseekmoe" class="md-skip">
           Skip to content
         </a>
       
@@ -116,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              1.5 The MiniDeepSeekMoE build ladder
+              1.5 From a dense decoder to MiniDeepSeekMoE
             
           </span>
         </div>
@@ -294,22 +296,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
     
     
       
@@ -396,7 +382,7 @@
   <span class="md-ellipsis">
     
   
-    1.1 The dense FFN bottleneck
+    1.1 The cost of a dense FFN
   
 
     
@@ -424,7 +410,7 @@
   <span class="md-ellipsis">
     
   
-    1.2 Conditional compute as the central idea
+    1.2 Choosing which experts run
   
 
     
@@ -452,7 +438,7 @@
   <span class="md-ellipsis">
     
   
-    1.3 A tiny routing story
+    1.3 Combining two expert outputs by hand
   
 
     
@@ -480,7 +466,7 @@
   <span class="md-ellipsis">
     
   
-    1.4 What from scratch means for this book
+    1.4 Tracing and testing a routing decision
   
 
     
@@ -510,6 +496,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.5 From a dense decoder to MiniDeepSeekMoE
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -517,7 +521,7 @@
   <span class="md-ellipsis">
     
   
-    1.5 The MiniDeepSeekMoE build ladder
+    1.5 From a dense decoder to MiniDeepSeekMoE
   
 
     
@@ -526,6 +530,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -546,7 +591,7 @@
   <span class="md-ellipsis">
     
   
-    1.6 Chapter summary and handoff
+    1.6 Verifying the routed branch
   
 
     
@@ -575,22 +620,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
     
     
       
@@ -603,9 +632,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
           <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
@@ -679,7 +706,7 @@
   <span class="md-ellipsis">
     
   
-    2.1 Dataset and token batches
+    2.1 From sentences to input and target batches
   
 
     
@@ -735,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    2.3 Causal self-attention as the context path
+    2.3 Causal self-attention
   
 
     
@@ -763,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    2.4 Dense FFN as the replacement target
+    2.4 Building the dense decoder block
   
 
     
@@ -791,7 +818,7 @@
   <span class="md-ellipsis">
     
   
-    2.5 Training loop and sampling baseline
+    2.5 Training and sampling
   
 
     
@@ -819,7 +846,7 @@
   <span class="md-ellipsis">
     
   
-    2.6 Baseline diagnostics and comparison slots
+    2.6 Checking the dense baseline
   
 
     
@@ -848,12 +875,6 @@
   
     
     
-      
-        
-      
-        
-      
-    
     
     
       
@@ -866,9 +887,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
           <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
@@ -942,7 +961,147 @@
   <span class="md-ellipsis">
     
   
-    3.1 Expert MLPs as named FFNs
+    3.1 From one FFN to an expert bank
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/02-router-scores-and-tensor-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 Scoring experts with a trainable router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/03-top-k-selection-without-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3 Selecting experts and normalizing gates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/04-naive-token-by-token-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.4 Dispatching one token at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/05-shape-and-gradient-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.5 Which gradients reach the router?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.6 Replacing the last FFN in the decoder
   
 
     
@@ -971,10 +1130,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -987,9 +1142,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
           <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
@@ -1049,6 +1202,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/01-why-top-1-routing-is-the-simplest-sparse-case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Choosing one expert and its gate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/02-assignment-masks-and-expert-buckets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Assignment masks and expert buckets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/03-dispatching-tokens-to-selected-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Gathering inputs and restoring token order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/04-capacity-and-dropped-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 Capacity and overflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/05-load-histograms-and-failure-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Reading the load histogram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.6 Testing top-1 routing in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1064,10 +1385,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1080,9 +1397,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
           <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
@@ -1142,6 +1457,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/01-why-top-2-changes-the-routing-story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.1 Two requests for one token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/02-normalizing-selected-router-scores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.2 From selected scores to weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/03-dispatch-for-two-expert-paths-per-token/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.3 Adding two paths to one row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/04-comparing-top-1-and-top-2-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.4 What the load histogram leaves out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/05-numerical-stability-in-top-k-gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.5 Stable gates for extreme logits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.6 Testing the top-2 decoder branch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1157,10 +1640,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1173,9 +1652,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
           <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
@@ -1235,6 +1712,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/01-flattened-tokens-as-the-dispatch-unit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 Tokens, slots and request IDs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/02-expert-batch-construction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 Grouping requests by window and expert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/03-capacity-factors-and-overflow-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Capacity, overflow and unused slots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/04-unpacking-and-weighted-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Returning weighted answers to tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/05-equivalence-tests-against-the-naive-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Testing outputs and gradients
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Replacing the decoder dispatch loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1250,10 +1895,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1266,9 +1907,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
           <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
@@ -1328,6 +1967,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/01-expert-imbalance-as-a-training-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Measuring expert demand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/02-auxiliary-load-balancing-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 A differentiable balancing loss
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/03-integrating-auxiliary-loss-into-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Training the router in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/04-router-score-scale-and-z-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 What the router z-loss controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/05-routing-dashboards-and-training-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.5 Logging an update
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.6 Comparing three training runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1343,10 +2150,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1359,9 +2162,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
           <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
@@ -1421,6 +2222,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/01-the-role-of-shared-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 A shared path for every token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/02-fine-grained-routed-expert-segmentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Splitting an expert into narrower pieces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/03-the-minideepseekmoe-layer-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 The MiniDeepSeekMoE layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/04-combining-shared-and-routed-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.4 Combining the two paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/05-specialization-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.5 What can a routing heatmap tell us?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Testing the layer in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1436,10 +2405,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1452,9 +2417,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
         
           
           <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
@@ -1514,6 +2477,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/01-the-limitation-of-auxiliary-balancing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 What a balancing loss changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/02-router-bias-as-non-trainable-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Keeping bias outside the optimizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/03-biased-selection-and-unbiased-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.3 Selecting with bias and weighting without it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/04-dynamic-bias-update-from-expert-load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.4 Updating bias from requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/05-comparing-balancing-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.5 Comparing three balancing methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.6 Saving and testing a balanced router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1529,10 +2660,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1545,9 +2672,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
         
           
           <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
@@ -1607,6 +2732,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/01-configuration-objects-and-model-variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.1 Three configurations for one decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/02-decoder-block-with-dense-prefix-and-moe-layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.2 Building dense and routed blocks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/03-forward-pass-outputs-and-loss-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.3 Returning logits, losses and routing records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/04-training-and-sampling-scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.4 Training, saving and sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/05-full-model-smoke-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.5 Testing the complete model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.6 Counting stored and active parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1622,10 +2915,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1638,9 +2927,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
         
           
           <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
@@ -1700,6 +2987,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/01-experiment-design-for-a-from-scratch-book/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.1 What does the comparison hold fixed?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/02-dataset-preparation-and-reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.2 A reproducible split of complete sentences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/03-loss-curves-and-routing-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.3 Reading a training run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/04-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.4 Comparing seven decoder variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/05-interpreting-expert-behavior-carefully/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.5 What does an expert prefer?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.6 Checking the evidence before inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1715,10 +3170,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1731,9 +3182,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
         
           
           <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
@@ -1793,6 +3242,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/01-autoregressive-inference-with-sparse-ffns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.1 Generating one character at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/02-batching-routed-tokens-at-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.2 Grouping requests across sequences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/03-compute-memory-and-active-parameter-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.3 Counting weights, work and memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/04-expert-parallelism-and-all-to-all-communication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.4 Sending activations to the experts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/05-mapping-the-book-model-to-production-moe-families/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.5 Reading a published MoE architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/06-book-summary-and-next-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.6 Testing the complete decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1819,6 +3436,36 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -1882,185 +3529,86 @@
                   
 
 
-  
-    <a href="https://github.com/osolari/MoEfromScratch/edit/main/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
-    </a>
-  
-  
-    
-      
-    
-    <a href="https://github.com/osolari/MoEfromScratch/raw/main/book/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.md" title="View source of this page" class="md-content__button md-icon">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
-    </a>
-  
+
+<div class="edition">C032 &nbsp; / &nbsp; Chapter 1 &nbsp; / &nbsp; Section 1.5</div>
+
+<h1 id="from-a-dense-decoder-to-minideepseekmoe">From a dense decoder to MiniDeepSeekMoE<a class="headerlink" href="#from-a-dense-decoder-to-minideepseekmoe" title="Permanent link">&para;</a></h1>
+<p>Our four-token example uses fixed scores. To learn a routing rule we need a model, data and a training objective.</p>
+
+<div class="reading-links"><a class="jump" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=50">Open PDF · p. 24</a><a href="#program">Python program</a><a href="#output">Recorded output</a><a href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=423">Solutions</a></div>
+
+<p><a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=50" aria-label="Open printed page 24 in the book PDF"><img src="../../../reading/p50.webp" width="1191" height="1684" loading="eager" decoding="async" alt="Printed page 24 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=51" aria-label="Open printed page 25 in the book PDF"><img src="../../../reading/p51.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 25 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=52" aria-label="Open printed page 26 in the book PDF"><img src="../../../reading/p52.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 26 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=53" aria-label="Open printed page 27 in the book PDF"><img src="../../../reading/p53.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 27 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=54" aria-label="Open printed page 28 in the book PDF"><img src="../../../reading/p54.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 28 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=55" aria-label="Open printed page 29 in the book PDF"><img src="../../../reading/p55.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 29 of MoE Models from Scratch, Chapter 1"></a></p>
+<h2 id="program">Python program<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/ch01/01_main-chapter-code/step_05_config.py">step_05_config.py</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/README_COMPANION_CODE.md">Companion guide</a></p>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Section 1.5: describe the target configurations; no model allocation."""</span>
+<span class="n">DEFAULT</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">n_layer</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">n_head</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">d_model</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">block_size</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span>
+               <span class="n">dense_prefix_layers</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_routed_experts</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+               <span class="n">n_shared_experts</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">routed_experts_per_token</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+               <span class="n">routed_expert_hidden_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">shared_expert_hidden_dim</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">SMOKE</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">n_layer</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_head</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">d_model</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">block_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+             <span class="n">dense_prefix_layers</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_routed_experts</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+             <span class="n">n_shared_experts</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">routed_experts_per_token</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+             <span class="n">routed_expert_hidden_dim</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">shared_expert_hidden_dim</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
 
 
-<h1 id="15-the-minideepseekmoe-build-ladder">1.5 The MiniDeepSeekMoE build ladder<a class="headerlink" href="#15-the-minideepseekmoe-build-ladder" title="Permanent link">&para;</a></h1>
-<p>Section 1.4 declared four skeleton classes and an interface invariant; what it did not do is name the order in which we fill them in or the model we are aiming at. This section does both. The target model is <strong>MiniDeepSeekMoE-16x2</strong>: six decoder layers, model width <span class="arithmatex">\(256\)</span>, sixteen routed experts per MoE layer with top-<span class="arithmatex">\(K=2\)</span>, one shared expert that always runs. We will not write that model first. We will start from a much smaller smoke configuration — two layers, four routed experts, one shared expert — and grow it one rung at a time, keeping a runnable diagnostic at every rung.</p>
-<blockquote>
-<p><strong>Figure 1.5</strong> — The build ladder. Twelve rungs from the dense baseline (Ch. 2) up to inference and scaling (Ch. 12). Colour groups: dense (gray), routed top-<span class="arithmatex">\(K\)</span> (purple), capacity / load (gold), shared experts and bias balancing (green), evaluation (red). Smoke config runs from Ch. 3; MiniDeepSeekMoE-16x2 is operational at Ch. 10. Rendered via TikZ in the PDF version.</p>
-</blockquote>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>  Ch.12  Inference, performance, scaling                              ◄─ MiniDeepSeekMoE-16x2
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  Ch.11  Training, diagnostics, ablation matrix                          fully operational
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  Ch.10  Assemble MiniDeepSeekMoE end-to-end                          ◄──┘
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  Ch. 9  Auxiliary-loss-free balancing  (biased select, unbiased combine)
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  Ch. 8  Shared + fine-grained routed experts
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  Ch. 7  Router training: aux + z loss
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  Ch. 6  Vectorized dispatch + capacity
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  Ch. 5  Top-2 routing, weighted combine
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  Ch. 4  Top-1 routing, Switch-style dispatch
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  Ch. 3  First MoE layer: Router, ExpertMLP, naive dispatch           ◄─ Smoke config
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  Ch. 2  Dense Transformer baseline (attention + dense FFN)              runs from here
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  Ch. 1  (here)  shapes, contract, build ladder
+<span class="k">def</span><span class="w"> </span><span class="nf">config_summary</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">config</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">DEFAULT</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Missing or unknown configuration field."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">minimum</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"dense_prefix_layers"</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">minimum</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid dimension: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">config</span>
+    <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">"d_model"</span><span class="p">]</span> <span class="o">%</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_head"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Width must be divisible by head count."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">"dense_prefix_layers"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_layer"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Require at least one planned MoE block."</span><span class="p">)</span>
+    <span class="n">e</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_routed_experts"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"routed_experts_per_token"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cannot select more routed experts than exist."</span><span class="p">)</span>
+    <span class="n">n_moe</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_layer"</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="s2">"dense_prefix_layers"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">head_dim</span><span class="o">=</span><span class="n">c</span><span class="p">[</span><span class="s2">"d_model"</span><span class="p">]</span> <span class="o">//</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_head"</span><span class="p">],</span>
+                <span class="n">dense_layers</span><span class="o">=</span><span class="n">c</span><span class="p">[</span><span class="s2">"dense_prefix_layers"</span><span class="p">],</span> <span class="n">moe_layers</span><span class="o">=</span><span class="n">n_moe</span><span class="p">,</span>
+                <span class="n">routed_fraction</span><span class="o">=</span><span class="n">k</span> <span class="o">/</span> <span class="n">e</span><span class="p">,</span>
+                <span class="n">routed_calls_per_token</span><span class="o">=</span><span class="n">n_moe</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span>
+                <span class="n">shared_calls_per_token</span><span class="o">=</span><span class="n">n_moe</span> <span class="o">*</span> <span class="n">c</span><span class="p">[</span><span class="s2">"n_shared_experts"</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">smoke</span><span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="n">config_summary</span><span class="p">(</span><span class="n">SMOKE</span><span class="p">),</span> <span class="n">config_summary</span><span class="p">(</span><span class="n">DEFAULT</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Setting'</span><span class="si">:</span><span class="s2">24</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Smoke'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Default'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">smoke</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">default</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="s2">"&gt;10.2e"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"&gt;10d"</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="s2">24</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">a</span><span class="si">:{</span><span class="n">spec</span><span class="si">}}</span><span class="s2"> </span><span class="si">{</span><span class="n">b</span><span class="si">:{</span><span class="n">spec</span><span class="si">}}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">config_summary</span><span class="p">(</span><span class="n">DEFAULT</span><span class="p">)[</span><span class="s2">"routed_calls_per_token"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">10</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">config_summary</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">SMOKE</span><span class="p">,</span> <span class="n">routed_experts_per_token</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Invalid top-k rejected"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"Invalid configuration accepted."</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
 </code></pre></div>
-<p>Figure 1.5 colours the rungs by build phase: gray for the dense baseline, purple for routed top-<span class="arithmatex">\(K\)</span>, gold for capacity and load, green for shared experts and bias balancing, red for evaluation and inference. Begin at the bottom of the ladder. Chapter 2 builds the dense Transformer baseline: tokenizer, embeddings, causal self-attention, the dense FFN whose cost we already counted in Section 1.1, and a training loop that runs on a laptop. The MoE layer has nowhere to live without that scaffold, and Chapter 2's diagnostic — a loss curve that decreases on a tiny dataset — becomes the comparison point for every later experiment. From there the ladder climbs through routed experts (Ch. 3–6), training stabilisers (Ch. 7), shared and fine-grained experts (Ch. 8), and auxiliary-loss-free balancing (Ch. 9) before the full model is assembled in Chapter 10. Chapters 11 and 12 are evaluation and inference rather than construction; they consume the model rather than add to it.</p>
-<p>The notation does not change at the top of the ladder; it only adds two symbols. We keep <span class="arithmatex">\(B, T, D, N, E, K\)</span> from earlier sections. Chapter 8 introduces <span class="arithmatex">\(S\)</span>, the number of shared experts (always <span class="arithmatex">\(\ge 0\)</span>; the book uses <span class="arithmatex">\(S=1\)</span>). Chapter 9 introduces a router-bias buffer <span class="arithmatex">\(b \in \mathbb{R}^E\)</span> that nudges expert selection without entering the gate-weighted combine. The full forward equation for one MoE layer follows.</p>
-<div class="arithmatex">\[
-y_t
-\;=\;
-\underbrace{x_t}_{\text{residual (Ch.\,2)}}
-\;+\;
-\underbrace{\sum_{j=1}^{S} \mathrm{shared}_j(x_t)}_{\text{shared experts (Ch.\,8)}}
-\;+\;
-\underbrace{\sum_{i \in \mathcal{T}_t} g_{t,i}\, \mathrm{routed}_i(x_t)}_{\text{top-}K\text{ routed experts (Ch.\,3-6)}},
-\]</div>
-<div class="arithmatex">\[
-\mathcal{T}_t \;=\; \operatorname*{top\,K}_i\,(s_{t,i} + b_i),
-\qquad
-g_{t,i} \;=\; \operatorname{softmax}_{i \in \mathcal{T}_t}(s_{t,i})
-\quad \text{(unbiased, Ch.\,9).}
-\]</div>
-<p>The equation packs the entire build into one line. The residual <span class="arithmatex">\(x_t\)</span> comes from Chapter 2. The shared-expert sum <span class="arithmatex">\(\sum_{j=1}^{S} \mathrm{shared}_j(x_t)\)</span> comes online in Chapter 8 and runs for every token regardless of routing. The routed-expert combine <span class="arithmatex">\(\sum_{i \in \mathcal{T}_t} g_{t,i}\,\mathrm{routed}_i(x_t)\)</span> is built up across Chapters 3–6, weighted by gates that we already computed by hand in Section 1.3. The two annotations under <span class="arithmatex">\(\mathcal{T}_t\)</span> and <span class="arithmatex">\(g_{t,i}\)</span> are the only subtle part: the top-<span class="arithmatex">\(K\)</span> selection uses the <em>biased</em> score <span class="arithmatex">\(s_{t,i} + b_i\)</span> (Chapter 9), but the gates are softmax over the <em>unbiased</em> selected scores <span class="arithmatex">\(s_{t,i}\)</span>. That asymmetry is the MiniDeepSeekMoE invariant we will protect for the rest of the book.</p>
-<p><strong>Table 1.5 — Chapter-by-chapter milestones for MiniDeepSeekMoE.</strong> Each row names the build step, what it adds to the layer, and the falsifiable diagnostic that lands in that chapter (mirrored in <code>chapter_milestones()</code>).</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: right;">Ch.</th>
-<th>Build step</th>
-<th>What enters the model</th>
-<th>Diagnostic that lands</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">1</td>
-<td>From dense to conditional compute</td>
-<td>Notation, ladder, contract.</td>
-<td><span class="arithmatex">\(\alpha = K/E\)</span> matches book equation; shapes pass.</td>
-</tr>
-<tr>
-<td style="text-align: right;">2</td>
-<td>Dense Transformer baseline</td>
-<td>Tokenizer, embeddings, attention, dense FFN.</td>
-<td>Generation runs; loss decreases on tiny dataset.</td>
-</tr>
-<tr>
-<td style="text-align: right;">3</td>
-<td>Experts, routers, first MoE layer</td>
-<td><code>ExpertMLP</code>, <code>Router</code>, naive dispatch.</td>
-<td>Naive MoE matches a hand-built routing-story tensor.</td>
-</tr>
-<tr>
-<td style="text-align: right;">4</td>
-<td>Top-1 routing, Switch-style dispatch</td>
-<td>Assignment masks, expert buckets, capacity drops.</td>
-<td>Load histogram + dropped-token count reported.</td>
-</tr>
-<tr>
-<td style="text-align: right;">5</td>
-<td>Top-2 routing, weighted combine</td>
-<td>Two-expert paths, normalized gates.</td>
-<td>Per-token gates sum to <span class="arithmatex">\(1\)</span>; top-2 beats top-1 on toy loss.</td>
-</tr>
-<tr>
-<td style="text-align: right;">6</td>
-<td>Vectorized dispatch + capacity</td>
-<td>Flattened token batch, capacity factor, overflow.</td>
-<td>Vectorized layer matches naive layer within tolerance.</td>
-</tr>
-<tr>
-<td style="text-align: right;">7</td>
-<td>Router training, load-balancing losses</td>
-<td>Auxiliary load loss, z-loss, dashboards.</td>
-<td>Aux+z-loss reduce expert-load variance during training.</td>
-</tr>
-<tr>
-<td style="text-align: right;">8</td>
-<td>Shared + fine-grained routed experts</td>
-<td>Shared expert path, segmented routed experts.</td>
-<td>Shared-only ablates against routed-only; both contribute.</td>
-</tr>
-<tr>
-<td style="text-align: right;">9</td>
-<td>Auxiliary-loss-free balancing</td>
-<td>Router bias buffer; biased select, unbiased combine.</td>
-<td>Bias affects selection only; combine stays unbiased.</td>
-</tr>
-<tr>
-<td style="text-align: right;">10</td>
-<td>Assembling end-to-end</td>
-<td>Config object, decoder block, training/sampling.</td>
-<td>Full forward <span class="arithmatex">\((B,T,D) \to (B,T,D)\)</span>; loss-dict keys stable.</td>
-</tr>
-<tr>
-<td style="text-align: right;">11</td>
-<td>Training, diagnostics, experiments</td>
-<td>Ablation matrix, loss curves, expert-behaviour plots.</td>
-<td>Ablation produces consistent loss-curve dashboard.</td>
-</tr>
-<tr>
-<td style="text-align: right;">12</td>
-<td>Inference, performance, scaling</td>
-<td>Active-parameter accounting, expert parallelism map.</td>
-<td>Active-parameter accounting matches measured FLOPs/token.</td>
-</tr>
-</tbody>
-</table>
-<p>The table maps each chapter to its build step and its falsifiable diagnostic. The diagnostic column matters: Section 1.4 promised that every section ships a runnable check, and the build ladder promises that every chapter ships one of these milestone diagnostics on top of the section-level ones.</p>
-<p>Both configurations are declared today. The smoke configuration is what the example script for this section instantiates so we can read off the active fraction and the activated-parameter count; <code>MiniDeepSeekMoE-16x2</code> is declared alongside it as a forward reference.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">MiniDeepSeekMoEConfig</span><span class="p">:</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">d_model</span><span class="p">:</span> <span class="nb">int</span>           <span class="c1"># D</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">hidden</span><span class="p">:</span> <span class="nb">int</span>            <span class="c1"># H</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">n_layers</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">n_heads</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">n_routed_experts</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1"># E</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span>             <span class="c1"># K</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">n_shared_experts</span><span class="p">:</span> <span class="nb">int</span>  <span class="c1"># S  (&gt;= 0)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">vocab_size</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">context_length</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="nd">@property</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">active_fraction</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>     <span class="c1"># K / E (Section 1.2)</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">top_k</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_routed_experts</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">SMOKE_CONFIG</span> <span class="o">=</span> <span class="n">MiniDeepSeekMoEConfig</span><span class="p">(</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;MiniDeepSeekMoE-Smoke&quot;</span><span class="p">,</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">d_model</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>  <span class="n">hidden</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span>  <span class="n">n_layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="n">n_routed_experts</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_shared_experts</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    <span class="n">vocab_size</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span> <span class="n">context_length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="p">)</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="n">MAIN_CONFIG_16X2</span> <span class="o">=</span> <span class="n">MiniDeepSeekMoEConfig</span><span class="p">(</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;MiniDeepSeekMoE-16x2&quot;</span><span class="p">,</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    <span class="n">d_model</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">hidden</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">n_layers</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    <span class="n">n_routed_experts</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_shared_experts</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">vocab_size</span><span class="o">=</span><span class="mi">8192</span><span class="p">,</span> <span class="n">context_length</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="p">)</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a><span class="k">assert</span> <span class="n">SMOKE_CONFIG</span><span class="o">.</span><span class="n">active_fraction</span>      <span class="o">==</span> <span class="mf">0.5</span>     <span class="c1"># K=2, E=4</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a><span class="k">assert</span> <span class="n">MAIN_CONFIG_16X2</span><span class="o">.</span><span class="n">active_fraction</span>  <span class="o">==</span> <span class="mf">0.125</span>   <span class="c1"># K=2, E=16</span>
+<h2 id="output">Recorded output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>Setting                       Smoke    Default
+head_dim                         32         64
+dense_layers                      1          1
+moe_layers                        1          5
+routed_fraction            5.00e-01   1.25e-01
+routed_calls_per_token            2         10
+shared_calls_per_token            1         10
+Invalid top-k rejected
 </code></pre></div>
-<p>The constructor enforces every constraint Section 1.4 said the interface needs: positive sizes, <span class="arithmatex">\(K \le E\)</span>, <span class="arithmatex">\(S \ge 0\)</span>, <span class="arithmatex">\(D\)</span> divisible by the number of attention heads. The example script under <code>examples/ch01/</code> prints both configurations, the active fraction <span class="arithmatex">\(K/E\)</span>, and the chapter milestones in order; the matching tests under <code>tests/ch01/</code> pin those numbers down so a future config edit cannot silently drift.</p>
-<blockquote>
-<p><strong>Diagnostic.</strong> Milestone checklist that marks which diagnostics appear by each chapter. Run <code>python examples/ch01/section_1_5_build_ladder.py</code> and verify the printed active fractions (<span class="arithmatex">\(0.5\)</span> for the smoke config; <span class="arithmatex">\(0.125\)</span> for <code>MiniDeepSeekMoE-16x2</code>), the activated expert-parameter counts <span class="arithmatex">\((K+S)\cdot 2 D H\)</span> for both, and the twelve milestone rows in chapter order <span class="arithmatex">\(1 \to 12\)</span>. Then <code>pytest tests/ch01/ -q</code> should add at least 20 new tests covering config invariants, parameter-scaling properties, and milestone integrity.</p>
-</blockquote>
-<p>The first build step is a dense Transformer baseline that gives the MoE layer somewhere to live.</p>
+<p><a href="../../chapter/">Chapter 1 overview</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/latex_book_skeleton/chapters/ch01/sections/05-the-minideepseekmoe-build-ladder.tex">Section source</a></p>
 
 
 
@@ -2096,7 +3644,7 @@ g_{t,i} \;=\; \operatorname{softmax}_{i \in \mathcal{T}_t}(s_{t,i})
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../04-what-from-scratch-means-for-this-book/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1.4 What from scratch means for this book">
+          <a href="../04-what-from-scratch-means-for-this-book/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1.4 Tracing and testing a routing decision">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2106,20 +3654,20 @@ g_{t,i} \;=\; \operatorname{softmax}_{i \in \mathcal{T}_t}(s_{t,i})
                 Previous
               </span>
               <div class="md-ellipsis">
-                1.4 What from scratch means for this book
+                1.4 Tracing and testing a routing decision
               </div>
             </div>
           </a>
         
         
           
-          <a href="../06-chapter-summary-and-handoff/" class="md-footer__link md-footer__link--next" aria-label="Next: 1.6 Chapter summary and handoff">
+          <a href="../06-chapter-summary-and-handoff/" class="md-footer__link md-footer__link--next" aria-label="Next: 1.6 Verifying the routed branch">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                1.6 Chapter summary and handoff
+                1.6 Verifying the routed branch
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2156,14 +3704,10 @@ g_{t,i} \;=\; \operatorname{softmax}_{i \in \mathcal{T}_t}(s_{t,i})
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.path", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.action.edit", "content.action.view", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "navigation.path", "toc.follow", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
-      
-        <script src="../../../javascripts/mathjax.js"></script>
-      
-        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

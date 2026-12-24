@@ -1,22 +1,182 @@
-\section{Integrating auxiliary loss into training}
+\section{Training the router in the decoder}
 \label{sec:ch07-integrating-auxiliary-loss-into-training}
 
-Add routing losses to the model output dictionary without hiding the main language-model loss.
+We can now train the router. What should a call to the decoder
+return when there is no next-character target? Follow the input
+through Figure~\ref{fig:ch07-integrating-auxiliary-loss-into-training} twice. On the second trip, record the
+values we need to calculate a loss.
 
 \input{figures/ch07/fig-integrating-auxiliary-loss-into-training}
 
-Return lm\_loss, aux\_loss, total\_loss, and router\_metrics from one forward pass.
+\paragraph{Choose what can learn.}
+Return to the two-block character model from Chapter~2 and
+the packed replacement from Chapter~6. Freeze the embeddings,
+attention, normalization layers, output head and all expert
+weights. Only the projection $W$ of the last router will change.
+It has four rows and 32 columns, hence 128 trainable entries.
+
+Let $U$ denote the state after the second attention residual.
+Flatten the normalized FFN input to $X$ of shape $(N,32)$.
+The router computes $L=XW^\top$. Its four initial logits
+on row $x$ are $[x_0,-x_0,x_1,-x_1]$, as in the last chapter.
+
+Why scale the copies before training? If both selected copies return
+the same vector and both run, a change in the gates has no
+effect on the mixture. A useful check is to transfer a small
+weight $\varepsilon$ from one admitted slot to the other. The
+change is $\varepsilon$ times the difference between the two
+expert outputs. To make that difference visible, multiply
+the down projection in copy $e$ by a fixed scalar $d_e$.
+Use $d=[1/2,1,3/2,2]$. All four networks still use the same
+gate and up projections.
+
+Write $F$ for the original dense FFN, $M_{nj}$ for the zero
+or one admission decision and $w_{nj}$ for the gate computed
+before admission. The branch is now a multiple $\gamma_n$
+of a known vector. Let $Y_n$ be the state passed to the
+decoder's final normalization.
+
+\input{equations/ch07/eq-scale}
+
+Equation~\ref{eq:ch07-scale} gives an independent way to
+evaluate the packed code. With no admitted path, $\gamma_n=0$
+and the state is $U_n$. We keep that position's prediction
+target. The decoder adds the residual once, outside the branch.
+
+\paragraph{Fix the two batches.}
+Start \texttt{step\_03\_objective.py}. Use the original document
+split, form the length-17 rows in their original order and
+take indices $0,11,\ldots,77$ from each pool. The first 16
+characters in each row are inputs. Shifting the row one place
+gives the 16 targets.
+
+\input{listings/ch07/lst-step-03-01}
+
+These batches let us revisit the same 128 targets at every
+step. No complete row is shared between these two small
+batches. Seven of the eight validation rows also occur in
+the larger training pool used to fit the original dense model.
+We will use them to diagnose the effect of changing the router.
+They offer little evidence about performance on unseen text.
+
+\input{listings/ch07/lst-step-03-02}
+
+The function enables gradients only for $W$. Check that
+\texttt{requires\_grad} is true for exactly 128 scalar entries.
+The quota is eight for every expert in each window. There
+are $8\cdot4\cdot8=256$ places for 256 requests. The first
+measurement will tell us how many actually fit.
+
+\paragraph{Record one call.}
+The projection supplies the raw logits. The packed branch
+already knows the selected IDs and the mask. Table~\ref{tab:ch07-integrating-auxiliary-loss-into-training}
+shows which records must remain attached to the computation
+so that a backward pass can reach $W$.
 
 \input{tables/ch07/tab-integrating-auxiliary-loss-into-training}
 
-The planned mechanics should introduce the equation before the implementation listing.
+A temporary forward hook receives the projection output before
+selection. Store the tensor itself. Calling \texttt{detach()}
+or converting the logits to a list at this point would prevent
+the auxiliary term from training the router.
+
+\input{listings/ch07/lst-step-03-03}
+
+Use the branch recorder from Chapter~6 for the decisions.
+The two single-element unpacking statements check that we
+recorded each object exactly once. The cleanup belongs in
+\texttt{finally} so an error cannot leave either recorder
+attached for the next call.
+
+\input{listings/ch07/lst-step-03-04}
+
+After the function returns, an ordinary call to
+\texttt{model(x)} still gives vocabulary logits. Call
+\texttt{capture} only when you need the additional values.
+It assumes one call at a time on this model instance.
+
+\paragraph{Give each loss a name.}
+Let $V_n$ be the 29 vocabulary logits at position $n$ and
+$y_n$ the ID of its target character. Let $\alpha$ be the
+nonnegative coefficient for the auxiliary loss. Use the
+mean negative log likelihood in nats per target for the
+language model. Write $J$ for the scalar we differentiate.
 
 \input{equations/ch07/eq-integrating-auxiliary-loss-into-training}
 
+A mean in Equation~\ref{eq:ch07-integrating-auxiliary-loss-into-training} prevents the task term from
+doubling merely because we duplicate every window in a batch.
+If we changed it to a sum without changing $\alpha$, we
+would also change the relative size of the two gradients.
+
+\input{figures/ch07/fig-combined-training-objective}
+
+Suppose the task loss rises by 0.03 while $A$ falls by 0.5.
+At $\alpha=0.1$, Figure~\ref{fig:ch07-combined-training-objective}
+shows a decrease of 0.02 in the total. The reported task loss
+is the quantity that tells us how the predictions changed.
+
+\input{listings/ch07/lst-step-03-05}
+
 \input{listings/ch07/lst-integrating-auxiliary-loss-into-training}
 
-\begin{checkpointbox}
-Log individual losses separately so balancing cannot hide LM degradation.
-\end{checkpointbox}
+The dictionary entry \texttt{logits} holds the router scores
+before selection. We retain it for Section~7.4. The vocabulary
+logits have already entered the cross-entropy. Only the
+metrics are plain numbers at this point.
 
-Load balancing is one router signal; score scale can also create instability.
+\paragraph{Where the gradients meet.}
+On a fixed pair write $s_{nj}=\sigma(L_{n,I_{nj}})$.
+Increasing one logit increases its affinity, but it also
+changes the denominator of both weights. Differentiate the
+quotient defining $\gamma_n$ in Equation~\ref{eq:ch07-scale}.
+The numerator contributes the admitted expert scale and
+the denominator subtracts the current mixture scale.
+
+\input{equations/ch07/eq-task-grad}
+
+The factor $1-s_{nj}$ in Equation~\ref{eq:ch07-task-grad}
+is the derivative of $\log\sigma$ at the selected logit.
+If both paths are rejected, the derivative is zero for
+both. If only one fails, its score can still influence
+the surviving gate. In that case the rejected logit has a
+negative derivative of $\gamma_n$ because raising the logit
+diverts weight from the surviving path. Multiply the
+derivative in Equation~\ref{eq:ch07-task-grad} by the
+sensitivity of the task loss to $\gamma_n$ and add the
+weighted derivative from Section~7.2.
+
+\input{figures/ch07/fig-aux-weight-tradeoff}
+
+Consider one weight with task derivative $-0.02$ and
+auxiliary derivative $+0.4$. At $\alpha=0.05$ they cancel.
+Figure~\ref{fig:ch07-aux-weight-tradeoff} shows why the
+coefficient matters even when the value of the auxiliary
+term looks small.
+
+\input{listings/ch07/lst-step-03-07}
+
+Run \verb|python step_03_objective.py|. We have called
+\texttt{backward} without taking an optimizer step.
+Compare the initial losses and the Euclidean norm over the
+128 gradient entries with the explicit calculation below.
+
+\input{listings/ch07/out-check_3}
+
+The gradient is nonzero. Before we apply it, consider one
+direction along which the auxiliary term never changes.
+What happens if we shift every logit by the same amount?
+
+\subsection*{Practice}
+
+\begin{exercise}[A cheaper objective]\label{ex:ch07-06}
+A training step changes the task loss from 0.80 to 0.83 and $A$ from 1.5 to 1. Use $J=\mathcal L_{\rm LM}+\alpha A$. For which positive values of $\alpha$ does the total fall? What should a reader comparing prediction quality report?
+\par\hyperref[sol:ch07-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[One path removed]\label{ex:ch07-07}
+In the repeated example, use scales $1/2$ and $1$ for experts 0 and 1. Reject the first path. Find the surviving multiple of the dense FFN and its derivative with respect to logit 0. Hold the mask fixed.
+\par\hyperref[sol:ch07-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier
+\clearpage

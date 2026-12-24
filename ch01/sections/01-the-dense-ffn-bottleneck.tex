@@ -1,30 +1,202 @@
-\section{The dense FFN bottleneck}
+\section{The cost of a dense FFN}
 \label{sec:ch01-the-dense-ffn-bottleneck}
+\raggedbottom
 
-A dense decoder layer has a sub-layer that almost every paper draws as a small unmarked box: the feed-forward network. It is a two-matrix block that lifts each token from width $D$ to a wider hidden space $H$ and projects it back. Once you count what that block actually does, it is the most expensive part of the layer, and it is the part that has nothing to do with the token's identity. Self-attention reuses information across positions. The dense FFN, by contrast, runs the same heavy computation for every token independently. That is the cost we want to make visible before we propose any sparsity.
+In a dense decoder, widening the hidden layer of an FFN enlarges both
+of its weight matrices. Every token passes through both matrices.
+To see why this matters, consider the two branches of a decoder block
+in Figure~\ref{fig:ch01-the-dense-ffn-bottleneck}.
+
+Causal self-attention gathers information from the current and preceding
+positions. The FFN then transforms each resulting feature vector
+independently, using the same weights at every position. Each branch
+returns a vector of the original model width $D$, which the decoder adds
+to the state that entered that branch. The diagram omits normalization
+to isolate these two residual additions.
 
 \input{figures/ch01/fig-the-dense-ffn-bottleneck}
 
-Figure~\ref{fig:ch01-the-dense-ffn-bottleneck} draws self-attention in muted gray and the FFN in saturated purple precisely because that is where the always-on compute lives. Fix the smallest example that still has the bottleneck in it. Take a four-token batch with $D = 8$ and an FFN expansion factor of $4$, so $H = 32$. Each token enters the FFN as a length-$8$ vector and walks through a $D{\times}H = 8{\times}32$ matrix, becomes a length-$32$ activation, and walks back through an $H{\times}D = 32{\times}8$ matrix. Count the multiply-adds along that walk and you are counting how much compute the layer charges this batch.
+\paragraph{Follow four tokens through the FFN.}
+Take one sequence of four positions with eight features each.
+We generate these features directly to stand in for the states after
+attention. For batch size $B$, sequence length $T$ and model width $D$,
+the input $X$ has shape $(B,T,D)=(1,4,8)$. All positions contain data.
+Since the FFN operates independently at each position, we can flatten
+the first two axes into $N=BT$ rows. The matrix $X_{\mathrm{flat}}$ has
+shape $(N,D)=(4,8)$. Its row $x_t$ holds the features at position $t$,
+where $1\leq t\leq N$. Python counts from zero. For row $t=3$,
+read \verb|x[0, 2, :]| or \verb|flat[2, :]| in the script. The last index
+still runs over all eight features.
 
-Before writing the cost down, name the tensors. Let $B$ be the batch size, $T$ the sequence length, $D$ the model width, and $H$ the FFN hidden width. Flatten the batch and the sequence into a single token axis of length $N = B\,T$, so the block sees a token matrix of shape $(N, D)$. The up-projection $W_1$ has shape $(D, H)$ and the down-projection $W_2$ has shape $(H, D)$. The hidden activation is $h = \mathrm{GELU}(x W_1) \in \mathbb{R}^{N \times H}$; the output is $y = h W_2 \in \mathbb{R}^{N \times D}$. Everything stays in the decoder's $(B, T, D)$ interface, which is the invariant we promised to keep all the way to the end of the build ladder.
+Let $H$ be the hidden width and $r=H/D$ the expansion factor.
+With $r=4$, a bias-free linear projection expands each row from 8 to 32
+features. A rectified linear unit applies
+$\operatorname{ReLU}(z)=\max(0,z)$ to each feature. A second bias-free
+projection returns the row to width 8.
+Figure~\ref{fig:ch01-dense-ffn-tensor-flow} follows the first row through
+these operations. The other three rows use the same two matrices.
 
-\input{tables/ch01/tab-the-dense-ffn-bottleneck}
+\input{figures/ch01/fig-dense-ffn-tensor-flow}
 
-The accounting is now mechanical. The up-projection costs $N D H$ multiply-adds (one for every entry of an $N{\times}H$ output, each accumulating $D$ products). The down-projection costs the symmetric $N H D$. Their sum is the cost of the block.
+\paragraph{Count the weights and the work.}
+PyTorch stores a linear layer's weights with one row per output feature
+and one column per input feature. Thus $W_1$ has shape $(H,D)$ and
+$W_2$ has shape $(D,H)$. We multiply row vectors by the transposed
+weights. The first projection $Z$ and its activated output $A$ both have
+shape $(N,H)$. The second projection gives $F_{\mathrm{flat}}$ of shape
+$(N,D)$. Restoring the first two axes gives the FFN branch output $F$
+of shape $(B,T,D)$.
+
+In Equation~\ref{eq:ch01-the-dense-ffn-bottleneck}, $P$ counts trainable
+weights. The quantities $C_{\mathrm{token}}$ and $C_{\mathrm{batch}}$
+count projection multiply-accumulates (MACs) for one token and for all
+$N$ tokens. A MAC multiplies two scalars and adds the product to a
+running sum. We count a dot product of length $q$ as $q$ MACs, starting
+with a sum of zero.
 
 \input{equations/ch01/eq-the-dense-ffn-bottleneck}
 
-Two things in equation~\ref{eq:ch01-the-dense-ffn-bottleneck} matter. First, the cost is the product of three independent knobs: the token count $N$, the model width $D$, and the hidden width $H$. Touching any of them moves cost linearly. Second, the cost has no token-specific term. There is no $i$ in the expression, no notion of ``which token is this''. The block charges the same compute for a punctuation token as for a high-information word.
+The first projection computes $H$ dot products of length $D$ per token.
+The second computes $D$ dot products of length $H$. Each costs $DH$ MACs.
+Figure~\ref{fig:ch01-dense-ffn-dot-product} isolates one entry $z_{tj}$
+of $Z$. For token $t$ and hidden feature $j$, multiply input feature
+$x_{ti}$ by entry $w_{ji}$ of $W_1$. Summing the products
+$p_i=x_{ti}w_{ji}$ over $i=1,\ldots,D$ gives $z_{tj}$.
 
-We can turn this into a tiny piece of runnable code that we will rely on across the book whenever we need to compare a dense baseline against a routed alternative. The function below mirrors the cost formula one-for-one; the matching PyTorch \texttt{DenseFFN} module lives next to it under \texttt{src/moe\_from\_scratch/ch01/} and is the block we will literally replace in Chapter~3.
+\input{figures/ch01/fig-dense-ffn-dot-product}
+
+A batch of four tokens uses the same two matrices four times. The
+projection work quadruples while the number of weights stays fixed.
+
+\begin{notebox}
+We count only the forward linear projections. With two floating-point
+operations per MAC, the projection FLOP count is twice the MAC count.
+We exclude ReLU, residual additions, attention and backpropagation.
+Enabling biases would add $H+D$ parameters and $H+D$ additions per token.
+A gated FFN such as the one in Chapter~2 uses two $D$-to-$H$ projections
+and one $H$-to-$D$ projection \citep{shazeer2020glu}. Its three bias-free
+matrices contain $3DH$ weights and cost $3DH$ projection MACs per token.
+\end{notebox}
+
+At $D=8$ and $H=32$, each matrix contains $256$ weights. The FFN stores
+$512$ weights and costs $512$ MACs per token. The four-token batch
+requires $2{,}048$ MACs, or $4{,}096$ projection FLOPs.
+Doubling $H$ to 64 doubles both the weight count and the work per token.
+The input and output shapes stay fixed.
+Figure~\ref{fig:ch01-dense-ffn-width-scaling} compares three hidden widths
+for the same input.
+
+\input{figures/ch01/fig-dense-ffn-width-scaling}
+
+\paragraph{Implement the dense FFN.}
+Work in
+\texttt{ch01/01\_main-chapter-code/}. The next three listings form
+\texttt{step\_01\_dense.py}. Enter them in order in a new file or follow
+along in the supplied copy. The line numbers continue across listings.
+
+Listing~\ref{lst:ch01-step-01-build-ffn} defines the input and FFN.
+A local generator with seed 2026 supplies the input features. A separate
+call to \texttt{torch.manual\_seed} will control weight initialization.
+The two \texttt{nn.Linear} layers store $W_1$ in
+\texttt{ffn[0].weight} and $W_2$ in \texttt{ffn[2].weight}.
+Their row inputs multiply $W_1^{\mathsf T}$ and $W_2^{\mathsf T}$
+on the right. Module 1 is the ReLU between them.
+
+\input{listings/ch01/lst-step-01-build-ffn}
+
+Listing~\ref{lst:ch01-the-dense-ffn-bottleneck} implements the counts in
+Equation~\ref{eq:ch01-the-dense-ffn-bottleneck} without allocating weights.
+The parameter count equals the per-token MAC count because each weight
+contributes to one multiply-accumulate per token. This equality depends
+on the operation. An embedding lookup, for example, reads a single row
+of a much larger matrix.
 
 \input{listings/ch01/lst-the-dense-ffn-bottleneck}
 
-The \texttt{assert} in the listing is the section's falsifiable check: for the mini-example, the block stores $512$ parameters, spends $512$ multiply-adds per token, and $2048$ multiply-adds in total. Break the cost formula --- swap $2 D H$ for $D H$, say, or forget the down-projection --- and the assertion fails. The companion script under \texttt{examples/ch01/} repeats the mini-example, then sweeps $H \in \{16, 32, 64, 128, 256\}$ and prints a small table; the total MAD column strictly increases, with each doubling of $H$ doubling the total. That is the bottleneck made explicit: the dense FFN's cost goes up linearly with $H$, and every token in the batch pays the same multiplier.
+In Listing~\ref{lst:ch01-step-01-run}, call \texttt{ffn[0]},
+\texttt{ffn[1]} and \texttt{ffn[2]} in sequence on the flattened input.
+Compare the restored result with \texttt{ffn(x)}, which operates directly
+on the three-dimensional tensor. Then increase the first input feature by
+one and check the other three positions. The guard at the end of the file
+keeps the demonstration from running when another script imports it.
 
-\begin{checkpointbox}
-A small cost table proving that increasing $H$ increases every token path. Run \texttt{python examples/ch01/section\_1\_1\_dense\_ffn\_cost.py} and verify that the printed MAD totals satisfy $1024 < 2048 < 4096 < 8192 < 16384$ for $H \in \{16, 32, 64, 128, 256\}$, and that \texttt{pytest tests/ch01/ -q} reports 11 passing tests.
-\end{checkpointbox}
+\input{listings/ch01/lst-step-01-run}
 
-Once the bottleneck is visible, the next question is whether every token really needs the same FFN.
+\input{listings/ch01/out-step_01_dense}
+
+The helper \texttt{show\_row} prints features 0 through 3 on one
+line and features 4 through 7 on the next. The first feature changes
+from $-0.1839$ to $0.07043$. Both \texttt{z} and
+\texttt{a} have shape $(4,32)$, and \texttt{f} has shape $(1,4,8)$.
+The counts agree with the calculation. The largest change at the other
+positions is zero. Roundoff can affect the last digits of the vectors,
+and changes in initialization can cause larger differences.
+
+Before changing the hidden width to 64, predict the new shapes and counts.
+Update both calls that specify the width and the two count assertions,
+run the script again, then restore the original settings.
+
+\paragraph{Check the calculation against the tensors.}
+Run \texttt{python diagnose\_dense\_ffn.py}. This companion diagnostic
+constructs a separate FFN for each hidden width $H=16,32,64$.
+A forward hook records each linear layer's weight and output shapes.
+Multiplying the number of output elements by the input width recovers
+the logical MAC count independently of the estimator. For example, the
+first layer at $H=32$ produces $4\times32$ elements, each from a dot
+product of length 8, for $1{,}024$ MACs.
+
+Table~\ref{tab:ch01-the-dense-ffn-bottleneck} compares the FFN results
+with the other decoder operations. For attention we assume full-width,
+bias-free query, key, value and output projections. Chapter~2 implements
+these projections and counts the attention products as well.
+
+\input{tables/ch01/tab-the-dense-ffn-bottleneck}
+
+The diagnostic also processes the four vectors individually and compares
+the concatenated outputs with the batched result. Across all three widths,
+the largest absolute difference in the reference CPU run was
+$1.2\times10^{-7}$ in float32.
+Figure~\ref{fig:ch01-dense-ffn-token-independence} shows a second check.
+Increase the first feature of token 1 by one and hold everything else
+fixed. For each row $t$, subtract the original FFN output from the new
+one to obtain $\Delta f_t$. The other three rows show zero change.
+
+\input{figures/ch01/fig-dense-ffn-token-independence}
+
+The diagnostic checks that gradients exist and are finite. It also
+rejects a deliberately incorrect count that omits the second projection.
+The independence check applies to an isolated FFN. Attention can propagate
+a change to other positions in a complete decoder.
+
+The hooks record tensor shapes. Timing a layer requires a separate
+measurement because data type, memory traffic, hardware and kernels all
+affect latency. A dense matrix multiplication still performs its usual
+work when ReLU sets some entries to zero. At long sequence lengths,
+attention may account for more arithmetic than the FFN.
+
+\subsection*{Practice}
+\begin{exercise}[Width and cost]\label{ex:ch01-width-sweep}
+Keep $B=1$, $T=4$ and $D=8$. Use \texttt{make\_ffn} to build bias-free
+FFNs with $H=16$ and $H=64$. Count their weights directly and use
+\texttt{dense\_ffn\_cost} to predict the batch MACs. Verify the output
+shape. Does the hidden width affect the number of positions?
+\par\hyperref[sol:ch01-width-sweep]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A hand-calculated FFN]\label{ex:ch01-relu-hand}
+Use a single row $x=[2,-1]$ and a bias-free FFN with $D=H=2$.
+Set $W_1=I_2$ and $W_2=\left[\begin{smallmatrix}1&2\\-1&3\end{smallmatrix}\right]$.
+Compute $Z$, $A$ and $F_{\mathrm{flat}}$ by hand. Copy the weights into
+the module under \texttt{torch.no\_grad()} and check each result.
+\par\hyperref[sol:ch01-relu-hand]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Check token-local gradients]\label{ex:ch01-local-gradient}
+Call \texttt{requires\_grad\_(True)} on the width-eight input.
+Sum the FFN output features at position 1. Predict the input gradients
+at positions 2--4, then check with \texttt{torch.autograd.grad}.
+Would causal attention also give zero gradients at future positions?
+Could a loss at position 4 depend on the input at position 1?
+\par\hyperref[sol:ch01-local-gradient]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

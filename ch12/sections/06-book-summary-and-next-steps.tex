@@ -1,22 +1,147 @@
-\section{Book summary and next steps}
+\section{Testing the complete decoder}
 \label{sec:ch12-book-summary-and-next-steps}
 
-End with a coherent picture of MoE as a route-execute-combine layer embedded in a decoder.
+A decoder prints \texttt{ada sees dog.} on both runs. Does that
+mean the cache worked? A wrong logit can move a long way without
+overtaking the winning character. To detect that kind of mistake,
+compare the quantities that led to the choice.
 
+\paragraph{Find the first disagreement.}
+Begin with a common prefix and the same saved state. Compare keys
+and values if attention differs. If the inputs to the router agree,
+compare affinities, adjusted rankings, gates and admissions, in
+that order. Figure~\ref{fig:ch12-book-summary-and-next-steps} identifies the last place where the
+paths rejoin.
 \input{figures/ch12/fig-book-summary-and-next-steps}
-
-Trace one token through the final model using the vocabulary from every part of the book.
-
-\input{tables/ch12/tab-book-summary-and-next-steps}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+For sequence $i$, let $u_i$ be the residual stream after attention.
+Reconstruct the output $u'_i$ of the routed block from the
+normalized row $z_i$ and the groups in Section~12.2.
 \input{equations/ch12/eq-book-summary-and-next-steps}
+Even if every routed request fails, two terms remain. With this
+check in place, deliberately break the decoder in two ways.
 
+For \emph{Reset}, take a copy of the correct state just before
+a decode step and clear its four counters per sequence. Keep
+the keys and values. Test each step separately, always feeding
+the correct preceding character. For \emph{Evict}, remove the
+oldest key and value in each block at the first window shift.
+Leave the surviving positions and the counts as they were.
+Table~\ref{tab:ch12-book-summary-and-next-steps} compares each faulty call with a correct one.
+\input{tables/ch12/tab-book-summary-and-next-steps}
+At step three a reset changes eleven rows of logits without
+changing a single winner. The requested IDs agree because the
+counters enter only at admission. Eviction changes every row of
+logits, yet the sixteen winners still agree. That intervention
+changes several things at once. It cannot tell us how much of
+the error comes from positions alone.
+
+\paragraph{Time the same task twice.}
+For $G$ predictions, full replay processes the entire current
+window every time. The cached path follows the schedule in
+Section~12.1. A first estimate of the advantage is the ratio
+of input positions processed.
+\input{equations/ch12/eq-ratio}
+For four predictions, replay processes $9+10+11+12=42$
+inputs per sequence and reuse processes $9+1+1+1=12$.
+The ratio is $42/12=3.50$. The predictions at positions
+8 through 11 account for only four of those twelve inputs.
+The other eight fill the cache and consume expert places too.
+For six predictions, each path adds two complete windows and the ratio falls
+to $66/36\approx1.83$. Each further step adds twelve to both sums,
+so the ratio approaches one for a long continuation with this
+window policy.
+
+Use a monotonic clock. Pass both modes through the same scalar
+decoder. Even during prefill, this program advances one position
+at a time across the batch.
+\input{listings/ch12/lst-step-06-01}
+\input{listings/ch12/lst-step-06-02}
+Alternate which mode runs first. Discard two warmup pairs, then
+record eleven pairs. The timed interval includes cache creation,
+all input processing and greedy choices through the last character.
+Load the weights before timing and check the answer afterward.
 \input{listings/ch12/lst-book-summary-and-next-steps}
+With times in seconds for pair $j$, report the median speedup
+and the number of characters generated per second across the
+batch. The clock returns nanoseconds, so the code converts units.
+\input{equations/ch12/eq-times}
+\input{listings/ch12/lst-step-06-04}
+The two time columns in Table~\ref{tab:ch12-timing} each have
+their own median. Dividing them can give a different answer from
+the median of the eleven ratios. We used CPython 3.13.5 on Linux,
+pinned to one logical CPU of an AMD EPYC 9V74.
+\input{tables/ch12/tab-timing}
+Figure~\ref{fig:ch12-timing} shows the individual pairs. The
+position counts explain much of the difference between the two
+panels. Sequence batching does little for aggregate throughput
+here. The scalar implementation still evaluates dot products in
+individual rows. A device with parallel matrix kernels would
+require a new measurement.
+\input{figures/ch12/fig-timing}
 
-\begin{checkpointbox}
-Final self-test: build, train smoke, inspect routing, sample text, and explain limitations.
-\end{checkpointbox}
+\paragraph{Time the last FFN on its own.}
+For the Shared model at seed 17, take the first four validation
+sequences, twelve inputs each. Quota six admits 79 of 96 requests.
+On one CPU thread, grouping the 79 admitted rows instead of
+padding to 96 slots saved only 1.2\% in the median paired
+inference comparison. Evaluating all 192 expert rows and
+masking unused outputs took about 180 microseconds, against
+206 for padding. The inputs and weights were identical across
+implementations. Grouping and gathering rows take time too.
+These timings include the combine operation and exclude the
+rest of the decoder. They give no network speed estimate.
 
-No next chapter; point readers to appendices and experiments they can extend.
+\paragraph{Reproduce the result from training.}
+Before trusting any timing, check every output logit and the
+complete routing record at the last position of each prefix.
+The amount of work is the one field we expect to differ.
+\input{listings/ch12/lst-step-06-05}
+\input{listings/ch12/lst-step-06-06}
+\input{listings/ch12/out-check_6}
+Replay and reuse share the same \texttt{push} routine. A bug in
+that routine could pass both checks. The companion also runs the
+full Chapter~11 decoder on the actual prefixes and reconstructs
+the counts from its admission lists. Five seeds, sixteen prompts
+and six predictions give 480 decisions and $480(29)=13{,}920$
+logits. All agreed in this run. The comparison flags an absolute
+logit error of $10^{-12}$ or more.
+
+Run \texttt{python experiments.py} to read the saved results.
+Use \texttt{python experiments.py --output run12} with a new
+directory to repeat the checks, training and timing. Each fault
+line reports the step, changed admission lists, changed winners
+and largest logit error. The last line follows a fresh run of
+all 48 training updates. Its weights and offsets matched the
+saved state exactly.
+\input{listings/ch12/out-experiments}
+
+\paragraph{Return to the first weighted sum.}
+Figure~\ref{fig:ch12-book-final-build-map} collects tests you
+can carry to a larger decoder.
+\input{figures/ch12/fig-book-final-build-map}
+Start with one row whose expert outputs you can inspect. Copy
+the expert, split its weight between the copies and admit both.
+The sum should stay the same. Change the order in which rows
+reach the experts and restore their original order afterward.
+Check the sum again. Now extend the prefix by one character and
+compare the new logits with a full forward pass.
+
+These tests all ask what a change must preserve. Training the
+router poses a different question. It can change which functions
+see a row, which weights receive a gradient and eventually which
+letter comes next. Keep one prefix and its full routing record
+beside the aggregate scores. When a prediction changes, that
+small example gives you a place to begin.
+
+\subsection*{Practice}
+
+\begin{exercise}[A silent reset]\label{ex:ch12-14}
+Read the seed 17 counter-reset control at zero-based generation step 3 for sixteen prompts. How many rows change admissions, logits or greedy predictions? Which check would miss this fault?
+\par\hyperref[sol:ch12-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Two different medians]\label{ex:ch12-15}
+Use three illustrative time pairs in milliseconds, $(6,2)$, $(10,10)$ and $(120,20)$, with replay first. Find the median of the paired ratios and the ratio of medians. Which statistic does \texttt{summarize} report?
+\par\hyperref[sol:ch12-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

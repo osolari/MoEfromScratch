@@ -1,15 +1,31 @@
-\chapter{Inference, performance, and scaling beyond the toy model}
+\chapter[Inference, performance, and scaling beyond the toy model]{Inference, performance, and\\scaling beyond the toy model}
 \label{ch:ch12-inference-performance-and-scaling-beyond-the-toy-model}
-
-\ChapterCovers{
+\chapterpromise[What must a decoder remember?]{Give the model the first nine characters of a sentence. Generate four more. Then erase four small integers from its memory and see whether you can detect the mistake by reading the sentence.}
+\begin{objectives}
 \begin{itemize}
-  \item How MoE affects inference flow, batching, and active-parameter accounting.
-  \item Why expert parallelism and all-to-all communication appear at larger scale.
-  \item How to map MiniDeepSeekMoE concepts to production-scale MoE models responsibly.
+\item Extend a prefix one character at a time and check the result against a full forward pass.
+\item Group requests from several sequences, count the work and trace the bytes that would cross a device boundary.
+\item Read an expert configuration in a paper and design a timing comparison that tests one change to a decoder.
 \end{itemize}
-}
+\end{objectives}
+\raggedbottom
 
-Connect the from-scratch implementation to systems concerns without turning the book into a distributed-systems text.
+Look at the last space in \texttt{ada sees } and cover the rest of the sentence.
+In Chapter~11 the correct noun was already on the page. The model made
+a prediction at each input, then we supplied the true next character.
+Now the model must live with its own choice. If it chooses \texttt{d},
+we give it \texttt{d}, whatever the held-out sentence says.
+
+Use the Bias model from seed 17 after 48 updates. Its weights and
+selection offsets stay fixed throughout generation. Each sequence
+starts with four zero counters, one for each routed expert. By the
+time we ask for a noun, one expert has already filled its quota.
+
+Work in \texttt{ch12/01\_main-chapter-code/} with the earlier chapters
+and \texttt{reference/} in place. The six numbered programs use
+Python 3.12 or later. Run \texttt{python check\_math.py 1} for the first
+one. The final experiment repeats the training run and compares the
+two ways of generating a sentence.
 
 \input{chapters/ch12/sections/01-autoregressive-inference-with-sparse-ffns}
 \input{chapters/ch12/sections/02-batching-routed-tokens-at-inference}

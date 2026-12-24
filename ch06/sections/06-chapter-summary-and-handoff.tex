@@ -1,22 +1,204 @@
-\section{Chapter summary and handoff}
+\section{Replacing the decoder dispatch loop}
 \label{sec:ch06-chapter-summary-and-handoff}
 
-Summarize the efficient routing pipeline and the new capacity diagnostics.
+We can now replace the loop that split the decoder batch into
+643 windows. Which quantities should stay fixed when the order
+of evaluation changes? Start with Figure~\ref{fig:ch06-chapter-summary-and-handoff}. Trace the
+input up to the point where the two computations separate.
 
 \input{figures/ch06/fig-chapter-summary-and-handoff}
 
-Trace one batch through flatten, top-k, pack, expert compute, unpack, and reshape.
+\paragraph{Keep the decoder and its decisions fixed.}
+Return to the saved two-block model from Chapter~2. As in
+Chapter~5, copy the final FFN into four experts and score a
+normalized input $z$ using $[z_0,-z_0,z_1,-z_1]$. Both paths
+use the same router with the same tie rule. The previous
+implementation processes one window at a time. The new one
+gives the whole batch to the dispatcher and carries the
+window number in the group key.
 
-\input{tables/ch06/tab-chapter-summary-and-handoff}
+Start \texttt{step\_06\_vectorized.py} in the Chapter~6
+directory. Import the previous conversion and the absolute
+comparison from Section~6.5.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\input{listings/ch06/lst-step-06-01}
 
-\input{equations/ch06/eq-chapter-summary-and-handoff}
+The new branch returns only the FFN contribution. It leaves
+the residual addition to the existing decoder block. For an
+unlimited call, allocate $c=T$ places per expert per window.
+Each token selects distinct experts, so any one expert can
+receive at most $T$ requests in that window.
 
 \input{listings/ch06/lst-chapter-summary-and-handoff}
 
-\begin{checkpointbox}
-Reader checkpoint: identify where dropped routes enter the output calculation.
-\end{checkpointbox}
+First build the Chapter~5 conversion. Replace only the caller
+of its last layer. Keeping the original router and bank
+eliminates a potential difference in initialization.
 
-The next chapter adds router training objectives so experts are used more evenly.
+\input{listings/ch06/lst-step-06-03}
+
+\paragraph{Check the order of every decision.}
+The reference layer returns four objects. A temporary forward
+hook records the IDs, weights and mask returned after the branch tensor. The
+packed branch exposes these same objects once for the batch.
+Remove both recorders even if the comparison raises an exception.
+
+\input{listings/ch06/lst-step-06-04}
+
+Concatenate the per-window records in their original order.
+The first dimension now runs over $BT$ positions, just as
+it does in the packed branch. Verify the IDs, compare every
+gate and check the Boolean mask. Only then compare the
+vocabulary logits.
+
+\input{listings/ch06/lst-step-06-05}
+
+Agreement on logits alone is a weak test here. When two
+identical copies answer, many different gate pairs give the
+same weighted sum. This is why we kept distinguishable experts
+in the earlier tests.
+
+\paragraph{Count what the device is asked to multiply.}
+Use $D=32$ and $H=64$ for the saved model. One expert row
+costs $3DH=6{,}144$ projection MACs. Let $A$ count all
+admitted requests over the evaluation batch.
+
+\input{equations/ch06/eq-chapter-summary-and-handoff}
+
+Equation~\ref{eq:ch06-chapter-summary-and-handoff} separates projections on actual requests
+from projections on all reserved places. The router adds
+$BTDE=1{,}316{,}864$ MACs in each implementation. Neither expression includes
+sorting, gathering, writing, nonlinearities or the cost of
+stacking parameter tensors. For a given element size of $s$
+bytes the packed input alone occupies $sBEcD$ bytes. At $c=8$
+and eight bytes per value, this is $8\cdot20{,}576\cdot32$
+bytes, about $5.02$ MiB. Intermediate activations and the
+output need additional space.
+
+\input{tables/ch06/tab-chapter-summary-and-handoff}
+
+At $c=8$, Table~\ref{tab:ch06-chapter-summary-and-handoff} gives 3,126 unused places. The
+padded projections spend $3{,}126\cdot6{,}144=19{,}206{,}144$
+MACs on these rows. At $c=16$ every request fits, yet half
+the places are empty. A smaller number of matrix multiplication
+calls can coexist with a larger number of scalar operations.
+
+\input{listings/ch06/out-check_6}
+
+\paragraph{Retain every target.}
+Let $L_{btv}(c)$ be the logit for vocabulary item $v$ at
+position $t$ in window $b$ under quota $c$. The vocabulary
+size is $V=29$. Let $y_{bt}$ be the next character's ID.
+Compute the mean negative log likelihood in nats.
+
+\input{equations/ch06/eq-nll}
+
+Equation~\ref{eq:ch06-nll} averages over $BT$ target
+occurrences. Overlapping windows contribute each occurrence,
+and an empty branch keeps its target. The PyTorch implementation
+uses cross-entropy directly from logits for numerical stability.
+
+\input{listings/ch06/lst-step-06-06}
+
+\input{listings/ch06/lst-step-06-07}
+
+Run \verb|python step_06_vectorized.py|. The program writes
+\texttt{decoder.json}. Choose a fresh filename with
+\verb|--output| to repeat the run. Compare the two model
+implementations at each quota. Comparing a capped model to
+the dense one instead would mix the effect of rejecting
+requests with the effect of changing dispatch.
+
+\paragraph{Check the saved weights.}
+Run \verb|python ../../tools/audit_frozen.py| with Python 3.12
+or later. It reads the 23 stored arrays of the specified
+checkpoint, rebuilds the validation windows and evaluates
+the decoder with double-precision scalar arithmetic. Its dense
+mean loss differs from the recorded Chapter~2 result by about
+$6.1\times10^{-9}$ nats per occurrence.
+
+The first calculation counts earlier requests in each window.
+Since the copied experts agree, it multiplies the dense FFN
+answer by the surviving gate mass. The second calculation
+groups the requests, places each admitted answer in its own
+slot and sums the weighted vectors by token. At each of the three quotas
+below, compare all 298,352 vocabulary logits from the two
+calculations.
+
+\input{listings/ch06/out-frozen}
+
+The two calculations share the same router and decoder.
+The differences test how they apply capacity and combine answers. The chapter runner separately compares
+the PyTorch programs and checks their saved results against
+the arithmetic record. We need both tests. This calculation
+cannot reveal a detached tensor or a gradient error.
+
+\input{figures/ch06/fig-decoder}
+
+The left panel of Figure~\ref{fig:ch06-decoder} almost hides
+the last change. Moving from fourteen to fifteen places cuts
+rejections from six to one. Why does the mean loss rise?
+
+\paragraph{Inspect the five restored paths.}
+Run \verb|python tools/quota_change.py| from the companion root.
+Keep the requests in stable order. The new places go to requests
+of local rank 14, counting from zero. All five go to expert 1.
+Group by token before comparing losses, since two requests can
+share a target. Here the five positions are distinct.
+
+Trace the second choice at position 14 in window 489. With
+zero-based indices, $n=489(16)+14=7{,}838$ and
+$r=2n+1=15{,}677$. Its group key $g_r=489(4)+1=1{,}957$
+identifies a single queue. The first fourteen requests fill it
+at $c=14$. At $c=15$, the new answer occupies flat slot
+$15g_r+14=29{,}369$. Return it to row $n$ with its original gate.
+The loss on \texttt{b} rises by $0.177959$ nats.
+
+At position 15 in windows 165 and 292, the second choices lower
+loss on \texttt{g} and \texttt{d} by $0.010920$ and $0.001588$
+nats. At position 14 in windows 447 and 492, the first choices
+each lower loss on \texttt{d} by $0.010196$ nats. These four gains
+total just $0.03290$ nats.
+
+The final normalization and vocabulary head act on each row
+separately. All other target losses agree exactly in the scalar
+calculation. Sum the five unrounded changes and divide by 10,288
+to get $\mathcal J(15)-\mathcal J(14)=+1.410\times10^{-5}$
+nats per target, to four significant digits. This reversal rules
+out a guarantee of improvement. It gives no ranking of quotas
+for a newly trained model.
+
+\Needspace{380pt}
+\paragraph{Return to the small batch.}
+Trace the return path in Figure~\ref{fig:ch06-dispatch-roundtrip}.
+There are twelve requests, eight occupied slots and six
+output rows. One of those rows has no expert result. A useful
+test must recover all six row addresses even when the counts
+on the three axes differ.
+
+\input{figures/ch06/fig-dispatch-roundtrip}
+
+\subsection*{Practice}
+
+\begin{exercise}[Recover work from the decoder]\label{ex:ch06-14}
+At $c=8$ there are 3,126 rejections and 500 empty positions among 10,288 targets. Recover partial and full positions, useful evaluations and the fraction of unused slots.
+\par\hyperref[sol:ch06-14]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Does more capacity always help?]\label{ex:ch06-15}
+Use the last three points of the loss plot. Compare the loss at $c=14$ and $c=15$ with dense evaluation. Can the extra accepted paths increase mean loss? Can they increase the number of empty positions under the fixed rule?
+\par\hyperref[sol:ch06-15]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\Needspace{120pt}
+\paragraph{Check the chapter.}
+Run \verb|python tools/run_chapter.py 6| from the companion
+root. Begin with the first mismatch in the request records
+before interpreting any change in the loss.
+
+A full expert can turn away requests while another expert
+has places to spare. The admission mask tells us where this
+happens. Can the router learn to send different requests?
+Chapter~7 asks which quantities in this diagnosis can supply
+a gradient to the router.
+\FloatBarrier

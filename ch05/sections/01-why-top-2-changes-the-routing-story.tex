@@ -1,22 +1,136 @@
-\section{Why top-2 changes the routing story}
+\section{Two requests for one token}
 \label{sec:ch05-why-top-2-changes-the-routing-story}
 
-Explain top-2 routing as sparse ensemble behavior at the token level.
+The word \emph{two} in top-2 counts requests. A token still occupies one
+position in the sequence. Four tokens create eight requests but
+need only four rows for the result. Follow the two paths out of
+row 0 in Figure~\ref{fig:ch05-why-top-2-changes-the-routing-story}. Where do the two paths merge?
 
 \input{figures/ch05/fig-why-top-2-changes-the-routing-story}
 
-Use four tokens and four experts; each token chooses two experts with different weights.
+\paragraph{Separate a slot from an expert.}
+Let $Z$ have shape $(B,T,D)$ for batch size $B$, sequence length $T$
+and feature width $D$. Flatten the first two axes into $N=BT$ rows
+of a matrix $X$. Each of the $E$ experts maps $D$ input features
+to $D$ output features. The router scores form a matrix $A$ of
+shape $(N,E)$. In this example the entries are nonnegative
+affinities. Larger entries rank higher within a row. A row need not sum to one.
 
-\input{tables/ch05/tab-why-top-2-changes-the-routing-story}
+For each token $n$, rank the $E$ experts by decreasing score,
+breaking ties by smaller ID. Keep the first $K$ distinct experts,
+where $1\le K\le E$. Write $i_{nj}$ for the ID at rank $j$ and
+$w_{nj}$ for its weight, or \emph{gate}. Both arrays have shape
+$(N,K)$. Slot $j=0$ is the first choice. All indices start at zero,
+so slot 0 can hold any expert ID from 0 to $E-1$.
 
-The planned mechanics should introduce the equation before the implementation listing.
+Let $g_e$ denote expert $e$. With all requests admitted, the
+branch returns the weighted sum $F_n$ in Equation~\ref{eq:ch05-why-top-2-changes-the-routing-story}.
+The decoder adds the residual once, after combining the paths.
 
 \input{equations/ch05/eq-why-top-2-changes-the-routing-story}
 
+\paragraph{Make the second choice visible.}
+Group the four inputs $[1,0]$, $[0,1]$, $[1,1]$ and $[-1,1]$
+into a single window. Thus $B=1$, $T=4$ and $D=2$. Use four experts
+of hidden width $H=2$. Give row 0 the scores
+$[0.10,0.80,0.15,0.20]$. Its first choice is expert 1. Its
+second choice is expert 3. In Figure~\ref{fig:ch05-top1-vs-top2-paths},
+read all four rows once with one choice and again with two.
+
+\input{figures/ch05/fig-top1-vs-top2-paths}
+
+Expert 1 gets three requests either way. The four additional
+requests go to experts 2 and 3. A second choice can put an idle
+expert to work while leaving the busiest expert just as busy.
+
+\paragraph{Count the work before timing anything.}
+For expert $e$ let $a_e$ count its requests. Each input row
+requires three projections in the SwiGLU expert, two from $D$ to
+$H$ and one from $H$ to $D$. Count one multiply--accumulate
+(MAC) for each weight applied to a row. With one call per nonempty
+expert and no capacity limit we obtain Equation~\ref{eq:ch05-cost}.
+
+\input{equations/ch05/eq-cost}
+
+The indicator contributes one for each expert with at least one
+request. Three rows sent to the same expert cost $9DH$ MACs
+whether we make three calls or one. Table~\ref{tab:ch05-why-top-2-changes-the-routing-story} excludes the supplied
+scores, elementwise products and row transfers.
+
+\input{tables/ch05/tab-why-top-2-changes-the-routing-story}
+
+Each expert stores twelve weights. Running all four experts on
+all four rows would cost $4\cdot4\cdot12=192$ projection MACs.
+Top-2 uses half that work. Timing the whole layer would also
+include selecting experts, moving rows and combining the results.
+
+\paragraph{Predict a feature before writing the loop.}
+The constructed experts from Chapter~3 act on each coordinate $x$
+as $(e+1)x^2\sigma(x)$, where $\sigma$ is the logistic sigmoid.
+For input $[1,0]$, put $u=\sigma(1)\approx0.73106$. The two outputs
+are $[2u,0]$ and $[4u,0]$. Give them weights $0.8$ and $0.2$.
+Feature 0 of the result is $1.6u+0.8u=2.4u\approx1.75454$.
+
+\input{figures/ch05/fig-top2-weighted-output}
+
+Figure~\ref{fig:ch05-top2-weighted-output} gives a geometric check.
+The output lies one fifth of the way from $2u$ to $4u$.
+Swapping the gates moves it four fifths of the way along that
+segment, to $3.6u\approx2.63181$. Both values lie between the
+endpoints. Measuring the distance from $2u$ catches a swap
+that a simple range check would miss.
+
+\paragraph{Read the addresses first.}
+Begin \texttt{step\_01\_paths.py}. Import the existing classes
+and the loader for the final section. We keep the small bank and
+the saved decoder separate. Importing the loader reads no weights.
+
+\input{listings/ch05/lst-step-01-01}
+
+Enter the scores directly. Row 2 deliberately gives its two
+leading experts nearly equal scores. Row 3 competes with row 0
+for both of its experts.
+
+\input{listings/ch05/lst-step-01-02}
+
+Sort columns within each row. Stable sorting keeps equal values
+in their original order, which here is increasing expert ID.
+Taking the first $K$ indices retains the slot axis even at $K=1$.
+A full sort makes the tie rule explicit in this small bank.
+
 \input{listings/ch05/lst-why-top-2-changes-the-routing-story}
 
-\begin{checkpointbox}
-Compare active expert calls per token for K=1 and K=2.
-\end{checkpointbox}
+Flatten the ID table only to count requests. Keep the original
+matrix for the test that every first choice keeps its slot
+as $K$ increases. Supply the bank size to \verb|bincount| so a trailing
+expert with zero demand keeps its place in the result.
 
-To make top-2 work, selected scores must become stable combine weights.
+\input{listings/ch05/lst-step-01-04}
+
+Run \verb|python step_01_paths.py|. Compare the loads and the
+number of occupied experts with the independent counts below.
+
+\input{listings/ch05/out-check_1}
+
+The ID table now tells us which two functions to evaluate. An
+ID tells us nothing about the gap between the two scores. We need a second table with exactly the same indexing.
+
+\subsection*{Practice}
+\begin{exercise}[Break a tie for second place]\label{ex:ch05-01}
+In row 0 of the example, raise the score of expert 2 from $0.15$
+to $0.20$. How do the top-1 and top-2 IDs change? Predict the
+new four-expert request counts in each case. Check with
+\texttt{select} and \texttt{bincount}.
+\par\hyperref[sol:ch05-01]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Match the projection work]\label{ex:ch05-02}
+Use four tokens of width 8, four experts and no capacity limit.
+Use a bias-free router. Each top-1 SwiGLU expert has hidden width 12. Choose
+the top-2 hidden width to match the total projection MACs,
+including the router. Do the two banks store the same number
+of weights? Check with \texttt{ExpertMLP}.
+\par\hyperref[sol:ch05-02]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier
+\clearpage

@@ -1,22 +1,144 @@
-\section{Unpacking and weighted combine}
+\section{Returning weighted answers to tokens}
 \label{sec:ch06-unpacking-and-weighted-combine}
 
-Scatter expert-batch outputs back to token rows and apply route weights correctly.
+The packed expert result at address 4 belongs to row 4.
+Is that a rule we can use? In Figure~\ref{fig:ch06-unpacking-and-weighted-combine},
+change the quota to two and try to find the same request
+again.
 
 \input{figures/ch06/fig-unpacking-and-weighted-combine}
 
-One token receives two routes; one overflow route is skipped while the accepted route contributes.
-
-\input{tables/ch06/tab-unpacking-and-weighted-combine}
-
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Evaluate all the expert batches.}
+Call the packed input $S$ and the result $Y$. Both have shape
+$(B,E,c,D)$. For expert $e$ let $W_{e,G}$ and $W_{e,U}$ have
+shape $(H,D)$, and let $W_{e,D}$ have shape $(D,H)$. These
+are the gate, up and down weights in the expert's SwiGLU
+network. The gate projection inside that network acts on
+features. The router gate $w_{nj}$ is a single scalar
+applied later to the entire result.
 
 \input{equations/ch06/eq-unpacking-and-weighted-combine}
 
+Equation~\ref{eq:ch06-unpacking-and-weighted-combine} describes one row at local rank $q$.
+For a whole group, replace that row by a $c$ by $D$ matrix.
+Stacking the transposed gate matrices gives shape $(E,D,H)$.
+The product of a $c$ by $D$ input and a $D$ by $H$ weight
+matrix sums over the shared width $D$. The same expert weights
+apply in all $B$ windows. The result has shape $(B,E,c,H)$.
+The same operation supplies the up projection. Multiply
+elementwise after applying SiLU to the first projection,
+then use the stacked down projection to recover width $D$.
+
+A square test can hide a missing transpose. To isolate that
+error, temporarily take $H=3$ and inspect one projection of
+expert 1 in Figure~\ref{fig:ch06-batched-projections}.
+
+\input{figures/ch06/fig-batched-projections}
+
+At $c=2$ this expert receives rows 0 and 2 from window 0 and
+rows 3 and 4 from window 1. The two products use the same
+$4$ by $3$ matrix. Transposing it again would leave inner
+dimensions 4 and 3, so the multiplication would fail.
+
+Return to $H=4$ in \texttt{step\_04\_combine.py}. The comprehensions collect
+three sets of parameter tensors. One batched multiplication
+per projection then handles all the rows. Stacking inside the
+forward pass keeps a gradient path to each original weight.
+It can also copy weights and consume time. We will count the
+projection work separately.
+
+\input{listings/ch06/lst-step-04-01}
+
+\paragraph{Recover the request before reading its gate.}
+Let $\mathcal A$ denote the set of admitted request IDs and
+let $Y^{\rm flat}$ have shape $(BEc,D)$. Each admitted ID
+recovers a token and a slot by division. The plan supplies
+the corresponding padded address. To reconstruct
+one token, use every admitted address belonging to it. At $c=2$,
+row 4 needs address $5(2)+1=11$ for request 8 and address 8
+for request 9. The gates are $0.90$ and $0.10$ in request order.
+Sorting the addresses alone would reverse their roles.
+
+\input{equations/ch06/eq-combine}
+
+Equation~\ref{eq:ch06-combine} gives a zero vector for an
+empty sum. If both paths survive, it adds two weighted vectors
+to the same row. The input copy and the final addition have
+different rules for repeated indices. Table~\ref{tab:ch06-unpacking-and-weighted-combine} is a
+checklist for choosing the right operation at each step.
+
+\input{tables/ch06/tab-unpacking-and-weighted-combine}
+
+\input{figures/ch06/fig-inverse-permutation}
+
+Before applying capacity, we could undo the sort on all
+twelve requests. Figure~\ref{fig:ch06-inverse-permutation}
+shows what breaks when we filter the list. Sorting the
+survivors back into request order yields only eight answers.
+A reshape cannot put the missing four back. One solution is
+to allocate twelve rows, insert zeros for the rejected paths
+and sum over slots. The code below goes directly to the six
+token rows.
+
 \input{listings/ch06/lst-unpacking-and-weighted-combine}
 
-\begin{checkpointbox}
-Compare vectorized output to naive output when capacity is large enough for no overflow.
-\end{checkpointbox}
+The vector \verb|plan.addr| gathers the results. The matching
+entries in \verb|plan.r| gather the gates. The added axis in
+\verb|scale[:, None]| gives one scale per row, shared by all
+$D$ features. A one-dimensional vector could accidentally scale
+columns if the number of admitted rows happened to equal $D$.
 
-The implementation is faster, but correctness tests must guard against silent routing mistakes.
+\input{figures/ch06/fig-weighted-scatter-sum}
+
+With $u=\sigma(1)$, Figure~\ref{fig:ch06-weighted-scatter-sum}
+gives feature 1 of row 3 as $0.7(2u)+0.3(4u)=2.6u$.
+For row 4, expert 0 returns $u$ at address 4. Reading entry 9
+of the flattened gate array gives $0.1u$. Reading the flattened gate at address 4
+would give $0.51u$. At $c=2$, the same request uses address
+8 and still needs gate 9.
+
+\paragraph{Test two layouts with the same inputs.}
+Combine the operations in one function. The caller supplies
+the IDs and weights, so we can test the dispatcher without
+also testing the router. The function expects the expert bank,
+input and routing tensors on the same device. Feed it the
+normalized gates from the router or from Table~\ref{tab:ch06-flattened-tokens-as-the-dispatch-unit}.
+
+\input{listings/ch06/lst-step-04-03}
+
+A real expert can produce the zero vector. A padded slot can
+produce a nonzero vector in an expert with a bias. Neither
+outcome determines whether a request was admitted. Read the
+mask and use only the stored addresses.
+
+\input{listings/ch06/lst-step-04-04}
+
+Run \verb|python step_04_combine.py|. The independent check
+prints one window per line. It compares every feature against
+the sum of the surviving expert multipliers applied to the
+common coordinate function.
+
+\input{listings/ch06/out-check_4}
+
+At $c=2$, every request fits. Row 4 gains $0.9(2u)$, a
+change of about $1.31591$ in this feature. Row 3 stays fixed.
+An implementation that normalizes after filtering would
+already disagree on row 4 at $c=1$.
+
+\subsection*{Practice}
+
+\begin{exercise}[Recover a partial output]\label{ex:ch06-08}
+For row 4 compute feature 1 at capacities one and two. Give the error at capacity one if the surviving output is normalized to unit weight. Write the answers in units of $u=\sigma(1)$.
+\par\hyperref[sol:ch06-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Give a padded row a bias]\label{ex:ch06-09}
+At $c=2$, replace every padded output vector by a vector of sevens after running the experts. Should a returned feature change? How many entries of the slot tensor did you alter?
+\par\hyperref[sol:ch06-09]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Detect an exchanged gate]\label{ex:ch06-10}
+In row 3 at $c=1$, swap the two gates but keep the IDs fixed. How does feature 1 change? Which of the counts detect the swap?
+\par\hyperref[sol:ch06-10]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

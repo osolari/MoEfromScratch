@@ -6,11 +6,13 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A LaTeX-first technical book on Mixture-of-Experts models, developed section by section.">
+        <meta name="description" content="Build a mixture-of-experts language model in PyTorch. Read all 12 chapters and 72 sections of the C032 edition with code and experiments.">
       
       
-        <meta name="author" content="Omid Solari">
+        <meta name="author" content="Omid Shams Solari">
       
+      
+        <link rel="canonical" href="https://solari.stat.berkeley.edu/MoEfromScratch/ch01/sections/02-conditional-compute-as-the-central-idea/">
       
       
         <link rel="prev" href="../01-the-dense-ffn-bottleneck/">
@@ -27,7 +29,7 @@
     
     
       
-        <title>1.2 Conditional compute as the central idea - MoE Models from Scratch</title>
+        <title>1.2 Choosing which experts run - MoE Models from Scratch</title>
       
     
     
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#12-conditional-compute-as-the-central-idea" class="md-skip">
+        <a href="#choosing-which-experts-run" class="md-skip">
           Skip to content
         </a>
       
@@ -116,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              1.2 Conditional compute as the central idea
+              1.2 Choosing which experts run
             
           </span>
         </div>
@@ -294,22 +296,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
     
     
       
@@ -396,7 +382,7 @@
   <span class="md-ellipsis">
     
   
-    1.1 The dense FFN bottleneck
+    1.1 The cost of a dense FFN
   
 
     
@@ -426,6 +412,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.2 Choosing which experts run
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -433,7 +437,7 @@
   <span class="md-ellipsis">
     
   
-    1.2 Conditional compute as the central idea
+    1.2 Choosing which experts run
   
 
     
@@ -442,6 +446,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -462,7 +507,7 @@
   <span class="md-ellipsis">
     
   
-    1.3 A tiny routing story
+    1.3 Combining two expert outputs by hand
   
 
     
@@ -490,7 +535,7 @@
   <span class="md-ellipsis">
     
   
-    1.4 What from scratch means for this book
+    1.4 Tracing and testing a routing decision
   
 
     
@@ -518,7 +563,7 @@
   <span class="md-ellipsis">
     
   
-    1.5 The MiniDeepSeekMoE build ladder
+    1.5 From a dense decoder to MiniDeepSeekMoE
   
 
     
@@ -546,7 +591,7 @@
   <span class="md-ellipsis">
     
   
-    1.6 Chapter summary and handoff
+    1.6 Verifying the routed branch
   
 
     
@@ -575,22 +620,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
     
     
       
@@ -603,9 +632,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
           <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
@@ -679,7 +706,7 @@
   <span class="md-ellipsis">
     
   
-    2.1 Dataset and token batches
+    2.1 From sentences to input and target batches
   
 
     
@@ -735,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    2.3 Causal self-attention as the context path
+    2.3 Causal self-attention
   
 
     
@@ -763,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    2.4 Dense FFN as the replacement target
+    2.4 Building the dense decoder block
   
 
     
@@ -791,7 +818,7 @@
   <span class="md-ellipsis">
     
   
-    2.5 Training loop and sampling baseline
+    2.5 Training and sampling
   
 
     
@@ -819,7 +846,7 @@
   <span class="md-ellipsis">
     
   
-    2.6 Baseline diagnostics and comparison slots
+    2.6 Checking the dense baseline
   
 
     
@@ -848,12 +875,6 @@
   
     
     
-      
-        
-      
-        
-      
-    
     
     
       
@@ -866,9 +887,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
           <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
@@ -942,7 +961,147 @@
   <span class="md-ellipsis">
     
   
-    3.1 Expert MLPs as named FFNs
+    3.1 From one FFN to an expert bank
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/02-router-scores-and-tensor-shapes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2 Scoring experts with a trainable router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/03-top-k-selection-without-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3 Selecting experts and normalizing gates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/04-naive-token-by-token-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.4 Dispatching one token at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/05-shape-and-gradient-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.5 Which gradients reach the router?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch03/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.6 Replacing the last FFN in the decoder
   
 
     
@@ -971,10 +1130,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -987,9 +1142,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
           <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
@@ -1049,6 +1202,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/01-why-top-1-routing-is-the-simplest-sparse-case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.1 Choosing one expert and its gate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/02-assignment-masks-and-expert-buckets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.2 Assignment masks and expert buckets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/03-dispatching-tokens-to-selected-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.3 Gathering inputs and restoring token order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/04-capacity-and-dropped-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.4 Capacity and overflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/05-load-histograms-and-failure-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.5 Reading the load histogram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch04/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4.6 Testing top-1 routing in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1064,10 +1385,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1080,9 +1397,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
           <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
@@ -1142,6 +1457,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/01-why-top-2-changes-the-routing-story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.1 Two requests for one token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/02-normalizing-selected-router-scores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.2 From selected scores to weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/03-dispatch-for-two-expert-paths-per-token/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.3 Adding two paths to one row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/04-comparing-top-1-and-top-2-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.4 What the load histogram leaves out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/05-numerical-stability-in-top-k-gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.5 Stable gates for extreme logits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch05/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5.6 Testing the top-2 decoder branch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1157,10 +1640,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1173,9 +1652,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
           <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
@@ -1235,6 +1712,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/01-flattened-tokens-as-the-dispatch-unit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 Tokens, slots and request IDs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/02-expert-batch-construction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 Grouping requests by window and expert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/03-capacity-factors-and-overflow-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.3 Capacity, overflow and unused slots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/04-unpacking-and-weighted-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.4 Returning weighted answers to tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/05-equivalence-tests-against-the-naive-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.5 Testing outputs and gradients
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch06/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.6 Replacing the decoder dispatch loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1250,10 +1895,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1266,9 +1907,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
         
           
           <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
@@ -1328,6 +1967,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/01-expert-imbalance-as-a-training-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.1 Measuring expert demand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/02-auxiliary-load-balancing-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.2 A differentiable balancing loss
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/03-integrating-auxiliary-loss-into-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.3 Training the router in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/04-router-score-scale-and-z-loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.4 What the router z-loss controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/05-routing-dashboards-and-training-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.5 Logging an update
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch07/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7.6 Comparing three training runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1343,10 +2150,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1359,9 +2162,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
         
           
           <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
@@ -1421,6 +2222,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/01-the-role-of-shared-experts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.1 A shared path for every token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/02-fine-grained-routed-expert-segmentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.2 Splitting an expert into narrower pieces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/03-the-minideepseekmoe-layer-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.3 The MiniDeepSeekMoE layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/04-combining-shared-and-routed-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.4 Combining the two paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/05-specialization-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.5 What can a routing heatmap tell us?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch08/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8.6 Testing the layer in the decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1436,10 +2405,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1452,9 +2417,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
         
           
           <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
@@ -1514,6 +2477,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/01-the-limitation-of-auxiliary-balancing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 What a balancing loss changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/02-router-bias-as-non-trainable-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Keeping bias outside the optimizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/03-biased-selection-and-unbiased-combine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.3 Selecting with bias and weighting without it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/04-dynamic-bias-update-from-expert-load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.4 Updating bias from requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/05-comparing-balancing-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.5 Comparing three balancing methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch09/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.6 Saving and testing a balanced router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1529,10 +2660,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1545,9 +2672,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
         
           
           <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
@@ -1607,6 +2732,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/01-configuration-objects-and-model-variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.1 Three configurations for one decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/02-decoder-block-with-dense-prefix-and-moe-layers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.2 Building dense and routed blocks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/03-forward-pass-outputs-and-loss-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.3 Returning logits, losses and routing records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/04-training-and-sampling-scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.4 Training, saving and sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/05-full-model-smoke-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.5 Testing the complete model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch10/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10.6 Counting stored and active parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1622,10 +2915,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1638,9 +2927,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
         
           
           <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
@@ -1700,6 +2987,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/01-experiment-design-for-a-from-scratch-book/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.1 What does the comparison hold fixed?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/02-dataset-preparation-and-reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.2 A reproducible split of complete sentences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/03-loss-curves-and-routing-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.3 Reading a training run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/04-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.4 Comparing seven decoder variants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/05-interpreting-expert-behavior-carefully/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.5 What does an expert prefer?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch11/sections/06-chapter-summary-and-handoff/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11.6 Checking the evidence before inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1715,10 +3170,6 @@
   
     
     
-      
-        
-      
-    
     
     
       
@@ -1731,9 +3182,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" >
         
           
           <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
@@ -1793,6 +3242,174 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/01-autoregressive-inference-with-sparse-ffns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.1 Generating one character at a time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/02-batching-routed-tokens-at-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.2 Grouping requests across sequences
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/03-compute-memory-and-active-parameter-accounting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.3 Counting weights, work and memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/04-expert-parallelism-and-all-to-all-communication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.4 Sending activations to the experts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/05-mapping-the-book-model-to-production-moe-families/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.5 Reading a published MoE architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ch12/sections/06-book-summary-and-next-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12.6 Testing the complete decoder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1819,6 +3436,36 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recorded output
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -1882,121 +3529,115 @@
                   
 
 
-  
-    <a href="https://github.com/osolari/MoEfromScratch/edit/main/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
-    </a>
-  
-  
-    
-      
-    
-    <a href="https://github.com/osolari/MoEfromScratch/raw/main/book/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.md" title="View source of this page" class="md-content__button md-icon">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
-    </a>
-  
+
+<div class="edition">C032 &nbsp; / &nbsp; Chapter 1 &nbsp; / &nbsp; Section 1.2</div>
+
+<h1 id="choosing-which-experts-run">Choosing which experts run<a class="headerlink" href="#choosing-which-experts-run" title="Permanent link">&para;</a></h1>
+<p>Suppose we keep the hidden width at 32 and build four FFNs with separate weights. A sparse mixture-of-experts (MoE) layer chooses which of these FFNs, or experts, to evaluate for each token.</p>
+
+<div class="reading-links"><a class="jump" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=33">Open PDF · p. 7</a><a href="#program">Python program</a><a href="#output">Recorded output</a><a href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=423">Solutions</a></div>
+
+<p><a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=33" aria-label="Open printed page 7 in the book PDF"><img src="../../../reading/p33.webp" width="1191" height="1684" loading="eager" decoding="async" alt="Printed page 7 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=34" aria-label="Open printed page 8 in the book PDF"><img src="../../../reading/p34.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 8 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=35" aria-label="Open printed page 9 in the book PDF"><img src="../../../reading/p35.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 9 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=36" aria-label="Open printed page 10 in the book PDF"><img src="../../../reading/p36.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 10 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=37" aria-label="Open printed page 11 in the book PDF"><img src="../../../reading/p37.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 11 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=38" aria-label="Open printed page 12 in the book PDF"><img src="../../../reading/p38.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 12 of MoE Models from Scratch, Chapter 1"></a>
+<a class="paper" href="../../../downloads/MoE_Models_from_Scratch_C032.pdf#page=39" aria-label="Open printed page 13 in the book PDF"><img src="../../../reading/p39.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Printed page 13 of MoE Models from Scratch, Chapter 1"></a></p>
+<h2 id="program">Python program<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/ch01/01_main-chapter-code/step_02_experts.py">step_02_experts.py</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/README_COMPANION_CODE.md">Companion guide</a></p>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Section 1.2: reuse the FFN in a bank of selected experts."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">moefs_display</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_row</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">step_01_dense</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_ffn</span><span class="p">,</span> <span class="n">width8_inputs</span><span class="p">,</span> <span class="n">dense_ffn_cost</span>
 
 
-<h1 id="12-conditional-compute-as-the-central-idea">1.2 Conditional compute as the central idea<a class="headerlink" href="#12-conditional-compute-as-the-central-idea" title="Permanent link">&para;</a></h1>
-<p>Section 1.1 ended on an uncomfortable number: every token in the batch pays <span class="arithmatex">\(2 D H\)</span> multiply-adds, and the only way to make the FFN "smarter" was to push <span class="arithmatex">\(H\)</span> up and pay more. Conditional compute attacks that constraint directly. Instead of one fixed FFN, place a bank of <span class="arithmatex">\(E\)</span> small FFNs inside the layer and choose, per token, which <span class="arithmatex">\(K\)</span> of them to run. The model now has many more parameters than before, but any individual token still pays for only <span class="arithmatex">\(K\)</span> of those experts. MoE is not a new model family — it is a selective FFN.</p>
-<blockquote>
-<p><strong>Figure 1.2</strong> — Conditional compute schematic. Four tokens flow through a router that emits a score vector of length <span class="arithmatex">\(E\)</span>; only the top-<span class="arithmatex">\(K\)</span> experts per token (drawn as solid green routes) run their FFN. The expert bank grows with <span class="arithmatex">\(E\)</span>, but every token still pays only for <span class="arithmatex">\(K\)</span> experts. Rendered via TikZ in the PDF version.</p>
-</blockquote>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>t1 ─┐                              ┌── expert 1 ──┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>t2 ─┤    ┌─────────────────────┐   ├── expert 2 ──┤
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>t3 ─┼───►│ router: scores (N,E)│──►├── expert 3 ──┼──► output (B,T,D)
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>t4 ─┘    └─────────────────────┘   └── expert 4 ──┘
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>              top-K = 2 per token        bank of E = 4 experts
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>              active fraction α = K / E = 0.5
+<span class="k">def</span><span class="w"> </span><span class="nf">make_experts</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">,</span> <span class="n">n_experts</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">([</span>
+        <span class="n">make_ffn</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_experts</span><span class="p">)</span>
+    <span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">example_scores</span><span class="p">(</span><span class="n">n_experts</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">n_experts</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Example requires at least four experts."</span><span class="p">)</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span>
+        <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">],</span>
+    <span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="o">-</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_experts</span> <span class="o">-</span> <span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">((</span><span class="n">scores</span><span class="p">,</span> <span class="n">extra</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)),</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">select_experts</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">scores</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+            <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="n">scores</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">scores</span><span class="o">.</span><span class="n">is_floating_point</span><span class="p">()</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">torch</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected finite scores (N,E), 1 &lt;= K &lt;= E."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">scores</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">indices</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">selected_outputs</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected nonempty input (B,T,D)."</span><span class="p">)</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="ow">or</span> <span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">ids</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">torch</span><span class="o">.</span><span class="n">long</span>
+            <span class="ow">or</span> <span class="n">ids</span><span class="o">.</span><span class="n">device</span> <span class="o">!=</span> <span class="n">x</span><span class="o">.</span><span class="n">device</span>
+            <span class="ow">or</span> <span class="p">(</span><span class="n">ids</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">ids</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">experts</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+            <span class="ow">or</span> <span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected distinct valid IDs (N,K)."</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">token</span><span class="p">,</span> <span class="n">selected</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">experts</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">e</span><span class="p">)](</span><span class="n">token</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">outputs</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>  <span class="c1"># (N,K,D)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">equal_mix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">selected_outputs</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">ids</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">u</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">reshape_as</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">width8_inputs</span><span class="p">()</span>
+    <span class="n">experts</span> <span class="o">=</span> <span class="n">make_experts</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">select_experts</span><span class="p">(</span><span class="n">example_scores</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">equal_mix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">ids</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"IDs:"</span><span class="p">,</span> <span class="n">ids</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Branch shape:"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="n">show_row</span><span class="p">(</span><span class="s2">"Equal mix row 0"</span><span class="p">,</span> <span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="n">experts</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">make_experts</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+    <span class="n">ids_large</span> <span class="o">=</span> <span class="n">select_experts</span><span class="p">(</span><span class="n">example_scores</span><span class="p">(</span><span class="mi">16</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">equal</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">ids_large</span><span class="p">)</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_close</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">equal_mix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">experts</span><span class="p">,</span> <span class="n">ids_large</span><span class="p">))</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">dense_ffn_cost</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">4</span><span class="p">)[</span><span class="s2">"params"</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">16</span><span class="p">):</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">experts</span><span class="p">[:</span><span class="n">e</span><span class="p">]</span>
+                     <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="n">stored</span> <span class="o">==</span> <span class="n">e</span> <span class="o">*</span> <span class="n">p</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s2">"experts:"</span><span class="p">,</span> <span class="n">stored</span><span class="p">,</span> <span class="s2">"weights;"</span><span class="p">,</span>
+              <span class="n">ids</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"expert MACs/batch"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
 </code></pre></div>
-<p>Figure 1.2 shows the picture in one frame: tokens enter, the router emits a score row per token, the top-<span class="arithmatex">\(K\)</span> routes are highlighted in green, and the unchosen routes stay muted. Take the same mini-example we used to measure the dense block (<span class="arithmatex">\(N = 4\)</span> tokens, <span class="arithmatex">\(D = 8\)</span>, <span class="arithmatex">\(H = 32\)</span>) and replace its single FFN with a bank of <span class="arithmatex">\(E = 4\)</span> experts. Each expert is a dense FFN of exactly the shape we already counted: <span class="arithmatex">\(2 D H = 512\)</span> parameters. Pick <span class="arithmatex">\(K = 2\)</span> experts per token and you have run two dense FFNs for each of the four tokens. Compare that against making the bank bigger (<span class="arithmatex">\(E = 16\)</span>, <span class="arithmatex">\(K = 2\)</span> unchanged) and a useful asymmetry appears: the bank quadruples, but each token's compute does not move.</p>
-<p>Three numbers carry this section. The token count <span class="arithmatex">\(N = B\,T\)</span> and the FFN shape constants <span class="arithmatex">\(D\)</span> and <span class="arithmatex">\(H\)</span> are inherited from Section 1.1. The two new constants are <span class="arithmatex">\(E\)</span>, the number of experts in the bank, and <span class="arithmatex">\(K\)</span>, the number of experts each token activates. The router's output is a tensor of shape <span class="arithmatex">\((N, E)\)</span> of real-valued scores; selecting the top-<span class="arithmatex">\(K\)</span> entries per row produces an index tensor of shape <span class="arithmatex">\((N, K)\)</span> that names which experts run for each token. The decoder interface <span class="arithmatex">\((B, T, D) \to (B, T, D)\)</span> is untouched.</p>
-<p><strong>Table 1.2 — Dense baseline versus conditional-compute MoE</strong> for <span class="arithmatex">\(N=4\)</span> tokens, <span class="arithmatex">\(D=8\)</span>, <span class="arithmatex">\(H=32\)</span>. Growing the expert bank <span class="arithmatex">\(E\)</span> inflates total parameters but leaves per-token compute pinned to <span class="arithmatex">\(K \cdot 2 D H\)</span>.</p>
-<table>
-<thead>
-<tr>
-<th>Quantity</th>
-<th>Dense baseline</th>
-<th>MoE path</th>
-<th>Caveat</th>
-<th>Measurement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Total FFN parameters <span class="arithmatex">\(P_{\text{bank}}\)</span></td>
-<td><span class="arithmatex">\(2 D H = 512\)</span></td>
-<td><span class="arithmatex">\(E \cdot 2 D H\)</span>: <em>grows with the expert count</em> (<span class="arithmatex">\(E{=}4 \to 2048\)</span>; <span class="arithmatex">\(E{=}16 \to 8192\)</span>)</td>
-<td>MoE does <em>not</em> reduce parameters. It enlarges the bank.</td>
-<td><code>cost.bank_params</code></td>
-</tr>
-<tr>
-<td>Activated params / token <span class="arithmatex">\(P^{\text{token}}_{\text{active}}\)</span></td>
-<td><span class="arithmatex">\(2 D H = 512\)</span></td>
-<td><span class="arithmatex">\(K \cdot 2 D H\)</span>: depends on <span class="arithmatex">\(K\)</span> only; <span class="arithmatex">\(K{=}2 \to 1024\)</span></td>
-<td>Equal to running <span class="arithmatex">\(K\)</span> dense FFNs for that token.</td>
-<td><code>cost.active_params_per_token</code></td>
-</tr>
-<tr>
-<td>Active fraction <span class="arithmatex">\(\alpha\)</span></td>
-<td><span class="arithmatex">\(1.0\)</span></td>
-<td><span class="arithmatex">\(K / E\)</span> (<span class="arithmatex">\(\tfrac{2}{4}=0.5\)</span> or <span class="arithmatex">\(\tfrac{2}{16}=0.125\)</span>)</td>
-<td>Shrinks as you scale <span class="arithmatex">\(E\)</span>; the bank gets sparser, not the compute per token.</td>
-<td><code>cost.active_fraction</code></td>
-</tr>
-<tr>
-<td>Per-batch active MADs</td>
-<td><span class="arithmatex">\(N \cdot 2 D H = 2048\)</span></td>
-<td><span class="arithmatex">\(N \cdot K \cdot 2 D H = 4096\)</span></td>
-<td>Compute per token is fixed; the bank size <span class="arithmatex">\(E\)</span> has no effect on this column.</td>
-<td><code>cost.active_mads</code></td>
-</tr>
-<tr>
-<td>Failure mode</td>
-<td>—</td>
-<td>Confusing <span class="arithmatex">\(\alpha\)</span> shrink with a wall-clock speedup.</td>
-<td>Reduced activated compute is not automatic wall-clock speedup; dispatch overhead lives in later chapters.</td>
-<td>Watch FLOPs vs runtime in Ch.11/12</td>
-</tr>
-</tbody>
-</table>
-<p>The accounting follows from the picture. The expert bank stores <span class="arithmatex">\(E\)</span> copies of the dense FFN, so its parameter count is <span class="arithmatex">\(E\)</span> times the dense number. For any one token, only <span class="arithmatex">\(K\)</span> of those experts contribute compute, so the activated parameter count per token is <span class="arithmatex">\(K\)</span> times the dense number. The ratio of these two quantities is the section's headline number, the <em>active fraction</em> <span class="arithmatex">\(\alpha = K/E\)</span>.</p>
-<div class="arithmatex">\[
-\underbrace{P_{\text{bank}} = E \cdot (2 D H)}_{\text{total expert parameters}}
-\qquad
-\underbrace{P_{\text{active}}^{\text{token}} = K \cdot (2 D H)}_{\text{activated per token}}
-\qquad
-\underbrace{\alpha = \tfrac{K}{E}}_{\text{active fraction}} .
-\]</div>
-<p>The equation is deliberately small because the trade it encodes is the central one. The total parameter bank <span class="arithmatex">\(P_{\text{bank}}\)</span> grows linearly in <span class="arithmatex">\(E\)</span>; the activated parameters per token <span class="arithmatex">\(P^{\text{token}}_{\text{active}}\)</span> grow linearly in <span class="arithmatex">\(K\)</span>. Set <span class="arithmatex">\(K\)</span> small and <span class="arithmatex">\(E\)</span> large and <span class="arithmatex">\(\alpha\)</span> shrinks: the bank gets sparser, not the per-token compute. Notice what the equation does <em>not</em> promise. It does not promise wall-clock speedup — that depends on dispatch and is the subject of Chapters 6 and 12. It does not promise fewer total parameters — <span class="arithmatex">\(E\)</span> multiplies them. It promises one thing: per-token compute is decoupled from total parameter count.</p>
-<p>The cost formula has a one-line code analogue, and the smallest possible router output is one line of PyTorch. Both fragments below are in <code>src/moe_from_scratch/ch01/conditional_compute.py</code> as <code>expert_bank_cost</code> and <code>topk_expert_ids</code>; the example script under <code>examples/ch01/</code> drives them with the mini-example.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">expert_bank_cost</span><span class="p">(</span><span class="n">n_tokens</span><span class="p">,</span> <span class="n">d_model</span><span class="p">,</span> <span class="n">hidden</span><span class="p">,</span> <span class="n">n_experts</span><span class="p">,</span> <span class="n">top_k</span><span class="p">):</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">expert_params</span>           <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">d_model</span> <span class="o">*</span> <span class="n">hidden</span>        <span class="c1"># one dense FFN</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">bank_params</span>             <span class="o">=</span> <span class="n">n_experts</span> <span class="o">*</span> <span class="n">expert_params</span>   <span class="c1"># E experts in the bank</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">active_params_per_token</span> <span class="o">=</span> <span class="n">top_k</span> <span class="o">*</span> <span class="n">expert_params</span>       <span class="c1"># only K run per token</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">active_fraction</span>         <span class="o">=</span> <span class="n">top_k</span> <span class="o">/</span> <span class="n">n_experts</span>           <span class="c1"># K / E</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">active_mads</span>             <span class="o">=</span> <span class="n">n_tokens</span> <span class="o">*</span> <span class="n">top_k</span> <span class="o">*</span> <span class="n">expert_params</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">return</span> <span class="n">bank_params</span><span class="p">,</span> <span class="n">active_params_per_token</span><span class="p">,</span> <span class="n">active_fraction</span><span class="p">,</span> <span class="n">active_mads</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Smallest possible &quot;router output&quot;: top-k expert IDs per token.</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">topk_expert_ids</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">top_k</span><span class="p">):</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="c1"># scores: (N, E) real numbers; one row per token, one column per expert.</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">_</span><span class="p">,</span> <span class="n">indices</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">return</span> <span class="n">indices</span>                                         <span class="c1"># (N, K) long</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="c1"># Mini-example: E = 4, K = 2 vs. E = 16, K = 2, with N = 4, D = 8, H = 32.</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">small</span> <span class="o">=</span> <span class="n">expert_bank_cost</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="n">n_experts</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>  <span class="n">top_k</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">big</span>   <span class="o">=</span> <span class="n">expert_bank_cost</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="n">n_experts</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">assert</span> <span class="n">small</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.5</span>   <span class="ow">and</span> <span class="n">small</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4096</span>   <span class="c1"># K/E = 1/2, 4096 active MADs</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">assert</span> <span class="n">big</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>   <span class="o">==</span> <span class="mf">0.125</span> <span class="ow">and</span> <span class="n">big</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>   <span class="o">==</span> <span class="mi">4096</span>   <span class="c1"># K/E = 1/8, same active MADs</span>
+<h2 id="output">Recorded output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>IDs: [[0, 2], [1, 3], [0, 1], [2, 3]]
+Branch shape: torch.Size([1, 4, 8])
+Equal mix row 0 [0:4]  [-1.958e-02, 7.846e-02, 1.371e-02, -2.381e-02]
+Equal mix row 0 [4:8]  [2.242e-01, 2.987e-01, -9.399e-02, -4.304e-03]
+4 experts: 2048 weights; 4096 expert MACs/batch
+16 experts: 8192 weights; 4096 expert MACs/batch
 </code></pre></div>
-<p>The two <code>assert</code>s are the section's falsifiable check. With <span class="arithmatex">\(E = 4\)</span>, <span class="arithmatex">\(K = 2\)</span>, the active fraction is <span class="arithmatex">\(0.5\)</span>; with <span class="arithmatex">\(E = 16\)</span>, <span class="arithmatex">\(K = 2\)</span>, it is <span class="arithmatex">\(0.125\)</span>; and in both cases the activated MAD total is <span class="arithmatex">\(4096\)</span>. Break the link between <span class="arithmatex">\(\alpha\)</span> and <span class="arithmatex">\(K/E\)</span> — replace <code>top_k / n_experts</code> with <code>top_k / n_tokens</code>, say — and the assertion fails immediately. The companion script prints both rows side by side, then samples random scores and routes the four tokens through <code>topk_expert_ids</code> so the reader sees that "the router" is, at this stage of the book, two lines of PyTorch returning a <span class="arithmatex">\((N, K)\)</span> index tensor.</p>
-<blockquote>
-<p><strong>Diagnostic.</strong> Compute the active fraction for <span class="arithmatex">\(E = 4,\,K = 2\)</span> and <span class="arithmatex">\(E = 16,\,K = 2\)</span>. Run <code>python examples/ch01/section_1_2_conditional_compute.py</code> and verify <span class="arithmatex">\(\alpha = 0.5\)</span> in the first row, <span class="arithmatex">\(\alpha = 0.125\)</span> in the second, and <code>active_mads</code> identical at <span class="arithmatex">\(4096\)</span> in both. Then run <code>pytest tests/ch01/ -q</code> and expect at least 14 additional tests covering the cost formulas and the top-<span class="arithmatex">\(K\)</span> chooser.</p>
-</blockquote>
-<p>Selective compute creates a new component: the router, which needs its own tensor contract.</p>
+<p><a href="../../chapter/">Chapter 1 overview</a> &nbsp; · &nbsp; <a href="https://github.com/osolari/MoEfromScratch/blob/15e372343efc268241b76678196896a9ea880540/book/saim/latex_book_skeleton/chapters/ch01/sections/02-conditional-compute-as-the-central-idea.tex">Section source</a></p>
 
 
 
@@ -2032,7 +3673,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../01-the-dense-ffn-bottleneck/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1.1 The dense FFN bottleneck">
+          <a href="../01-the-dense-ffn-bottleneck/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1.1 The cost of a dense FFN">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2042,20 +3683,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                1.1 The dense FFN bottleneck
+                1.1 The cost of a dense FFN
               </div>
             </div>
           </a>
         
         
           
-          <a href="../03-a-tiny-routing-story/" class="md-footer__link md-footer__link--next" aria-label="Next: 1.3 A tiny routing story">
+          <a href="../03-a-tiny-routing-story/" class="md-footer__link md-footer__link--next" aria-label="Next: 1.3 Combining two expert outputs by hand">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                1.3 A tiny routing story
+                1.3 Combining two expert outputs by hand
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2092,14 +3733,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.path", "navigation.top", "navigation.footer", "toc.follow", "content.code.copy", "content.action.edit", "content.action.view", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "navigation.path", "toc.follow", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
-      
-        <script src="../../../javascripts/mathjax.js"></script>
-      
-        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

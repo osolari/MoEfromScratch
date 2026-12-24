@@ -1,22 +1,163 @@
-\section{Numerical stability in top-k gates}
+\section{Stable gates for extreme logits}
 \label{sec:ch05-numerical-stability-in-top-k-gates}
 
-Prevent gate normalization edge cases before they become training bugs.
+Suppose the two largest logits are $-1000$ and $-1001$.
+Their sigmoid affinities are both positive in real arithmetic.
+In ordinary floating-point evaluation both can become zero.
+Figure~\ref{fig:ch05-numerical-stability-in-top-k-gates} follows the calculation to the first step
+at which the difference is lost.
 
 \input{figures/ch05/fig-numerical-stability-in-top-k-gates}
 
-Use tiny selected scores and demonstrate epsilon-safe normalization.
+\paragraph{Rank before converting.}
+The sigmoid is strictly increasing on the real line. When
+selection uses only sigmoid affinities, sorting the logits
+therefore gives the desired order. It also preserves distinctions
+that a rounded sigmoid can erase. With $[100,101,-1]$ the first
+two stored affinities can both equal one. Sorting those rounded
+values would put ID 0 first. Ranking the logits gives $[1,0]$.
+This shortcut requires a common increasing transformation.
+Once Chapter~9 adds different biases to the affinities, compare
+the adjusted scores directly.
 
-\input{tables/ch05/tab-numerical-stability-in-top-k-gates}
+Use the same rule to select the two negative logits. We now
+know their IDs, but dividing two rounded zeros by their sum
+would still fail. We need a way to compute the ratio while the
+logit difference is available.
 
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Work with log affinities.}
+For one token, let $x_j$ be the logit in selected slot $j$.
+Write $\ell_j=\log\sigma(x_j)$ for the log affinity and $M$
+for the largest selected log affinity. Subtracting $M$ before
+exponentiating scales numerator and denominator by the same
+positive factor, $\exp(-M)$.
 
 \input{equations/ch05/eq-numerical-stability-in-top-k-gates}
 
+Equation~\ref{eq:ch05-numerical-stability-in-top-k-gates} is a softmax of log affinities.
+At $x=-1000$ the expression $\exp(-x)$ overflows.
+Use a stable log-sigmoid operation. For $x<0$, factor
+$\exp(-x)$ out of $1+\exp(-x)$ to get
+$\log\sigma(x)=x-\log(1+\exp(x))$.
+The exponential now has a negative argument. For $x\geq0$,
+the original formula already has a nonpositive exponent.
+In either case, a routine for $\log(1+t)$ such as \texttt{log1p}
+preserves small corrections that can disappear when $1+t$
+rounds to one.
+
+For $[-1000,-1001]$ the shifted log affinities round to
+$[0,-1]$. Exponentiating gives $1$ and $\exp(-1)$, hence
+weights near $0.73106$ and $0.26894$. A direct softmax on
+the logits agrees here to the displayed precision. We will
+see where the two rules separate.
+
+\input{figures/ch05/fig-stable-gate-pipeline}
+
+\paragraph{Keep precision where it matters.}
+Figure~\ref{fig:ch05-stable-gate-pipeline} shows two uses of the
+promoted logits. One path ranks them and returns integer column
+indices. The other gathers the selected values for differentiation.
+Promoting half-precision inputs protects the subsequent operations.
+If the projection already rounded two logits to the same value,
+promotion cannot reconstruct their earlier ordering.
+
+Start \texttt{step\_05\_stable.py}. The gathered matrix has
+shape $(N,K)$. Dimension 1 runs over the selected experts of a
+single token. A softmax over dimension 0 would make a token's
+weight depend on other rows.
+
 \input{listings/ch05/lst-numerical-stability-in-top-k-gates}
 
-\begin{checkpointbox}
-Unit tests for finite gates and gradients under small scores.
-\end{checkpointbox}
+Notice that \verb|select| returns integer IDs. Gradients flow
+through the values read by \verb|gather| while those IDs stay
+fixed. Gathering the rounded sigmoid values here would preserve
+the ranking decision but lose the information needed to compute
+the ratio.
 
-Now that top-2 is correct, we can rewrite the dispatch to scale beyond tiny examples.
+Pass one strongly negative row and one strongly positive row
+to the router. Check the order as well as finiteness and the
+sum. Summing to one alone cannot identify the winning expert.
+
+\input{listings/ch05/lst-step-05-02}
+
+\paragraph{What does a small denominator floor change?}
+With positive affinities already in memory, the maximum rescaling
+of Section~5.2 is an option. Figure~\ref{fig:ch05-extreme-score-cases}
+compares it with replacing the sum $S$ by $\max(S,\epsilon)$.
+
+\input{figures/ch05/fig-extreme-score-cases}
+
+When $S<\epsilon$ the new weights sum to $S/\epsilon$.
+For $[8,2]\times10^{-13}$ and $\epsilon=10^{-8}$ this is
+$10^{-4}$. A finite answer can therefore suppress nearly the
+entire branch. If the supplied affinities really are all zero,
+our program rejects the row. Recovering a meaningful ratio in
+the underflow example required access to the original logits.
+
+\input{listings/ch05/lst-step-05-03}
+
+\input{tables/ch05/tab-numerical-stability-in-top-k-gates}
+
+\paragraph{Test the derivative away from saturation.}
+The last row of Table~\ref{tab:ch05-numerical-stability-in-top-k-gates} calls for a gradient check.
+Choose logits $x_0=0.3$, $x_1=-0.6$ and $x_2=-2$.
+The softmax over the two \emph{log affinities} gives $\partial w_0/\partial\ell_0=w_0w_1$
+and $\partial w_0/\partial\ell_1=-w_0w_1$. Multiply each by
+$d\log\sigma(x_j)/dx_j=1-\sigma(x_j)$. The derivatives with
+respect to the selected logits are $w_0w_1(1-\sigma(x_0))$ and
+$-w_0w_1(1-\sigma(x_1))$. The third logit has derivative zero until the selected set changes.
+
+\input{listings/ch05/lst-step-05-04}
+
+Run \verb|python step_05_stable.py|. Compare the observed signs
+and values with the scalar derivatives below. A printed zero
+in the third position is expected while the selected set stays
+fixed. Zeros in both leading positions would need investigation.
+
+\input{listings/ch05/out-check_5}
+
+\paragraph{Shift both logits by the same amount.}
+Take $x_0=t$ and $x_1=t-1$. Increasing $t$ leaves the winner and
+the gap unchanged. Add the two partial derivatives above to find
+the slope when both logits move together.
+
+\input{equations/ch05/eq-shift}
+
+Since $\sigma(t-1)<\sigma(t)$, Equation~\ref{eq:ch05-shift} gives a
+negative slope at every finite $t$ in exact arithmetic. As
+$t\to-\infty$, the ratio of the affinities approaches $\exp(1)$.
+As $t\to+\infty$, both approach one, so $w_0$ approaches one
+half. Softmax on the logits gives the constant first gate
+$1/(1+\exp(-1))$ with zero slope.
+
+\input{figures/ch05/fig-shift}
+
+Figure~\ref{fig:ch05-shift} plots 97 equally spaced shifts
+between $-12$ and $12$. At $t=0$ the first gate is about
+$0.65024$ and the slope is about $-0.05255$. The second half
+of the \texttt{experiments.py} output in Section~5.4 reports
+five points on this curve. The program also checks every slope
+against a centered difference with a step of $10^{-4}$.
+
+We can now connect the projection to the two-path dispatcher.
+When both experts start as copies of one dense FFN, what can
+the choice of gates change?
+
+\subsection*{Practice}
+\begin{exercise}[Recover a derivative after underflow]\label{ex:ch05-12}
+For logits $[-1000,-1000-\log 3]$, predict the first gate and
+both its logit derivatives to four decimal places. Compare direct
+sigmoid normalization in double precision with
+\texttt{from\_logits} and autograd. Which intermediate values
+disappear in the direct computation?
+\par\hyperref[sol:ch05-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Promote before or after rounding]\label{ex:ch05-13}
+Pass $[-8195,-8194,-8193,-8192]$ to \texttt{from\_logits} in
+double precision. Then round the inputs to \texttt{float16}
+before the call. Predict the IDs and weights in each case.
+Can promotion inside the function recover the original pair?
+\par\hyperref[sol:ch05-13]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

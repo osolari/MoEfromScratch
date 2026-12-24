@@ -1,22 +1,152 @@
-\section{Full-model smoke tests}
+\section{Testing the complete model}
 \label{sec:ch10-full-model-smoke-tests}
 
-Create a test suite that catches shape, routing, balancing, and serialization failures.
-
+A decoder can lower its loss by reading future characters.
+In Figure~\ref{fig:ch10-full-model-smoke-tests}, let expert 1
+serve position 2 before position 1. There is still one
+rejection, but now the later token takes a place from an
+earlier one. Which test could reveal that swap?
 \input{figures/ch10/fig-full-model-smoke-tests}
 
-Run the smoke config on CPU for two forward/backward passes.
+\paragraph{Prove what should stay fixed.}
+Take two inputs $x$ and $x'$ that agree at every position before
+$q$, where $0<q<T$. Hold the model in evaluation mode
+with fixed weights, biases and quota. The character and
+position lookups agree throughout this prefix. Suppose that the input
+states to a block agree throughout this prefix. Layer
+normalization acts on each row independently. For $t<q$,
+attention can read only positions 0 through $t$, so its output
+and the residual $U$ agree as well.
 
-\input{tables/ch10/tab-full-model-smoke-tests}
+In a dense block the rest of the argument is local to a row.
+In a sparse block the scores, tie order and gates agree at
+each prefix position. By Equation~\ref{eq:ch10-place}, the rank
+of a request at $t$ depends only on choices up to $t$ in the
+same window. The admissions therefore agree. The shared and
+admitted outputs give the same sum. This proves the claim for
+the next block. Repeating the argument through the final head
+gives identical prefix logits.
 
-The planned mechanics should introduce the equation before the implementation listing.
-
+\paragraph{Make the proof executable.}
+At position $t$ take the largest absolute logit difference
+$\delta_t$ over windows $b$ and vocabulary IDs $j$. Then take
+the largest of those differences over the unchanged prefix.
 \input{equations/ch10/eq-full-model-smoke-tests}
 
+Set $q=4$. Replace every ID from position 4 onward with the
+next ID modulo 29. Compare all $2(4)(29)=232$ prefix logits
+with absolute tolerance $10^{-10}$ in double precision. Run each window alone, then batch them in both orders. Undo the
+reversal before comparing. A counter that spills
+from the first window into the second could leave the entire
+first window correct. Figure~\ref{fig:ch10-full-model-smoke-matrix}
+pairs each fault with a comparison that can expose it.
+\input{figures/ch10/fig-full-model-smoke-matrix}
+
+Open \texttt{step\_05\_smoke.py}. Check every vocabulary score. A small
+change to the score of a rare letter could pass a test that
+compared only the most likely character.
+\input{listings/ch10/lst-step-05-01}
+
+The call with targets checks the reporting branch separately.
+There must be 32 requests. Since a single expert can receive at
+most eight in a window, a quota of four admits at least half
+of each queue. At most 16 requests can fail on this batch.
+\input{listings/ch10/lst-step-05-02}
+
+\paragraph{Check the restored model as well.}
+Use the same input to both copies in
+Figure~\ref{fig:ch10-checkpoint-roundtrip}. Omitting the bias
+buffer must fail a strict load. A permissive load could leave
+it at zero. Even a perfect logit match on one batch could
+miss a change in an expert that received no tokens.
+\input{figures/ch10/fig-checkpoint-roundtrip}
 \input{listings/ch10/lst-full-model-smoke-tests}
 
-\begin{checkpointbox}
-CI-style console summary for all smoke tests.
-\end{checkpointbox}
+Check every persistent tensor. The two copies could still
+agree if sampling changed them both in the same way. The test
+suite also compares the sampled model with a snapshot taken
+before generation.
+\input{listings/ch10/lst-step-05-04}
 
-With a complete tested implementation, the next chapter runs experiments and interprets diagnostics.
+Run \texttt{python step\_05\_smoke.py} to exercise the two
+updates and the reload. A failure of the prefix check calls for
+a closer look at both the attention mask and the queue order.
+\input{listings/ch10/lst-step-05-05}
+
+\paragraph{Introduce two faults deliberately.}
+Take the reference model after two bias updates. First let
+attention read the whole window. Then restore the mask and
+admit requests in reverse position order. In each case compare
+the faulty model on the original input with that same model
+on the changed input.
+\input{figures/ch10/fig-causality}
+
+In Figure~\ref{fig:ch10-causality} the first fault is visible at
+position 0. The second leaves positions 0 through 2 unchanged
+here. Its largest prefix discrepancy is $0.242$ at position 3,
+after \texttt{ada} and a space. The first changed character
+is the very one the decoder is about to predict.
+
+Trace window 0 in Table~\ref{tab:ch10-full-model-smoke-tests}.
+The space requests the same IDs in both inputs. Under reversed
+admission, three later requests per expert leave one place
+each. Four later requests leave none. The first
+difference in the computation of this position is the rank.
+It goes from four to five, crossing the quota of four. The
+attention mask and router IDs at the space both pass their tests. In window 1, the space
+requests IDs $[1,3]$ and still gets one place in each input.
+The expert that serves it changes from 1 to 3.
+\input{tables/ch10/tab-full-model-smoke-tests}
+
+Try the queue calculation on its own. The short program uses
+suffixes with the same four demand totals as the measured ones.
+At position 3 there can be at most three earlier requests to
+any one expert. With chronological admission the current request
+therefore always fits.
+\input{listings/ch10/out-check_5}
+
+\paragraph{Check gradients through the whole stack.}
+The reference model also computes derivatives by reversing the
+operations of the forward pass. Choose a unit direction $v$ in
+weight space and a small step $\varepsilon$. Compare the change
+of objective across a centered pair of perturbations with the
+directional derivative supplied by the backward pass.
+\input{equations/ch10/eq-gradient}
+
+The check keeps the bias fixed and verifies the selected IDs
+and admissions on both sides before comparing derivatives.
+A changed selection could introduce a jump in $J$. With
+$\varepsilon=10^{-5}$ we tested one direction in each of
+the three models at initialization and a fourth in the bias
+model after one step. We then tested one direction per tensor
+in a width-eight decoder with two routed blocks. Over all
+$4+58=62$ comparisons, the largest absolute error was
+$2.33\times10^{-11}$. This checks derivatives locally,
+with the routes held fixed.
+
+\paragraph{Read the training record.}
+Run \texttt{python experiments.py} with Python 3.12 or later.
+The first three rows below report task loss at states 0, 1
+and 2, even for the run that also optimizes a penalty. The
+remaining lines check the reference model's own save and reload,
+then report $\Delta_{<4}$ for the three queue and attention
+conditions.
+\input{listings/ch10/out-experiments}
+
+The four copies of \texttt{s} agree before and after reloading.
+They tell us little about the quality of the model's prose.
+The prefix test answers a different question. Only the correct
+implementation keeps all 232 earlier logits unchanged.
+
+\subsection*{Practice}
+
+\begin{exercise}[A future token takes a place]\label{ex:ch10-11}
+A top-1 router selects IDs $[0,1,0]$ in one window with quota one. If a faulty implementation admits the last request first, which position loses expert 0? Change only the last ID to 1 and repeat. What happens under chronological admission?
+\par\hyperref[sol:ch10-11]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A hidden dependency on batch size]\label{ex:ch10-12}
+Two windows each request $[0,0]$ in a top-1 layer with $c=1$. Process the first window before the second. Compare per-window admission with a single counter shared across the batch. Which test exposes the bug?
+\par\hyperref[sol:ch10-12]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

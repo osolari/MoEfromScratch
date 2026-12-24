@@ -1,32 +1,86 @@
 \section{Token and position embeddings}
 \label{sec:ch02-token-and-position-embeddings}
 
-Section~\ref{sec:ch02-dataset-and-token-batches} produced $(B, T)$ tensors of integer token IDs. Every downstream module --- attention, the dense FFN of Section~\ref{sec:ch02-dense-feed-forward-block-as-the-replacement-target}, and the MoE replacements in Chapters~3--10 --- expects floats, not integers, and expects the decoder interface $(B, T, D)$ that Chapter~1 promised. The embedding step bridges the two. It is also the first place the model width $D$ from Chapter~1 actually appears.
+Both occurrences of \texttt{a} in \texttt{ada} have ID 3. How can the
+decoder distinguish the first from the last? We use the ID to select a
+learned token vector and add a second vector indexed by position.
+Figure~\ref{fig:ch02-token-and-position-embeddings} shows the two lookups.
 
 \input{figures/ch02/fig-token-and-position-embeddings}
 
-Figure~\ref{fig:ch02-token-and-position-embeddings} shows the two table lookups side by side: each integer in \texttt{input\_ids} indexes one row of the token table $E_{\text{tok}}$, the positions $0, 1, \dots, T{-}1$ index one row of the position table $E_{\text{pos}}$, and the two $(D,)$ vectors are summed elementwise. The position lookup is the only piece of information that distinguishes the same token appearing at two different times in the sequence --- without it, a Transformer is permutation-invariant.
-
-Keep the chapter-2 anchor mini-example: $B = 2$, $T = 8$. Section~\ref{sec:ch02-dataset-and-token-batches} produced a $(2, 8)$ \texttt{input\_ids} batch with vocabulary size $V = 19$ from the reference corpus. Pick the model width $D = 16$ and the maximum context length $T_{\max} = 8$ (the same as the block size we used for batching), and the two embedding tables hold $V D + T_{\max} D = 19 \cdot 16 + 8 \cdot 16 = 304 + 128 = 432$ parameters.
-
-Name the new symbols. We keep $B$ (batch size), $T$ (sequence length), and $V$ (vocab size) from Section~\ref{sec:ch02-dataset-and-token-batches}. The model width $D$ enters the book here for the first time as a live tensor dimension (it was declared in Chapter~1 but no module had it yet). One more constant appears: $T_{\max}$, the maximum context length the position table supports; a $(B, T)$ batch with $T \le T_{\max}$ slices into the top $T$ rows of $E_{\text{pos}}$.
-
-\input{tables/ch02/tab-token-and-position-embeddings}
-
-The forward pass is one tensor equation that names every shape.
+Let $D$ be the width of each vector and $C$ the maximum context length.
+The token table $E$ has $V$ rows, and the position table $P$ has $C$
+rows. Both have $D$ columns. For each input ID $X_{bt}$, we take the
+row of $E$ indexed by that ID and add row $t$ of $P$.
+Equation~\ref{eq:ch02-token-and-position-embeddings} gives feature $d$ of
+the resulting hidden state $H^{(0)}$ before the first decoder block.
 
 \input{equations/ch02/eq-token-and-position-embeddings}
 
-Equation~\ref{eq:ch02-token-and-position-embeddings} packs the entire step into one line, but two details matter. First, the position lookup is shared across the batch: $E_{\text{pos}}[t]$ depends only on the position index $t$, not on the row $b$, so the same $T$ vectors are added to every row of the batch (broadcast). Second, the sum is the only operator that connects the two tables. Drop one summand and the corresponding table receives no gradient at all --- which is exactly what the diagnostic checks.
+Table~\ref{tab:ch02-token-and-position-embeddings} separates the learned
+parameters from the tensors computed for one batch. Increasing $B$ changes
+the size of the activations while both tables keep their original sizes.
 
-The implementation mirrors the equation one line at a time. It lives in \texttt{src/moe\_from\_scratch/ch02/embedding.py} as \texttt{TokenPositionEmbedding}, an \texttt{nn.Module} whose constructor takes the three sizes ($V$, $D$, $T_{\max}$) and whose forward returns a $(B, T, D)$ tensor.
+\input{tables/ch02/tab-token-and-position-embeddings}
+
+\paragraph{Trace the repeated character.}
+In Figure~\ref{fig:ch02-embedding-row-lookup}, the IDs $[3,6,3]$ select
+three vectors from two distinct rows. The first and third token vectors
+are identical. After adding the position vectors, the difference between
+the last and first states is $P_{2,:}-P_{0,:}$. The shared token row
+cancels. Now slide the window from \texttt{ada} to
+\texttt{da\textvisiblespace}. The second \texttt{a} in the
+document moves from local index 2 to 1. Its token lookup stays
+at row 3 while its position vector changes from $P_{2,:}$ to
+$P_{1,:}$.
+
+\input{figures/ch02/fig-embedding-row-lookup}
+
+The position lookup returns a tensor of shape $(T,D)$. PyTorch aligns
+those axes with the last two axes of the $(B,T,D)$ token tensor and
+broadcasts the result over the batch. Each sequence uses the same position
+vectors, as illustrated in Figure~\ref{fig:ch02-position-embedding-broadcast}.
+
+\input{figures/ch02/fig-position-embedding-broadcast}
+
+\paragraph{Implement the lookups.}
+Define the embedding module in \texttt{step\_02\_embeddings.py}.
+Assign each of the two \texttt{nn.Embedding} layers to a module attribute
+to register its weights. Create the position IDs on the same device
+as the input IDs. Reject an empty sequence or one that would
+index beyond the position table.
 
 \input{listings/ch02/lst-token-and-position-embeddings}
 
-The example script under \texttt{examples/ch02/} threads the seed-$0$ batch from Section~\ref{sec:ch02-dataset-and-token-batches} into the module, prints the parameter counts ($304 + 128 = 432$), checks the output shape, runs \texttt{x.sum().backward()}, and verifies that both \texttt{embed.token\_embed.weight.grad} and \texttt{embed.position\_embed.weight.grad} have non-zero $\ell_1$ norm. With this batch and seed both grads have $\ell_1$ norm exactly $256$ (each summand contributes $B \cdot T = 16$ ones to $B \cdot T \cdot D = 256$ entries). The \texttt{pytest} suite under \texttt{tests/ch02/} adds the closed-form check $x_{b,t} = E_{\text{tok}}[\mathrm{ids}_{b,t}] + E_{\text{pos}}[t]$, asserts that the same token at two different positions produces different embeddings, and verifies that only the rows of $E_{\text{tok}}$ corresponding to observed token IDs receive non-zero gradient.
+\paragraph{Predict the gradients before running the code.}
+Take one sequence, \texttt{ada ada.}, and choose $D=4$. Sum all the
+output components into a scalar and backpropagate. Each component
+contributes a derivative of one to its token row and its position row.
+Four occurrences of \texttt{a} contribute to row 3 of $E$. Only one
+position in this batch contributes to row 0 of $P$.
 
-\begin{checkpointbox}
-Assert output shape and confirm gradients flow to both embedding tables. Run \texttt{python examples/ch02/section\_2\_2\_token\_and\_position\_embeddings.py} and verify the printed lines: \texttt{V=19, D=16, T\_max=8}; \texttt{total = 432} parameters; \texttt{x.shape = (2, 8, 16)}; $|\text{token grad}|_1 = 256$ and $|\text{pos grad}|_1 = 256$. Then \texttt{pytest tests/ch02/ -q} should add at least $12$ new tests (ch02 $23/23$) covering size validation, forward shape, the same-token-different-position contrast, and the row-selective gradient pattern.
-\end{checkpointbox}
+\input{listings/ch02/lst-step-02-02}
+\input{listings/ch02/out-step_02_embeddings}
 
-The embedded sequence now enters causal self-attention.
+Each entry of the gradient for \texttt{a} is four. The corresponding
+entries for position 0 are one. These exact counts follow from the sum
+we used for this check. During language modeling the loss supplies
+different derivatives at different positions, but repeated IDs still
+accumulate their contributions in the same row.
+
+\subsection*{Practice}
+\begin{exercise}[Repeated lookup gradients]\label{ex:ch02-03}
+Use width two and one sequence with IDs $[1,2,1]$. Sum the components
+of the embedding output. Predict the gradient of token row 1 and of
+every position row in a three-row position table. Verify with
+\texttt{backward()}.
+\par\hyperref[sol:ch02-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Isolate position information]\label{ex:ch02-04}
+Put the same token ID at positions 0 and 1. Subtract the first combined
+vector from the second. Derive the result and check it numerically with
+\texttt{torch.testing.assert\_close}.
+\par\hyperref[sol:ch02-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

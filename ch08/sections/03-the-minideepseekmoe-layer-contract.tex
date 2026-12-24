@@ -1,22 +1,148 @@
-\section{The MiniDeepSeekMoE layer contract}
+\section{The MiniDeepSeekMoE layer}
 \label{sec:ch08-the-minideepseekmoe-layer-contract}
 
-Define the final layer interface that later chapters assemble into the full model.
-
+Suppose expert 2 has received too little work. We can give it
+a better chance of entering the selected set. Should that
+adjustment also determine how much its answer counts?
+Figure~\ref{fig:ch08-the-minideepseekmoe-layer-contract} follows the same four scores through both
+operations.
 \input{figures/ch08/fig-the-minideepseekmoe-layer-contract}
 
-Use D=128, E=4 routed experts, one shared expert, and K=2 in the smoke config.
-
-\input{tables/ch08/tab-the-minideepseekmoe-layer-contract}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+\paragraph{Separate selection from weighting.}
+Flatten the $B$ windows to $N=BT$ rows for the router
+projection. Its output $L$ has shape $N$ by $E$. The
+sigmoid of a logit is an affinity $s_{ne}$. Keep a vector $b$
+with one adjustment per expert. The same vector applies to
+every row. Let $I_{nj}$ denote the expert in slot $j$ of row
+$n$ and $a_{nj}$ its original affinity. Each row of the
+$\operatorname{TopK}$ result lists $K$ distinct IDs in
+descending order of adjusted score.
 \input{equations/ch08/eq-the-minideepseekmoe-layer-contract}
 
+The ranking in Equation~\ref{eq:ch08-the-minideepseekmoe-layer-contract} uses the adjusted values.
+The gather reads from the original table. This distinction
+follows the selection rule of \citet{wang2024balance}. We
+normalize the gathered sigmoid values as in Chapter~5.
+As a check,
+change the adjustment without changing the chosen IDs. Each
+expert should keep the same gate even if the two slots exchange
+order. We set the adjustment by hand here. Chapter~9
+will update it from measured demand.
+
+With $s=[0.6,0.3,0.2,0.1]$ the second place belongs to
+expert 1. Adding $0.2$ to expert 2's ranking score moves it
+into second place. Gather $[0.6,0.2]$ and divide by $0.8$.
+The weights are $[0.75,0.25]$. Gathering from the adjusted
+table would give $[0.6,0.4]$. Both answers sum to one. A
+check of just the sum cannot detect this error.
+
+Try a second test. Raise $b_2$ from $0.2$ to $0.25$. The
+selected IDs still read $[0,2]$. Can the gates change? With
+the same inputs and the same ordered IDs, the gather reads
+exactly the same two affinities.
+
+\paragraph{Choose the IDs.}
+Begin \texttt{step\_03\_layer.py} with the checks on the two
+inputs. The adjustment has shape $(E,)$, so broadcasting adds
+it across all rows.
+\input{listings/ch08/lst-step-03-01}
+\input{listings/ch08/lst-step-03-02}
+
+Stable descending order breaks ties in favor of lower IDs.
+There is a numerical difference from Chapter~5. A nonzero
+adjustment is measured in affinity units. Adding it directly
+to a raw logit changes the rule. Even at zero adjustment, two
+distinct logits can round to the same sigmoid value. The code
+promotes half-precision logits to single precision and rejects
+a zero or nonfinite selected sum.
+
+Even a positive sum can hide a lost numerator. With logits
+$[-88,-89,-90]$ in single precision and zero bias, direct
+division can give $[1,0]$ for IDs $[0,1]$. As in Chapter~3,
+switch to log-sigmoids for tiny selected affinities. Gathering
+the \emph{original logits} at those IDs before the slot softmax
+gives approximately $[0.73106,0.26894]$. This fixes weighting.
+It cannot distinguish experts already tied by rounded scores.
+
+\paragraph{Retain the decisions for inspection.}
+The output must fit the existing decoder call
+\texttt{block.ffn(z)}. During a test we also need both component
+vectors, the ordered IDs, their weights and the Boolean admission
+mask. Figure~\ref{fig:ch08-minimoe-layer-shape-map} shows which
+dimensions change when we switch configurations.
+\input{figures/ch08/fig-minimoe-layer-shape-map}
+\input{listings/ch08/lst-step-03-03}
+
+Put all trainable matrices in ordinary modules. Register
+\texttt{bias} as a buffer. It will travel with the module
+and appear in the saved state, while the optimizer sees only
+parameters. The projection's own \texttt{bias=False} concerns
+an intercept on the raw logits, a different quantity.
+\input{listings/ch08/lst-step-03-04}
+
+Let $G_e$ denote routed expert $e$. For row $n$ let
+$q_{nj}$ equal one when the request in slot $j$ survives the
+quota. With all rows flattened in window order, the packed
+calculation implements the following sum.
+\input{equations/ch08/eq-dispatch}
+
+Equation~\ref{eq:ch08-dispatch} uses the original $w$ even on a
+partially served row. The Chapter~6 dispatcher groups by window
+and expert, then returns weighted answers to their token rows.
+With no quota supplied we reserve $T$ places per expert in each
+window. A row cannot request the same expert twice, so no
+expert can receive more than $T$ requests.
 \input{listings/ch08/lst-the-minideepseekmoe-layer-contract}
 
-\begin{checkpointbox}
-Assert layer output shape equals input shape under smoke and default configs.
-\end{checkpointbox}
+The \texttt{parts} method exposes both outputs, the IDs, gates
+and mask. Of these five tensors, only \texttt{shared} and
+\texttt{routed} enter the sum returned by \texttt{forward}.
+The resulting shape $(B,T,D)$ fits \texttt{DenseLM}.
 
-The forward pass computes shared and routed paths side by side.
+\paragraph{Count one branch.}
+In Figure~\ref{fig:ch08-minimoe-layer-accounting}, take one
+routed expert of the default model as the unit. It stores
+$3(512)(512)=786{,}432$ projection weights.
+\input{figures/ch08/fig-minimoe-layer-accounting}
+
+The two shared experts together occupy four units. The
+routed bank occupies sixteen. With two choices, a token uses
+six units plus the router. Table~\ref{tab:ch08-the-minideepseekmoe-layer-contract} shows the counts
+for this branch and its smaller smoke test.
+\input{tables/ch08/tab-the-minideepseekmoe-layer-contract}
+\input{listings/ch08/lst-step-03-06}
+\input{listings/ch08/lst-step-03-07}
+
+Run \texttt{python step\_03\_layer.py}. Check the returned
+shape, count the registered parameters and reproduce the
+change of second choice. The following arithmetic check
+predicts the shapes and counts directly from the dimensions.
+\input{listings/ch08/out-check_3}
+
+The default parameter total is $15{,}728{,}640+8{,}192$.
+The 16 adjustment entries belong to the state but add no
+trainable weights. These are counts for one feedforward
+branch. Embeddings, attention and the language-model head
+are outside it.
+
+So far we have checked dimensions, indices and weights.
+A layer could pass all three checks and add the skip connection
+twice. We need an example with an answer we can compute before
+calling the decoder.
+\subsection*{Practice}
+
+\begin{exercise}[An unchanged pair]\label{ex:ch08-06}
+Keep $s=[0.6,0.3,0.2,0.1]$ and set only $b_2$ to $0.15$ and then $0.25$. Determine the two ordered pairs and the two sets of gates.
+\par\hyperref[sol:ch08-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[A tie at the boundary]\label{ex:ch08-07}
+Start with affinities $[1/2,1/4,1/4,1/8]$ and zero adjustment. Select two experts. What changes if the affinity of expert 2 rises by $1/16$ while $b$ stays zero?
+\par\hyperref[sol:ch08-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Useful and padded work]\label{ex:ch08-08}
+In the small decoder with $D=32$, use $E=4,H_r=16,K=2,M=1,H_s=32$. A window has 16 rows and $c=16$. Find the total number of active expert channels and the number processed with padding across this window.
+\par\hyperref[sol:ch08-08]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

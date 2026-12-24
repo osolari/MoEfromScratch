@@ -1,15 +1,31 @@
-\chapter{Experts, routers, and the first MoE layer}
+\chapter[Experts, routers, and the first MoE layer]{Experts, routers, and\\the first MoE layer}
 \label{ch:ch03-experts-routers-and-the-first-moe-layer}
-
-\ChapterCovers{
+\chapterpromise[From scores to calls]{Replace one trained feed-forward network with a bank of experts. Predict when the decoder's logits should stay the same and when the router should receive a gradient.}
+\begin{objectives}
 \begin{itemize}
-  \item How an expert is just an FFN with an expert identity.
-  \item How a router turns token states into expert scores.
-  \item How a naive loop implementation clarifies dispatch before optimization.
+  \item Turn each token's features into a ranked list of expert IDs and gates.
+  \item Execute only the selected experts and restore the batch and time axes.
+  \item Test the router, the expert gradients and the residual connection separately.
 \end{itemize}
-}
+\end{objectives}
+\raggedbottom
 
-Introduce the MoE layer as a transparent replacement for the dense FFN.
+Imagine that we replace the last feed-forward network (FFN) in the
+Chapter~2 decoder with four exact copies. A router chooses two copies
+at each position and averages their outputs with unequal weights.
+Should the model predict a different next character? Could we tell if
+the programmer accidentally exchanged the two weights?
+
+We will test the replacement at two scales. First we give four small experts
+different weights so we can trace every call. Then we load the trained
+decoder and make the four experts identical. An error that passes one
+test can fail the other.
+
+Use \texttt{ch03/01\_main-chapter-code/} beside the previous chapters.
+Each section builds one PyTorch file. The separate
+\texttt{check\_math.py} commands evaluate the worked arithmetic with
+ordinary Python numbers. Compare those results with your tensor program.
+The printed checks in this chapter come from the arithmetic script.
 
 \input{chapters/ch03/sections/01-expert-mlps-as-named-ffns}
 \input{chapters/ch03/sections/02-router-scores-and-tensor-shapes}

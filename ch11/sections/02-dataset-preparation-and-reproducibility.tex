@@ -1,22 +1,103 @@
-\section{Dataset preparation and reproducibility}
+\section{A reproducible split of complete sentences}
 \label{sec:ch11-dataset-preparation-and-reproducibility}
 
-Make dataset setup deterministic and lightweight enough for readers to rerun.
+After reading the second space in \texttt{ada sees fox.}, the
+decoder predicts \texttt{f}. One position later it has already
+seen that letter. If we split overlapping fragments at random, a
+second fragment from this sentence could reveal the missing word
+during training. Assign each whole sentence to one split first.
 
+Write $z_0,\ldots,z_{12}$ for its thirteen character IDs. A window
+of twelve inputs supplies twelve targets, including the final period.
+\input{equations/ch11/eq-shift}
+Follow the arrow leaving the second space in Figure~\ref{fig:ch11-dataset-preparation-and-reproducibility}.
+The output at position 8 predicts the letter at position 9. We will
+use both positions later, for different measurements.
 \input{figures/ch11/fig-dataset-preparation-and-reproducibility}
+The alphabet starts with a space, a period and a newline, followed
+by the lowercase letters. It retains the Chapter~2 indices even
+though these sentences never use a newline. Each ID fits in a byte.
+\input{listings/ch11/lst-step-02-01}
 
-Prepare a small corpus split into train and validation binary or tensor files.
+\paragraph{Reserve combinations of familiar words.}
+Index the name, verb and noun by $i,j,k$, starting each list at zero.
+For each name and verb, hold out one noun. Write $\mathcal V$
+for validation and $\mathcal T$ for training.
+\input{equations/ch11/eq-dataset-preparation-and-reproducibility}
+For \texttt{ben buys}, $i=1$ and $j=2$. Reserve noun 3,
+\texttt{hen}. For \texttt{dia buys}, the sum wraps around to
+noun 1, \texttt{dog}. Every row and column of
+Figure~\ref{fig:ch11-dataset-split-lineage} contains each noun once.
+\input{figures/ch11/fig-dataset-split-lineage}
+Fix any two indices. The rule determines the third uniquely modulo
+four, so three completions remain in training. Every word and
+every cross-slot pair occurs there. Each validation triple is new.
+A reader who knows the split rule can infer the missing noun from
+its prefix. The decoder receives characters alone.
+\input{listings/ch11/lst-dataset-preparation-and-reproducibility}
+Consider the prefix \texttt{ada sees} followed by a space. The
+training targets are \texttt{d}, \texttt{c} and \texttt{h}, once each.
+A frequency table with no smoothing assigns probability zero to
+the validation target \texttt{f}. A softmax with finite logits gives
+it positive probability, but training on that prefix rewards the
+other three letters. Once the first letter is visible, the rest of
+each noun is unambiguous. We will score these positions separately.
 
+\paragraph{Check the representation before training.}
+Recover text directly from each stored byte. Inspect a whole row,
+including its punctuation, before slicing it into input and target.
+\input{listings/ch11/lst-step-02-03}
+The files contain adjacent 13-byte records with no separator.
+Opening in exclusive creation mode protects a previous run.
+Reading the bytes back checks both row order and boundaries.
+\input{listings/ch11/lst-step-02-04}
+Table~\ref{tab:ch11-dataset-preparation-and-reproducibility} separates data stored once from the number of
+times it passes through the model. A visit to validation includes
+the entire split in a single forward pass.
 \input{tables/ch11/tab-dataset-preparation-and-reproducibility}
 
-The planned mechanics should introduce the equation before the implementation listing.
+\paragraph{Count updates and predictions separately.}
+An epoch visits every training sentence once. Form twelve batches
+of four and repeat for four epochs. Count one prediction loss
+per target, including repeated visits.
+\input{equations/ch11/eq-exposure}
+Every arm gets these same 48 updates. Check validation five times,
+including once before the first update. Its 960 loss terms come
+from just $16(12)=192$ sentence-position pairs. A loss curve
+with five points still covers only sixteen distinct validation
+sentences. Successive points share both data and training history.
 
-\input{equations/ch11/eq-dataset-preparation-and-reproducibility}
+The shuffle in Figure~\ref{fig:ch11-seed-run-artifacts} starts from
+the same ordered list each epoch. Its seeds run from 101 through
+104. Initializing the weights with seed 83 instead of 17 has no
+effect on the first batch or on any later batch.
+For a fresh run, \texttt{manifest.json} records the study version
+separately from the source revision. Check the source and split
+digests too. A local edit can leave the revision unchanged.
+\input{figures/ch11/fig-seed-run-artifacts}
+\input{listings/ch11/lst-step-02-05}
+Use the training and validation lists in their original order for
+the first two printed examples. Shuffle only when fetching a batch.
+\input{listings/ch11/lst-step-02-06}
+\input{listings/ch11/out-check_2}
+The first training batch starts with \texttt{dia sees fox.}
+Its target begins with \texttt{i} and ends in a period. An unexpected
+newline would expose a boundary error. With the rows fixed, the
+next task is deciding what information to retain from each pass.
+\subsection*{Practice}
 
-\input{listings/ch11/lst-dataset-preparation-and-reproducibility}
+\begin{exercise}[Find the missing name]\label{ex:ch11-03}
+Which name completes the validation sentence ending in \texttt{gets hen.}? How many training sentences contain the same verb and noun?
+\par\hyperref[sol:ch11-03]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
 
-\begin{checkpointbox}
-Print token counts, split sizes, and a decoded sample from each split.
-\end{checkpointbox}
+\begin{exercise}[Replay a batch]\label{ex:ch11-04}
+Use \texttt{batches} to recover the first sentence of epoch 0. Give the input and target at position 8 and explain why changing the model seed preserves them.
+\par\hyperref[sol:ch11-04]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
 
-Training logs must include both language and routing metrics.
+\begin{exercise}[Repeated targets]\label{ex:ch11-05}
+Count the validation targets scored over all five checks of one model. How many distinct sentence-position pairs do they cover?
+\par\hyperref[sol:ch11-05]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

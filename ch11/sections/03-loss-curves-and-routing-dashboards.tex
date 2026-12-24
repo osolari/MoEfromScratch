@@ -1,22 +1,120 @@
-\section{Loss curves and routing dashboards}
+\section{Reading a training run}
 \label{sec:ch11-loss-curves-and-routing-dashboards}
 
-Create consistent plots that make model behavior inspectable after every run.
-
+Can a perfectly even distribution of requests still leave a quarter
+of the tokens without a routed expert? Give each expert two places
+in each of two four-token windows. In Figure~\ref{fig:ch11-loss-curves-and-routing-dashboards}, look at the
+first window. At $t=2$ the token requests the same two experts as
+its predecessors. Both queues are full.
 \input{figures/ch11/fig-loss-curves-and-routing-dashboards}
 
-Plot validation loss, load balance score, entropy, and drop rate from one JSONL log.
+\paragraph{Keep requests and admissions separate.}
+For token $i$, let $Q_i$ be the $K$ requested IDs and $A_i$ the
+subset that runs. Keep the original gate $g_{ie}$ for each request.
+Rank the sigmoid scores plus their selection biases and break ties
+in favor of the smaller ID. Then divide each selected sigmoid
+score by the sum of the selected sigmoid scores, omitting the
+biases. Rejection leaves the other gates unchanged.
 
-\input{tables/ch11/tab-loss-curves-and-routing-dashboards}
-
-The planned mechanics should introduce the equation before the implementation listing.
-
+Start with $N$ tokens. Store the request count $n_e$ for each expert,
+the total number of admitted requests and the number of tokens
+whose admitted set is empty.
+\input{listings/ch11/lst-step-03-01}
+The sum of gates for each requested set should be one. Check that
+every admitted expert was requested and that each occurs only once.
+An expert can be full and still receive another request.
+\input{listings/ch11/lst-step-03-02}
+Let $f_e$ denote the fraction of all requests going to expert $e$.
+The peak-to-mean ratio $P$ compares the busiest expert with the
+average. Normalized entropy divides the entropy of these shares
+by the largest possible entropy.
 \input{equations/ch11/eq-loss-curves-and-routing-dashboards}
+Equal demand gives $P=1$ and $H_{\mathrm{rel}}=1$. One expert
+receiving every request gives $P=E$ and zero entropy. When $K=2$
+and IDs must differ, no expert can take more than half the requests,
+so $P$ cannot exceed two for this bank. Even if every token requests
+the same pair, the entropy is $\log 2/\log 4=0.5$.
 
+\paragraph{Which distribution did we measure?}
+Chapter~7 takes the entropy of the full softmax for each token
+and then averages in nats. Here we pool the requested IDs first,
+give each request one vote and divide the resulting entropy by
+$\log E$. Neither the gate size nor admission changes those votes.
+
+Try full softmax rows $(0.97,0.02,0.005,0.005)$ and
+$(0.005,0.005,0.97,0.02)$. With no bias the top two IDs are
+$\{0,1\}$ and $\{2,3\}$. Each row has entropy $0.16077$ nats,
+yet the four requests are uniform and $H_{\mathrm{rel}}=1$.
+Replace the second row with the first. The mean per-token entropy
+stays at $0.16077$ nats while $H_{\mathrm{rel}}$ falls to $0.5$.
+Even putting both quantities on the same scale would leave them
+answering different questions.
+
+\paragraph{Measure the consequences of a full queue.}
+Compute the fraction $d$ of requests rejected, the fraction $u$
+of tokens with no routed contribution and the mean gate weight $w$
+lost per token.
+\input{equations/ch11/eq-drop}
+Losing one of two requests costs the same in $d$ whether its gate
+is $0.1$ or $0.9$. It costs nine times as much in $w$ in the second
+case. Neither number tells us the size of the discarded vector.
+The residual path and any shared expert still run when $A_i$ is empty.
 \input{listings/ch11/lst-loss-curves-and-routing-dashboards}
 
-\begin{checkpointbox}
-Save dashboard figures through LaTeX wrappers, never raw includegraphics in prose.
-\end{checkpointbox}
+\paragraph{Put a time on the observation.}
+For each target $y_i$, use its own sentence up to and including the
+input character as $\text{prefix}_i$. The task loss $\ell$ measures
+the mean negative log probability under model parameters $\theta$
+with the current bias and quota. Natural logarithms give nats per target.
+\input{equations/ch11/eq-loss}
+Record the loss before each training update. The validation row at
+step 12 scores the first epoch's final weights. The training row at
+step 12 uses those weights on the next epoch's first batch.
+Figure~\ref{fig:ch11-loss-routing-logging} shows why two rows with
+step 12 can refer to different samples at the same state.
+\input{figures/ch11/fig-loss-routing-logging}
+\input{listings/ch11/lst-step-03-04}
+Keep the language-model loss, auxiliary term and training objective
+in separate fields. Treat a nonfinite value as an error. Flag a
+large finite value for inspection. A uniform predictor incurs
+$\log 29$ nats, so we mark a loss more than one nat above that
+reference. The other thresholds are choices for this experiment.
+\input{listings/ch11/lst-step-03-05}
 
-With dashboards ready, ablation experiments can compare design choices.
+\paragraph{Try pooling at the wrong time.}
+Each expert in Figure~\ref{fig:ch11-aggregation-denominators}
+receives four requests across the two windows. Giving it a common
+pool of four slots would accept everything. With two slots in
+each window, the first accepts five of eight requests. The second
+accepts five more. An unused slot in one cannot serve the other.
+\input{figures/ch11/fig-aggregation-denominators}
+\input{listings/ch11/lst-step-03-06}
+\input{listings/ch11/out-check_3}
+Six rejected requests out of sixteen give $d=0.375$. Two empty sets
+out of eight give $u=0.25$. Each rejection loses half a unit of gate
+weight, so $w=6(0.5)/8=0.375$. The two demand statistics both read one.
+
+\paragraph{Look at the curves together.}
+Table~\ref{tab:ch11-loss-curves-and-routing-dashboards} follows one real run. Between updates 36 and 48,
+the loss falls by about 0.28 nats while six more requests fail.
+\input{tables/ch11/tab-loss-curves-and-routing-dashboards}
+Figure~\ref{fig:ch11-loss} adds the matched run without feedback.
+At the last check, Shared rejects 66 requests and Bias rejects 28.
+The loss curves nearly coincide. Subtract the endpoint losses
+to see the change, $1.19142-1.18975=+0.00167$ nats per target.
+\input{figures/ch11/fig-loss}
+A final record can tell us how the queues ended up. To understand
+how the models reached that point, we need to see exactly when the
+parameters and the selection scores changed.
+\subsection*{Practice}
+
+\begin{exercise}[Rebuild coverage]\label{ex:ch11-06}
+The final Bias validation row for seed 17 records 28 rejected requests and three uncovered tokens among 192 positions. How many tokens retain one expert? How many retain both?
+\par\hyperref[sol:ch11-06]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+
+\begin{exercise}[Which gates were lost?]\label{ex:ch11-07}
+For the same batch of 192 positions, the mean lost gate weight is $0.076388$ per token. Estimate the mean weight of a rejected request and compare it with the mean over all requests.
+\par\hyperref[sol:ch11-07]{\textcolor{Secondary}{Solution in the appendix.}}
+\end{exercise}
+\FloatBarrier

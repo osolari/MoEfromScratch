@@ -1,15 +1,29 @@
-\chapter{Top-2 routing and weighted expert combination}
+\chapter[Top-2 routing and weighted expert combination]{Top-2 routing and weighted\\expert combination}
 \label{ch:ch05-top-2-routing-and-weighted-expert-combination}
-
-\ChapterCovers{
+\chapterpromise[One row, two answers]{Send each token to two experts. Predict the result when both answer, when one answers and when neither can take the request.}
+\begin{objectives}
 \begin{itemize}
-  \item How top-2 routing keeps sparse compute while reducing one-expert brittleness.
-  \item How selected scores become normalized gates for weighted expert outputs.
-  \item How to compare top-1 and top-2 layers with the same diagnostics.
+  \item Keep each expert ID paired with its weight through dispatch.
+  \item Distinguish a rejected request from a token with no expert output.
+  \item Derive a check on the decoder logits before changing any weights.
 \end{itemize}
-}
+\end{objectives}
+\raggedbottom
 
-Generalize sparse routing so each token can combine two expert transformations.
+In Chapter~4, row 0 went to expert 0. We could write its weighted
+output to row 0 and move on. Now change the scores so that
+experts 1 and 3 both receive row 0. If each expert writes to the
+same address, the second write can silently erase the first.
+Both experts ran. The output still has the expected shape.
+How can we tell that a contribution is missing?
+
+Start with the four inputs from Chapter~3 and a table of
+scores. Check each route by hand before restoring the
+trainable projection in Section~5.6. Work in
+\texttt{ch05/01\_main-chapter-code/} with the earlier chapters
+alongside it. The six reader programs use PyTorch. The scalar
+checks and the two small experiments use Python arithmetic so
+that we can check the calculations independently.
 
 \input{chapters/ch05/sections/01-why-top-2-changes-the-routing-story}
 \input{chapters/ch05/sections/02-normalizing-selected-router-scores}
