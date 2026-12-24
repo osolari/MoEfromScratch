@@ -15,7 +15,7 @@ import check_pdfs as proof
 ROOT = book.ROOT
 SOURCE = book.L
 PROJECT = "6b2c3c58323f9be3dbaff176"
-EDITION = "Chapters 1--12 review / C031"
+EDITION = "Chapters 1--12 review / C032"
 RENDERER = "3e018c783fcfea734e85d8f8d4d970d88f67344274b04457034cc74b4c4b1389"
 RESOURCES = {"latexmkrc", "shared/bibliography/references.bib"}
 ROOT_FILES = {"main.tex", "schematics.tex", "project.tex", "people.tex", "saim-book.sty"}
@@ -134,7 +134,7 @@ def preflight():
         references=13,
         equations=151,
         schematics=227,
-        plots=29,
+        plots=30,
         tables=79,
     )
     require(
@@ -151,7 +151,7 @@ def preflight():
     ignored = subprocess.run(["git", "check-ignore", "--no-index", *sorted(logs)], cwd=SOURCE)
     require(ignored.returncode == 1, "A required log is ignored")
     require(sum(name.endswith(".py") for name in files) == 72, "Unexpected listing inventory")
-    require(len(files) == 1256, f"Review dependency changes ({len(files)} files)")
+    require(len(files) == 1258, f"Review dependency changes ({len(files)} files)")
     return files
 
 

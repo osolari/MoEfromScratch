@@ -2,7 +2,7 @@
 
 Follow a token from its first dense feed-forward layer through routing, expert capacity, training and cached generation. The book has twelve chapters. Each chapter has six runnable reader programs, a guide, exercises and tests. The models run on a CPU. The corpus, frozen weights and reference measurements are included.
 
-**C031 is ready for local review.** [Read the validation report](reports/C031/README.md) for the corrections to the experiments, numerical methods and reader programs. [C029](reports/C029/README.md) remains the last published edition.
+**C032 is a local review edition.** [Read the experiment report](reports/C032/README.md) for the new controls, replication commands and scope of each conclusion. [C031](reports/C031/README.md) remains the last published edition.
 
 ## Run a chapter
 
@@ -28,7 +28,7 @@ Run these commands with `moefs` active at the repository root.
 | Run the supplementary, cross-chapter and publication tests | `python -m pytest -q` |
 | Check the worked examples and deliberately faulty copies | `python scripts/verify_numerics.py --mutations` |
 | Repeat the experiments and compare the measured results | `python scripts/reproduce_experiments.py` |
-| Regenerate all 29 plots from the saved records | `python scripts/reproduce_experiments.py --plots-only` |
+| Regenerate all 30 plots from the saved records | `python scripts/reproduce_experiments.py --plots-only` |
 | Verify all chapter sources and listing mirrors | `python book/saim/tools/sync_listings.py` |
 | Verify the manuscript and quantitative references | `python scripts/check_book.py` |
 | Compile two clean copies and compare both PDFs | `python scripts/build_book.py --verify` |
@@ -47,6 +47,6 @@ The PDF build requires TeX Live with pdfLaTeX, BibTeX, TikZ and the SAIM package
 | [book/saim/section_data](book/saim/section_data) | Section paths, listing ranges, historical approvals and schematic register. |
 | [scripts](scripts) | Repository-wide builds, verification, experiment reproduction and publication. |
 | [src/moe_from_scratch](src/moe_from_scratch), [examples](examples), [tests](tests) | Supplementary labs for Chapters 1–3, lab tests and repository checks. The labs use their own teaching models and corpus. Use the companion for published numbers. |
-| [history](history), [reports](reports/C031/README.md) | Preserved draft patches, review evidence and change inventories. |
+| [history](history), [reports](reports/C032/README.md) | Preserved draft patches, review evidence and change inventories. |
 
 Read [AGENTS.md](AGENTS.md) for the editing sequence, [experiments](docs/guides/experiments.md) for reproducibility and [the publication guide](docs/guides/overleaf_runbook.md) for Overleaf. [Book status](BOOK_STATUS.md) records the current review boundary.

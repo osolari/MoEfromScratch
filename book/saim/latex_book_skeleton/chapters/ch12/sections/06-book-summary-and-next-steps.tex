@@ -79,6 +79,18 @@ individual rows. A device with parallel matrix kernels would
 require a new measurement.
 \input{figures/ch12/fig-timing}
 
+\paragraph{Time the last FFN on its own.}
+For the Shared model at seed 17, take the first four validation
+sequences, twelve inputs each. Quota six admits 79 of 96 requests.
+On one CPU thread, grouping the 79 admitted rows instead of
+padding to 96 slots saved only 1.2\% in the median paired
+inference comparison. Evaluating all 192 expert rows and
+masking unused outputs took about 180 microseconds, against
+206 for padding. The inputs and weights were identical across
+implementations. Grouping and gathering rows take time too.
+These timings include the combine operation and exclude the
+rest of the decoder. They give no network speed estimate.
+
 \paragraph{Reproduce the result from training.}
 Before trusting any timing, check every output logit and the
 complete routing record at the last position of each prefix.

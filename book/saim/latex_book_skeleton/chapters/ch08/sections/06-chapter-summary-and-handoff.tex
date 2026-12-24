@@ -205,6 +205,18 @@ from \texttt{both} in each row. Subtracting it from
 \texttt{baseline} compares the exchange with the dense decoder,
 which changes both the weights on the pieces and their assignment.
 Only the first comparison holds the gates fixed.
+
+\paragraph{Expand the panel.}
+Subtract the exchanged loss from the ordinary loss at each target.
+The mean difference is 0.002106 nats on the eight windows above.
+Keep the weights and routing rule fixed and include all 643
+validation windows. The difference shrinks to 0.000625 nats per
+target. Its direction persists, but the small panel makes the
+effect look more than three times as large.
+To repeat this comparison from the companion root, choose a
+fresh output folder and run\\
+\verb|python tools/c032_early.py runs/extra8 --chapter 8|.
+
 \subsection*{Practice}
 
 \begin{exercise}[The other slot]\label{ex:ch08-13}

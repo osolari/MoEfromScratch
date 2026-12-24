@@ -203,6 +203,14 @@ Testing whether the experts learn from the additional traffic
 would require training their weights too and evaluating on
 fresh text.
 
+\paragraph{Stop one update earlier.}
+At state 19 the two rates, 0.005 and 0.01, reject 22 and 20
+requests respectively. At state 20 they reject 21 and 22.
+Across states 15 through 20 their averages are 22.17 and 21.33
+out of 256. The smaller rate wins the last comparison and loses
+the six-state comparison. At each rate, the six observations
+come from successive states of a single run.
+
 \subsection*{Practice}
 
 \begin{exercise}[Which counts were used?]\label{ex:ch09-11}

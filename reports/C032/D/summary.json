@@ -1,0 +1,84 @@
+{
+  "cases": 39,
+  "comparisons": 111,
+  "failures": 0,
+  "launch_seconds": [
+    5.870941458000001,
+    5.876019167,
+    5.890911041000001
+  ],
+  "maximum_errors": {
+    "gate_error": 2.220446049250313e-16,
+    "inference_error": 0.0,
+    "input_error": 2.7755575615628914e-16,
+    "output_error": 2.7755575615628914e-16,
+    "parameter_error": 6.217248937900877e-15
+  },
+  "measured_calls": 33966,
+  "median_primary": 0.9881712694474216,
+  "method_counts": {
+    "forward_backward": {
+      "all_faster_than_padded": 36,
+      "faster_than_dense": 0,
+      "grouped_faster_than_padded": 27
+    },
+    "inference": {
+      "all_faster_than_padded": 35,
+      "faster_than_dense": 0,
+      "grouped_faster_than_padded": 24
+    }
+  },
+  "peak_rss_bytes": 275480576,
+  "pilot_calls": 1110,
+  "primary": [
+    {
+      "arm": "shared",
+      "batch": 4,
+      "blocks": 51,
+      "faster": 31,
+      "launch": 304,
+      "median_ratio": 0.9881712694474216,
+      "method": "grouped",
+      "mode": "inference",
+      "p10_ratio": 0.9594125221539588,
+      "p90_ratio": 1.0291788656475134,
+      "quota": 6
+    },
+    {
+      "arm": "shared",
+      "batch": 4,
+      "blocks": 51,
+      "faster": 46,
+      "launch": 305,
+      "median_ratio": 0.9835851157453553,
+      "method": "grouped",
+      "mode": "inference",
+      "p10_ratio": 0.9708632972078733,
+      "p90_ratio": 0.9995945444242531,
+      "quota": 6
+    },
+    {
+      "arm": "shared",
+      "batch": 4,
+      "blocks": 51,
+      "faster": 39,
+      "launch": 306,
+      "median_ratio": 0.9885869990607389,
+      "method": "grouped",
+      "mode": "inference",
+      "p10_ratio": 0.97331306235239,
+      "p90_ratio": 1.0130486358244366,
+      "quota": 6
+    }
+  ],
+  "rejected_mutations": [
+    "missing",
+    "extra",
+    "duplicate",
+    "zero duration",
+    "wrong denominator",
+    "large error"
+  ],
+  "report_source_sha256": "b614eef6a0c649e1aebee24e02e27127bccd0620fda3d06e231b7555007a1f54",
+  "warmup_calls": 6660
+}

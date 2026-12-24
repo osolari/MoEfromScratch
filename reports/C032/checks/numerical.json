@@ -1,0 +1,86 @@
+{
+  "check_bias_derivatives": {
+    "seconds": 0.6042014169506729,
+    "returncode": 0
+  },
+  "check_decoder_counts": {
+    "seconds": 0.5228797500021756,
+    "returncode": 0
+  },
+  "check_decoder_gradients": {
+    "seconds": 1.9539609998464584,
+    "returncode": 0
+  },
+  "check_decoder_prefix": {
+    "seconds": 2.3222672920674086,
+    "returncode": 0
+  },
+  "check_dispatch_diagrams": {
+    "seconds": 0.5771857500076294,
+    "returncode": 0
+  },
+  "check_expert_outputs": {
+    "seconds": 1.167586584109813,
+    "returncode": 0
+  },
+  "check_feedback": {
+    "seconds": 1.1488966662436724,
+    "returncode": 0
+  },
+  "check_queue_contrasts": {
+    "seconds": 0.24151849979534745,
+    "returncode": 0
+  },
+  "check_reset": {
+    "seconds": 0.23558908328413963,
+    "returncode": 0
+  },
+  "check_router_algebra": {
+    "seconds": 0.03332837484776974,
+    "returncode": 0
+  },
+  "check_study_offsets": {
+    "seconds": 0.5138737503439188,
+    "returncode": 0
+  },
+  "check_study_prefix": {
+    "seconds": 1.4214652082882822,
+    "returncode": 0
+  },
+  "check_trial_gradients": {
+    "seconds": 0.6286682919599116,
+    "returncode": 0
+  },
+  "check_window_influence": {
+    "seconds": 0.04009749973192811,
+    "returncode": 0
+  },
+  "check_worked_examples": {
+    "seconds": 0.07501304196193814,
+    "returncode": 0
+  },
+  "reference_transcripts": {
+    "seconds": 0.09731745813041925,
+    "returncode": 0
+  },
+  "compare_reset_losses": {
+    "seconds": 0.29106616601347923,
+    "returncode": 0
+  },
+  "top1_audit": {
+    "seconds": 3.207933415658772,
+    "returncode": 0
+  },
+  "quota_change": {
+    "seconds": 3.063470084220171,
+    "returncode": 0
+  },
+  "check_examples": {
+    "seconds": 0.03169308276847005,
+    "returncode": 0
+  },
+  "test_release_checks": {
+    "seconds": 27.811467583291233,
+    "returncode": 0
+  }
+}

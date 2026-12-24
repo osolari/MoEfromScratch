@@ -97,6 +97,26 @@ def sweep(data,folder,out):
     write(fig,out/"sweep.pdf")
 
 
+def plot_c032(report, folder):
+    """Compare ID labels with functions, then expose sensitivity to panel choice."""
+    fig, (a, b) = axes(["Panel incidence", "Ordinary minus swap"])
+    groups = report["groups"]
+    counts = groups["panel"]["incidence"]
+    tv = [counts[k]["tv"] for k in ["id", "pair", "family"]]
+    for i, value in enumerate(tv):
+        a.bar(i, value, width=.64, color="white", ec=INK, hatch="///")
+        a.text(i, value+.008, f"{value:.3f}", ha="center", size=8)
+    a.set(xticks=[0, 1, 2], xticklabels=["ID", "Pair", "Family"], ylim=(0, .30),
+          ylabel="Total variation", xlabel="Grouping of requests")
+    gaps = [groups[k]["gap"]*1000 for k in ("panel", "all", "seen", "absent")]
+    b.axvline(0, color=GREY, lw=.7)
+    b.hlines(range(4), 0, gaps, color=INK, lw=.8)
+    b.plot(gaps, range(4), "o", ms=5, color=RED, mfc="white")
+    b.set(yticks=range(4), yticklabels=["Panel", "All", "Match", "Miss"], ylim=(3.5, -.5),
+          xlim=(-.08, 2.4), xlabel="Nats per target × 1,000")
+    write(fig, folder/"ch08-functions.pdf")
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("folder",type=Path)

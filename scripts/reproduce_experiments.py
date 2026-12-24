@@ -196,9 +196,10 @@ def plot_suite(run, source, dest):
         run(f"tools/plot_{generator}.py", source / f"ch{n:02}" / src, dest / f"ch{n:02}" / target)
     for n in range(5, 13):
         run(f"tools/plot_ch{n:02}.py", source / f"ch{n:02}", dest / f"ch{n:02}")
+    run("tools/plot_ch11.py", ROOT/"reports/C032/A", dest/"ch11", "--rotations")
     paths = {p.relative_to(PUBLISHED) for p in PUBLISHED.rglob("*.pdf")}
     require(
-        len(paths) == 29 and paths == {p.relative_to(dest) for p in dest.rglob("*.pdf")},
+        len(paths) == 30 and paths == {p.relative_to(dest) for p in dest.rglob("*.pdf")},
         "Plot inventory",
     )
     compared = {}
@@ -305,7 +306,7 @@ def main():
             "Fresh plots with different pixels:",
             [p for p, row in report["fresh_figures"].items() if not row["identical"]],
         )
-    print(f"29 published plots matched at {DPI} dpi in {report['seconds']:.3e} s")
+    print(f"30 published plots matched at {DPI} dpi in {report['seconds']:.3e} s")
 
 
 if __name__ == "__main__":

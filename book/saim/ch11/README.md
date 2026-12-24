@@ -75,3 +75,24 @@ The last command enables the optional joint mode on the Shared architecture at s
 ## Interpret the result
 
 The five seeds vary initialization. Every run sees the same 48 training sentences, the same 16 validation sentences and the same four shuffles. Bias rejects fewer requests than Shared at all five seeds. It improves validation loss only at seeds 43 and 83. No independent test set is available. The quota sweep reuses trained Bias weights and selection offsets. Its padded-slot counts do not measure wall time.
+
+## Repeat the C032 controls in Section 11.6
+
+The original runner reproduces the seven-arm study. For the four rotations, function swaps and separate cue task, run the following commands in `moefs` from `book/saim/`. Use a fresh destination. The full commands for the CPU benchmark are in the [timing report](../../../reports/C032/D/README.md). Run that benchmark on its own after its equivalence checks and pilot.
+
+~~~bash
+code=ch11/01_main-chapter-code
+dest=../../build/c032-rerun
+python -B "$code/c032_folds.py" "$dest/A"
+python -B "$code/c032_folds.py" "$dest/A" --replay
+python -B "$code/c032_swaps.py" "$dest/A" "$dest/C"
+python -B "$code/c032_swaps.py" "$dest/A" "$dest/C" --replay
+python -B "$code/c032_analysis.py" "$dest" "$dest/tables"
+python -B tools/plot_ch11.py "$dest/tables/A" "$dest/tables/A" --rotations
+cue=../../build/c032/B/reproduction
+python -B "$code/c032_cue.py" "$cue/fit"
+python -B "$code/c032_cue.py" "$cue/replay" --repeat
+python -B "$code/c032_cue_report.py" "$cue" "$dest/tables/B"
+~~~
+
+The rotation comparison uses the last update, averages folds inside each seed and resamples the resulting twelve values. The cue task uses different data, a different optimizer and a single scored position. See the [C032 records](../../../reports/C032/README.md) for the experimental units and all secondary comparisons.

@@ -86,6 +86,15 @@ twelve inputs. The period is still a prediction. To predict
 another character, drop the oldest input, clear the counters and
 replay all twelve inputs of the shifted window, including the period.
 
+\paragraph{Check the words as well as the cache.}
+For the prompt \texttt{ada sees} followed by a space, seed 17
+generates \texttt{dog.} The withheld sentence ends in
+\texttt{fox.} Across the sixteen prompts and five original
+Bias checkpoints, only 6 of the 80 completions
+match the withheld sentence. Another 19 reproduce a training
+sentence and 55 fall outside the grammar. The two
+decoders agree on every prediction, including all the errors.
+
 \subsection*{Practice}
 
 \begin{exercise}[A fifth character]\label{ex:ch12-01}

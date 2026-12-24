@@ -290,7 +290,7 @@ def check_guide(doc):
             len(found) == 2
             and level == 1
             and page == n
-            and "C031" in txt
+            and "C032" in txt
             and f"{n:02d}/26" in "".join(txt.split())
             and "Check your reasoning." in txt,
             "Gallery page",
@@ -309,7 +309,7 @@ def check_index(doc, nav, regions):
         link.get("nameddest", "") for links in nav["links"][start : regions[1][0]] for link in links
     }
     counts = {}
-    for kind, total in (("figure", 256), ("table", 79)):
+    for kind, total in (("figure", 257), ("table", 79)):
         expected = {n for n in nav["names"] if n.startswith(kind + ".caption.")}
         require(
             len(expected) == total and expected <= refs,
@@ -350,7 +350,7 @@ def audit(out: Path, repeat: Path | None = None):
             report[stem] = dict(pages=len(doc), sha256=digest(file), links=dict(nav["counts"]))
             if stem == "main":
                 check_log(file.with_suffix(".blg"))
-                require("C031" in doc[0].get_text(), "Wrong cover edition")
+                require("C032" in doc[0].get_text(), "Wrong cover edition")
                 regions = chapter_map(doc, 12)
                 pairs = read_pairs(out / "main.aux")
                 report["exercise_pairs"] = check_pairs(doc, nav, pairs, range(1, 13))

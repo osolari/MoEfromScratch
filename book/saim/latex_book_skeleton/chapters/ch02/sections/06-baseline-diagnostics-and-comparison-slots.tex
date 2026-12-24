@@ -105,6 +105,18 @@ From \texttt{book/saim/} with \texttt{moefs} active, run\\
 \verb|python tools/verify_dense_reference.py|\\
 to reload the weights and evaluate both groups in double precision.
 
+\paragraph{How much did the model see at prediction time?}
+A match on all seventeen characters is a demanding test.
+For the first prediction the model has seen just one character.
+Look up that character and its target together in the training
+windows, then repeat with the first two inputs and their target.
+For each prefix length through twelve, all 643 pairs have a match.
+Across all lengths, 9,883 of 10,288 pairs occur in the training
+pool. Their mean loss is 0.280 nats, compared with 0.849 for the
+405 misses. Replaying the original sampler, we find that 9,732
+of the 10,288 validation pairs occur in the replayed draws. A document can be new even when
+most of its next-character questions are familiar.
+
 \paragraph{Specify the comparison.}
 Table~\ref{tab:ch02-baseline-diagnostics-and-comparison-slots}
 records the dense result. The routed column describes the quantities

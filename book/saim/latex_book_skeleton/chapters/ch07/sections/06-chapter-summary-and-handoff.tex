@@ -108,6 +108,17 @@ request starts to fit. We have deliberately repeated a
 small batch to expose the mechanics. These curves cannot
 tell us which coefficient to use on a new corpus.
 
+\paragraph{Complete the fourth run.}
+What happens if we add the partition penalty without balancing?
+In a separate experiment, start from the same weights and repeat
+the same twenty updates.
+With balance weight zero, setting the partition weight to 0.01
+raises validation task loss from 0.290229 to 0.291588. With
+balance weight 0.1, the same change lowers it from 0.291603
+to 0.290939. In each comparison exactly one more request fits
+out of 256. Even the sign of the loss change depends on the
+other term in the objective.
+
 \paragraph{Explain one jump.}
 Consider the run with balancing alone, on its training
 batch. Between states 10 and 11 the number of rejections
@@ -197,7 +208,10 @@ Add the same vector $v$ to all four rows of the router matrix. For input $x$ fin
 \paragraph{Run the chapter.}
 From the companion root, run
 \verb|python tools/run_chapter.py 7|. The runner compares
-all 126 records. If a comparison fails, find the first
+the 126 records from the three original runs. To include the
+fourth run and check all 168 records, use a fresh output folder.\\
+\verb|python tools/c032_early.py runs/extra7 --chapter 7|\\
+If a comparison fails, find the first
 state that differs. Check the counts, then compare the
 ordered IDs and admission masks before interpreting
 differences in loss.

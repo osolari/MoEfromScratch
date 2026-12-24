@@ -87,6 +87,27 @@ def comparison(data,dest):
     write(fig,dest/"training.pdf")
 
 
+def plot_c032(report, folder):
+    """Expose the conditional contrasts in the complete validation factorial."""
+    fig, panels = axes(["Validation loss", "Rejected requests"])
+    for ax, key, ylabel in zip(panels, ["lm", "dropped"],
+                                ["Nats per target", "Count out of 256"], strict=True):
+        for ids, label, fmt, color in [(("task", "zonly"), "0", "o-", INK),
+                                        (("balance", "both"), "0.1", "s--", RED)]:
+            ax.plot([0, 1], [report["endpoints"][i][key] for i in ids], fmt,
+                    color=color, lw=1.2, ms=5, mfc="white", label=label)
+        ax.set(xticks=[0, 1], xticklabels=["0", ".01"], xlabel="Partition weight",
+               ylabel=ylabel, xlim=(-.2, 1.2))
+    panels[0].ticklabel_format(axis="y", useOffset=False)
+    panels[1].set(yticks=[36, 37, 38], ylim=(35.7, 38.3))
+    fig.subplots_adjust(top=.75, left=.138, wspace=.55)
+    fig.legend(*panels[0].get_legend_handles_labels(), title=None, frameon=False, ncol=2,
+               loc="upper right", bbox_to_anchor=(.98, 1.02), fontsize=8)
+    fig.text(.65, .943, "Balance weight", ha="right", fontsize=8)
+    write(fig, folder/"ch07-objectives.pdf")
+
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument("source",type=Path)

@@ -2032,11 +2032,11 @@ def verify_release_sources():
             primary = {r'\input{'+r['figure'].removeprefix('latex_book_skeleton/').removesuffix('.tex')+'}'
                        for r in sections if r['section'].startswith('11.')}
             actual = {r'\input{figures/'+name+'}' for name in chapter_figures}
-            names = ('loss','contrasts','usage','capacity')
+            names = ('loss','contrasts','usage','capacity','rotations')
             plots = {r'\input{figures/ch11/fig-'+name+'}' for name in names}
-            require(len(expected)==11 and len(chapter_figures)==21 and actual==primary|expected|plots,
+            require(len(expected)==11 and len(chapter_figures)==22 and actual==primary|expected|plots,
                     'chapter 11 registered schematics and plots')
-            for i,name in zip((10,14,18,21),names):
+            for i,name in zip((10,14,18,21,22),names,strict=True):
                 require(chapter_figures[i-1]=='ch11/fig-'+name and
                         f'generated/ch11/{name}.pdf' in read(L/f'figures/ch11/fig-{name}.tex'),
                         'chapter 11 plot placement '+name)

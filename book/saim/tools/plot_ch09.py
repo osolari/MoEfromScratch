@@ -131,5 +131,25 @@ def main():
     rates(args.folder,out)
 
 
+def plot_c032(report, folder):
+    """Show both highlighted rates over the final six measured states."""
+    fig, (a, b) = axes(["Validation rejections", "Validation loss"])
+    for k, fmt, color in [("0.005", "o-", INK), ("0.01", "s--", RED)]:
+        points = report["rates"][k]["tail"]
+        for ax, key in [(a, "dropped"), (b, "lm")]:
+            ax.plot(range(15, 21), [r[key] for r in points], fmt,
+                    color=color, lw=1, ms=4, mfc="white", label=k)
+            ax.set(xticks=range(15, 21), xlabel="State")
+    a.set(ylabel="Count out of 256")
+    b.set(ylabel="Nats per target")
+    b.ticklabel_format(axis="y", useOffset=False)
+    fig.subplots_adjust(top=.75, wspace=.62)
+    fig.legend(*a.get_legend_handles_labels(), frameon=False, ncol=2, loc="upper right",
+               bbox_to_anchor=(.98, 1.02), fontsize=8)
+    fig.text(.58, .943, "Feedback rate", ha="right", fontsize=8)
+    write(fig, folder/"ch09-feedback-history.pdf")
+
+
+
 if __name__=="__main__":
     main()

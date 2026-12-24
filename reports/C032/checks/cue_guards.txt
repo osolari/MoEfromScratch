@@ -1,0 +1,8 @@
+swapped labels rejected input intervention or label changed
+missing arm rejected incomplete grid
+duplicate arm rejected incomplete grid
+wrong shuffle rejected dataset or order mismatch
+wrong training input rejected batch order
+unmasked control rejected masked leakage
+changed capacity rejected chronological admissions
+7 guard tests passed

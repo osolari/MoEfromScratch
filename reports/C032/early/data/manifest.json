@@ -1,0 +1,201 @@
+{
+  "base": "4e8b4914854a04e77f895587822da2c32d46ab36",
+  "sources": {
+    "book/saim/ch02/01_main-chapter-code/experiments.py": "d38d61b83aea0a1f600242b14ab236d317c7cda97bb6f338f7ffb38ecb5b7d66",
+    "book/saim/ch02/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch02/01_main-chapter-code/step_01_data.py": "8ec7bed2800032e8a5aa4448d4d02d0cae70b81e1ba460f1d8ff65b7248d332a",
+    "book/saim/ch02/01_main-chapter-code/step_02_embeddings.py": "84101cc3e7577745a8682354ca7eb864b917e3a30522bf282b2a2f9b7b47657d",
+    "book/saim/ch02/01_main-chapter-code/step_03_attention.py": "7425a2d8ded3bb9476c1d4032c58eda91fbef8402a81e61c4acd5993897c39b7",
+    "book/saim/ch02/01_main-chapter-code/step_04_model.py": "f452e0e7c570a21521a9823e7df0e28ee64b93a9f2a4451c879d4b17d9959fce",
+    "book/saim/ch02/01_main-chapter-code/step_05_train.py": "7913f6d124054cc4fa324f45971f7d44f62b86368214a9899ef8da6cea833cba",
+    "book/saim/ch02/01_main-chapter-code/step_06_diagnostics.py": "48698729afc21aa43e7385a6d3d834e16b45e550c98adbacbd0cd8368ece6559",
+    "book/saim/ch03/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch03/01_main-chapter-code/step_01_experts.py": "fd516f10aa0f4450d0ae74dedb968f8fb858196af842f41e8234ce61a7991c12",
+    "book/saim/ch03/01_main-chapter-code/step_02_router.py": "a42f24351d84a03420b856cbb9edc776bd768c1057aca52b43d795a3f6bd96be",
+    "book/saim/ch03/01_main-chapter-code/step_03_select.py": "c28da27b846777449c8514fafc4817e2d1e1245174829533af4cdd8de8576829",
+    "book/saim/ch03/01_main-chapter-code/step_04_dispatch.py": "5e783b842254b5e24722071bacc5046101e55b70ace048dd73feef03be58b9ba",
+    "book/saim/ch03/01_main-chapter-code/step_05_gradients.py": "e834d60052b60621a40c28fc191a513fdbbaf59cd8212bc0cf7343af9b147882",
+    "book/saim/ch03/01_main-chapter-code/step_06_decoder.py": "4a5597d0a1303dea101840e40de02803690f48e48d40b001ab9e16b68a4c4452",
+    "book/saim/ch04/01_main-chapter-code/experiments.py": "8d279fb2c1cb93698618c3f3dbddedaa9649672605368353b0ccf324d8613542",
+    "book/saim/ch04/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch04/01_main-chapter-code/step_01_top1.py": "9fdc8abf474b3fbf3ccccecd7743240bb546c868b3ac6202f9aab9fda776f6fd",
+    "book/saim/ch04/01_main-chapter-code/step_02_buckets.py": "ac65514f7faf797613e42270e0959a6530ba8537a1f89434d2f07e139746203e",
+    "book/saim/ch04/01_main-chapter-code/step_03_dispatch.py": "a253d3a4df7bfd498b60fbf99222860f6f57786d10f647c5d18136c4fb2fa236",
+    "book/saim/ch04/01_main-chapter-code/step_04_capacity.py": "d5641ec5f954c88df1422ea1e384f936c44dca8b5ebaba7faacf22037cfec2db",
+    "book/saim/ch04/01_main-chapter-code/step_05_loads.py": "e038bb18aba06abbff1f50151b68795cfc84619225f1a5ddb3b4d42e4f471836",
+    "book/saim/ch04/01_main-chapter-code/step_06_decoder.py": "d6b8a9d36f6cc4cfd5f4f5fa8dbea6b14d6d25e1bb49508b3f293bfc59c2ba73",
+    "book/saim/ch05/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch05/01_main-chapter-code/step_01_paths.py": "5e6ba9ea1668e066555b0ba219bad4d2f4f84859572b82c5f53d60f528ebfac2",
+    "book/saim/ch05/01_main-chapter-code/step_02_gates.py": "bdbab963dfd54c1ab3603383a3992c1bba6e8c0ba0be3b4f23e3d2077317dc1a",
+    "book/saim/ch05/01_main-chapter-code/step_03_combine.py": "8a901b223cbc75b7a83a0b66882acac543e4df0d751511a43acd3077f43fe6b7",
+    "book/saim/ch05/01_main-chapter-code/step_04_compare.py": "0ce52aae67820a7718d46c6586d0d03ccb765a19c536396149571c347df82baa",
+    "book/saim/ch05/01_main-chapter-code/step_05_stable.py": "07d6dbc4a6ba87f1e0c3f7b082249498d1f2a6181ef5340a8b82034533f621af",
+    "book/saim/ch05/01_main-chapter-code/step_06_layer.py": "79330eeab211432fd9c2d274990a744603196e4aac03ce906ae07487799eeaf0",
+    "book/saim/ch06/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch06/01_main-chapter-code/step_01_requests.py": "f81fa3c606027fdf6d3db7079e678016ca932b1274053d34d7b4df633e760a77",
+    "book/saim/ch06/01_main-chapter-code/step_02_groups.py": "f14078835f33a3a36b48a9ed6d66878490901aee799c19ff2ab1d5d82c04e0ac",
+    "book/saim/ch06/01_main-chapter-code/step_03_pack.py": "b1cbe1b6af36c7aef4bdddc989d920f100f2fae6d6fb899520d741c2f5a2d568",
+    "book/saim/ch06/01_main-chapter-code/step_04_combine.py": "91c317a495bf7b5d30a88a0877df53f79507b233df84b960f25279b865fce57f",
+    "book/saim/ch06/01_main-chapter-code/step_05_check.py": "028ec2db0ba4bd4bbb7be22283256da7efbce8614ddac20ed132345c568de9f1",
+    "book/saim/ch06/01_main-chapter-code/step_06_vectorized.py": "0534f8c6accf1831f5fea786fc44376499f6811e6a1ea39d3c106c4e4267b0b0",
+    "book/saim/ch07/01_main-chapter-code/experiments.py": "fc21fd385d0386ed952ff45b825eec2d4be5a9ba7213136a21fd908008e3159d",
+    "book/saim/ch07/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch07/01_main-chapter-code/step_01_demand.py": "7c39679b420a13020c67c47cdd20d9c8cf9ffa3b6467d722e7c7f75cede80525",
+    "book/saim/ch07/01_main-chapter-code/step_02_auxiliary.py": "6e4735cf4c15bfd71b32f7a65a29caf453f7b04ecf63233076a6dd946bd79a93",
+    "book/saim/ch07/01_main-chapter-code/step_03_objective.py": "fe90bada66fd4f89a3b11713bf3ce34149ad16bed2f722179a1d21300e9490b9",
+    "book/saim/ch07/01_main-chapter-code/step_04_zloss.py": "b4607f67a9fb4b4dffa3c23c91a0856adc5b0e3431c782780572d6208f5eaf38",
+    "book/saim/ch07/01_main-chapter-code/step_05_update.py": "913e25dbda7d0587ae4a4a754f72a01dfbfa99ea38eff9cdd349b5e63daff4ba",
+    "book/saim/ch07/01_main-chapter-code/step_06_compare.py": "0280f42c8b17f618ed278a64156b8dc76795e8b4ef1e0d23fe19446bfaa7312e",
+    "book/saim/ch08/01_main-chapter-code/experiments.py": "b7aeeb0d1d8368d408abefadc914a50040ef08119b9c149f7c032609d2030451",
+    "book/saim/ch08/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch08/01_main-chapter-code/step_01_shared.py": "ea8c2f0fc57d0283c7cbf7a2a0902c7ae0db290d5b62b3b65a5f0ffce8b91f6b",
+    "book/saim/ch08/01_main-chapter-code/step_02_bank.py": "fa7aa0228266e590e09c765ff57281b5ce5a910bc89975ff0ac64918fc060b35",
+    "book/saim/ch08/01_main-chapter-code/step_03_layer.py": "1e2d57d7af68fa5e8f026d6f9833c0886808526eb8c361074f263ef122168acc",
+    "book/saim/ch08/01_main-chapter-code/step_04_combine_paths.py": "db7608dc071340d1a3fe7c44b8ea561ebce7c1c4e7794be738b47502988247f4",
+    "book/saim/ch08/01_main-chapter-code/step_05_usage.py": "1148c8bb3ebd099f04c27ac8882e3840e69741016337ec129dcab2c0f1752a8e",
+    "book/saim/ch08/01_main-chapter-code/step_06_split_decoder.py": "c72fd3a64674ad6285fd1c6af573703256ec0de9d04b3b47f4b085a0ca72bd31",
+    "book/saim/ch09/01_main-chapter-code/experiments.py": "56d132491e261ec7c119abebe0081c993af08c2f9b6c37f637666f4dc135b4a1",
+    "book/saim/ch09/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "book/saim/ch09/01_main-chapter-code/step_01_cost.py": "61ab25d28198e002b0901d7d875c29e671e5f954f3a7ff89247c2b456a1a33ab",
+    "book/saim/ch09/01_main-chapter-code/step_02_state.py": "8ac68fcbeb2f9bafa983f32d19205bfde6e17a08c0c51b2cb6e571ae75925516",
+    "book/saim/ch09/01_main-chapter-code/step_03_ranking.py": "be5b685c840b00c6e6862d2b652f18ca5e9182117406992fc3641827eb12997a",
+    "book/saim/ch09/01_main-chapter-code/step_04_feedback.py": "9f1f19441b86268c99a2b442360be6e66ac2467a14c47b443a73bf1e0ac0f70e",
+    "book/saim/ch09/01_main-chapter-code/step_05_compare.py": "9d5031e4ec6814a94272c0f147bcbd50bf323cce6bdeac56d9efc61425e558f1",
+    "book/saim/ch09/01_main-chapter-code/step_06_resume.py": "e3243c8dcb5d4a27ddd59541a5c7a4dee3b3783925cd5f2231edffc26da160e5",
+    "book/saim/reference/ch02/metrics.json": "ff4a503fdd4032ef5ee8e60d846ab4022244e7e6857f5d9de63a510dad6755de",
+    "book/saim/reference/ch02/weights.pt": "c493a26bc6ab9794d7c74759694330c6584474f8afe1e2c53069779040be10e0",
+    "book/saim/reference/ch07/training.csv": "0b7bcf46117822a57e61917f42d4cf7445e4509135111bc9e8290daac1062637",
+    "book/saim/reference/ch08/decoder.csv": "ff8e316cd387421f926486bf73681c32b60499f96972d174e4e5a3b13ecbdb93",
+    "book/saim/reference/ch09/rates.csv": "6f0e03bc9b427a8ef92278d0b970b58a6782f3fe45fb49f1dfe19febd6ba8b9c",
+    "book/saim/reference/ch09/runs.csv": "4c26df2533e73d267fe66dbbca16ffeef3fe4082c91f1d70c9f00fd0c26801f6",
+    "book/saim/tools/audit_frozen.py": "5d7f4c3863bbc6815b56209293d24ac0b388d2cae6716db7502b4ba5407bd5c3",
+    "book/saim/tools/audit_training.py": "38570d73ffe009323244af051b7470eba38abac9a4c186beb116209cb132f27e",
+    "book/saim/tools/c032_early.py": "22322000e6e7dfffc2c6769194ca3ecbbebdae80985a2b5b583cb6ae2f9db1b0",
+    "book/saim/tools/c032_families.py": "940bac986a9cf4f1c6592b413a10ed88b6fc29ac34fb81e4b85b5c603c6b1433",
+    "book/saim/tools/c032_records.py": "5017fb79ee498eb299da3508430dc973f262cc2d4cc9fa5f8d23bcba7ef2f990",
+    "book/saim/tools/c032_router.py": "41f012c1626b23a2697b170edd4b3de0e539fd7fca82e148cbe15d9c9887c7db",
+    "book/saim/tools/compare_balance.py": "175f6280ae53032a784ce31754a78f709e4136ed1c74057e8638cc31a9ba9335",
+    "book/saim/tools/compare_split.py": "cc5ca74bb252f8e8611fa5084394a59598cf4ea7d0756cad68577c3634e2e6ce",
+    "book/saim/tools/plot_ch02.py": "28d623efde9906f51546c20a19acc2b895b5711272cf6ef4a1e8f13ceaa70d2b",
+    "book/saim/tools/plot_ch04.py": "316b8430d24587a7785aae91c7e94fe73f5a1d3f5a18b7c340a6f079701d75d2",
+    "book/saim/tools/plot_ch05.py": "8a0f8c8f4092b3d7eb4e53bbd5d35fe7408c6469dc4c2364aee77d24d8517dba",
+    "book/saim/tools/plot_ch07.py": "c67c6974347bdfa5727a87dcfb828fbd355df9008be5ff33d352e4edeac5d8c4",
+    "book/saim/tools/plot_ch08.py": "72fb8ecac56a571598dcf7cc32b954d49f1bc22e21c8df8f1da290fac7f5600e",
+    "book/saim/tools/plot_ch09.py": "c7ba401bc1dbcd1d3fdb160dae9d89c4b1dd7bd7492fd77c30a684f282142ffc",
+    "book/saim/tools/window_overlap.py": "d03e5ad63eeb46e4559f6fd760f1081ee05264a052b9bd5db4980e45309c4dd1",
+    "reports/C032/early/protocol.md": "5521fde7187a40fda51d8ed4e53ee672bf5c96015d9fefa62d6fe1d00ea65096"
+  },
+  "protocol": "reports/C032/early/protocol.md",
+  "environment": {
+    "python": "3.12.16",
+    "os": "Darwin",
+    "release": "25.6.0",
+    "arch": "arm64",
+    "torch": "2.12.0",
+    "matplotlib": "3.10.8",
+    "device": "cpu",
+    "threads": 1,
+    "interop": 1,
+    "dtype": "float64",
+    "fixture": "chapter 2 weights stored as float32"
+  },
+  "chapters": {
+    "ch02": {
+      "cells": [
+        17,
+        29,
+        43,
+        61,
+        83
+      ],
+      "draw_seed": 3202,
+      "random_cell": 43,
+      "all_cells_replayed": true,
+      "files": {
+        "ch02-prefix-exposure.pdf": "e66236e54a426533f04d27cd956bbb7e1a4d0aa388a42f235cbf9846dc174374",
+        "held.csv.gz": "476c637d42c1bc4d8fe3b80fef534edaa24fc519512cd2601d7d614a4bf1243c",
+        "once.csv.gz": "c5d53f9805733fbaf1096376405ec2b0149bd3a38427013b97c58f579c04efb6",
+        "sampling.csv.gz": "adfdfa068b005a564f02c48d45aa9e71ae2de6d1f6aaf27943464dc285cc3ea7",
+        "summary.json": "45b751e3414f6361a74c5815591e2251fc6c04f265c4aa2bf62ae4a1d66922b5"
+      }
+    },
+    "ch04": {
+      "cells": [
+        "dense",
+        "unit",
+        "unit_cap",
+        "retained",
+        "retained_cap"
+      ],
+      "draw_seed": 3204,
+      "random_cell": "dense",
+      "all_cells_replayed": true,
+      "files": {
+        "ch04-overflow-by-position.pdf": "1094f010d93c64488aef1d891cce335a67abfef1ff94b504f8901298df0e9e38",
+        "positions.csv": "9a9035d55808847e4530305e23121163622f73fa53f58ba00a15926c60484f00",
+        "summary.json": "c19ed4ef141af278eb530fcc3b78f7e5644801a9e7515c6d580616694c69e7cc",
+        "targets.csv.gz": "165504424939749776ba51c4c291fbcd4ecd53b60a0cff4516c353d0185d0d60"
+      }
+    },
+    "ch07": {
+      "cells": [
+        "task",
+        "balance",
+        "both",
+        "zonly"
+      ],
+      "draw_seed": 3207,
+      "random_cell": "balance",
+      "all_cells_replayed": true,
+      "files": {
+        "ch07-objectives.pdf": "31ad83aae4ca72196195e3586d184711116fafa57995c70495acde9e580f4859",
+        "decisions.csv.gz": "67ca339c9c88b7f0a5d00b6881cb3d247214b4a4ce8e94bce7d111d6a4b9a84d",
+        "packed.csv.gz": "7d87a81e60b8eecfb2ef3d4388e8002dd1059d836e0c3750fcb7d565d70fa29e",
+        "panels.csv": "4d80083f56016e6ab4cdce40e4b30367f62fa1bf958da90038f7ca823a799623",
+        "routers.csv.gz": "3fab900168ff14fe6be4752231671e4b50a325bc7205a5d7ba2e2f5b19698d8c",
+        "scalar.csv.gz": "5d655847e1c46f2e0b9b8e42118bbf9b0f1b8502c7ce20f99a7b1c4700d1724a",
+        "summary.json": "29d338573ae70968369692a6dd3f43df60fff805bdaabcb185ab1e85b2ee1ed9"
+      }
+    },
+    "ch08": {
+      "cells": [
+        "panel",
+        "all",
+        "seen",
+        "absent"
+      ],
+      "draw_seed": 3208,
+      "random_cell": "panel",
+      "all_cells_replayed": true,
+      "files": {
+        "ch08-functions.pdf": "7894950eccd956a5c58a56ab2264ec9949ed467f37d40c5ee65bd80f87c029fb",
+        "interpolation.csv": "08c2638af4824bd27a36dfb721db9de55eadd4829456165d0e6e2ceee81bb822",
+        "summary.json": "8471ac1eccc2986744be246b31fd4f9d7cd282ce94358abef367aa2df1ad0fb8",
+        "targets.csv.gz": "13386a59ccb6e69b7f456d38c27375afbc43c151388e609b8b2ae6a51dc2d4b8"
+      }
+    },
+    "ch09": {
+      "cells": [
+        "task",
+        "aux",
+        "bias",
+        "rate0.001",
+        "rate0.005",
+        "rate0.02",
+        "rate0.05"
+      ],
+      "draw_seed": 3209,
+      "random_cell": "aux",
+      "all_cells_replayed": true,
+      "files": {
+        "ch09-feedback-history.pdf": "57b47aa7169b66be86ea32bc1e7a247fc3dcc4f920e7beefb255c7cb29bee163",
+        "decisions.csv.gz": "fae0611206206bd05e94b32f74a6be6a919db2476344138c8b6fa906e442aca9",
+        "packed.csv.gz": "ed2281fe152d3344cbf8fee2c483bf6b24e371b470a30f703f68d8726f960253",
+        "panels.csv": "4d80083f56016e6ab4cdce40e4b30367f62fa1bf958da90038f7ca823a799623",
+        "routers.csv.gz": "05390ad1d45a3d32007fe52ef4d87b1c4523bebfac93b14b2231c091727f6f74",
+        "scalar.csv.gz": "019404f3d1d1421cb139eab387de0a6d957207e68c82becef26875ebb27d81c9",
+        "summary.json": "b1885051cffff435caa9020c4acf76a8db647067a2e86f68327f2c87ca7e64bd"
+      }
+    }
+  }
+}

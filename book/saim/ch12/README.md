@@ -56,3 +56,14 @@ python tools/run_chapter.py 12
 The runner also checks the environment and listings, runs the CPU PyTorch comparison and executes the exercise tests. Find the logs, `summary.json`, `inference/` and `plots/` under the new directory in `runs/ch12/`. To isolate the tensor comparison, run `python ch12/01_main-chapter-code/torch_check.py`. It compares full PyTorch windows in float64 with the scalar cached trace and checks that the model state stays fixed.
 
 The clocks cover scalar generation in one process. The two-device simulation counts activation traffic. The two-byte estimates describe a hypothetical storage format. None of these measurements establishes GPU throughput or network latency.
+
+## Count the complete call
+
+From `book/saim/` use a new directory. The first command saves all input positions including prefill and rebuilds, along with the prediction frontier. The second repeats one entire case in a new process. The third checks all placements and greedy strings independently.
+
+~~~bash
+out=../../build/c032-rerun/inference
+python -B ch12/01_main-chapter-code/experiments.py --c032 --output "$out"
+python -B ch12/01_main-chapter-code/experiments.py --c032 --repeat-cell --output "$out"
+python -B tools/compare_inference.py reference/ch12 "$out" --c032
+~~~

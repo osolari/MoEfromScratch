@@ -1,0 +1,183 @@
+{
+  "backend": "scalar CPU",
+  "dtype": "binary64",
+  "threads": 1,
+  "keys": [
+    [
+      17,
+      1,
+      4
+    ],
+    [
+      17,
+      1,
+      6
+    ],
+    [
+      17,
+      4,
+      4
+    ],
+    [
+      17,
+      4,
+      6
+    ],
+    [
+      17,
+      16,
+      4
+    ],
+    [
+      17,
+      16,
+      6
+    ],
+    [
+      29,
+      1,
+      4
+    ],
+    [
+      29,
+      1,
+      6
+    ],
+    [
+      29,
+      4,
+      4
+    ],
+    [
+      29,
+      4,
+      6
+    ],
+    [
+      29,
+      16,
+      4
+    ],
+    [
+      29,
+      16,
+      6
+    ],
+    [
+      43,
+      1,
+      4
+    ],
+    [
+      43,
+      1,
+      6
+    ],
+    [
+      43,
+      4,
+      4
+    ],
+    [
+      43,
+      4,
+      6
+    ],
+    [
+      43,
+      16,
+      4
+    ],
+    [
+      43,
+      16,
+      6
+    ],
+    [
+      61,
+      1,
+      4
+    ],
+    [
+      61,
+      1,
+      6
+    ],
+    [
+      61,
+      4,
+      4
+    ],
+    [
+      61,
+      4,
+      6
+    ],
+    [
+      61,
+      16,
+      4
+    ],
+    [
+      61,
+      16,
+      6
+    ],
+    [
+      83,
+      1,
+      4
+    ],
+    [
+      83,
+      1,
+      6
+    ],
+    [
+      83,
+      4,
+      4
+    ],
+    [
+      83,
+      4,
+      6
+    ],
+    [
+      83,
+      16,
+      4
+    ],
+    [
+      83,
+      16,
+      6
+    ]
+  ],
+  "raw_sha256": "3bb77e90e8c979337bae1596267a68e4f0a1fd23d7fe3aba3bfd3fc7bd0d4110",
+  "sources": {
+    "ch11/01_main-chapter-code/engine.py": "38e652b5f220692f7ae58b30a4b34b0fba2b1d55edac33ae192906aa81c50c72",
+    "ch11/01_main-chapter-code/step_02_data.py": "8cc571b5e1b4f202666df6ca20cbd85ef296972e6df504785b3a0437c7f7b90c",
+    "ch12/01_main-chapter-code/c032_calls.py": "705918dde1958e5561b8da0f2d73263f64554e9581d815a6cd7d0c38e6438305",
+    "ch12/01_main-chapter-code/check_math.py": "71c64cc03a350b20d759464208f15594dfa6bd9d2faab551e5f9428446bc63b2",
+    "ch12/01_main-chapter-code/decoder.py": "7272b0b299dbe47388633a3acca3c6ec73090009f3cf0777646a6202b4033333",
+    "ch12/01_main-chapter-code/exercise_solutions.py": "6bca407815d7aed88fbf16e75eddeec53b2f6959830a5d4dee89d6e0dcf9fa39",
+    "ch12/01_main-chapter-code/experiments.py": "26b5f908b9f5f446c7aed7db1867035cf8a67dcf1f1fd160ded4c084eb8b0d15",
+    "ch12/01_main-chapter-code/moefs_display.py": "c1845ff9551bc092924009cd0eeeb9cefac54790606c51ecab1cfe7a2abbea54",
+    "ch12/01_main-chapter-code/source.py": "752c0747653afc9a8ad85a435a90162b6b878e271c5b7b14c52f91d4cdb1892e",
+    "ch12/01_main-chapter-code/step_01_generate.py": "1762effb8fd923f677b5402368b4e4940e595975049570bca3799c244d12b89e",
+    "ch12/01_main-chapter-code/step_02_batch.py": "749ac5f4c89ee93dee0d883caa3b68c66b7f2baf81e41b0cfc4e890c44a10832",
+    "ch12/01_main-chapter-code/step_03_cost.py": "ac16eb9e4994c59fdb1708bead21f95ef63259c6cf95fbab684077a7eec8a981",
+    "ch12/01_main-chapter-code/step_04_traffic.py": "8ae15790a4aaacca8e5da1449ccbcb71b268c103ab812786160654c6c95f8f8d",
+    "ch12/01_main-chapter-code/step_05_compare.py": "3201e8c2efd56677d30dbfb1c7959ddf5a5a25a3195af69a7a4b329ce6ea9614",
+    "ch12/01_main-chapter-code/step_06_benchmark.py": "13f010baed39b8e337762168bbf06d3f7096b11c37213b4eb9f46590a809e561",
+    "ch12/01_main-chapter-code/torch_check.py": "aa05a49f35e2464c0e57c4f23b7f10ad0344365e66789658c545816590c9420f",
+    "reference/ch11/states/17_bias.json.gz": "297751511f3ca0bb2dba1910793216fefc5f49482511344e8cc85e914655a4e1",
+    "reference/ch11/states/29_bias.json.gz": "d453304984e610664cf5c633781bb0e6e6f066bf7ab41b4fcf0239904f8e217a",
+    "reference/ch11/states/43_bias.json.gz": "42221abec656f6cf30d1b23d3905e44f0ceb666151ea89dccbd54bf7921e2766",
+    "reference/ch11/states/61_bias.json.gz": "793e7d335db2ee3cc35c3613ba7df31019ac0389a58181fa26cfc48c89badf95",
+    "reference/ch11/states/83_bias.json.gz": "801aa59fa6d403a8fd0f300683388458b8ecd20d5c37aeff878f307b0296e972",
+    "reference/ch11/train.bin": "8c4bd04c1eac2ebb4850aac9a2d462b705408f15dfdc2969179dafbf9048efa8",
+    "reference/ch11/valid.bin": "16c74edd643d0d1a150d8b6d155736aa6f0c94f997ccfe4e131fd79b379b4218"
+  }
+}

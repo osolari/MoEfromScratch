@@ -74,6 +74,22 @@ def run(out=None):
     print(f"Total LM change   {after-before:+.5e}")
 
 
+def run_c032(folder):
+    """Complete the factorial separately from the three archived arms."""
+    import step_06_compare as reader
+    from c032_router import compare, effects
+
+    arms = dict(reader.RUNS, zonly=(0., .01))
+    report, _ = compare(7, reader, arms, folder)
+    contrasts = effects(report, [('z_at_zero', 'zonly', 'task'), ('z_at_balance', 'both', 'balance'),
+                                 ('balance_at_zero', 'balance', 'task'),
+                                 ('balance_at_z', 'both', 'zonly')])
+    contrasts['interaction'] = {k: contrasts['z_at_balance'][k]-contrasts['z_at_zero'][k]
+                                for k in ('lm', 'dropped')}
+    return report
+
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--output",type=Path)

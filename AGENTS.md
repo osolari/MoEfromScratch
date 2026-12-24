@@ -2,7 +2,7 @@
 
 ## Start a local session
 
-Open the checkout containing this file. Read [BOOK_STATUS.md](BOOK_STATUS.md), [the C031 review](reports/C031/README.md), [the C029 report](reports/C029/README.md) and [the C027 reconciliation](docs/guides/overleaf_reconciliation.md). Inspect `git status --short --branch` and review existing edits before making changes. Preserve uncommitted files, reference results and history. C029 was published. C031 awaits author review. Leave Git staging, commits, remote changes and publication to a separately authorized step.
+Open the checkout containing this file. Read [BOOK_STATUS.md](BOOK_STATUS.md), [the C031 review](reports/C031/README.md), [the C029 report](reports/C029/README.md) and [the C027 reconciliation](docs/guides/overleaf_reconciliation.md). Inspect `git status --short --branch` and review existing edits before making changes. Preserve uncommitted files, reference results and history. C031 was published. [C032](reports/C032/README.md) awaits author review. Leave Git staging, commits, remote changes and publication to a separately authorized step.
 
 Use the Conda environment `moefs`. Run setup from the repository root when needed. Use the commands in [README.md](README.md). The active manuscript is `book/saim/latex_book_skeleton/main.tex`. Treat `.overleaf/saim/` as a transport mirror only. Files under `history/`, `build/` and the earlier checkpoint reviews are evidence, never alternate sources.
 

@@ -87,5 +87,27 @@ def main():
     plot(read_cases(args.csv), args.output)
 
 
+def plot_c032(report, folder):
+    """Top-one losses and rejections use every validation window at each position."""
+    from plot_ch05 import axes, write
+
+    rows = report["positions"]
+    x = [r["position"] for r in rows]
+    fig, (a, b) = axes(["Quota failures", "Cap penalty"])
+    a.plot(x, [100*r["rejected"]/r["targets"] for r in rows], "o-", color=RED,
+           lw=1, ms=3, mfc="white", label="Observed")
+    a.plot(x, [100*r["uniform_rate"] for r in rows], "--", color=INK, label="Uniform", lw=1)
+    b.axhline(0, color=GREY, lw=.6)
+    for k, label, mark, color in [("retained", "Retained", "o-", RED), ("unit", "Unit", "s--", INK)]:
+        b.plot(x, [r[k] for r in rows], mark, color=color, label=label, lw=1, ms=3, mfc="white")
+    for panel in (a, b):
+        panel.set(xticks=[0, 3, 6, 9, 12, 15], xlabel="Position in window")
+        panel.legend(frameon=False, loc="upper left", fontsize=8)
+    a.set(ylabel="Rejected (%)")
+    b.set(ylabel="Nats per target")
+    write(fig, folder/"ch04-overflow-by-position.pdf")
+
+
+
 if __name__ == "__main__":
     main()

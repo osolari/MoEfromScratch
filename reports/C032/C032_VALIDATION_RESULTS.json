@@ -1,0 +1,378 @@
+{
+  "checkpoint": "C032",
+  "status": "PASS",
+  "scope": "Local review only",
+  "base": "4e8b4914854a04e77f895587822da2c32d46ab36",
+  "local_overleaf_mirror": "b039b9668578842f6c3c73d21f3e1190db84a281",
+  "environment": {
+    "python": "3.12.16",
+    "pytorch": "2.12.0",
+    "pytest": "9.0.3",
+    "numpy": "2.4.4",
+    "matplotlib": "3.10.8",
+    "platform": "macOS-26.7.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "reader_runtime": "Python 3.12 with the companion requirements",
+    "historical_python_torch_pytest": [
+      "3.13.5",
+      "2.10.0",
+      "9.0.2"
+    ],
+    "reference_versions_match": false,
+    "version_note": "Historical version comparison only. See cpu_forward_backward for the smoke test.",
+    "cuda_available": false,
+    "mps_available": false,
+    "cpu_forward_backward": "PASS",
+    "loss": 0.2708333333333333,
+    "gradient_norm": 1.4240006242195884,
+    "max_gradient_error": 0.0
+  },
+  "compiler": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2024)",
+  "files_checked_against_manifest": 1437,
+  "commands": [
+    {
+      "label": "finalroot",
+      "command": "python -m pytest -q",
+      "log": "build/c032/logs/finalroot.txt",
+      "start": "2026-12-24T00:40:57.180665+00:00",
+      "exit": 0,
+      "elapsed_s": 13.128,
+      "sha256": "81f0a949cb9f3776188b8bcfbe9c2337c94580ce937a9e0ad74d34c819916682"
+    },
+    {
+      "label": "readers",
+      "command": "python scripts/verify_chapters.py --jobs 3 --output-dir build/c032/readers",
+      "log": "build/c032/logs/readers.txt",
+      "start": "2026-12-24T00:35:32.205408+00:00",
+      "exit": 0,
+      "elapsed_s": 73.717,
+      "sha256": "e53b757882fb9a0a93616871444ad8f33bd5b90e5d75c835947d844b3da52564"
+    },
+    {
+      "label": "finalbook",
+      "command": "python scripts/check_book.py",
+      "log": "build/c032/logs/finalbook.txt",
+      "start": "2026-12-24T00:39:54.302940+00:00",
+      "exit": 0,
+      "elapsed_s": 16.759,
+      "sha256": "fabb1a23ca16c78ca516d445cf88ae565a9f71c42e89469a0b71346aec218823"
+    },
+    {
+      "label": "finalnumeric",
+      "command": "python scripts/verify_numerics.py --mutations --output build/c032/finalnumeric",
+      "log": "build/c032/logs/finalnumeric.txt",
+      "start": "2026-12-24T00:40:11.102509+00:00",
+      "exit": 0,
+      "elapsed_s": 46.04,
+      "sha256": "ce45816014510f6b60210e0355d613a8d1f4160bef1932366696a4a6441b6e98"
+    },
+    {
+      "label": "reproduce",
+      "command": "python scripts/reproduce_experiments.py --output build/c032/reproduction",
+      "log": "build/c032/logs/reproduce.txt",
+      "start": "2026-12-24T00:35:41.754734+00:00",
+      "exit": 0,
+      "elapsed_s": 53.742,
+      "sha256": "84205d920ac2dbbaaffa17607d0717a197c2142ef8c7007f6f90031d79a83e12"
+    },
+    {
+      "label": "finalproof",
+      "command": "python scripts/build_book.py --verify --output build/c032/verified",
+      "log": "build/c032/logs/finalproof.txt",
+      "start": "2026-12-24T00:38:47.163141+00:00",
+      "exit": 0,
+      "elapsed_s": 205.918,
+      "sha256": "29cef39ce7d91ca3e959fba73a45d5f6a242ba1b3c3a650250055d8fba3210a9"
+    },
+    {
+      "label": "finalpreview",
+      "command": "scripts/overleaf_sync.sh push saim --dry-run",
+      "log": "build/c032/logs/finalpreview.txt",
+      "start": "2026-12-24T00:39:17.649985+00:00",
+      "exit": 0,
+      "elapsed_s": 118.933,
+      "sha256": "9129a79d3cfd4e5bfdce5d730cedeb6d892b200585eec336242e78acc594fac8"
+    }
+  ],
+  "tests": {
+    "repository": 278,
+    "swig_deprecation_warnings": 5,
+    "chapter": 883,
+    "tools": 156,
+    "exact_transcripts": 96,
+    "numerical_programs": 20,
+    "corruptions_rejected": 170,
+    "cue_guards": 7,
+    "timing_guards": 6
+  },
+  "manuscript": {
+    "status": "PASS",
+    "release": "C032",
+    "sections": 72,
+    "reader_files": 72,
+    "reader_lines": 4457,
+    "counts": {
+      "schematics": 227,
+      "equations": 151,
+      "reader_listings": 364,
+      "transcripts": 96,
+      "tables": 79,
+      "plots": 30,
+      "exercises": 180,
+      "solutions": 180,
+      "references": 13
+    },
+    "wrapper_count": 951
+  },
+  "pdfs": {
+    "main": {
+      "file": "build/review/MoE_Chapters_01_12_C032_SAIM_local.pdf",
+      "pages": 460,
+      "sha256": "6841aeb7610cc49de8e0d791511cbae90120fe4c619c1f20228548b10e88abef"
+    },
+    "schematics": {
+      "file": "build/review/MoE_Schematics_C032_local.pdf",
+      "pages": 26,
+      "sha256": "0f846443f0e6483203837e61ebd5b5f4840d67721458fbdc1514c36191691a9d"
+    },
+    "report": {
+      "file": "reports/C032/C032_experiment_review.pdf",
+      "pages": 7,
+      "sha256": "a792232e1ad2906fcb31c360157fb17feab7699a8a13e27bd0a29a30bb7b3138"
+    }
+  },
+  "chapters": 12,
+  "guide_figures": 52,
+  "reference": {
+    "files": 65,
+    "max_abs_error": 8.881784197001252e-16,
+    "chapter_11_refits": 35,
+    "decisions": 480,
+    "logits": 13920,
+    "plots_matched_from_saved_data": 30,
+    "dpi": 144,
+    "fresh_plots_changed_pixels": {
+      "ch02/dense-baseline-loss.pdf": 9,
+      "ch12/timing.pdf": 19517
+    }
+  },
+  "early": {
+    "ch02": {
+      "files": 5,
+      "all_cells_replayed": true
+    },
+    "ch04": {
+      "files": 4,
+      "all_cells_replayed": true
+    },
+    "ch07": {
+      "files": 7,
+      "all_cells_replayed": true
+    },
+    "ch08": {
+      "files": 4,
+      "all_cells_replayed": true
+    },
+    "ch09": {
+      "files": 7,
+      "all_cells_replayed": true
+    }
+  },
+  "A": {
+    "verified": 20,
+    "reference_max_error": 8.881784197001252e-16,
+    "fits": 240,
+    "terminal_records": 816,
+    "targets": 552960,
+    "nll": {
+      "mean": -0.001898152860414772,
+      "sd": 0.012895981638282318,
+      "interval": [
+        -0.008010941040100038,
+        0.005792888290661379
+      ],
+      "negative": 8,
+      "positive": 4,
+      "seeds": [
+        -0.0028159590644000754,
+        -0.01652572656360285,
+        -0.011010160476062902,
+        0.0026915737876457846,
+        -0.006839325357346104,
+        -0.0028885484751557944,
+        0.032794101571052336,
+        -0.004043103979457452,
+        0.002257936487331691,
+        -0.008834955731165495,
+        0.006328285283374369,
+        -0.013891951807190772
+      ],
+      "folds": [
+        -0.0030102013027369,
+        -0.013403287290650897,
+        0.0009713501303165543,
+        0.007849527021412154
+      ]
+    },
+    "rejection": {
+      "mean": -0.09521484375,
+      "sd": 0.034135410534986754,
+      "interval": [
+        -0.11328260633680555,
+        -0.0767673068576389
+      ],
+      "negative": 12,
+      "positive": 0,
+      "seeds": [
+        -0.1015625,
+        -0.13346354166666666,
+        -0.11783854166666666,
+        -0.07096354166666666,
+        -0.05338541666666667,
+        -0.142578125,
+        -0.12565104166666669,
+        -0.044270833333333336,
+        -0.08072916666666666,
+        -0.11979166666666666,
+        -0.05208333333333333,
+        -0.10026041666666667
+      ],
+      "folds": [
+        -0.10286458333333333,
+        -0.09223090277777778,
+        -0.0896267361111111,
+        -0.09613715277777778
+      ]
+    },
+    "replay": {
+      "key": [
+        2,
+        149,
+        "bias"
+      ],
+      "sha256": "a4b5c6cc4e094c0e8b8677284d0f214b0515e73ad1400f50ed396ac9f72da81b",
+      "records": 53,
+      "final": "3d9908061e647485470a81e3b22856b28e87a9036ac080625e602d117aa28bbf",
+      "matched": true
+    }
+  },
+  "B": {
+    "fits": 20,
+    "training_positions": 3932160,
+    "verified_states": 20,
+    "replayed": "83-dense",
+    "paired": {
+      "mean": 0.75,
+      "paired": [
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "percentile95": [
+        0.75,
+        0.75
+      ],
+      "sd": 0.0
+    }
+  },
+  "C": {
+    "states": 96,
+    "swaps": 1152,
+    "checks": 2496,
+    "max_control_error": 2.6645352591003757e-15,
+    "bias_6": {
+      "mean": 0.018570569573990663,
+      "sd": 0.007567395218766691,
+      "interval": [
+        0.01469777141343629,
+        0.022836907391469846
+      ],
+      "negative": 0,
+      "positive": 12,
+      "seeds": [
+        0.025440160520234085,
+        0.01802967569730634,
+        0.010500710868792593,
+        0.012979811874461079,
+        0.028595493356133705,
+        0.008794050452931948,
+        0.017182852973433596,
+        0.03336098888729387,
+        0.01100785580536658,
+        0.018789840380784045,
+        0.02148354950295245,
+        0.01668184456819766
+      ],
+      "folds": [
+        0.0190802999502717,
+        0.018585017771488948,
+        0.018189592876410397,
+        0.01842736769779161
+      ]
+    },
+    "replay": {
+      "index": 23,
+      "key": [
+        0,
+        199,
+        "bias"
+      ],
+      "matched": true,
+      "sha256": "908ba9cd2b0335ae8868c6a8496ef4b423e14750ef11418f77f3df6cfce49b5f"
+    }
+  },
+  "D": {
+    "cases": 39,
+    "comparisons": 111,
+    "failures": 0,
+    "maximum_errors": {
+      "gate_error": 2.220446049250313e-16,
+      "inference_error": 0.0,
+      "input_error": 2.7755575615628914e-16,
+      "output_error": 2.7755575615628914e-16,
+      "parameter_error": 6.217248937900877e-15
+    },
+    "measured_calls": 33966,
+    "pilot_calls": 1110,
+    "median_primary": 0.9881712694474216,
+    "method_counts": {
+      "forward_backward": {
+        "all_faster_than_padded": 36,
+        "faster_than_dense": 0,
+        "grouped_faster_than_padded": 27
+      },
+      "inference": {
+        "all_faster_than_padded": 35,
+        "faster_than_dense": 0,
+        "grouped_faster_than_padded": 24
+      }
+    }
+  },
+  "inference": {
+    "paired_calls": 30,
+    "placements": 6,
+    "replay": {
+      "key": [
+        17,
+        4,
+        4
+      ],
+      "sha256": "a5f4f39008204484e760d85215b37004569019d9296bcbc9500bce73b37b5292",
+      "matched": true
+    },
+    "completions": {
+      "held_out": 6,
+      "train": 19,
+      "other": 55
+    }
+  },
+  "offline_preview": {
+    "files": 1258,
+    "additions": 2,
+    "modifications": 11,
+    "deletions": 0,
+    "mirror_changed": false
+  }
+}

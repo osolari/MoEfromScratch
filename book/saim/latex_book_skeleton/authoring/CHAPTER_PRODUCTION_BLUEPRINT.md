@@ -1,8 +1,8 @@
 # MoE Models from Scratch
 
-## Production standard for C031 review
+## Production standard for C032 review
 
-C027 is the accepted twelve-chapter baseline. C029 reconstructs the changes documented in the C028 review notes. C031 applies the approved correctness repairs to the published C029 edition. The author reviews the new proof before publication. The chapter and section status ledger records the earlier checkpoint decisions.
+C027 is the accepted twelve-chapter baseline. C029 reconstructs the changes documented in the C028 review notes. C031 applies the approved correctness repairs to the published C029 edition. C032 adds the four rotation comparison and the controlled experiments documented in reports/C032. The author reviews the new proof before publication. The chapter and section status ledger records the earlier checkpoint decisions.
 
 The companion root is `book/saim/`. The manuscript is in its `latex_book_skeleton/` subdirectory. Commands starting with `scripts/` run at the repository root. Chapter programs and `tools/` paths are relative to the companion root. See [AGENTS.md](../../../../AGENTS.md) for the review sequence.
 

@@ -1,0 +1,15 @@
+M	chapters/ch02/sections/06-baseline-diagnostics-and-comparison-slots.tex
+M	chapters/ch04/sections/06-chapter-summary-and-handoff.tex
+M	chapters/ch07/sections/06-chapter-summary-and-handoff.tex
+M	chapters/ch08/sections/05-specialization-diagnostics.tex
+M	chapters/ch08/sections/06-chapter-summary-and-handoff.tex
+M	chapters/ch09/sections/05-comparing-balancing-methods.tex
+M	chapters/ch11/sections/06-chapter-summary-and-handoff.tex
+M	chapters/ch12/sections/01-autoregressive-inference-with-sparse-ffns.tex
+M	chapters/ch12/sections/04-expert-parallelism-and-all-to-all-communication.tex
+M	chapters/ch12/sections/06-book-summary-and-next-steps.tex
+A	figures/ch11/fig-rotations.tex
+A	figures/generated/ch11/rotations.pdf
+M	project.tex
+1258 files, 2 additions, 11 modifications, 0 deletions
+Checked the proposed transfer on a disposable copy. Mirror unchanged.

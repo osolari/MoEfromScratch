@@ -162,3 +162,7 @@ Counts, IDs and shapes remain integers. The examples print floating-point values
 Run `python -m unittest discover -s tools -v` for the offline tool checks. They include installer tests with simulated Conda commands. Run `python tools/sync_listings.py` to compare the program files with the typesetting copies in `latex_book_skeleton/shared/code/`. Recorded output appears in `latex_book_skeleton/shared/outputs/`.
 
 For experiments, change a working copy and run the edited program directly. The chapter runners detect changes to the printed source. Use `python tools/sync_listings.py --write` only when you intend to refresh the typesetting copies. The complete book project also contains the listing ranges and manuscript text that may need updating.
+
+## Additional C032 experiments
+
+From the companion root, `python -B tools/c032_early.py ../../build/c032-rerun/early` runs and independently repeats the five comparisons for Chapters 2, 4, 7, 8 and 9. Use a new output folder. The [Chapter 11 guide](ch11/README.md) gives the paired studies and the [Chapter 12 guide](ch12/README.md) covers complete-call accounting. [Inspect the C032 evidence](../../reports/C032/README.md) before comparing any new timing sample with the original.

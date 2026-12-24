@@ -57,11 +57,97 @@ def compare(ref,trial):
     return gap
 
 
+def check_calls(ref, trial):
+    """Recalculate C032 call totals from token-level routes and reference completions."""
+    import gzip
+    from hashlib import sha256
+    from itertools import combinations, product
+    from random import Random
+
+    manifest = load(trial, "manifest")
+    data = trial/"calls.jsonl.gz"
+    require(sha256(data.read_bytes()).hexdigest() == manifest["raw_sha256"], "call digest")
+    root = Path(__file__).resolve().parents[1]
+    for name, h in manifest['sources'].items():
+        require(sha256((root/name).read_bytes()).hexdigest() == h, "stale inference source")
+    keys = list(product((17,29,43,61,83),(1,4,16),(4,6)))
+    with gzip.open(data) as stream:
+        lines = list(stream)
+    require(len(lines) == 30 and list(map(tuple,manifest["keys"])) == keys, "call keys")
+    index = Random(309).randrange(30)
+    replay = load(trial, "replay")
+    require(replay['matched'] and tuple(replay['key']) == keys[index] and
+            replay['sha256'] == sha256(lines[index].strip()).hexdigest(), "replay")
+    archived = {r['seed']:r['texts'] for r in load(ref, "replay")["crosscheck"]}
+    abc = " .\nabcdefghijklmnopqrstuvwxyz"
+    def corpus(name):
+        content = (root/"reference/ch11"/(name+".bin")).read_bytes()
+        return [''.join(abc[x] for x in content[i:i+13]) for i in range(0,len(content),13)]
+    train, valid = corpus("train"), corpus("valid")
+
+    def check_scope(events, result):
+        tokens = sum(len(e["routes"]) for e in events)
+        jobs = [(j,i,e) for j,r in enumerate(events) for i,v in enumerate(r["routes"])
+                for e in v["served"]]
+        cost = 7184*tokens + 64*sum(e['n']*len(e['routes']) for e in events) + 768*len(jobs)
+        require((tokens,2*tokens,len(jobs),cost) == tuple(result[k] for k in
+                ("positions","requests","accepted","macs")), "call work")
+        for pair, p in zip(combinations(range(4),2), result["placement"],strict=True):
+            a = sum(e in pair for j,i,e in jobs)
+            crossed = [(j,i) for j,i,e in jobs if (i%2==0) != (e in pair)]
+            require(tuple(p["local"])==pair and p["work"]==[a,len(jobs)-a] and
+                    p["bytes"]==64*len(crossed) and
+                    p["combined_bytes"]==64*len(set(crossed)), "remote vectors")
+
+    for key, case in zip(keys,map(json.loads,lines),strict=True):
+        seed, b, n = key
+        require(key == tuple(case[k] for k in ("seed","batch","length")), "duplicate call")
+        expected = [t[:9+n] for t in archived[seed][:b]]
+        labels = ["held_out" if s[:13] in valid else "train" if s[:13] in train
+                  else "other" for s in expected]
+        require(expected==case["texts"] and labels==case["classification"] and
+                case["prompts"]==[s[:9] for s in valid[:b]], "altered greedy text")
+        for mode in ("cache","replay"):
+            events = case[mode]["trace"]
+            frontier = []
+            pos = 0
+            for step in range(n):
+                end = min(9+step,12)
+                start = 0 if mode=="replay" or step==0 or step>=4 else end-1
+                if start==0:
+                    used = [[0]*4 for _ in range(b)]
+                for t in range(start,end):
+                    event = events[pos]
+                    require(event["n"]==t+1 and len(event["routes"])==b and
+                        event["tokens"]==[abc.index(s[9+step-end+t]) for s in expected], "prefix")
+                    for i,r in enumerate(event["routes"]):
+                        require(len(set(r["ids"]))==len(r["ids"])==len(r["gates"])==2
+                                and min(r["gates"])>0 and abs(sum(r["gates"])-1)<1e-12, "gate")
+                        admitted = [e for e in r["ids"] if used[i][e]<6]
+                        for e in admitted:
+                            used[i][e] += 1
+                        require(r["served"]==admitted and used[i]==r["used"], "routing")
+                    pos += 1
+                frontier.append(event)
+            require(pos==len(events), "extra positions")
+            check_scope(events,case[mode]["full"])
+            check_scope(frontier,case["frontier"])
+            if mode=="cache":
+                cached=frontier
+            else:
+                require(cached==frontier,"frontier requests")
+    return len(keys)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("reference",type=Path)
     p.add_argument("trial",type=Path)
+    p.add_argument("--c032",action="store_true",help="Check saved full calls and payloads")
     a=p.parse_args()
+    if a.c032:
+        print(check_calls(a.reference,a.trial), "paired C032 calls verified")
+        raise SystemExit(0)
     print(f"Deterministic results matched, maximum difference {compare(a.reference,a.trial):.2e}")
     print("Timing summaries checked separately" if (a.trial/"timings.json").exists()
           else "No candidate timing records supplied")

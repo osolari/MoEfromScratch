@@ -182,6 +182,13 @@ by 2,011 gives $0.183387$ nats per rejection. Dividing by all
 between the last two means. Use \verb|--json| for the unrounded
 comparison.
 
+\paragraph{Hold the refusals fixed.}
+Set each admitted gate to one. With no cap the loss returns to
+0.301959. With quota four it rises to 0.340451. The same 2,011
+refusals now cost 0.038491 nats per target, compared with 0.035847
+when we keep the original gates. The route tells us which term
+was removed. Its weight helps determine how much we lost.
+
 \Needspace{288pt}
 \subsection*{Practice}
 \begin{exercise}[Test the boundary between sequences]\label{ex:ch04-14}

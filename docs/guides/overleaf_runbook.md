@@ -26,6 +26,6 @@ Network operations use the existing Git credential helper. Keep credentials out 
 
 ## After author approval only
 
-C031 is awaiting author review. For an approved future revision, verify the PDF and the file preview against the intended clean repository commit. Check for incoming edits, run the dry run again and review every change. Only then use `scripts/overleaf_sync.sh push saim -m "Publish the reviewed SAIM edition"` and read the confirmation. The script checks the remote head, validates and compiles the source, compares the disposable transfer, verifies the staged and committed mirror trees, then uses a normal push and reads back the remote head. It never pushes the repository’s GitHub branch.
+C032 is awaiting author review. For an approved future revision, verify the PDF and the file preview against the intended clean repository commit. Check for incoming edits, run the dry run again and review every change. Only then use `scripts/overleaf_sync.sh push saim -m "Publish the reviewed SAIM edition"` and read the confirmation. The script checks the remote head, validates and compiles the source, compares the disposable transfer, verifies the staged and committed mirror trees, then uses a normal push and reads back the remote head. It never pushes the repository’s GitHub branch.
 
 Afterward, run status and compare again. Expect zero additions, modifications and deletions. Inspect a clean Overleaf compile. If anything fails, see [troubleshooting](overleaf_troubleshooting.md).

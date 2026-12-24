@@ -1,0 +1,18 @@
+{
+  "calls": 13542,
+  "checks_sha256": "4442492b73d3fbc0c9dca05c5b69cd71254cce22844bfd5cb41e782a994f8fd5",
+  "command": [
+    "c032_bench.py",
+    "build/c032/D",
+    "304"
+  ],
+  "elapsed_s": 5.870941458000001,
+  "manifest_sha256": "087d1055c14b9c53b6304373be73eea8193918d520bccfc85312fdf156c47067",
+  "order_seed": 304,
+  "passed": 111,
+  "peak_rss_bytes": 274808832,
+  "pid": 21527,
+  "start_utc": "2026-12-24T00:30:27.160566+00:00",
+  "success": true,
+  "timing_sha256": "4a3721c55cf7143fab1a9cc6472b8176f5a05325331a858aa408b0d627ba0dd1"
+}

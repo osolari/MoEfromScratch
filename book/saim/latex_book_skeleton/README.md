@@ -1,4 +1,4 @@
-# MoE Models from Scratch · C031 review
+# MoE Models from Scratch · C032 review
 
 The reading edition starts at `main.tex`. Use pdfLaTeX with BibTeX. The separate schematic guide starts at `schematics.tex`. From the repository root, run `python scripts/build_book.py --verify` in the prepared environment with TeX Live on the path. The [publication guide](../../../docs/guides/overleaf_runbook.md) explains the checks and offline preview.
 

@@ -1,0 +1,186 @@
+{
+  "cells": [
+    "dense",
+    "unit",
+    "unit_cap",
+    "retained",
+    "retained_cap"
+  ],
+  "models": {
+    "dense": {
+      "nll": 0.30195930405858595,
+      "logit_error": 0.0,
+      "cap": null
+    },
+    "unit": {
+      "nll": 0.30195930405858595,
+      "logit_error": 7.993605777301127e-15,
+      "cap": null
+    },
+    "unit_cap": {
+      "nll": 0.3404506146679283,
+      "logit_error": 7.993605777301127e-15,
+      "cap": 4
+    },
+    "retained": {
+      "nll": 0.30984528135727996,
+      "logit_error": 7.105427357601002e-15,
+      "cap": null
+    },
+    "retained_cap": {
+      "nll": 0.34569205918658985,
+      "logit_error": 7.105427357601002e-15,
+      "cap": 4
+    }
+  },
+  "targets": 10288,
+  "positions": [
+    {
+      "position": 0,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.0,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 1,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.0,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 2,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.0,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 3,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.0,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 4,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.00390625,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 5,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.015625,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 6,
+      "targets": 643,
+      "rejected": 0,
+      "uniform_rate": 0.03759765625,
+      "retained": 0.0,
+      "unit": 0.0
+    },
+    {
+      "position": 7,
+      "targets": 643,
+      "rejected": 41,
+      "uniform_rate": 0.070556640625,
+      "retained": 0.013646478147927252,
+      "unit": 0.014263377332945321
+    },
+    {
+      "position": 8,
+      "targets": 643,
+      "rejected": 88,
+      "uniform_rate": 0.1138153076171875,
+      "retained": 0.04116075286419835,
+      "unit": 0.041537416835597245
+    },
+    {
+      "position": 9,
+      "targets": 643,
+      "rejected": 165,
+      "uniform_rate": 0.1657257080078125,
+      "retained": 0.03598715554914646,
+      "unit": 0.038535504072017585
+    },
+    {
+      "position": 10,
+      "targets": 643,
+      "rejected": 174,
+      "uniform_rate": 0.22412490844726562,
+      "retained": 0.0341141909320848,
+      "unit": 0.03580444274949927
+    },
+    {
+      "position": 11,
+      "targets": 643,
+      "rejected": 271,
+      "uniform_rate": 0.2866954803466797,
+      "retained": 0.10972314748699173,
+      "unit": 0.1164756525788602
+    },
+    {
+      "position": 12,
+      "targets": 643,
+      "rejected": 218,
+      "uniform_rate": 0.35122138261795044,
+      "retained": 0.1259223631008103,
+      "unit": 0.13274284539422607
+    },
+    {
+      "position": 13,
+      "targets": 643,
+      "rejected": 381,
+      "uniform_rate": 0.4157472848892212,
+      "retained": 0.15192126219608995,
+      "unit": 0.16334285099289575
+    },
+    {
+      "position": 14,
+      "targets": 643,
+      "rejected": 306,
+      "uniform_rate": 0.4786600396037102,
+      "retained": 0.027313015541031084,
+      "unit": 0.03084978056207995
+    },
+    {
+      "position": 15,
+      "targets": 643,
+      "rejected": 367,
+      "uniform_rate": 0.5387131236493587,
+      "retained": 0.033760079450676814,
+      "unit": 0.042309099231355944
+    }
+  ],
+  "requests": [
+    1135,
+    2835,
+    3340,
+    2978
+  ],
+  "served": [
+    1132,
+    2318,
+    2463,
+    2364
+  ],
+  "rejected": 2011,
+  "uniform_rate": 0.16889929887838662,
+  "retained": 0.0358467778293098,
+  "unit": 0.038491310609342334,
+  "interaction": -0.0026445327800325344,
+  "loss_increased": 1890,
+  "loss_decreased": 121
+}

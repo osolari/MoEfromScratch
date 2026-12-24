@@ -93,6 +93,17 @@ has yet to be chosen. The simulation checks the assignments.
 A timing estimate on hardware must also account for transfer
 and any overlap with computation.
 
+\paragraph{Include the prompt in the bill.}
+With all sixteen prompts, four predictions and the original
+placement, counting only the last input before each prediction
+gives 64 positions and 3,072 bytes. The first prediction also
+needs the eight earlier inputs of each prompt. The complete
+cached call processes $64+8(16)=192$ positions and serves 359
+of 384 requests. Its 181 remote assignments cost 11,584 bytes.
+Sending a row just once to each remote destination and combining
+the replies there reduces the estimate to 138 round trips,
+or 8,832 bytes. Both counts omit message headers and waiting.
+
 \subsection*{Practice}
 
 \begin{exercise}[Bytes in each direction]\label{ex:ch12-09}

@@ -140,6 +140,12 @@ def run(folder=None):
     print("At least observed",sum(v>=observed for v in values),"of",len(values))
 
 
+def run_c032(folder):
+    """Check the published panel before expanding to all held-out windows."""
+    from c032_families import study
+    return study(folder, split_study, ALPHABET)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--output",type=Path)

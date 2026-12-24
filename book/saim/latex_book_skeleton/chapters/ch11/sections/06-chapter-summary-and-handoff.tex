@@ -136,10 +136,82 @@ the five runs. Quota nine covers them all but reserves 576 padded
 slots per batch. No tested quota meets both constraints in this
 layout. A rejection rate alone could not settle the question.
 
-Feedback reduced rejections at every seed. Its effect on loss
-varied across seeds and targets. Chapter~12 starts from a saved
-model and asks what it costs to extend several prefixes when
-their next tokens can request the same expert.
+\paragraph{Rotate the missing combinations.}
+All five seeds above used the same sixteen validation sentences.
+Would a different set of missing nouns change the comparison?
+With names, verbs and nouns numbered from zero, hold out noun
+$k=(i+j+r)\bmod 4$ for name $i$ and verb $j$. Use each of
+$r=0,1,2,3$ in turn. Every sentence now serves once in validation.
+The training sets overlap. We therefore average the four paired
+differences for each initialization before comparing seeds.
+
+Repeat the 48 updates with twelve initializations. Start Shared
+and Bias from identical weights in each pair. At quota six the
+rejection rate falls from 21.67\% to 12.15\%. In
+Figure~\ref{fig:ch11-rotations}, look across the row for seed 109.
+More requests reach their experts, yet the loss rises by 0.0328
+nats per target. The two measurements answer different questions.
+\input{figures/ch11/fig-rotations}
+
+The mean loss difference is $-0.00190$ nats per target.
+Resampling the twelve seed averages with replacement 10,000
+times gives a central 95\% interval from $-0.00801$ to $+0.00579$.
+All twelve rejection differences are negative. Eight loss
+differences are negative and four are positive. The interval
+describes variation across initializations on this grammar.
+It tells us little about performance on another language task.
+
+\paragraph{What can two characters tell us?}
+Count continuations in the training rows at each position,
+using just the last two visible characters when available.
+Add 0.01 to the count of each of the 29 possible symbols before
+normalizing. This predictor averages 0.2515 nats per target
+on the four rotations. Bias averages 1.2901.
+The fixed format makes most continuations easy to count.
+For example, after the first letter of a noun, only one noun
+in this vocabulary starts that way.
+
+At the noun initial itself, let $S$ contain the four legal
+letters. The loss splits into $-\log p(S)$ for getting into
+the set and $-\log p(y\mid S)$ for choosing the right letter
+inside it. Compute both terms for each sentence before averaging.
+For Bias they are 1.013 and 1.450 nats. A uniform choice among
+the four letters costs $\log 4\approx1.386$ nats inside the set.
+Knowing where the noun begins does not solve the choice.
+
+\paragraph{Move the cue out of local reach.}
+Try a separate task. Start with one of \texttt{a,b,c,d}, follow
+it with eleven letters drawn from \texttt{e} through \texttt{l},
+then ask for the first letter again. Use each filler with all
+four cues. Reserve 512 distinct fillers for training, 64 for
+validation and 64 for testing. Score only the final prediction.
+A lookup that copies the first letter solves the task exactly.
+
+After 512 updates, Dense, Shared and Bias each answer all 256
+test questions correctly at each of five seeds. Rotate the
+visible cue while keeping the target fixed and every answer
+follows the new cue. Replace the cue with \texttt{m} during
+both training and evaluation and Shared gets exactly one in
+four correct. This tests whether a distant input can influence
+the answer. All three models reach the ceiling, so the task
+cannot rank their final accuracy. The companion guide for
+Chapter~11 gives the commands for these separate experiments.
+
+\paragraph{Exchange the functions after selection.}
+Return to the four sentence rotations. Freeze the last block's
+requests, gates, admissions and shared contribution. Interchange
+the outputs of two routed functions on the same inputs.
+For Bias, averaging all six swaps, four folds and twelve seeds
+raises the loss by 0.0186 nats at quota six. At quota twelve,
+where every request fits, it rises by 0.0198. Renaming the IDs
+and their functions together leaves predictions unchanged, as
+does exchanging identical copies. The fitted functions matter
+to this decoder. The experiment assigns no linguistic meaning
+to an expert number.
+
+Chapter~12 starts from a saved model and asks what it costs to
+extend several prefixes when their next tokens can request the
+same expert.
 \subsection*{Practice}
 
 \begin{exercise}[A duplicate result]\label{ex:ch11-14}

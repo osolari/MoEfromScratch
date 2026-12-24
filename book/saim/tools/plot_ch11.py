@@ -1,4 +1,4 @@
-"""Make all four Chapter 11 vector figures from the raw runs and traces."""
+"""Render the original study and the C032 rotation comparison separately."""
 from pathlib import Path
 import argparse
 from math import fsum
@@ -120,6 +120,50 @@ def capacity(rows,dest):
     write(fig,dest/"capacity.pdf")
 
 
+def rotations(src, dest):
+    """Plot every fold-averaged contrast with the same seed order in both panels."""
+    import csv
+    import json
+    from statistics import mean
+
+    info = json.loads((src/"summary.json").read_text())
+    seeds = info["seed_order"]
+    with (src/"seed_effects.csv").open() as f:
+        data = [r for r in csv.DictReader(f) if r["treatment"]=="bias" and
+                r["reference"]=="shared" and r["cap"]=="6"]
+    fig, axes = plt.subplots(1, 2, figsize=(5.8,3.38))
+    fig.subplots_adjust(left=.085, right=.963, top=.86, bottom=.19, wspace=.26)
+    for j, (metric, scale, title, unit) in enumerate([
+            ("drop",100,"Rejected requests","Percentage points"),
+            ("nll",1000,"Validation loss","Thousandths of a nat per target")]):
+        ax = axes[j]
+        rows = [r for r in data if r["metric"]==metric]
+        x = [float(r["difference"]) for r in rows]
+        if len(set(seeds))!=12 or [int(r["seed"]) for r in rows]!=seeds or x!=info["primary"][metric]["seeds"]:
+            raise ValueError("Invalid rotation contrasts")
+        x = [v*scale for v in x]
+        y = range(len(seeds))
+        ax.set_title(title, loc="left", pad=9, weight="bold", size=9.3)
+        ax.set_xlabel(unit, fontsize=8.1)
+        ax.axvline(0,lw=.75,color=INK)
+        ax.hlines(y,0,x,color="#959595",linewidth=.85)
+        ax.plot(x,y,"o",ms=4,markeredgecolor=INK,markerfacecolor="white",mew=.85)
+        lo, hi = (v*scale for v in info["primary"][metric]["interval"])
+        ax.hlines(12.5,lo,hi,color=RED,lw=1.6)
+        ax.plot(mean(x),12.5,"D",ms=4,color=RED)
+        ax.set_yticks([*y,12.5],[*map(str,seeds),"Mean"] if not j else [])
+        ax.set_ylim(13.25,-.65)
+        ax.set_xlim((-17,1) if not j else (-20,36))
+        ax.set_xticks([-15,-10,-5,0] if not j else [-20,-10,0,10,20,30])
+        ax.tick_params(labelsize=8, length=2)
+        ax.tick_params(axis="y",length=0)
+        ax.spines["left"].set_visible(False)
+        ax.grid(axis="y",lw=.4,ls=":",color="#C4C4C4")
+        ax.set_axisbelow(True)
+    dest.mkdir(parents=True,exist_ok=True)
+    write(fig,dest/"rotations.pdf")
+
+
 def main(src,dest):
     m,runs,traces,sweep = check(src)
     data = {(r["arm"],r["seed"],r["step"]):r for r in runs if r["split"]=="valid"}
@@ -134,5 +178,6 @@ if __name__=="__main__":
     p = argparse.ArgumentParser()
     p.add_argument("source",type=Path)
     p.add_argument("destination",type=Path)
+    p.add_argument("--rotations",action="store_true")
     args = p.parse_args()
-    main(args.source,args.destination)
+    (rotations if args.rotations else main)(args.source,args.destination)

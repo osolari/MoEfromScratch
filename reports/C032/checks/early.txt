@@ -1,0 +1,12 @@
+Inputs: 83
+ch02 records and plots 5
+ch04 records and plots 4
+ch07 records and plots 7
+ch08 records and plots 4
+ch09 records and plots 7
+Missing, duplicate and extra cells rejected
+ch04 10288 paired same-target NLLs vs ch02
+ch08 10288 paired same-target NLLs vs ch02
+ch07 168 independent request and admission reconstructions
+ch09 294 independent request and admission reconstructions
+Compact report copied, exact file set and hashes verified. Report links resolve.

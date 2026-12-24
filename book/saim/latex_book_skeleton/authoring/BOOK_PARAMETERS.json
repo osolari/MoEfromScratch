@@ -1,5 +1,5 @@
 {
-  "version": "C031",
+  "version": "C032",
   "book_title": "MoE Models from Scratch",
   "chapters": 12,
   "sections_per_chapter": 6,
@@ -172,7 +172,7 @@
   "valid_nll_tolerance": 1e-06,
   "counts": {
     "schematics": 227,
-    "plots": 29,
+    "plots": 30,
     "tables": 79,
     "equations": 151,
     "reader_listings": 364,

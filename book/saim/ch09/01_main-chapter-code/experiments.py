@@ -161,6 +161,19 @@ def study(output=None):
         table(output/"rates.csv",["rate"]+FIELDS[1:],sweep)
 
 
+def run_c032(folder):
+    """Follow all six feedback rates and the separate auxiliary-only comparator."""
+    import step_05_compare as reader
+    from c032_router import compare, histories
+
+    arms = dict(ARMS)
+    arms.update({f'rate{rate}': (0., rate) for rate in RATES if rate not in (0., .01)})
+    report, rows = compare(9, reader, arms, folder, feedback=sys.modules[__name__])
+    histories(report, rows)
+    return report
+
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output",type=Path)

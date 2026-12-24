@@ -57,5 +57,27 @@ def main():
     plt.close(fig)
 
 
+def plot_c032(report, folder):
+    """Show position-specific exposure separately from target-weighted loss."""
+    from plot_ch05 import axes, write
+
+    fig, (a, b) = axes(["Prefix plus target", "NLL by exposure"])
+    seed = report["split_counts"][0]
+    for source, label, color, mark, offset in [
+            ("pool", "Pool", INK, "o-", -.1), ("draws", "Draws", ACCENT, "s--", .1)]:
+        r = seed[source]
+        a.plot(range(1, 17), [100*k/seed["windows"] for k in r["by_length"]],
+               mark, ms=3.4, mfc="white", lw=1, color=color, label=label)
+        vals = report[source]["prefix"]
+        b.plot([offset, 1+offset], [vals[k]["mean"] for k in ("matched", "absent")],
+               mark[0], ms=5, mfc="white", color=color)
+    a.set(xticks=[1, 4, 8, 12, 16], xlabel="Visible characters", ylabel="Matched (%)")
+    a.legend(frameon=False, loc="lower left", fontsize=8)
+    b.set(xticks=[0, 1], xticklabels=["Match", "Miss"], ylabel="Nats per target",
+          xlim=(-.5, 1.5), ylim=(0, 1), xlabel="Prefix plus target")
+    write(fig, folder/"ch02-prefix-exposure.pdf")
+
+
+
 if __name__ == "__main__":
     main()

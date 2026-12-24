@@ -188,7 +188,17 @@ if __name__=="__main__":
     args.add_argument("--output",type=Path)
     args.add_argument("--endpoint-report",type=Path,help="Separate training replay errors (JSON)")
     args.add_argument("--skip-timing",action="store_true")
+    args.add_argument("--c032", action="store_true", help="Full calls, frontier work and greedy texts")
+    args.add_argument("--repeat-cell", action="store_true", help="Check a saved C032 cell")
     q=args.parse_args()
+    if q.c032:
+        if not q.output or q.endpoint_report or q.skip_timing:
+            args.error("--c032 requires --output and runs separately from the original experiment")
+        from c032_calls import run
+        run(q.output, q.repeat_cell)
+        sys.exit(0)
+    if q.repeat_cell:
+        args.error("--repeat-cell requires --c032")
     if q.endpoint_report and not q.output:
         args.error("--endpoint-report requires --output")
     if q.output:
