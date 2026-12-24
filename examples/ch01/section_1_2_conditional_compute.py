@@ -4,9 +4,11 @@ Run from the repo root:
 
     python examples/ch01/section_1_2_conditional_compute.py
 
-The script routes four tokens to two of four experts (E=4, K=2), then repeats
-the comparison with E=16, K=2 to show that growing the expert bank decreases
-the active fraction while keeping per-token compute constant.
+This lab compares two hypothetical banks with four and sixteen experts.
+At K=2 the two selected experts have the same projection cost in either
+bank. The count excludes the router. The lab selects IDs for E=4 using
+random scores. For actual expert calls with fixed scores, see
+book/saim/ch01/01_main-chapter-code/step_02_experts.py.
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ def main() -> None:
     print_row(small)
 
     print()
-    print("Same compute per token, but with a bigger expert bank (E=16, K=2):")
+    print("Same selected projection cost with a bigger expert bank (E=16, K=2):")
     big = expert_bank_cost(n_tokens=4, d_model=8, hidden=32, n_experts=16, top_k=2)
     print_row(big)
 

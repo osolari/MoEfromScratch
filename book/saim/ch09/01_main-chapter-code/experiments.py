@@ -7,13 +7,14 @@ This reuses the Chapter 7 checkpoint reader, panels, and head derivative.
 import argparse
 import csv
 from fractions import Fraction as Q
-from math import exp, fsum, sumprod
+from math import fsum, sumprod
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from audit_training import initial, prediction, prepare, softmax, weights
+from audit_training import sigmoid, selected_weights
 from audit_frozen import ffn
 sys.path.pop(0)
 
@@ -48,10 +49,10 @@ def evaluate(router, bias, rows, w, alpha, backward=False):
         logits = [sumprod(r,x) for r in router]
         p, partition = softmax(logits)
         entropy.append(partition-sumprod(p,logits))
-        scores = [1/(1+exp(-v)) for v in logits]
+        scores = [sigmoid(v) for v in logits]
         ids = sorted(range(4),key=lambda e: -(scores[e]+bias[e]))[:2]
         i,j = ids
-        g = scores[i]/(scores[i]+scores[j])
+        g, _ = selected_weights(logits, scores, ids, require_mass=True)
         keep = [local[e]<8 for e in ids]
         for e in ids:
             local[e] += 1

@@ -52,6 +52,7 @@ def run(output_dir=None, chapter=2):
             ("step_04_compare", ["step_04_compare.py", "--output", str(out / "comparison.json")]),
             ("step_05_stable", ["step_05_stable.py"]),
             ("step_06_layer", ["step_06_layer.py", "--output", str(out / "decoder.json")]),
+            ("compare_paths", [str(ROOT / "tools/compare_paths.py"), str(out)]),
         ]
     elif chapter == 6:
         tools = ROOT / "tools"

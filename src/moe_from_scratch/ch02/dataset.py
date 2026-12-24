@@ -14,7 +14,7 @@ import torch
 
 
 # A short, repetitive corpus. Lowercase ASCII letters and spaces only.
-# 27-char vocabulary; long enough for B=2, T=8 batches with a train/val split.
+# The 180 characters include 19 distinct symbols, counting the space.
 REFERENCE_CORPUS = (
     "the cat sat on the mat the dog ran on the road "
     "code runs fast and the bat flies far the cat "

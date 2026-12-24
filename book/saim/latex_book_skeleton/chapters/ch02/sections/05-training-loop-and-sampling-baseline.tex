@@ -69,8 +69,8 @@ Pass a nonempty prompt from the supported alphabet. Once the sequence
 exceeds $C$ tokens, the model sees only the last $C$, with position
 IDs starting again at zero. The returned string retains the entire
 prompt and all generated characters. The routine recomputes the
-cropped sequence on each call and restores the previous training mode
-when it finishes.
+cropped sequence on each call. The \texttt{finally} blocks restore
+the previous mode even if evaluation or generation raises an exception.
 
 \input{listings/ch02/lst-step-05-03}
 

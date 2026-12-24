@@ -69,8 +69,9 @@ would be missed entirely.
 Concatenate the buckets in expert order to obtain a vector $\pi$.
 Each entry tells us which original row to put at packed position
 $j$. For a complete top-1 assignment, sorting $\pi$ must return
-$[0,1,\ldots,N-1]$. This checks both coverage and uniqueness if
-the length is $N$. Also check that $i_n=e$ for every member $n$
+$[0,1,\ldots,N-1]$. Use the original ID vector to find $N$. Counting
+the packed rows would let a lost final row pass unnoticed. Also
+check that $i_n=e$ for every member $n$
 of $\mathcal B_e$. A valid permutation alone cannot detect an
 exchange between experts.
 

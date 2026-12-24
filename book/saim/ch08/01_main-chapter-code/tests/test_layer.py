@@ -264,3 +264,48 @@ def test_one_residual(left,right,expected):
 def test_no_broadcasting_across_tokens():
     with pytest.raises(ValueError):
         branches(torch.ones(2,4),torch.ones(1,4))
+
+
+@pytest.mark.parametrize("dtype,v", [(torch.float32, -88.), (torch.float64, -709.),
+                                      (torch.float16, -88.), (torch.bfloat16, -88.)])
+def test_tiny_gates_preserve_backward_and_other_rows(dtype, v):
+    logits = torch.tensor([[v]*4, [.2, -.5, .5, -.8]], dtype=dtype, requires_grad=True)
+    bias = logits.new_tensor([0., 0., .2, .1])
+    ids, gates = choose(logits, bias, 2)
+    assert ids[0].tolist() == [2, 3]
+    assert gates[0].tolist() == [.5, .5]
+    grad, = torch.autograd.grad(10*gates[0, 0], logits)
+    assert_close(grad, logits.new_tensor([[0., 0., 2.5, -2.5], [0.]*4]), rtol=0, atol=0)
+    other_ids, other = choose(logits[1:], bias, 2)
+    assert torch.equal(ids[1:], other_ids)
+    assert torch.equal(gates[1:], other)
+
+
+def test_underflowed_slot_recovers_without_changing_rank_or_bias_units():
+    x = torch.tensor([[-88., -89., -90.]], requires_grad=True)
+    ids, w = choose(x, x.new_zeros(3), 2)
+    assert ids.tolist() == [[0, 1]]
+    assert_close(w, x[:, :2].softmax(1))
+    flipped, reversed_w = choose(x, x.new_tensor([0., .2, 0.]), 2)
+    assert torch.equal(flipped, ids.flip(1))
+    assert_close(reversed_w, w.flip(1))
+    g, = torch.autograd.grad(w[0, 0], x)
+    p = 1 / (1+math.exp(-1))
+    assert_close(g, x.new_tensor([[p*(1-p), -p*(1-p), 0.]]))
+
+
+def test_fixed_selection_difference_in_tiny_branch():
+    x = torch.tensor([[-709., -709.1, -500.]], dtype=torch.double, requires_grad=True)
+    b = x.new_tensor([.2, .1, 0.])
+    def first_gate(z):
+        ids, w = choose(z, b, 2)
+        assert ids.tolist() == [[0, 1]]
+        return w[0, 0]
+    assert torch.autograd.gradcheck(first_gate, (x,), eps=1e-5, atol=1e-8, rtol=0)
+
+
+def test_saturation_preserves_stable_affinity_order():
+    x = torch.tensor([[40., 41., 42., 43.]], dtype=torch.double)
+    ids, gates = choose(x, x.new_zeros(4), 2)
+    assert ids.tolist() == [[0, 1]]
+    assert gates.tolist() == [[.5, .5]]

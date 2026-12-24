@@ -151,13 +151,21 @@ def test_unused_expert_and_losing_router_row_have_different_gradients():
 def test_permutation_requires_unique_rows():
     from step_02_buckets import packing
 
-    _, groups = buckets(torch.tensor(IDS), 4)
-    order, inverse = packing(groups)
+    ids = torch.tensor(IDS)
+    _, groups = buckets(ids, 4)
+    order, inverse = packing(groups, ids)
     assert order.tolist() == [0, 4, 1, 3, 5, 2]
     assert inverse.tolist() == [0, 2, 5, 3, 1, 4]
     assert torch.equal(probe()[:, order][:, inverse], probe())
-    with pytest.raises(ValueError):
-        packing((groups[0], groups[1], torch.tensor([4]), groups[3]))
+    for invalid in (torch.tensor([4]), torch.tensor([6])):
+        with pytest.raises(ValueError, match="one copy"):
+            packing((groups[0], groups[1], invalid, groups[3]), ids)
+    with pytest.raises(ValueError, match="one copy"):
+        packing((groups[0], groups[1][:-1], groups[2], groups[3]), ids)
+    with pytest.raises(ValueError, match="wrong expert"):
+        packing((groups[2], groups[1], groups[0], groups[3]), ids)
+    with pytest.raises(ValueError, match="row indices"):
+        packing((groups[0].float(), *groups[1:]), ids)
 
 
 def test_dispatch_rejects_gate_or_expert_axis_mismatch():

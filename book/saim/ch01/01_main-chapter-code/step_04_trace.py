@@ -34,8 +34,8 @@ def check_trace(x, scores, trace, k):
     assert ((trace.ids >= 0) & (trace.ids < scores.shape[1])).all()
     assert (trace.ids.sort(-1).values.diff(dim=-1) != 0).all()
     selected = scores.gather(1, trace.ids)
-    torch.testing.assert_close(selected.sort(-1).values,
-                               scores.topk(k, dim=-1).values.sort(-1).values)
+    winners = scores.topk(k, dim=-1).values
+    assert torch.equal(selected.sort(-1).values, winners.sort(-1).values)
     torch.testing.assert_close(trace.gates,
                                selected / selected.sum(-1, keepdim=True))
     torch.testing.assert_close(trace.gates.sum(-1),

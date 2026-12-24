@@ -1,6 +1,6 @@
 """Multi-head causal self-attention (Section 2.3).
 
-The chapter-2 baseline reuses the (B, T, D) sequence from Section 2.2 and
+The lab reuses the (B, T, D) sequence from lab 2.2 and
 mixes positions through scaled dot-product attention with a causal mask:
 
     scores[b, h, t, s] = (q[b, h, t, :] . k[b, h, s, :]) / sqrt(d_head)
@@ -51,7 +51,7 @@ class CausalSelfAttention(nn.Module):
         )
         self.register_buffer("causal_mask", causal_mask, persistent=False)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def _weights_and_values(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         if x.ndim != 3:
             raise ValueError(f"x must be (B, T, D); got shape {tuple(x.shape)}")
         B, T, D = x.shape
@@ -76,6 +76,11 @@ class CausalSelfAttention(nn.Module):
         mask = self.causal_mask[:T, :T]                              # (T, T)
         scores = scores.masked_fill(~mask, float("-inf"))
         attn = F.softmax(scores, dim=-1)                             # (B, nh, T, T)
+        return attn, v
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        attn, v = self._weights_and_values(x)
+        B, T, D = x.shape
         head_out = attn @ v                                          # (B, nh, T, d_head)
 
         # Merge heads:  (B, nh, T, d_head)  ->  (B, T, D)
@@ -88,20 +93,5 @@ class CausalSelfAttention(nn.Module):
         Provided for diagnostics: row sums must equal 1 and the strict upper
         triangle must be exactly zero.
         """
-        if x.ndim != 3:
-            raise ValueError(f"x must be (B, T, D); got {tuple(x.shape)}")
-        B, T, D = x.shape
-        if D != self.d_model:
-            raise ValueError(f"expected last dim {self.d_model}, got {D}")
-        if T > self.context_length:
-            raise ValueError(
-                f"sequence length {T} exceeds context_length {self.context_length}"
-            )
-        qkv = self.qkv(x)
-        q, k, _ = qkv.chunk(3, dim=-1)
-        q = q.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
-        k = k.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)
-        mask = self.causal_mask[:T, :T]
-        scores = scores.masked_fill(~mask, float("-inf"))
-        return F.softmax(scores, dim=-1)
+        attn, _ = self._weights_and_values(x)
+        return attn

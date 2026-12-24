@@ -78,9 +78,10 @@ def test_story_gates_sum_to_one():
     assert torch.allclose(sums, torch.ones_like(sums), atol=1e-6)
 
 
-def test_story_indices_match_brief():
-    """The brief picks specific top-2 experts per token; lock them in."""
+def test_story_indices_match_lab_scores():
+    """Check the supplementary logits and gates for the first token."""
     s = tiny_routing_story()
+    assert s.gates[0].tolist() == pytest.approx([0.62245933, 0.37754067])
     assert s.indices[0].tolist() == [0, 2]   # cat
     assert s.indices[1].tolist() == [1, 3]   # sat
     assert s.indices[2].tolist() == [2, 1]   # code

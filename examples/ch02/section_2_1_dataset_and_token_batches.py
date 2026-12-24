@@ -7,7 +7,8 @@ Run from the repo root:
 Tokenizes the supplementary lab corpus and splits it
 90/10 into train and val, samples a (B=2, T=8) batch with a fixed seed,
 decodes the first row, and asserts target[t] == input[t+1] for every t
-in [0, T-2].
+in [0, T-2]. For the book's separate document split, see
+book/saim/ch02/01_main-chapter-code/step_01_data.py.
 """
 
 from __future__ import annotations

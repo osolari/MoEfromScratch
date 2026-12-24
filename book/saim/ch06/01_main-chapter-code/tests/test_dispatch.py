@@ -184,6 +184,19 @@ def test_gates_must_be_finite_and_have_one_entry_per_request():
             dispatch(z, bank, ids, invalid, 1)
 
 
+def test_plan_rejects_reused_addresses_under_a_different_layout():
+    z, ids, w = example()
+    p = plan(ids, 2, 4, 1)
+    assert p.layout == (2, 3, 4, 1)
+    for reshaped, experts, quota in ((z, 4, 2), (z, 2, 2),
+                                      (z.reshape(1, 6, 4), 4, 1)):
+        with pytest.raises(ValueError, match="layout"):
+            pack(reshaped, p, experts, quota)
+    output = execute(pack(z, p, 4, 1), make_bank())
+    with pytest.raises(ValueError, match="layout"):
+        unpack(output.reshape(2, 2, 2, 4), w, p)
+
+
 def test_failures_on_changed_token_and_expert_counts():
     z, ids, w = example()
     p = plan(ids, 2, 4, 2)

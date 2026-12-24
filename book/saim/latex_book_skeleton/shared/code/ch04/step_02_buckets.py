@@ -15,11 +15,18 @@ def buckets(ids, experts):
     return mask, groups
 
 
-def packing(groups):
+def packing(groups, ids):
+    if ids.ndim != 1 or not groups:
+        raise ValueError("Expected row IDs and expert buckets")
+    if any(g.ndim != 1 or g.dtype != torch.long for g in groups):
+        raise ValueError("Expected vectors of row indices")
     order = torch.cat(groups)
-    rows = torch.arange(order.numel(), device=order.device)
+    rows = torch.arange(ids.numel(), device=ids.device)
     if not torch.equal(order.sort().values, rows):
         raise ValueError("Expected one copy of each row")
+    for e, members in enumerate(groups):
+        if not (ids[members] == e).all():
+            raise ValueError("A row is in the wrong expert bucket")
     return order, order.argsort()
 
 
@@ -28,11 +35,9 @@ if __name__ == "__main__":
     mask, groups = buckets(route.ids, route.probs.size(1))
     assert (mask.sum(1) == 1).all()
     assert mask.sum(0).tolist() == [2, 3, 1, 0]
+    order, inverse = packing(groups, route.ids)
     for e, rows in enumerate(groups):
-        assert (route.ids[rows] == e).all()
         print(f"Expert {e}  rows {rows.tolist()}")
-    order, inverse = packing(groups)
-    assert order.numel() == route.ids.numel()
     assert torch.equal(order[inverse], torch.arange(order.numel()))
     print("Packed:", order.tolist())
     print("Inverse:", inverse.tolist())

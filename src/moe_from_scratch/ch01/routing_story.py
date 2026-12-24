@@ -1,9 +1,8 @@
-"""A tiny, hand-built routing story (Section 1.3).
+"""Supplementary lab 1.3 applies softmax to the two selected logits.
 
-This module turns the abstract conditional-compute picture from Section 1.2
-into a concrete tensor walkthrough: four tokens, four experts, top-2 routing,
-softmax-normalized gates, and a weighted combine. No model is trained here —
-every tensor is materialised by hand so the shape contract is visible.
+The first pair of gates is approximately (0.622, 0.378). The book's
+book/saim/ch01/01_main-chapter-code/step_03_weighted.py divides selected
+affinities by their sum, yielding (9/17, 8/17) for its first token.
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ class RoutingStory:
 
 
 def tiny_routing_story() -> RoutingStory:
-    """Reproduce the worked example from Section 1.3.
+    """Use basis vectors to make the gates visible in the combined output.
 
     Tokens: [cat, sat, code, runs]; four experts; top-2 routing.
     Expert outputs are one-hot vectors in R^E so the weighted combine is

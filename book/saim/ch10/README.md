@@ -34,7 +34,7 @@ python sample.py smoke.pt
 python sample.py smoke.pt --prompt "ben " --count 12 --temperature 0.7 --seed 17
 ```
 
-Use a new checkpoint filename. Choose `--run dense`, `--run aux` or `--run bias` on the training command. The default is `bias`. Adjust `--capacity` for the routed variants or `--steps` to repeat the same batch more times. The saved file contains the format version, configuration, model parameters and buffers, and completed step count. This example uses fixed data and SGD without momentum.
+Use a new checkpoint filename. Choose `--run dense`, `--run aux`, `--run bias` or `--run both` on the training command. The default is `bias`. Use `--alpha` for the auxiliary coefficient (0.1 by default) and `--gamma` for the feedback step (0.01 by default). Only `both` enables both effects. The published three runs are unchanged. Adjust `--capacity` for the routed variants or `--steps` to repeat the same batch more times. The saved file contains the format version, configuration, model parameters and buffers, and completed step count. Version 2 cross-checks per-block quotas and still reads version 1 with its original defaults. To change the quota permanently, construct a new decoder with the revised configuration and load its state from the original. This example uses fixed data and SGD without momentum.
 
 Use lowercase letters, spaces, periods and newlines from the Chapter 2 alphabet. Keep the trailing space inside quotation marks. The default generator takes the largest final logit at each step. A positive temperature uses a local seeded generator. When a prompt grows past the configured context, only its final window enters the model and position numbering restarts at zero.
 

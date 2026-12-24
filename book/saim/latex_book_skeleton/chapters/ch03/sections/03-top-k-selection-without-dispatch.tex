@@ -97,8 +97,23 @@ We require an integer $K$ between 1 and $E$, inclusive. A sigmoid of
 a finite number is strictly positive in exact arithmetic. In finite
 precision it can round to zero. If all selected scores vanish, there
 is no normalized ratio to compute. If this happens in even one row, the
-function raises an exception for the call. Inspect the logits
-before continuing.
+function raises an exception for the call.
+
+A positive sum can still be tiny. During backpropagation,
+a term proportional to $1/A_n$ can overflow even when the
+final logit derivative is finite. For example, two logits of
+$-88$ in single precision can yield gates $[0.5,0.5]$ and
+nonfinite gradients for ten times the first gate.
+
+Keep the original logits for training. If any selected value
+falls below the square root of the smallest positive \emph{normal}
+number, compute that row's gates as a softmax of the selected
+log-sigmoids. Exponentiating $\log\sigma(L)$ recovers the same
+affinity in exact arithmetic. The threshold leaves room for
+intermediate derivatives. In these rows, replace the unused
+divisor by one before division to keep its backward pass safe.
+With scores alone we cannot recover lost precision, so a tiny
+sum during differentiation raises an error.
 
 \input{listings/ch03/lst-top-k-selection-without-dispatch}
 

@@ -5,7 +5,7 @@ import sys
 import torch
 from torch import nn
 
-from engine import BASE, initial
+from engine import BASE, Rates, initial
 from step_01_plan import C, D, E, H, T, LR
 
 sys.path[:0] = [str(BASE), str(BASE.parents[1] / "ch06/01_main-chapter-code")]
@@ -24,13 +24,14 @@ class NoSharedPath(nn.Module):
         return torch.zeros_like(z)
 
 
-def build(arm, seed):
+def build(arm, seed, rates=Rates()):
+    active = rates.effective(arm)
     # Chapter 10 validates positive sizes even for paths that will be absent.
     cfg = MiniDeepSeekMoEConfig(
         context=T, width=D, heads=2, hidden=H, layers=2,
         prefix=1 if arm.k else 2, experts=E, k=arm.k or 1,
         routed=arm.r or 1, shared=1, shared_width=arm.s or 1,
-        capacity=C, balance=arm.mode)
+        capacity=C, balance=arm.mode, alpha=active.alpha, gamma=active.gamma)
     model = MiniDeepSeekMoE(cfg).double()
     if arm.k and not arm.s:
         model.blocks[1].ffn.shared = NoSharedPath()
@@ -76,10 +77,10 @@ def trace(logits, layer, batch, summary):
 
 
 class Torch:
-    def __init__(self, arm, seed):
+    def __init__(self, arm, seed, rates=Rates()):
         torch.set_num_threads(1)
         self.a = arm
-        self.model = build(arm, seed)
+        self.model = build(arm, seed, rates)
         self.opt = torch.optim.SGD(self.model.parameters(), lr=LR)
         self.pending = None
 
@@ -88,9 +89,9 @@ class Torch:
         return {1: self.model.blocks[1].ffn.bias.tolist()} if self.a.k else {}
 
     def forward(self, x, y, train=False, cap=C):
+        self.pending = None
         ids = torch.tensor([list(row) for row in x], dtype=torch.long)
         targets = torch.tensor([list(row) for row in y], dtype=torch.long)
-        self.pending = None
         self.model.train(train)
         metrics = {}
         with torch.set_grad_enabled(train):

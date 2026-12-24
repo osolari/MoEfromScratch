@@ -18,8 +18,8 @@ class NaiveMoELayer(nn.Module):
             ExpertMLP(width, hidden) for _ in range(experts))
 
     def forward(self, z):
-        _, scores = self.router(z)
-        route = select(scores, self.k)
+        logits, scores = self.router(z)
+        route = select(scores, self.k, logits=logits)
         flat = z.reshape(-1, z.size(-1))
         outputs = []
         for n, row in enumerate(flat):

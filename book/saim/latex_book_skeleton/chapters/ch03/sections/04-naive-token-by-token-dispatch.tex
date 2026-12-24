@@ -52,7 +52,7 @@ use the same value.
 
 \input{listings/ch03/lst-step-04-01}
 
-The router sees every row together. The expert loop then walks the
+Pass both logits and scores to the selector. The expert loop walks the
 same logical order as the router's reshape. Reset the accumulator
 inside the token loop and outside the slot loop.
 

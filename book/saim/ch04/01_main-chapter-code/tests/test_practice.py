@@ -56,8 +56,9 @@ def test_04_04_mask_totals_miss_a_duplicate():
 def test_04_05_inverse_index():
     from step_02_buckets import buckets, packing
 
-    _, groups = buckets(torch.tensor([1, 2, 0, 3, 1]), 4)
-    q, s = packing(groups)
+    ids = torch.tensor([1, 2, 0, 3, 1])
+    _, groups = buckets(ids, 4)
+    q, s = packing(groups, ids)
     assert q.tolist() == [2, 0, 4, 1, 3]
     assert s.tolist() == [1, 3, 0, 4, 2]
     assert_close(s, torch.argsort(q))
@@ -72,7 +73,7 @@ def test_04_06_gather_gate_order():
 
     z, bank, route = probe(), make_bank(), example()
     _, groups = buckets(route.ids, 4)
-    q, s = packing(groups)
+    q, s = packing(groups, route.ids)
     assert q[1].item() == 4
     outputs = torch.cat([bank[e](z[0, ix]) for e, ix in enumerate(groups) if ix.numel()])
     correct = dispatch(z, bank, groups, route.gates)[0]

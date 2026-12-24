@@ -1,0 +1,4165 @@
+{
+  "listings": [
+    {
+      "section": "1.1",
+      "source": "step_01_dense.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch01/lst-step-01-build-ffn.tex",
+      "label": "lst:ch01-step-01-build-ffn",
+      "sha256": "66f639fde3a02af90d0f8c6ed7333169080d9639068828b0a9b2694ff7f1322d"
+    },
+    {
+      "section": "1.1",
+      "source": "step_01_dense.py",
+      "firstline": "20",
+      "lastline": "27",
+      "wrapper": "listings/ch01/lst-the-dense-ffn-bottleneck.tex",
+      "label": "lst:ch01-the-dense-ffn-bottleneck",
+      "sha256": "ea5a1b68d02ec23bb7a03bf927e1de4716c20f1b8a0f3298fcdf1da60970688c"
+    },
+    {
+      "section": "1.1",
+      "source": "step_01_dense.py",
+      "firstline": "28",
+      "lastline": "56",
+      "wrapper": "listings/ch01/lst-step-01-run.tex",
+      "label": "lst:ch01-step-01-run",
+      "sha256": "3d508fc83259f0270ac4dbbe90d22afd2da274158c3017357728192006c005d1"
+    },
+    {
+      "section": "1.2",
+      "source": "step_02_experts.py",
+      "firstline": "1",
+      "lastline": "27",
+      "wrapper": "listings/ch01/lst-step-02-bank.tex",
+      "label": "lst:ch01-step-02-bank",
+      "sha256": "8e3caf3c2291e4eac0a3fae24c1ffe589bdd726fabbdf56de069024917b57de5"
+    },
+    {
+      "section": "1.2",
+      "source": "step_02_experts.py",
+      "firstline": "28",
+      "lastline": "36",
+      "wrapper": "listings/ch01/lst-conditional-compute-as-the-central-idea.tex",
+      "label": "lst:ch01-conditional-compute-as-the-central-idea",
+      "sha256": "954a2dd416542a98d7328205a79fab0faeafecbba0fb790b44b24aa0ea6c0a84"
+    },
+    {
+      "section": "1.2",
+      "source": "step_02_experts.py",
+      "firstline": "37",
+      "lastline": "58",
+      "wrapper": "listings/ch01/lst-step-02-dispatch.tex",
+      "label": "lst:ch01-step-02-dispatch",
+      "sha256": "63e9cc44ee5503ca76a350adade48e4a997058e186479c7e9a501bee9678191f"
+    },
+    {
+      "section": "1.2",
+      "source": "step_02_experts.py",
+      "firstline": "59",
+      "lastline": "82",
+      "wrapper": "listings/ch01/lst-step-02-run.tex",
+      "label": "lst:ch01-step-02-run",
+      "sha256": "f1eb3f715f69e746dfc709a7a6854a6cad4b31bb3e3f47c0eca28acbc7d77c10"
+    },
+    {
+      "section": "1.3",
+      "source": "step_03_weighted.py",
+      "firstline": "1",
+      "lastline": "25",
+      "wrapper": "listings/ch01/lst-step-03-fixture.tex",
+      "label": "lst:ch01-step-03-fixture",
+      "sha256": "b6d7813bdc09b6a31442997e503e393a812b5d99ad8dac7be0f08c7aaf19ceb0"
+    },
+    {
+      "section": "1.3",
+      "source": "step_03_weighted.py",
+      "firstline": "26",
+      "lastline": "36",
+      "wrapper": "listings/ch01/lst-a-tiny-routing-story.tex",
+      "label": "lst:ch01-a-tiny-routing-story",
+      "sha256": "d7e48d1a6700db99812e9d9940a5f74c9b890b65f07c21094d0d26663e91151f"
+    },
+    {
+      "section": "1.3",
+      "source": "step_03_weighted.py",
+      "firstline": "37",
+      "lastline": "49",
+      "wrapper": "listings/ch01/lst-step-03-combine.tex",
+      "label": "lst:ch01-step-03-combine",
+      "sha256": "af8949f5870d78740cee9769f0510a2ee80aa15849e64431ff3959510de8d4e7"
+    },
+    {
+      "section": "1.3",
+      "source": "step_03_weighted.py",
+      "firstline": "50",
+      "lastline": "73",
+      "wrapper": "listings/ch01/lst-step-03-run.tex",
+      "label": "lst:ch01-step-03-run",
+      "sha256": "a83007ced46c91b34745d9e561fa7524c581f4b5e9a4cbe6526e992980d29907"
+    },
+    {
+      "section": "1.4",
+      "source": "step_04_trace.py",
+      "firstline": "1",
+      "lastline": "26",
+      "wrapper": "listings/ch01/lst-what-from-scratch-means-for-this-book.tex",
+      "label": "lst:ch01-what-from-scratch-means-for-this-book",
+      "sha256": "c36c50626bc71bb2461c0260b9c0193befb465bd943f93e9ac145f833952613d"
+    },
+    {
+      "section": "1.4",
+      "source": "step_04_trace.py",
+      "firstline": "27",
+      "lastline": "44",
+      "wrapper": "listings/ch01/lst-step-04-check.tex",
+      "label": "lst:ch01-step-04-check",
+      "sha256": "364ad14e406f1031a0c8e67191541b4c927728807cfab34c58f17d26d3c941f3"
+    },
+    {
+      "section": "1.4",
+      "source": "step_04_trace.py",
+      "firstline": "45",
+      "lastline": "66",
+      "wrapper": "listings/ch01/lst-step-04-run.tex",
+      "label": "lst:ch01-step-04-run",
+      "sha256": "84fc84ef3dd02016ff2e26fd792526e789670cf32521aabca4cd3db67c130068"
+    },
+    {
+      "section": "1.5",
+      "source": "step_05_config.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch01/lst-the-minideepseekmoe-build-ladder.tex",
+      "label": "lst:ch01-the-minideepseekmoe-build-ladder",
+      "sha256": "e4f0b89968b9b5d486ee3e6990b50b754bf9c0bf7fb97227f78c7f55ac149fc8"
+    },
+    {
+      "section": "1.5",
+      "source": "step_05_config.py",
+      "firstline": "12",
+      "lastline": "34",
+      "wrapper": "listings/ch01/lst-step-05-check.tex",
+      "label": "lst:ch01-step-05-check",
+      "sha256": "7bbadc12928fcd3af4f8d6d02b44e08324aaf2a88823ca7d3e209f2aeecf8220"
+    },
+    {
+      "section": "1.5",
+      "source": "step_05_config.py",
+      "firstline": "35",
+      "lastline": "52",
+      "wrapper": "listings/ch01/lst-step-05-run.tex",
+      "label": "lst:ch01-step-05-run",
+      "sha256": "141636b37d21539e3d5b611d92ecedbb37b08aee8b9d5c478a58e3572c9bf55f"
+    },
+    {
+      "section": "1.6",
+      "source": "step_06_verify.py",
+      "firstline": "1",
+      "lastline": "24",
+      "wrapper": "listings/ch01/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch01-chapter-summary-and-handoff",
+      "sha256": "ea99205f6fb84980bc7c511586b44c6b37341b90996fd193364db63a5ed05baa"
+    },
+    {
+      "section": "2.1",
+      "source": "step_01_data.py",
+      "firstline": "1",
+      "lastline": "18",
+      "wrapper": "listings/ch02/lst-step-01-01.tex",
+      "label": "lst:ch02-step-01-01",
+      "sha256": "33f67bab5d0a92fed1a1e3f22836d6c5073e706a56024933787367216bc185b2"
+    },
+    {
+      "section": "2.1",
+      "source": "step_01_data.py",
+      "firstline": "19",
+      "lastline": "29",
+      "wrapper": "listings/ch02/lst-step-01-02.tex",
+      "label": "lst:ch02-step-01-02",
+      "sha256": "a65028ca2f5314659f3bd313aa3c81d3fe33cc0a0b01921be7d8f57abbb931fb"
+    },
+    {
+      "section": "2.1",
+      "source": "step_01_data.py",
+      "firstline": "30",
+      "lastline": "48",
+      "wrapper": "listings/ch02/lst-dataset-and-token-batches.tex",
+      "label": "lst:ch02-dataset-and-token-batches",
+      "sha256": "e103236513b695bd2508e9659fd1d290ca9320432072d00465e186d161f78d6e"
+    },
+    {
+      "section": "2.1",
+      "source": "step_01_data.py",
+      "firstline": "49",
+      "lastline": "60",
+      "wrapper": "listings/ch02/lst-step-01-04.tex",
+      "label": "lst:ch02-step-01-04",
+      "sha256": "599940d27fff5fe3b635c8d35543de7da77b3377f8409e6fd2539e6db84befb3"
+    },
+    {
+      "section": "2.2",
+      "source": "step_02_embeddings.py",
+      "firstline": "1",
+      "lastline": "20",
+      "wrapper": "listings/ch02/lst-token-and-position-embeddings.tex",
+      "label": "lst:ch02-token-and-position-embeddings",
+      "sha256": "a7c02dc7fe11f446eca5597988809794a504bf758ea146a6888f0566327b48b7"
+    },
+    {
+      "section": "2.2",
+      "source": "step_02_embeddings.py",
+      "firstline": "21",
+      "lastline": "33",
+      "wrapper": "listings/ch02/lst-step-02-02.tex",
+      "label": "lst:ch02-step-02-02",
+      "sha256": "1d6003fb5c6933037840ba569feb311098cb540716779e2fb4585ee9710a13af"
+    },
+    {
+      "section": "2.3",
+      "source": "step_03_attention.py",
+      "firstline": "1",
+      "lastline": "18",
+      "wrapper": "listings/ch02/lst-step-03-01.tex",
+      "label": "lst:ch02-step-03-01",
+      "sha256": "c152b3511941d14fd72b9781601ad66f4a7145914a1d2f4324a63dc52fb73656"
+    },
+    {
+      "section": "2.3",
+      "source": "step_03_attention.py",
+      "firstline": "19",
+      "lastline": "33",
+      "wrapper": "listings/ch02/lst-causal-self-attention-as-the-context-path.tex",
+      "label": "lst:ch02-causal-self-attention-as-the-context-path",
+      "sha256": "a1fa2cf193050da84baf0d4a517d02c231f208bd36f14295bf90a82bc66e6456"
+    },
+    {
+      "section": "2.3",
+      "source": "step_03_attention.py",
+      "firstline": "34",
+      "lastline": "48",
+      "wrapper": "listings/ch02/lst-step-03-03.tex",
+      "label": "lst:ch02-step-03-03",
+      "sha256": "42c627dc51ced47cf7cb384e595fe1f625d470e63b04c637726f1b24ce67977f"
+    },
+    {
+      "section": "2.4",
+      "source": "step_04_model.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch02/lst-step-04-01.tex",
+      "label": "lst:ch02-step-04-01",
+      "sha256": "a9615060485608b0662d8f2ff215f028e6ab4ddc753fc080986402d8d531121b"
+    },
+    {
+      "section": "2.4",
+      "source": "step_04_model.py",
+      "firstline": "20",
+      "lastline": "30",
+      "wrapper": "listings/ch02/lst-dense-feed-forward-block-as-the-replacement-target.tex",
+      "label": "lst:ch02-dense-feed-forward-block-as-the-replacement-target",
+      "sha256": "c926ad9390aad6914989e2ecc8fbb8cfbd9b25e2a28d8895fea07370a66d4065"
+    },
+    {
+      "section": "2.4",
+      "source": "step_04_model.py",
+      "firstline": "31",
+      "lastline": "43",
+      "wrapper": "listings/ch02/lst-step-04-03.tex",
+      "label": "lst:ch02-step-04-03",
+      "sha256": "35d1ac03313c898025cec61ccdf4cc2997de91922c4f66c450a394a822164614"
+    },
+    {
+      "section": "2.4",
+      "source": "step_04_model.py",
+      "firstline": "44",
+      "lastline": "59",
+      "wrapper": "listings/ch02/lst-step-04-04.tex",
+      "label": "lst:ch02-step-04-04",
+      "sha256": "4db2076e30fa95ca2a19d2d00b3fad3123c601891a6c21c6b1ffa52814aa7696"
+    },
+    {
+      "section": "2.4",
+      "source": "step_04_model.py",
+      "firstline": "60",
+      "lastline": "71",
+      "wrapper": "listings/ch02/lst-step-04-05.tex",
+      "label": "lst:ch02-step-04-05",
+      "sha256": "000cb8aaccea0930f7b157e167b2d9243c703e2aa244b371c79e8356a392fe51"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch02/lst-step-05-01.tex",
+      "label": "lst:ch02-step-05-01",
+      "sha256": "e4eaa99215a77f7bccf175a2613ab2303e778d9129a5228cd73ba3d88b794775"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "18",
+      "lastline": "32",
+      "wrapper": "listings/ch02/lst-step-05-02.tex",
+      "label": "lst:ch02-step-05-02",
+      "sha256": "0c5a336717d705d80f4366083a019dcf1c12aa741fccd750260d6a73b58e17ff"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "33",
+      "lastline": "52",
+      "wrapper": "listings/ch02/lst-step-05-03.tex",
+      "label": "lst:ch02-step-05-03",
+      "sha256": "187b89e657960dad8bbc0fd429216f0afc1fb75382f21271a1f6f47b144fdf82"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "53",
+      "lastline": "65",
+      "wrapper": "listings/ch02/lst-step-05-04.tex",
+      "label": "lst:ch02-step-05-04",
+      "sha256": "25f5b32651bae4053333a8b7a3981d52edb0833a85722f28bfafb3029296a891"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "66",
+      "lastline": "84",
+      "wrapper": "listings/ch02/lst-training-loop-and-sampling-baseline.tex",
+      "label": "lst:ch02-training-loop-and-sampling-baseline",
+      "sha256": "764a2e573836825fd8389b192440d1b8375cef16f1325c9d8757a53993ff3cd2"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "85",
+      "lastline": "98",
+      "wrapper": "listings/ch02/lst-step-05-06.tex",
+      "label": "lst:ch02-step-05-06",
+      "sha256": "8750907af0e8199d5820378264529ea69c7c932a6ad77ecea349fc8a7123e5ab"
+    },
+    {
+      "section": "2.5",
+      "source": "step_05_train.py",
+      "firstline": "99",
+      "lastline": "106",
+      "wrapper": "listings/ch02/lst-step-05-07.tex",
+      "label": "lst:ch02-step-05-07",
+      "sha256": "d29fc3140fbe4d601cde47c0d52096b9b2e27f4e9030413998b34e69d62b1884"
+    },
+    {
+      "section": "2.6",
+      "source": "step_06_diagnostics.py",
+      "firstline": "1",
+      "lastline": "22",
+      "wrapper": "listings/ch02/lst-step-06-01.tex",
+      "label": "lst:ch02-step-06-01",
+      "sha256": "6d4ff35710a79589f7ee8e5f5c92d50b067e3284adb77e3fb33a9cd112d34c9f"
+    },
+    {
+      "section": "2.6",
+      "source": "step_06_diagnostics.py",
+      "firstline": "23",
+      "lastline": "44",
+      "wrapper": "listings/ch02/lst-baseline-diagnostics-and-comparison-slots.tex",
+      "label": "lst:ch02-baseline-diagnostics-and-comparison-slots",
+      "sha256": "e5a113af07f9d9f7fe34cdf7e991608d56ed5e512529c44f105c1fb7b01236fe"
+    },
+    {
+      "section": "2.6",
+      "source": "step_06_diagnostics.py",
+      "firstline": "45",
+      "lastline": "55",
+      "wrapper": "listings/ch02/lst-step-06-03.tex",
+      "label": "lst:ch02-step-06-03",
+      "sha256": "d8b8c1b86c801ebf1e794dc7255587fd33415852ca8cc8d652c8137e715397b8"
+    },
+    {
+      "section": "3.1",
+      "source": "step_01_experts.py",
+      "firstline": "1",
+      "lastline": "18",
+      "wrapper": "listings/ch03/lst-step-01-01.tex",
+      "label": "lst:ch03-step-01-01",
+      "sha256": "e1460bd5bb77ee6cbefd04cf9a77c18174f0fdcc1ecb2b1707189d5e49936597"
+    },
+    {
+      "section": "3.1",
+      "source": "step_01_experts.py",
+      "firstline": "19",
+      "lastline": "29",
+      "wrapper": "listings/ch03/lst-expert-mlps-as-named-ffns.tex",
+      "label": "lst:ch03-expert-mlps-as-named-ffns",
+      "sha256": "83fb334cef535eb79c0cc7663ce7ec419921591abd2837298e33df92cf25d9b2"
+    },
+    {
+      "section": "3.1",
+      "source": "step_01_experts.py",
+      "firstline": "30",
+      "lastline": "44",
+      "wrapper": "listings/ch03/lst-step-01-03.tex",
+      "label": "lst:ch03-step-01-03",
+      "sha256": "663cb3890f453a3ee62665d228df91d95c94326d626a09fb9a76afb2bdec0126"
+    },
+    {
+      "section": "3.2",
+      "source": "step_02_router.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch03/lst-step-02-01.tex",
+      "label": "lst:ch03-step-02-01",
+      "sha256": "1301a89e3dc36a8a48fe78a95c109e5a9ad1d8497c41c6009c0c1e93e5054836"
+    },
+    {
+      "section": "3.2",
+      "source": "step_02_router.py",
+      "firstline": "12",
+      "lastline": "24",
+      "wrapper": "listings/ch03/lst-router-scores-and-tensor-shapes.tex",
+      "label": "lst:ch03-router-scores-and-tensor-shapes",
+      "sha256": "86f77d5b014792ce25ed6f14b38b247f2b5c123f02ed2c75ed89ce34e23c4bc3"
+    },
+    {
+      "section": "3.2",
+      "source": "step_02_router.py",
+      "firstline": "25",
+      "lastline": "36",
+      "wrapper": "listings/ch03/lst-step-02-03.tex",
+      "label": "lst:ch03-step-02-03",
+      "sha256": "4caa4fc41d70fef9c4aa09185075b9b33e2f4608b060bf72f3720b7057c620fe"
+    },
+    {
+      "section": "3.2",
+      "source": "step_02_router.py",
+      "firstline": "37",
+      "lastline": "46",
+      "wrapper": "listings/ch03/lst-step-02-04.tex",
+      "label": "lst:ch03-step-02-04",
+      "sha256": "936ac992554689201b8b4b6b4fb31b7dd40f764950ef8bdc57516802266e7307"
+    },
+    {
+      "section": "3.2",
+      "source": "step_02_router.py",
+      "firstline": "47",
+      "lastline": "52",
+      "wrapper": "listings/ch03/lst-step-02-05.tex",
+      "label": "lst:ch03-step-02-05",
+      "sha256": "023ef13aed63c72f2b076103ca8ed1043269b9b000f8de304adbced02d8b2d3d"
+    },
+    {
+      "section": "3.3",
+      "source": "step_03_select.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch03/lst-step-03-01.tex",
+      "label": "lst:ch03-step-03-01",
+      "sha256": "c91d80df450965409b2f04fcc4b92ef3b9745b04b98b4de32ae12e7d124e67c5"
+    },
+    {
+      "section": "3.3",
+      "source": "step_03_select.py",
+      "firstline": "12",
+      "lastline": "28",
+      "wrapper": "listings/ch03/lst-step-03-02.tex",
+      "label": "lst:ch03-step-03-02",
+      "sha256": "efb1ba9456562f1c496618297d9a3dbe675e6c9adf2fbea6f6e876fbab8c594a"
+    },
+    {
+      "section": "3.3",
+      "source": "step_03_select.py",
+      "firstline": "29",
+      "lastline": "46",
+      "wrapper": "listings/ch03/lst-top-k-selection-without-dispatch.tex",
+      "label": "lst:ch03-top-k-selection-without-dispatch",
+      "sha256": "632b78ebe5c6d91724d4085f684eed8bb47c8e201a9c5ba7947cf89caa23b8ad"
+    },
+    {
+      "section": "3.3",
+      "source": "step_03_select.py",
+      "firstline": "47",
+      "lastline": "59",
+      "wrapper": "listings/ch03/lst-step-03-04.tex",
+      "label": "lst:ch03-step-03-04",
+      "sha256": "3daaa837d83f17ef1962131adb9f25a5eaf4ddde15bbabac09e8f52cc4503889"
+    },
+    {
+      "section": "3.4",
+      "source": "step_04_dispatch.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch03/lst-step-04-01.tex",
+      "label": "lst:ch03-step-04-01",
+      "sha256": "c8f1f0986f941d1d00499ef09f41325a67efd4515527eb8193c434d9ad63b134"
+    },
+    {
+      "section": "3.4",
+      "source": "step_04_dispatch.py",
+      "firstline": "20",
+      "lastline": "34",
+      "wrapper": "listings/ch03/lst-naive-token-by-token-dispatch.tex",
+      "label": "lst:ch03-naive-token-by-token-dispatch",
+      "sha256": "4b818a252b155135d5833ae107660ed88c8cf6d531cef0e4a5129ae5ba054f5d"
+    },
+    {
+      "section": "3.4",
+      "source": "step_04_dispatch.py",
+      "firstline": "35",
+      "lastline": "42",
+      "wrapper": "listings/ch03/lst-step-04-03.tex",
+      "label": "lst:ch03-step-04-03",
+      "sha256": "6cf4ad67b80d25cfcc460f86640dff6334d82546a5f944589f597bbdeef46961"
+    },
+    {
+      "section": "3.4",
+      "source": "step_04_dispatch.py",
+      "firstline": "43",
+      "lastline": "60",
+      "wrapper": "listings/ch03/lst-step-04-04.tex",
+      "label": "lst:ch03-step-04-04",
+      "sha256": "7955bea5516aa9d352f5d0459f5b5c41a80802379be2eaa36418961377499d88"
+    },
+    {
+      "section": "3.4",
+      "source": "step_04_dispatch.py",
+      "firstline": "61",
+      "lastline": "72",
+      "wrapper": "listings/ch03/lst-step-04-05.tex",
+      "label": "lst:ch03-step-04-05",
+      "sha256": "5148a9f06a0d40bb37cf1e24bc001e4d5e31e76cae8681e02794d272ba2dec29"
+    },
+    {
+      "section": "3.5",
+      "source": "step_05_gradients.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch03/lst-step-05-01.tex",
+      "label": "lst:ch03-step-05-01",
+      "sha256": "59010b5749917a3e5f1b4ccfedfd7db603d18d22b6fb3f7782f3ec16d940d1c4"
+    },
+    {
+      "section": "3.5",
+      "source": "step_05_gradients.py",
+      "firstline": "17",
+      "lastline": "32",
+      "wrapper": "listings/ch03/lst-shape-and-gradient-checks.tex",
+      "label": "lst:ch03-shape-and-gradient-checks",
+      "sha256": "472d87d5444233a64bbbf86f5f033076ab8349d56fef0f293bf9555ab9163430"
+    },
+    {
+      "section": "3.5",
+      "source": "step_05_gradients.py",
+      "firstline": "33",
+      "lastline": "48",
+      "wrapper": "listings/ch03/lst-step-05-03.tex",
+      "label": "lst:ch03-step-05-03",
+      "sha256": "1d199840410282d12576b9b0e64a38273eb0532b04cfdc4aab43603a591e3390"
+    },
+    {
+      "section": "3.5",
+      "source": "step_05_gradients.py",
+      "firstline": "49",
+      "lastline": "58",
+      "wrapper": "listings/ch03/lst-step-05-04.tex",
+      "label": "lst:ch03-step-05-04",
+      "sha256": "1ff8d095910efe735de51f40d79fd5fd11a414751d11733f66645efebc95bfd5"
+    },
+    {
+      "section": "3.6",
+      "source": "step_06_decoder.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch03/lst-step-06-01.tex",
+      "label": "lst:ch03-step-06-01",
+      "sha256": "358cdfc2c604efdec7aceeb6f1c6e5334db1f1f7908ecde709aaba14cda56f94"
+    },
+    {
+      "section": "3.6",
+      "source": "step_06_decoder.py",
+      "firstline": "18",
+      "lastline": "25",
+      "wrapper": "listings/ch03/lst-step-06-02.tex",
+      "label": "lst:ch03-step-06-02",
+      "sha256": "1da822b526f4fbaf2901ff5271bd7b9beb733bce470b97de6e6283403945eff3"
+    },
+    {
+      "section": "3.6",
+      "source": "step_06_decoder.py",
+      "firstline": "26",
+      "lastline": "37",
+      "wrapper": "listings/ch03/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch03-chapter-summary-and-handoff",
+      "sha256": "2a1e95f87bd67a4a733a8a866f848735cfcedc115bc6ca14a57a5ff03155daf9"
+    },
+    {
+      "section": "3.6",
+      "source": "step_06_decoder.py",
+      "firstline": "38",
+      "lastline": "53",
+      "wrapper": "listings/ch03/lst-step-06-04.tex",
+      "label": "lst:ch03-step-06-04",
+      "sha256": "5925ee2d63e65f3e57d0fe22c3e92ad98f798849e92a89ac7e0bf0918728fae5"
+    },
+    {
+      "section": "4.1",
+      "source": "step_01_top1.py",
+      "firstline": "1",
+      "lastline": "20",
+      "wrapper": "listings/ch04/lst-step-01-01.tex",
+      "label": "lst:ch04-step-01-01",
+      "sha256": "d489187ea093d7e45a5e400aa0eecec448e44c6de259045e84d1e04585871d12"
+    },
+    {
+      "section": "4.1",
+      "source": "step_01_top1.py",
+      "firstline": "21",
+      "lastline": "38",
+      "wrapper": "listings/ch04/lst-why-top-1-routing-is-the-simplest-sparse-case.tex",
+      "label": "lst:ch04-why-top-1-routing-is-the-simplest-sparse-case",
+      "sha256": "0cb698c1ae498b7c65a9d0c76cc1db71701b19b717f615d880cd8f6024a2df7e"
+    },
+    {
+      "section": "4.1",
+      "source": "step_01_top1.py",
+      "firstline": "39",
+      "lastline": "54",
+      "wrapper": "listings/ch04/lst-step-01-03.tex",
+      "label": "lst:ch04-step-01-03",
+      "sha256": "9ccfe9b5e94e27c1927e5943d25e27a44cfcb1e28bd84d6f8c7cf22f1d8bd174"
+    },
+    {
+      "section": "4.1",
+      "source": "step_01_top1.py",
+      "firstline": "55",
+      "lastline": "68",
+      "wrapper": "listings/ch04/lst-step-01-04.tex",
+      "label": "lst:ch04-step-01-04",
+      "sha256": "78070a27dcb652ed8c62884e3dc410db7df832aaad5c4b344340d38d6a161050"
+    },
+    {
+      "section": "4.2",
+      "source": "step_02_buckets.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch04/lst-assignment-masks-and-expert-buckets.tex",
+      "label": "lst:ch04-assignment-masks-and-expert-buckets",
+      "sha256": "0f686e89c30118adf93795e72dad86b79a17e4d5565cf0917bb29e5db1535acc"
+    },
+    {
+      "section": "4.2",
+      "source": "step_02_buckets.py",
+      "firstline": "17",
+      "lastline": "32",
+      "wrapper": "listings/ch04/lst-step-02-02.tex",
+      "label": "lst:ch04-step-02-02",
+      "sha256": "7e5f9cd40454063dec5081321af61d6686cf00d95ea54fcd1d8d1f9fbd38af2a"
+    },
+    {
+      "section": "4.2",
+      "source": "step_02_buckets.py",
+      "firstline": "33",
+      "lastline": "43",
+      "wrapper": "listings/ch04/lst-step-02-03.tex",
+      "label": "lst:ch04-step-02-03",
+      "sha256": "c677294ecdc4cb1a15d18ed6f53a15ea52aeb4109c342b53c171318629aeebc6"
+    },
+    {
+      "section": "4.3",
+      "source": "step_03_dispatch.py",
+      "firstline": "1",
+      "lastline": "13",
+      "wrapper": "listings/ch04/lst-step-03-01.tex",
+      "label": "lst:ch04-step-03-01",
+      "sha256": "57ea2e6ee827ceb90431fd1530df5194ff28e608513859b2b5d3f98ef75060b3"
+    },
+    {
+      "section": "4.3",
+      "source": "step_03_dispatch.py",
+      "firstline": "14",
+      "lastline": "28",
+      "wrapper": "listings/ch04/lst-dispatching-tokens-to-selected-experts.tex",
+      "label": "lst:ch04-dispatching-tokens-to-selected-experts",
+      "sha256": "6e0a334740320e331575622073f78c4e53d17064be487cfe652270e7da066b36"
+    },
+    {
+      "section": "4.3",
+      "source": "step_03_dispatch.py",
+      "firstline": "29",
+      "lastline": "37",
+      "wrapper": "listings/ch04/lst-step-03-03.tex",
+      "label": "lst:ch04-step-03-03",
+      "sha256": "321338dab3509835e6b4cc3677915663be2f72e2f023f21f9088e54d8b3a62e4"
+    },
+    {
+      "section": "4.3",
+      "source": "step_03_dispatch.py",
+      "firstline": "38",
+      "lastline": "45",
+      "wrapper": "listings/ch04/lst-step-03-04.tex",
+      "label": "lst:ch04-step-03-04",
+      "sha256": "3fc02222ed60fceb54b95a18c195b6ce2710ea361fdc8ebca4f07449a592398d"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch04/lst-step-04-01.tex",
+      "label": "lst:ch04-step-04-01",
+      "sha256": "f66abdac6d329cc163299fce1f89bcbfca5c6c921c3037fa39da51e56e8cde07"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "18",
+      "lastline": "30",
+      "wrapper": "listings/ch04/lst-capacity-and-dropped-tokens.tex",
+      "label": "lst:ch04-capacity-and-dropped-tokens",
+      "sha256": "16c96dcf8f435a7add52b090b8a926a466d1539354de14780098191ce552496a"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "31",
+      "lastline": "41",
+      "wrapper": "listings/ch04/lst-step-04-03.tex",
+      "label": "lst:ch04-step-04-03",
+      "sha256": "2596854a74cb44730e8b57639578abeca7d8db3b7aba7bf1e7aac15fd8630882"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "42",
+      "lastline": "51",
+      "wrapper": "listings/ch04/lst-step-04-04.tex",
+      "label": "lst:ch04-step-04-04",
+      "sha256": "5154e207261bfbb293e9a59fbc511da71ee9606ba5cd6759f3eba86d5759b792"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "52",
+      "lastline": "59",
+      "wrapper": "listings/ch04/lst-step-04-05.tex",
+      "label": "lst:ch04-step-04-05",
+      "sha256": "8ddd55c181fe8e4761c6d1a5a223384b9d691e8f085f290bde6207d0f7e10f96"
+    },
+    {
+      "section": "4.4",
+      "source": "step_04_capacity.py",
+      "firstline": "60",
+      "lastline": "70",
+      "wrapper": "listings/ch04/lst-step-04-06.tex",
+      "label": "lst:ch04-step-04-06",
+      "sha256": "48be49760ccc8e582d900015f807c8de081d4953c2b9d0c7d1f9b5f6520c14ae"
+    },
+    {
+      "section": "4.5",
+      "source": "step_05_loads.py",
+      "firstline": "1",
+      "lastline": "22",
+      "wrapper": "listings/ch04/lst-step-05-01.tex",
+      "label": "lst:ch04-step-05-01",
+      "sha256": "0eb1534f58fecafebefc3f911279235d517de817755faa53af024e6aa3ddc7f1"
+    },
+    {
+      "section": "4.5",
+      "source": "step_05_loads.py",
+      "firstline": "23",
+      "lastline": "36",
+      "wrapper": "listings/ch04/lst-load-histograms-and-failure-modes.tex",
+      "label": "lst:ch04-load-histograms-and-failure-modes",
+      "sha256": "bbad571a5a7bd03520c6b11f0f8ef8bd7fcdd2f7d9926d9909dee23d80dd66ad"
+    },
+    {
+      "section": "4.5",
+      "source": "step_05_loads.py",
+      "firstline": "37",
+      "lastline": "46",
+      "wrapper": "listings/ch04/lst-step-05-03.tex",
+      "label": "lst:ch04-step-05-03",
+      "sha256": "4f4ef36f3f1ceeb706784a071b800789aa72fe36760f38b32622d7f0e41a7731"
+    },
+    {
+      "section": "4.5",
+      "source": "step_05_loads.py",
+      "firstline": "47",
+      "lastline": "57",
+      "wrapper": "listings/ch04/lst-step-05-04.tex",
+      "label": "lst:ch04-step-05-04",
+      "sha256": "ebaaa655c5be9ca2515d32075b851be96de894485605d7a0c09b43065c07ca00"
+    },
+    {
+      "section": "4.5",
+      "source": "step_05_loads.py",
+      "firstline": "58",
+      "lastline": "68",
+      "wrapper": "listings/ch04/lst-step-05-05.tex",
+      "label": "lst:ch04-step-05-05",
+      "sha256": "350c527b9e2fcc450ae95cf9e41bda97e0f4ec8beb5aa1f8ef20eecb95fc2948"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "1",
+      "lastline": "18",
+      "wrapper": "listings/ch04/lst-step-06-01.tex",
+      "label": "lst:ch04-step-06-01",
+      "sha256": "dfd62713a5effd81f16cda16e5d421b76eddd47f3e9d261997abc14a85be0af3"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "19",
+      "lastline": "26",
+      "wrapper": "listings/ch04/lst-step-06-02.tex",
+      "label": "lst:ch04-step-06-02",
+      "sha256": "e0657ed2c0e6de4ebf643b91b6a0ee6cc94e09cdef9cb26c2125a67b6f021c00"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "27",
+      "lastline": "39",
+      "wrapper": "listings/ch04/lst-step-06-03.tex",
+      "label": "lst:ch04-step-06-03",
+      "sha256": "ad27b6f4515f97d7ce2db4a0ab4a7ff0c3c8f772123e8a74a79ccef3b2384db5"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "40",
+      "lastline": "56",
+      "wrapper": "listings/ch04/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch04-chapter-summary-and-handoff",
+      "sha256": "0ae27dd3a647a195d8944c1a8993cfe5e497c6cf504da3aa416fa5cb3d874e26"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "57",
+      "lastline": "70",
+      "wrapper": "listings/ch04/lst-step-06-05.tex",
+      "label": "lst:ch04-step-06-05",
+      "sha256": "38fd65bae71b99f889bf2cdf0c8a55e45296980e1a638423e8578bc6854fd741"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "71",
+      "lastline": "86",
+      "wrapper": "listings/ch04/lst-step-06-06.tex",
+      "label": "lst:ch04-step-06-06",
+      "sha256": "237a73702172ec707b22ce4ae0c5238f2bf5ed01e98cfc2c64d3c16c32f633e1"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "87",
+      "lastline": "96",
+      "wrapper": "listings/ch04/lst-step-06-07.tex",
+      "label": "lst:ch04-step-06-07",
+      "sha256": "6e0072f2e1edebb9af4de2e9ed83ad4109437db99fbbf78ac049da67e2bf51c6"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "97",
+      "lastline": "107",
+      "wrapper": "listings/ch04/lst-step-06-08.tex",
+      "label": "lst:ch04-step-06-08",
+      "sha256": "d0288c052c5d9ad01560f2b86e6d82792521596bd5a89966091370037a50b9ca"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "108",
+      "lastline": "119",
+      "wrapper": "listings/ch04/lst-step-06-09.tex",
+      "label": "lst:ch04-step-06-09",
+      "sha256": "ac4ccf15751a81a612dade24f1911541ff1ece56127b0ad1fe39d41ec44a2c44"
+    },
+    {
+      "section": "4.6",
+      "source": "step_06_decoder.py",
+      "firstline": "120",
+      "lastline": "128",
+      "wrapper": "listings/ch04/lst-step-06-10.tex",
+      "label": "lst:ch04-step-06-10",
+      "sha256": "dd98a69175667370f06e9c189974903a096b5cf1a24fab9b0969d6b5b1f64e19"
+    },
+    {
+      "section": "5.1",
+      "source": "step_01_paths.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch05/lst-step-01-01.tex",
+      "label": "lst:ch05-step-01-01",
+      "sha256": "a3f093d18be6988f8bf7db2a0cab473147868fb9fd17122e8be419fadbf9344b"
+    },
+    {
+      "section": "5.1",
+      "source": "step_01_paths.py",
+      "firstline": "15",
+      "lastline": "23",
+      "wrapper": "listings/ch05/lst-step-01-02.tex",
+      "label": "lst:ch05-step-01-02",
+      "sha256": "06c52a6f23a67aa10ad69958526e3a55ff10419f68a904d5a68db97603adf7f4"
+    },
+    {
+      "section": "5.1",
+      "source": "step_01_paths.py",
+      "firstline": "24",
+      "lastline": "35",
+      "wrapper": "listings/ch05/lst-why-top-2-changes-the-routing-story.tex",
+      "label": "lst:ch05-why-top-2-changes-the-routing-story",
+      "sha256": "ab628d4761b3c2f6da5e880beb14f487f2e0f07893b636214c83e881a979c106"
+    },
+    {
+      "section": "5.1",
+      "source": "step_01_paths.py",
+      "firstline": "36",
+      "lastline": "45",
+      "wrapper": "listings/ch05/lst-step-01-04.tex",
+      "label": "lst:ch05-step-01-04",
+      "sha256": "d209c9637e8c63d5de2eaf34c75355743c8972894486ae925e0f2ef7439168d2"
+    },
+    {
+      "section": "5.2",
+      "source": "step_02_gates.py",
+      "firstline": "1",
+      "lastline": "13",
+      "wrapper": "listings/ch05/lst-step-02-01.tex",
+      "label": "lst:ch05-step-02-01",
+      "sha256": "1c5bddccda3151912ee444f0f2ced89615a2eba1243b167343440965f69fa69f"
+    },
+    {
+      "section": "5.2",
+      "source": "step_02_gates.py",
+      "firstline": "14",
+      "lastline": "21",
+      "wrapper": "listings/ch05/lst-step-02-02.tex",
+      "label": "lst:ch05-step-02-02",
+      "sha256": "cdb075ba97f7a20f4cd876468f59ced18a63b3142afb0ff25469398f747fc8f9"
+    },
+    {
+      "section": "5.2",
+      "source": "step_02_gates.py",
+      "firstline": "22",
+      "lastline": "28",
+      "wrapper": "listings/ch05/lst-normalizing-selected-router-scores.tex",
+      "label": "lst:ch05-normalizing-selected-router-scores",
+      "sha256": "baecf69a503e5fc544a56c9763c5117784397762e3926dbb3ca08f7791806916"
+    },
+    {
+      "section": "5.2",
+      "source": "step_02_gates.py",
+      "firstline": "29",
+      "lastline": "42",
+      "wrapper": "listings/ch05/lst-step-02-04.tex",
+      "label": "lst:ch05-step-02-04",
+      "sha256": "29a1c80fee5e6217ea5e1daab9eda112c816d504c7d442fb2cbd4527ba7c7b33"
+    },
+    {
+      "section": "5.3",
+      "source": "step_03_combine.py",
+      "firstline": "1",
+      "lastline": "18",
+      "wrapper": "listings/ch05/lst-step-03-01.tex",
+      "label": "lst:ch05-step-03-01",
+      "sha256": "0800772dc443f278d7b07ebe42ecdbe5ae9a26c0c5e7a644d65923912d7d8f05"
+    },
+    {
+      "section": "5.3",
+      "source": "step_03_combine.py",
+      "firstline": "19",
+      "lastline": "25",
+      "wrapper": "listings/ch05/lst-step-03-02.tex",
+      "label": "lst:ch05-step-03-02",
+      "sha256": "6f6d65c2bbe8abc2501fe5984c9b2540ead20101fd6d045139d1360556aa88e9"
+    },
+    {
+      "section": "5.3",
+      "source": "step_03_combine.py",
+      "firstline": "26",
+      "lastline": "42",
+      "wrapper": "listings/ch05/lst-dispatch-for-two-expert-paths-per-token.tex",
+      "label": "lst:ch05-dispatch-for-two-expert-paths-per-token",
+      "sha256": "f0691ed8de764225ecf3218ceab69b442aaba7f802619c42d40be7efbe8a8e36"
+    },
+    {
+      "section": "5.3",
+      "source": "step_03_combine.py",
+      "firstline": "43",
+      "lastline": "53",
+      "wrapper": "listings/ch05/lst-step-03-04.tex",
+      "label": "lst:ch05-step-03-04",
+      "sha256": "fb080e027ee9ef0a73e1deb3c71b423835dcec199250d3905ef54d43e441ad45"
+    },
+    {
+      "section": "5.3",
+      "source": "step_03_combine.py",
+      "firstline": "54",
+      "lastline": "67",
+      "wrapper": "listings/ch05/lst-step-03-05.tex",
+      "label": "lst:ch05-step-03-05",
+      "sha256": "6690a1ee2893d355a41b257e4110e2a06e2d992a41a1ba4c41cbf7d9351d6dbe"
+    },
+    {
+      "section": "5.4",
+      "source": "step_04_compare.py",
+      "firstline": "1",
+      "lastline": "10",
+      "wrapper": "listings/ch05/lst-step-04-01.tex",
+      "label": "lst:ch05-step-04-01",
+      "sha256": "1d6175ab5342ae09af491959e86f2f2369b1932981ee615e9f309e261187c9ac"
+    },
+    {
+      "section": "5.4",
+      "source": "step_04_compare.py",
+      "firstline": "11",
+      "lastline": "26",
+      "wrapper": "listings/ch05/lst-comparing-top-1-and-top-2-diagnostics.tex",
+      "label": "lst:ch05-comparing-top-1-and-top-2-diagnostics",
+      "sha256": "82115bfb4b00844ef73a81cf8ce0ec9811839b4e7c30820a207bdfbf0af24b5d"
+    },
+    {
+      "section": "5.4",
+      "source": "step_04_compare.py",
+      "firstline": "27",
+      "lastline": "44",
+      "wrapper": "listings/ch05/lst-step-04-03.tex",
+      "label": "lst:ch05-step-04-03",
+      "sha256": "15e849111493bd2ddb67cd7d51f0118a3df1d62ff6f9a719f7d264fa48cefd7b"
+    },
+    {
+      "section": "5.4",
+      "source": "step_04_compare.py",
+      "firstline": "45",
+      "lastline": "58",
+      "wrapper": "listings/ch05/lst-step-04-04.tex",
+      "label": "lst:ch05-step-04-04",
+      "sha256": "86fa6e74411d65339092557950a721b90fc51d3b64c5a16afa6a9a674f41f193"
+    },
+    {
+      "section": "5.5",
+      "source": "step_05_stable.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch05/lst-numerical-stability-in-top-k-gates.tex",
+      "label": "lst:ch05-numerical-stability-in-top-k-gates",
+      "sha256": "1491c2fd0fb7533b4215cc124a82ea2060cc9b65616daef942ba57683e0636a3"
+    },
+    {
+      "section": "5.5",
+      "source": "step_05_stable.py",
+      "firstline": "18",
+      "lastline": "27",
+      "wrapper": "listings/ch05/lst-step-05-02.tex",
+      "label": "lst:ch05-step-05-02",
+      "sha256": "062fda57724dbbbef6be5400342053f60372739c3d97040466cbcd16a6ec0e16"
+    },
+    {
+      "section": "5.5",
+      "source": "step_05_stable.py",
+      "firstline": "28",
+      "lastline": "32",
+      "wrapper": "listings/ch05/lst-step-05-03.tex",
+      "label": "lst:ch05-step-05-03",
+      "sha256": "cf36557c11c58f30f8032d32027aee8ad1f754c66d801b94cc617570162de03f"
+    },
+    {
+      "section": "5.5",
+      "source": "step_05_stable.py",
+      "firstline": "33",
+      "lastline": "37",
+      "wrapper": "listings/ch05/lst-step-05-04.tex",
+      "label": "lst:ch05-step-05-04",
+      "sha256": "a819d36af1d59a6519abd8ee08861b09c8d4601f6b0b0bbd42993a230e12b6fa"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "1",
+      "lastline": "13",
+      "wrapper": "listings/ch05/lst-step-06-01.tex",
+      "label": "lst:ch05-step-06-01",
+      "sha256": "9ce58ca08311c4f35a5817f24489fc14d80d70d14bc4fdc02ff20941e099e6da"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "14",
+      "lastline": "28",
+      "wrapper": "listings/ch05/lst-step-06-02.tex",
+      "label": "lst:ch05-step-06-02",
+      "sha256": "a8540f6fc67364a94865870cabad29e96e54318b67fda3a431b934a8bdd1eb0c"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "29",
+      "lastline": "44",
+      "wrapper": "listings/ch05/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch05-chapter-summary-and-handoff",
+      "sha256": "5b7f432244edda12190946b5c297e995a6af630e5543dedb60692e8388857394"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "45",
+      "lastline": "51",
+      "wrapper": "listings/ch05/lst-step-06-04.tex",
+      "label": "lst:ch05-step-06-04",
+      "sha256": "fdb62aa8bf8551fcd6aed98bf6fa769cef3dba7b38bac6eb71546871dbbe79e8"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "52",
+      "lastline": "61",
+      "wrapper": "listings/ch05/lst-step-06-05.tex",
+      "label": "lst:ch05-step-06-05",
+      "sha256": "ea1be98f800a5caca3e59aeabb126381c3537d73fee85497ebad36062d7a143c"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "62",
+      "lastline": "77",
+      "wrapper": "listings/ch05/lst-step-06-06.tex",
+      "label": "lst:ch05-step-06-06",
+      "sha256": "49140534864c28cf7cecd5db388a6f3045646c15d827bab533668932fc540bc9"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "78",
+      "lastline": "97",
+      "wrapper": "listings/ch05/lst-step-06-07.tex",
+      "label": "lst:ch05-step-06-07",
+      "sha256": "eb4cf624b4f2df7c0a6ca822d2933de9ffa01ec2f820ba22925ae99586385142"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "98",
+      "lastline": "114",
+      "wrapper": "listings/ch05/lst-step-06-08.tex",
+      "label": "lst:ch05-step-06-08",
+      "sha256": "74c72cce3fc2fbd644c9734dcd8810cb2b2922a401037ad8837f431351aca8e6"
+    },
+    {
+      "section": "5.6",
+      "source": "step_06_layer.py",
+      "firstline": "115",
+      "lastline": "129",
+      "wrapper": "listings/ch05/lst-step-06-09.tex",
+      "label": "lst:ch05-step-06-09",
+      "sha256": "270da783570b52c6d12b06268decc213440cb7450c18178e204233de9cbec37f"
+    },
+    {
+      "section": "6.1",
+      "source": "step_01_requests.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch06/lst-step-01-01.tex",
+      "label": "lst:ch06-step-01-01",
+      "sha256": "8b4ce6d21e93c083a12784b1f78e16ede671fbd6c986d98fba9598cbb1f753b6"
+    },
+    {
+      "section": "6.1",
+      "source": "step_01_requests.py",
+      "firstline": "17",
+      "lastline": "27",
+      "wrapper": "listings/ch06/lst-step-01-02.tex",
+      "label": "lst:ch06-step-01-02",
+      "sha256": "bcaf586633da6e47bde83194614920c76eb8836839458b3c091c14c3f1fced21"
+    },
+    {
+      "section": "6.1",
+      "source": "step_01_requests.py",
+      "firstline": "28",
+      "lastline": "39",
+      "wrapper": "listings/ch06/lst-step-01-03.tex",
+      "label": "lst:ch06-step-01-03",
+      "sha256": "f5e5253cfd36f8f115e00afdae9ae68545a0a92f5cac8e0497e0a9c7544bc1cc"
+    },
+    {
+      "section": "6.1",
+      "source": "step_01_requests.py",
+      "firstline": "40",
+      "lastline": "54",
+      "wrapper": "listings/ch06/lst-flattened-tokens-as-the-dispatch-unit.tex",
+      "label": "lst:ch06-flattened-tokens-as-the-dispatch-unit",
+      "sha256": "c9a9b78b352f761ab65c995852a75b4b1a7d218a3f30a557ba00dd85da7365e7"
+    },
+    {
+      "section": "6.1",
+      "source": "step_01_requests.py",
+      "firstline": "55",
+      "lastline": "61",
+      "wrapper": "listings/ch06/lst-step-01-05.tex",
+      "label": "lst:ch06-step-01-05",
+      "sha256": "5ad49b28941b7f62f1bde60affb175d980b7dac81e2d10c1bb9fb2db3d3f5e6f"
+    },
+    {
+      "section": "6.2",
+      "source": "step_02_groups.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch06/lst-step-02-01.tex",
+      "label": "lst:ch06-step-02-01",
+      "sha256": "1676b6e6a0059a8ad09df1be7fb8610874acb6d97014a5ca798af109e57212fc"
+    },
+    {
+      "section": "6.2",
+      "source": "step_02_groups.py",
+      "firstline": "12",
+      "lastline": "21",
+      "wrapper": "listings/ch06/lst-expert-batch-construction.tex",
+      "label": "lst:ch06-expert-batch-construction",
+      "sha256": "0898b1b9b7991d6f5b3af4596df15973303f260efb7c62d1d7c7d0eb74b1e86b"
+    },
+    {
+      "section": "6.2",
+      "source": "step_02_groups.py",
+      "firstline": "22",
+      "lastline": "33",
+      "wrapper": "listings/ch06/lst-step-02-03.tex",
+      "label": "lst:ch06-step-02-03",
+      "sha256": "1c3b3036cbd970fb17ba53e5049a2cc5e0fa3befff2e150ee0333536eb5e2fd4"
+    },
+    {
+      "section": "6.3",
+      "source": "step_03_pack.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch06/lst-step-03-01.tex",
+      "label": "lst:ch06-step-03-01",
+      "sha256": "ad7d15bfec05f10447e25275249958c9bbaf210207128cfcdeb66ce8e2372d22"
+    },
+    {
+      "section": "6.3",
+      "source": "step_03_pack.py",
+      "firstline": "20",
+      "lastline": "41",
+      "wrapper": "listings/ch06/lst-capacity-factors-and-overflow-policy.tex",
+      "label": "lst:ch06-capacity-factors-and-overflow-policy",
+      "sha256": "d0c570e7a170588b716e0ca6729beb4a15ac09448303fcd8ddf1620ad3951124"
+    },
+    {
+      "section": "6.3",
+      "source": "step_03_pack.py",
+      "firstline": "42",
+      "lastline": "52",
+      "wrapper": "listings/ch06/lst-step-03-03.tex",
+      "label": "lst:ch06-step-03-03",
+      "sha256": "daa7e792b35045b7f3b118f1359dc78f48816a91163e17682b7159f7f6d801d3"
+    },
+    {
+      "section": "6.3",
+      "source": "step_03_pack.py",
+      "firstline": "53",
+      "lastline": "65",
+      "wrapper": "listings/ch06/lst-step-03-04.tex",
+      "label": "lst:ch06-step-03-04",
+      "sha256": "b29fe8353f6353deeb4d9583560dce6628e00a5f4e4d99ac7510b443e90a8804"
+    },
+    {
+      "section": "6.4",
+      "source": "step_04_combine.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch06/lst-step-04-01.tex",
+      "label": "lst:ch06-step-04-01",
+      "sha256": "12f4b5fa8a3775384cbe57f3a9d9ed97cf1edd7333753776641a329c393adb72"
+    },
+    {
+      "section": "6.4",
+      "source": "step_04_combine.py",
+      "firstline": "17",
+      "lastline": "31",
+      "wrapper": "listings/ch06/lst-unpacking-and-weighted-combine.tex",
+      "label": "lst:ch06-unpacking-and-weighted-combine",
+      "sha256": "bcfa3c67e3db6457ff9328f359a556a4b3c6aa7d0b1c9a54d92a9e1cd314b550"
+    },
+    {
+      "section": "6.4",
+      "source": "step_04_combine.py",
+      "firstline": "32",
+      "lastline": "43",
+      "wrapper": "listings/ch06/lst-step-04-03.tex",
+      "label": "lst:ch06-step-04-03",
+      "sha256": "4606bf4237b8ba642eafe98a614478c5b87c204a4850f80151b2cbf890c7dff7"
+    },
+    {
+      "section": "6.4",
+      "source": "step_04_combine.py",
+      "firstline": "44",
+      "lastline": "50",
+      "wrapper": "listings/ch06/lst-step-04-04.tex",
+      "label": "lst:ch06-step-04-04",
+      "sha256": "1177c1d5f42ca804fc81055f9ce8e93cf5d21e5254f6973ad704aae1dadcade7"
+    },
+    {
+      "section": "6.5",
+      "source": "step_05_check.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch06/lst-step-05-01.tex",
+      "label": "lst:ch06-step-05-01",
+      "sha256": "dd6dd963b5e15d45b8f5a1e257a2971027b9c29b4d181e3ab28801eea0c69af9"
+    },
+    {
+      "section": "6.5",
+      "source": "step_05_check.py",
+      "firstline": "20",
+      "lastline": "32",
+      "wrapper": "listings/ch06/lst-step-05-02.tex",
+      "label": "lst:ch06-step-05-02",
+      "sha256": "edd56ce05ca5752791841f90b2e46a69948231fd2474670d3a35b8f75fc0916d"
+    },
+    {
+      "section": "6.5",
+      "source": "step_05_check.py",
+      "firstline": "33",
+      "lastline": "47",
+      "wrapper": "listings/ch06/lst-equivalence-tests-against-the-naive-layer.tex",
+      "label": "lst:ch06-equivalence-tests-against-the-naive-layer",
+      "sha256": "66d9c0d25b298e5d4e94b05f36d031e5c07dc713ff8cca47ee0767ea003fb0db"
+    },
+    {
+      "section": "6.5",
+      "source": "step_05_check.py",
+      "firstline": "48",
+      "lastline": "54",
+      "wrapper": "listings/ch06/lst-step-05-04.tex",
+      "label": "lst:ch06-step-05-04",
+      "sha256": "914da72f7e6e058ba80e357e13607b61b51fdb70ac947fd35da96ed316a694c3"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "1",
+      "lastline": "12",
+      "wrapper": "listings/ch06/lst-step-06-01.tex",
+      "label": "lst:ch06-step-06-01",
+      "sha256": "22dedf7508c24ae88cbf1ebbf898b7c0832aefe574708943367680e756499cc0"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "13",
+      "lastline": "28",
+      "wrapper": "listings/ch06/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch06-chapter-summary-and-handoff",
+      "sha256": "ee0f11163765b02bda19f680150b959ec14c356def9f1d6c94d5798cee580a76"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "29",
+      "lastline": "35",
+      "wrapper": "listings/ch06/lst-step-06-03.tex",
+      "label": "lst:ch06-step-06-03",
+      "sha256": "b3d39483e3022174a45a1b997b8c18da42b94f95704588fb0f3418bdc5466f8d"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "36",
+      "lastline": "53",
+      "wrapper": "listings/ch06/lst-step-06-04.tex",
+      "label": "lst:ch06-step-06-04",
+      "sha256": "8fe4b3507c054b7db23c9d95968851da18570c0577db9301fecf6939ac25e5fb"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "54",
+      "lastline": "63",
+      "wrapper": "listings/ch06/lst-step-06-05.tex",
+      "label": "lst:ch06-step-06-05",
+      "sha256": "102219478c951f06d81f4334a7bbe4f59ac7d77622b10cd5c4cf161d4c2ab535"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "64",
+      "lastline": "87",
+      "wrapper": "listings/ch06/lst-step-06-06.tex",
+      "label": "lst:ch06-step-06-06",
+      "sha256": "2ebdc246480f5657e0e60a6b092f55fcc836b90b945ec4166685c4e2f1fbce91"
+    },
+    {
+      "section": "6.6",
+      "source": "step_06_vectorized.py",
+      "firstline": "88",
+      "lastline": "99",
+      "wrapper": "listings/ch06/lst-step-06-07.tex",
+      "label": "lst:ch06-step-06-07",
+      "sha256": "b725f8a67532e50349649dbd7d2cf4fa697f16c242b2d2831c00b4291a43832e"
+    },
+    {
+      "section": "7.1",
+      "source": "step_01_demand.py",
+      "firstline": "1",
+      "lastline": "15",
+      "wrapper": "listings/ch07/lst-step-01-01.tex",
+      "label": "lst:ch07-step-01-01",
+      "sha256": "3427288b59012ad3b80a1d1fb4f8bd73b4932fa7b44ff2bb0564641ec65b0eb5"
+    },
+    {
+      "section": "7.1",
+      "source": "step_01_demand.py",
+      "firstline": "16",
+      "lastline": "28",
+      "wrapper": "listings/ch07/lst-step-01-02.tex",
+      "label": "lst:ch07-step-01-02",
+      "sha256": "c18aa23b5098b67a7cd7a0c001953fa8c908ad745f77ede2a8c41bf074d6df15"
+    },
+    {
+      "section": "7.1",
+      "source": "step_01_demand.py",
+      "firstline": "29",
+      "lastline": "38",
+      "wrapper": "listings/ch07/lst-expert-imbalance-as-a-training-problem.tex",
+      "label": "lst:ch07-expert-imbalance-as-a-training-problem",
+      "sha256": "ab91f3d88dfb23c328e82b184f6d1695a0f9b505bd2ef29b04f7d95385dc865a"
+    },
+    {
+      "section": "7.1",
+      "source": "step_01_demand.py",
+      "firstline": "39",
+      "lastline": "52",
+      "wrapper": "listings/ch07/lst-step-01-04.tex",
+      "label": "lst:ch07-step-01-04",
+      "sha256": "ae83deb5957d92596673f829c831b060cc1ce921f718993de691910cef149240"
+    },
+    {
+      "section": "7.2",
+      "source": "step_02_auxiliary.py",
+      "firstline": "1",
+      "lastline": "13",
+      "wrapper": "listings/ch07/lst-step-02-01.tex",
+      "label": "lst:ch07-step-02-01",
+      "sha256": "4dbbc26d9ac87f5c79e5bf2a41c8d0270e419b18c9e646c802e8e862ca534fe5"
+    },
+    {
+      "section": "7.2",
+      "source": "step_02_auxiliary.py",
+      "firstline": "14",
+      "lastline": "32",
+      "wrapper": "listings/ch07/lst-auxiliary-load-balancing-loss.tex",
+      "label": "lst:ch07-auxiliary-load-balancing-loss",
+      "sha256": "8a0e6f52e58f603ec8ef0671cbd94e49bcb15c82f425924be8382ca38df652b4"
+    },
+    {
+      "section": "7.2",
+      "source": "step_02_auxiliary.py",
+      "firstline": "33",
+      "lastline": "41",
+      "wrapper": "listings/ch07/lst-step-02-03.tex",
+      "label": "lst:ch07-step-02-03",
+      "sha256": "2afdcf66fed93d1b24107f305e33588b5b4e80b667fb40e8031a389bbe574255"
+    },
+    {
+      "section": "7.2",
+      "source": "step_02_auxiliary.py",
+      "firstline": "42",
+      "lastline": "58",
+      "wrapper": "listings/ch07/lst-step-02-04.tex",
+      "label": "lst:ch07-step-02-04",
+      "sha256": "78b374a00fd323fd7816c4f5bdd071b44620b5a1d82fe900378366007736e2d2"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch07/lst-step-03-01.tex",
+      "label": "lst:ch07-step-03-01",
+      "sha256": "6ff489c22d0c70ea08ccb7ec1ed21605876cf1c222b2306ba5def5fa0ed46a33"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "15",
+      "lastline": "26",
+      "wrapper": "listings/ch07/lst-step-03-02.tex",
+      "label": "lst:ch07-step-03-02",
+      "sha256": "ca08684f15fef77050d40058cbc8e237b8b74d8645b17a8325b313ffeacdbd23"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "27",
+      "lastline": "38",
+      "wrapper": "listings/ch07/lst-step-03-03.tex",
+      "label": "lst:ch07-step-03-03",
+      "sha256": "e3e09a6a9219b40aef85bc82f03df43c34b50d5d996d6f3b7a5c8d45a75dbb04"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "39",
+      "lastline": "48",
+      "wrapper": "listings/ch07/lst-step-03-04.tex",
+      "label": "lst:ch07-step-03-04",
+      "sha256": "be47901d3099188f3a8f76d3c31a95868fa028bc61ba166fe1020a277788b34b"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "49",
+      "lastline": "57",
+      "wrapper": "listings/ch07/lst-step-03-05.tex",
+      "label": "lst:ch07-step-03-05",
+      "sha256": "993a05554261995b0d1d70e7ae0ce87fe50e0ebb430d65bfc6d6d5e2ffcbd304"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "58",
+      "lastline": "70",
+      "wrapper": "listings/ch07/lst-integrating-auxiliary-loss-into-training.tex",
+      "label": "lst:ch07-integrating-auxiliary-loss-into-training",
+      "sha256": "446c07d6175d2d022035515522a9d494e096744ec819ff8379c0e96c949572cf"
+    },
+    {
+      "section": "7.3",
+      "source": "step_03_objective.py",
+      "firstline": "71",
+      "lastline": "84",
+      "wrapper": "listings/ch07/lst-step-03-07.tex",
+      "label": "lst:ch07-step-03-07",
+      "sha256": "406cd03f33efcb93aac5bfc657d673c1e8e6b53f18c9997d32be64ea7c1a4e2f"
+    },
+    {
+      "section": "7.4",
+      "source": "step_04_zloss.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch07/lst-router-score-scale-and-z-loss.tex",
+      "label": "lst:ch07-router-score-scale-and-z-loss",
+      "sha256": "f3bbee0626ff3002b0d750e95b95b6ef75b867eb7070f8434d818630c7679b41"
+    },
+    {
+      "section": "7.4",
+      "source": "step_04_zloss.py",
+      "firstline": "15",
+      "lastline": "23",
+      "wrapper": "listings/ch07/lst-step-04-02.tex",
+      "label": "lst:ch07-step-04-02",
+      "sha256": "b765de8cea55fe76d22b077d7c5c227fff8670cee2dbcd38c2ee2141d1bec374"
+    },
+    {
+      "section": "7.4",
+      "source": "step_04_zloss.py",
+      "firstline": "24",
+      "lastline": "40",
+      "wrapper": "listings/ch07/lst-step-04-03.tex",
+      "label": "lst:ch07-step-04-03",
+      "sha256": "4bb63d4fe23fa8f54905abef9dff7b204c1e8c0a3589cb3e8c6316655a8ffc9a"
+    },
+    {
+      "section": "7.4",
+      "source": "step_04_zloss.py",
+      "firstline": "41",
+      "lastline": "46",
+      "wrapper": "listings/ch07/lst-step-04-04.tex",
+      "label": "lst:ch07-step-04-04",
+      "sha256": "98cd8754a627b912171fa13cdfba1bd15e3a7b3147174e3c9ebf775db16c0222"
+    },
+    {
+      "section": "7.5",
+      "source": "step_05_update.py",
+      "firstline": "1",
+      "lastline": "12",
+      "wrapper": "listings/ch07/lst-step-05-01.tex",
+      "label": "lst:ch07-step-05-01",
+      "sha256": "9d5c4eccf660a463a93d9f280a53a907a119e0ddc45c5a98159770c42fcba5c0"
+    },
+    {
+      "section": "7.5",
+      "source": "step_05_update.py",
+      "firstline": "13",
+      "lastline": "20",
+      "wrapper": "listings/ch07/lst-step-05-02.tex",
+      "label": "lst:ch07-step-05-02",
+      "sha256": "166779f8efa4f8759f257415641ccc8afdb8dd930c902f466027f48ece3e507e"
+    },
+    {
+      "section": "7.5",
+      "source": "step_05_update.py",
+      "firstline": "21",
+      "lastline": "36",
+      "wrapper": "listings/ch07/lst-routing-dashboards-and-training-logs.tex",
+      "label": "lst:ch07-routing-dashboards-and-training-logs",
+      "sha256": "2e2416e95035e0872cf35e79fc40d86e27970b09226d49583ee9e9c650b19dcb"
+    },
+    {
+      "section": "7.5",
+      "source": "step_05_update.py",
+      "firstline": "37",
+      "lastline": "54",
+      "wrapper": "listings/ch07/lst-step-05-04.tex",
+      "label": "lst:ch07-step-05-04",
+      "sha256": "c38471ffdab637477a7ee76caca541c142a35240ee36a4b6cc56bfa41eb36c5a"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch07/lst-step-06-01.tex",
+      "label": "lst:ch07-step-06-01",
+      "sha256": "f6ca8786e4f9162d685a17383e95730285fa49c8b70cbb633b0005cd010b8ddb"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "15",
+      "lastline": "28",
+      "wrapper": "listings/ch07/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch07-chapter-summary-and-handoff",
+      "sha256": "725885485e8457b70ce695e83e01999300abb96d255b87285e8f3e79e383a2e6"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "29",
+      "lastline": "37",
+      "wrapper": "listings/ch07/lst-step-06-03.tex",
+      "label": "lst:ch07-step-06-03",
+      "sha256": "ad504ab7d657d687180fa991ddf3b4980bbf49a45986203dba67ce2f82b2246c"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "38",
+      "lastline": "53",
+      "wrapper": "listings/ch07/lst-step-06-04.tex",
+      "label": "lst:ch07-step-06-04",
+      "sha256": "32877b8e5d7c8bdc22315edf23f39ef2465b6e29563c26dca10b0f3675674183"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "54",
+      "lastline": "60",
+      "wrapper": "listings/ch07/lst-step-06-05.tex",
+      "label": "lst:ch07-step-06-05",
+      "sha256": "59014abf56cc9b6215bb696e526e051c24e58e687948debe47c406a419b1f60d"
+    },
+    {
+      "section": "7.6",
+      "source": "step_06_compare.py",
+      "firstline": "61",
+      "lastline": "76",
+      "wrapper": "listings/ch07/lst-step-06-06.tex",
+      "label": "lst:ch07-step-06-06",
+      "sha256": "16507cc429e40b830811e0abdfdd0d05485c95d6d521651e5cb02aaa6909fc2f"
+    },
+    {
+      "section": "8.1",
+      "source": "step_01_shared.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch08/lst-step-01-01.tex",
+      "label": "lst:ch08-step-01-01",
+      "sha256": "27b298b7499a95c836a67dffa7e629416a3282f60b589ce04f0cd270a6607d2d"
+    },
+    {
+      "section": "8.1",
+      "source": "step_01_shared.py",
+      "firstline": "15",
+      "lastline": "27",
+      "wrapper": "listings/ch08/lst-the-role-of-shared-experts.tex",
+      "label": "lst:ch08-the-role-of-shared-experts",
+      "sha256": "0e4954ddb133db30a32af0fb00c3f968ca8301b0c434406c7af237277d051402"
+    },
+    {
+      "section": "8.1",
+      "source": "step_01_shared.py",
+      "firstline": "28",
+      "lastline": "35",
+      "wrapper": "listings/ch08/lst-step-01-03.tex",
+      "label": "lst:ch08-step-01-03",
+      "sha256": "c6e17c32c6a587e07ce5d8010ecaf92af8c31d805de98471a65ce4bd2648cff1"
+    },
+    {
+      "section": "8.1",
+      "source": "step_01_shared.py",
+      "firstline": "36",
+      "lastline": "47",
+      "wrapper": "listings/ch08/lst-step-01-04.tex",
+      "label": "lst:ch08-step-01-04",
+      "sha256": "f5da3fa9e0809a9a29fe67656d392b59b4e4c6672814755cfc31a4bde57e2b34"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch08/lst-step-02-01.tex",
+      "label": "lst:ch08-step-02-01",
+      "sha256": "a70836cefef784811edc946faa245db0092495de965042811912247e2e167b41"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "15",
+      "lastline": "21",
+      "wrapper": "listings/ch08/lst-step-02-02.tex",
+      "label": "lst:ch08-step-02-02",
+      "sha256": "c5a8ef60b5110535da56078719cb9b0de996ab362a94c71ebcccb21a039595f3"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "22",
+      "lastline": "29",
+      "wrapper": "listings/ch08/lst-fine-grained-routed-expert-segmentation.tex",
+      "label": "lst:ch08-fine-grained-routed-expert-segmentation",
+      "sha256": "c0df2637cb6563e8f4699abb3498245aabfeabf6a5d887a9b543b6873f5ee053"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "30",
+      "lastline": "40",
+      "wrapper": "listings/ch08/lst-step-02-04.tex",
+      "label": "lst:ch08-step-02-04",
+      "sha256": "89dfe9e41f393c4b61fe826fcc74b6e902da0ed4cec42b115a34872fd2af3093"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "41",
+      "lastline": "53",
+      "wrapper": "listings/ch08/lst-step-02-05.tex",
+      "label": "lst:ch08-step-02-05",
+      "sha256": "0ed1eee93f860c549c7df377097a93cf5193c5a6423c59107044475b843c2145"
+    },
+    {
+      "section": "8.2",
+      "source": "step_02_bank.py",
+      "firstline": "54",
+      "lastline": "62",
+      "wrapper": "listings/ch08/lst-step-02-06.tex",
+      "label": "lst:ch08-step-02-06",
+      "sha256": "63cd98a6679a317b3c932ddf6838084e2ab72cb201fb1cd435252c535ff16758"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch08/lst-step-03-01.tex",
+      "label": "lst:ch08-step-03-01",
+      "sha256": "28f7895f210520e7f426a90bb469ff079d81f2e7fd2c2934312ea81bde0678bf"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "17",
+      "lastline": "36",
+      "wrapper": "listings/ch08/lst-step-03-02.tex",
+      "label": "lst:ch08-step-03-02",
+      "sha256": "5ca0f5abda01081457f955afa992afa1206b34484ec5afa0f0454c0fd136b139"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "37",
+      "lastline": "44",
+      "wrapper": "listings/ch08/lst-step-03-03.tex",
+      "label": "lst:ch08-step-03-03",
+      "sha256": "444ecc9d706c42b63981134227fb9889aa1a3dd5890c6b76ed88f8b6d3fa708a"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "45",
+      "lastline": "54",
+      "wrapper": "listings/ch08/lst-step-03-04.tex",
+      "label": "lst:ch08-step-03-04",
+      "sha256": "33133526b132944d873289c5a91ddcc73361785c8902da74c735a9f9b294eca2"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "55",
+      "lastline": "67",
+      "wrapper": "listings/ch08/lst-the-minideepseekmoe-layer-contract.tex",
+      "label": "lst:ch08-the-minideepseekmoe-layer-contract",
+      "sha256": "cb1c55065b333697323e9aff840821bdbd77d4f1585dc49c1ac9bfae3571ed22"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "68",
+      "lastline": "79",
+      "wrapper": "listings/ch08/lst-step-03-06.tex",
+      "label": "lst:ch08-step-03-06",
+      "sha256": "48de0ed7012c39bed46d66b70a5474f17d653358d71b619c8376af460ec62f1c"
+    },
+    {
+      "section": "8.3",
+      "source": "step_03_layer.py",
+      "firstline": "80",
+      "lastline": "85",
+      "wrapper": "listings/ch08/lst-step-03-07.tex",
+      "label": "lst:ch08-step-03-07",
+      "sha256": "a47983118eba5ce80089d06df573f78b05dd890537745168a99c3e7d2355a1d0"
+    },
+    {
+      "section": "8.4",
+      "source": "step_04_combine_paths.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch08/lst-step-04-01.tex",
+      "label": "lst:ch08-step-04-01",
+      "sha256": "b70dafaa5c2e636a74712cf96e62f0599b916d4b06f242eed045a86e2773b3e3"
+    },
+    {
+      "section": "8.4",
+      "source": "step_04_combine_paths.py",
+      "firstline": "12",
+      "lastline": "23",
+      "wrapper": "listings/ch08/lst-combining-shared-and-routed-outputs.tex",
+      "label": "lst:ch08-combining-shared-and-routed-outputs",
+      "sha256": "c2a31afb0f6e3c2e6421f2afeac1f9463f7d5f9e6a7dec8e7b6e73c00aa70349"
+    },
+    {
+      "section": "8.4",
+      "source": "step_04_combine_paths.py",
+      "firstline": "24",
+      "lastline": "36",
+      "wrapper": "listings/ch08/lst-step-04-03.tex",
+      "label": "lst:ch08-step-04-03",
+      "sha256": "40ca3992444340c3fd10b34cd91f8093005deefee6fef8d6dcfd3f43115a0d42"
+    },
+    {
+      "section": "8.5",
+      "source": "step_05_usage.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch08/lst-step-05-01.tex",
+      "label": "lst:ch08-step-05-01",
+      "sha256": "ad429d7842af519db266b46ded8e1086e12954b9d8fcf577e94f2d413c4eebe8"
+    },
+    {
+      "section": "8.5",
+      "source": "step_05_usage.py",
+      "firstline": "9",
+      "lastline": "21",
+      "wrapper": "listings/ch08/lst-step-05-02.tex",
+      "label": "lst:ch08-step-05-02",
+      "sha256": "4d762b830cd6df8ad7e350fb6936e5c0b472d732ae66f35ebbb6a3956b97b004"
+    },
+    {
+      "section": "8.5",
+      "source": "step_05_usage.py",
+      "firstline": "22",
+      "lastline": "28",
+      "wrapper": "listings/ch08/lst-specialization-diagnostics.tex",
+      "label": "lst:ch08-specialization-diagnostics",
+      "sha256": "7f195a7d7cdc1db2b66bf290a27484bc42fc68d4bac8365dc63852abdfb6661d"
+    },
+    {
+      "section": "8.5",
+      "source": "step_05_usage.py",
+      "firstline": "29",
+      "lastline": "39",
+      "wrapper": "listings/ch08/lst-step-05-04.tex",
+      "label": "lst:ch08-step-05-04",
+      "sha256": "518a4daa2c0276d95a69fd545fd67bda2c504ddaf6a7a1fb0e53c8a36e8053d6"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch08/lst-step-06-01.tex",
+      "label": "lst:ch08-step-06-01",
+      "sha256": "3c1d86710d14fa21b4f96a1aeaa46e84c07e0e6e2ae245a83a6cc5b819505f35"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "18",
+      "lastline": "31",
+      "wrapper": "listings/ch08/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch08-chapter-summary-and-handoff",
+      "sha256": "2ddca2b3930fb1d0f3bf375fe25ae3e9035eb1658b56a27c85fdcf2541633e06"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "32",
+      "lastline": "38",
+      "wrapper": "listings/ch08/lst-step-06-03.tex",
+      "label": "lst:ch08-step-06-03",
+      "sha256": "39d4915fb1b19ad25ea21e808dbc16cf129122d6641b4e51b3ce1c232c19f266"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "39",
+      "lastline": "56",
+      "wrapper": "listings/ch08/lst-step-06-04.tex",
+      "label": "lst:ch08-step-06-04",
+      "sha256": "f343db6a407f74e20294a6bb18960d2fbd78f02814808d9c2a7774b752e48b84"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "57",
+      "lastline": "63",
+      "wrapper": "listings/ch08/lst-step-06-05.tex",
+      "label": "lst:ch08-step-06-05",
+      "sha256": "1e4f01c6ccb04f10c0242b5f6dc0ec42a242b363153b1eb975b6cdb518d6e8b5"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "64",
+      "lastline": "73",
+      "wrapper": "listings/ch08/lst-step-06-06.tex",
+      "label": "lst:ch08-step-06-06",
+      "sha256": "3d1cd5085411411d0444dee33555d795587ede89fd30e04644beb8b7afea0bb5"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "74",
+      "lastline": "82",
+      "wrapper": "listings/ch08/lst-step-06-07.tex",
+      "label": "lst:ch08-step-06-07",
+      "sha256": "73f6a7badd724bc3b549bd8466a7b022410cf7d36c0be193b03d7b26c9bd5a08"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "83",
+      "lastline": "88",
+      "wrapper": "listings/ch08/lst-step-06-08.tex",
+      "label": "lst:ch08-step-06-08",
+      "sha256": "48352116e50e58c506777e0b95ca1ab7e4aff6c1f904bddf4e9bea85c82e1d6b"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "89",
+      "lastline": "99",
+      "wrapper": "listings/ch08/lst-step-06-09.tex",
+      "label": "lst:ch08-step-06-09",
+      "sha256": "22d8f6fddf20f764088fdbd59754595ff82fc155bbdbae7cc935abcbc072b389"
+    },
+    {
+      "section": "8.6",
+      "source": "step_06_split_decoder.py",
+      "firstline": "100",
+      "lastline": "113",
+      "wrapper": "listings/ch08/lst-step-06-10.tex",
+      "label": "lst:ch08-step-06-10",
+      "sha256": "612ab3047ab9cc28ee87989abf5af2ef6592221faefdab32bc8669c1342926f7"
+    },
+    {
+      "section": "9.1",
+      "source": "step_01_cost.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch09/lst-step-01-01.tex",
+      "label": "lst:ch09-step-01-01",
+      "sha256": "a835fafaa2275a426ac0764a8193fc4fc010299a9219b71e1e8b5a13d9cd9910"
+    },
+    {
+      "section": "9.1",
+      "source": "step_01_cost.py",
+      "firstline": "20",
+      "lastline": "27",
+      "wrapper": "listings/ch09/lst-the-limitation-of-auxiliary-balancing.tex",
+      "label": "lst:ch09-the-limitation-of-auxiliary-balancing",
+      "sha256": "2c87db5aa589afeb50c014ec6772b1f45179d25b32af88af409c3a64733e2c92"
+    },
+    {
+      "section": "9.1",
+      "source": "step_01_cost.py",
+      "firstline": "28",
+      "lastline": "41",
+      "wrapper": "listings/ch09/lst-step-01-03.tex",
+      "label": "lst:ch09-step-01-03",
+      "sha256": "ddf470ef957927e2aa9adc2d5e04087d3b1c5d8106e69b5fbd1aebf420162cbf"
+    },
+    {
+      "section": "9.2",
+      "source": "step_02_state.py",
+      "firstline": "1",
+      "lastline": "15",
+      "wrapper": "listings/ch09/lst-router-bias-as-non-trainable-state.tex",
+      "label": "lst:ch09-router-bias-as-non-trainable-state",
+      "sha256": "ff1245c4005ae2ffad76f0a7dde6a72356162b96bb6d87c315a503af353281d2"
+    },
+    {
+      "section": "9.2",
+      "source": "step_02_state.py",
+      "firstline": "16",
+      "lastline": "27",
+      "wrapper": "listings/ch09/lst-step-02-02.tex",
+      "label": "lst:ch09-step-02-02",
+      "sha256": "43623d237274a326d9de7ca056e51938317eff8199bc4a29240f317613bbbaa4"
+    },
+    {
+      "section": "9.2",
+      "source": "step_02_state.py",
+      "firstline": "28",
+      "lastline": "39",
+      "wrapper": "listings/ch09/lst-step-02-03.tex",
+      "label": "lst:ch09-step-02-03",
+      "sha256": "3ed9d62d34492514734b6520b98e1fc95d51ae4032321469d8125e96ee1865fc"
+    },
+    {
+      "section": "9.2",
+      "source": "step_02_state.py",
+      "firstline": "40",
+      "lastline": "48",
+      "wrapper": "listings/ch09/lst-step-02-04.tex",
+      "label": "lst:ch09-step-02-04",
+      "sha256": "168a44a2ab90e614aae22fd0333940b525ffb49bd178d1124cf678e29ad2d3d0"
+    },
+    {
+      "section": "9.3",
+      "source": "step_03_ranking.py",
+      "firstline": "1",
+      "lastline": "10",
+      "wrapper": "listings/ch09/lst-step-03-01.tex",
+      "label": "lst:ch09-step-03-01",
+      "sha256": "268e911c50d3c9e04293b7150c19ef0da1a6710e3193b8c565d18156530693f2"
+    },
+    {
+      "section": "9.3",
+      "source": "step_03_ranking.py",
+      "firstline": "11",
+      "lastline": "16",
+      "wrapper": "listings/ch09/lst-biased-selection-and-unbiased-combine.tex",
+      "label": "lst:ch09-biased-selection-and-unbiased-combine",
+      "sha256": "6c271d148bd02e10494560cd3b1b14b01c112c3154044ef92a88c52babfa32b1"
+    },
+    {
+      "section": "9.3",
+      "source": "step_03_ranking.py",
+      "firstline": "17",
+      "lastline": "24",
+      "wrapper": "listings/ch09/lst-step-03-03.tex",
+      "label": "lst:ch09-step-03-03",
+      "sha256": "d05d1ae4755ea660b77002f6176d9115fa4f9b404e95326a39952ed66d9398b0"
+    },
+    {
+      "section": "9.3",
+      "source": "step_03_ranking.py",
+      "firstline": "25",
+      "lastline": "32",
+      "wrapper": "listings/ch09/lst-step-03-04.tex",
+      "label": "lst:ch09-step-03-04",
+      "sha256": "4913823441d3b2f285b31d150567e36af4e899bd0238c6259b1fffa41cb94a71"
+    },
+    {
+      "section": "9.3",
+      "source": "step_03_ranking.py",
+      "firstline": "33",
+      "lastline": "40",
+      "wrapper": "listings/ch09/lst-step-03-05.tex",
+      "label": "lst:ch09-step-03-05",
+      "sha256": "7b611cc777354f948333f23277fcf56efc1310c72b798c2fcc6823221e6c9b14"
+    },
+    {
+      "section": "9.4",
+      "source": "step_04_feedback.py",
+      "firstline": "1",
+      "lastline": "15",
+      "wrapper": "listings/ch09/lst-step-04-01.tex",
+      "label": "lst:ch09-step-04-01",
+      "sha256": "c67b5bb50d05a6136976f7ee4e70be3d698dc9514a7bf8b2e198d34936cfe2ee"
+    },
+    {
+      "section": "9.4",
+      "source": "step_04_feedback.py",
+      "firstline": "16",
+      "lastline": "26",
+      "wrapper": "listings/ch09/lst-step-04-02.tex",
+      "label": "lst:ch09-step-04-02",
+      "sha256": "475674ccb9c57d142a411069f445f3382cba8717957344636ab90c5af1a8f733"
+    },
+    {
+      "section": "9.4",
+      "source": "step_04_feedback.py",
+      "firstline": "27",
+      "lastline": "34",
+      "wrapper": "listings/ch09/lst-dynamic-bias-update-from-expert-load.tex",
+      "label": "lst:ch09-dynamic-bias-update-from-expert-load",
+      "sha256": "798333dce46ee2588366cb5960a8c371d871531e587b26dcf432fcae004f34d2"
+    },
+    {
+      "section": "9.4",
+      "source": "step_04_feedback.py",
+      "firstline": "35",
+      "lastline": "45",
+      "wrapper": "listings/ch09/lst-step-04-04.tex",
+      "label": "lst:ch09-step-04-04",
+      "sha256": "0994e86c81dc37fdc079cc9ab1cb500017d0950dbb1e639d1275a2d3a3c0ac6b"
+    },
+    {
+      "section": "9.4",
+      "source": "step_04_feedback.py",
+      "firstline": "46",
+      "lastline": "58",
+      "wrapper": "listings/ch09/lst-step-04-05.tex",
+      "label": "lst:ch09-step-04-05",
+      "sha256": "dc3eb61a6c0e6224b0f5f622ff670b7aa756937c1b45af78bc8dbf6c4e42e06f"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "1",
+      "lastline": "14",
+      "wrapper": "listings/ch09/lst-step-05-01.tex",
+      "label": "lst:ch09-step-05-01",
+      "sha256": "0b15bb043be1a59df5a72680f181d16f9f54df9d6a6ec007312b2e1803082cba"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "15",
+      "lastline": "24",
+      "wrapper": "listings/ch09/lst-step-05-02.tex",
+      "label": "lst:ch09-step-05-02",
+      "sha256": "f17b05f0e507dd0bd11afa3230b64722206c5b887debd6323f4806818e0237cb"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "25",
+      "lastline": "34",
+      "wrapper": "listings/ch09/lst-step-05-03.tex",
+      "label": "lst:ch09-step-05-03",
+      "sha256": "9ae29500c2beec4ed96dbb8d12f7362d58f1e2397dfdb300f3aa293e9193ddfc"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "35",
+      "lastline": "46",
+      "wrapper": "listings/ch09/lst-step-05-04.tex",
+      "label": "lst:ch09-step-05-04",
+      "sha256": "7ba64abbb1c7214afc048e5b9bb6ea7c7c8f8288bce87ce66743276629926e42"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "47",
+      "lastline": "56",
+      "wrapper": "listings/ch09/lst-step-05-05.tex",
+      "label": "lst:ch09-step-05-05",
+      "sha256": "91393ddb8b0d3c03f0cd3a4c60d15923c491fc717e19d5210d46e061d79dbcaa"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "57",
+      "lastline": "67",
+      "wrapper": "listings/ch09/lst-step-05-06.tex",
+      "label": "lst:ch09-step-05-06",
+      "sha256": "7dd8900899085ef64fafec290618da317b86f44d4ed3bd4fec43bfef86a7de46"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "68",
+      "lastline": "74",
+      "wrapper": "listings/ch09/lst-comparing-balancing-methods.tex",
+      "label": "lst:ch09-comparing-balancing-methods",
+      "sha256": "d0af6be703ebea7ba530e08ccdf5046879884ced53f7dba8988b7b39730227d4"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "75",
+      "lastline": "83",
+      "wrapper": "listings/ch09/lst-step-05-08.tex",
+      "label": "lst:ch09-step-05-08",
+      "sha256": "e51fa1dcaccede25e3ef56ef455215596995e9d5e2dcce96e9f6812db91852f1"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "84",
+      "lastline": "90",
+      "wrapper": "listings/ch09/lst-step-05-09.tex",
+      "label": "lst:ch09-step-05-09",
+      "sha256": "59014abf56cc9b6215bb696e526e051c24e58e687948debe47c406a419b1f60d"
+    },
+    {
+      "section": "9.5",
+      "source": "step_05_compare.py",
+      "firstline": "91",
+      "lastline": "106",
+      "wrapper": "listings/ch09/lst-step-05-10.tex",
+      "label": "lst:ch09-step-05-10",
+      "sha256": "a749f3bed3df64fdceb4bb76a8ddddb61fa83f015db6ffcb6ee594b9d3a988aa"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "1",
+      "lastline": "16",
+      "wrapper": "listings/ch09/lst-step-06-01.tex",
+      "label": "lst:ch09-step-06-01",
+      "sha256": "64660ef784c9357ec745b7544ec456f9d5fcac388e590c680a0f559f3e1790d9"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "17",
+      "lastline": "25",
+      "wrapper": "listings/ch09/lst-step-06-02.tex",
+      "label": "lst:ch09-step-06-02",
+      "sha256": "e969c917dd17f53aabf2c71f4bc564ec69f125ac21eafc722ac3f9566903d447"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "26",
+      "lastline": "44",
+      "wrapper": "listings/ch09/lst-step-06-03.tex",
+      "label": "lst:ch09-step-06-03",
+      "sha256": "a82d6f1bae4868293f96ae1926b6e1971fe8b102740c677f65eb7fa5eccaa302"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "45",
+      "lastline": "58",
+      "wrapper": "listings/ch09/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch09-chapter-summary-and-handoff",
+      "sha256": "3c5d2aca959d4b0567f3bc958987965367d40d1632d5da2c915a94c8998c0a30"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "59",
+      "lastline": "67",
+      "wrapper": "listings/ch09/lst-step-06-05.tex",
+      "label": "lst:ch09-step-06-05",
+      "sha256": "1f3991c752009bf88675bb98458a3ac1dd62329f660807afe34611e6821d2468"
+    },
+    {
+      "section": "9.6",
+      "source": "step_06_resume.py",
+      "firstline": "68",
+      "lastline": "77",
+      "wrapper": "listings/ch09/lst-step-06-06.tex",
+      "label": "lst:ch09-step-06-06",
+      "sha256": "af6132d29ecdc78b54b737fa333ffa51967a988a8a44a0a7f73b5f4dc9f886cd"
+    },
+    {
+      "section": "10.1",
+      "source": "step_01_config.py",
+      "firstline": "1",
+      "lastline": "20",
+      "wrapper": "listings/ch10/lst-step-01-01.tex",
+      "label": "lst:ch10-step-01-01",
+      "sha256": "2ca3ba868194fad782d64a8c15fa52d7185be82689acea5a231df89353a8a8b2"
+    },
+    {
+      "section": "10.1",
+      "source": "step_01_config.py",
+      "firstline": "21",
+      "lastline": "40",
+      "wrapper": "listings/ch10/lst-configuration-objects-and-model-variants.tex",
+      "label": "lst:ch10-configuration-objects-and-model-variants",
+      "sha256": "8d83a53637264397a7fd3e49e151cd3b828034163105f5ab14572284981cb50a"
+    },
+    {
+      "section": "10.1",
+      "source": "step_01_config.py",
+      "firstline": "41",
+      "lastline": "59",
+      "wrapper": "listings/ch10/lst-step-01-03.tex",
+      "label": "lst:ch10-step-01-03",
+      "sha256": "987b11b234cef8b0781f95f5864158ff48aa3f55559ca0ba518f4800c2c0ddde"
+    },
+    {
+      "section": "10.1",
+      "source": "step_01_config.py",
+      "firstline": "60",
+      "lastline": "74",
+      "wrapper": "listings/ch10/lst-step-01-04.tex",
+      "label": "lst:ch10-step-01-04",
+      "sha256": "25e28a763cb0f632cef34b8545c69328a8fe6fec0610ba59cb765500fe0246ae"
+    },
+    {
+      "section": "10.1",
+      "source": "step_01_config.py",
+      "firstline": "75",
+      "lastline": "83",
+      "wrapper": "listings/ch10/lst-step-01-05.tex",
+      "label": "lst:ch10-step-01-05",
+      "sha256": "e73fee1d96bb9dfe50fa37140ae7b85879102a2c3380145634bea59485f98056"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "1",
+      "lastline": "11",
+      "wrapper": "listings/ch10/lst-step-02-01.tex",
+      "label": "lst:ch10-step-02-01",
+      "sha256": "3914e1108ecc63f8bb741ccea83395c594d3588d5b30fb57fcbeebb5ea3141f3"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "12",
+      "lastline": "25",
+      "wrapper": "listings/ch10/lst-decoder-block-with-dense-prefix-and-moe-layers.tex",
+      "label": "lst:ch10-decoder-block-with-dense-prefix-and-moe-layers",
+      "sha256": "02e79504635751cdcb620c8a04c10409c1bb1f97cfc0605e329ec73fdbc0c213"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "26",
+      "lastline": "31",
+      "wrapper": "listings/ch10/lst-step-02-03.tex",
+      "label": "lst:ch10-step-02-03",
+      "sha256": "c89645e04cbee8abbee69d0584b577a0bc2993071d5a2c970808aabed3db8aa3"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "32",
+      "lastline": "38",
+      "wrapper": "listings/ch10/lst-step-02-04.tex",
+      "label": "lst:ch10-step-02-04",
+      "sha256": "369eda6f56924bd61f50fbfc7bacbbea44625265d5f16a040c8305f7fd4f28c8"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "39",
+      "lastline": "44",
+      "wrapper": "listings/ch10/lst-step-02-05.tex",
+      "label": "lst:ch10-step-02-05",
+      "sha256": "e204088d1142ba3f1cf08e51c99556076dccd55ef8e593eca6d38b86121e84fa"
+    },
+    {
+      "section": "10.2",
+      "source": "step_02_block.py",
+      "firstline": "45",
+      "lastline": "56",
+      "wrapper": "listings/ch10/lst-step-02-06.tex",
+      "label": "lst:ch10-step-02-06",
+      "sha256": "45388de6945cff114a0d7c735b28c85987245fa648cee0b4b6f0908fe16966d5"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch10/lst-step-03-01.tex",
+      "label": "lst:ch10-step-03-01",
+      "sha256": "a89ecf1d47b61fd38e1fd90e2f14a094a4f2e5b318a4a553c14d3322f3fc73a9"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "9",
+      "lastline": "19",
+      "wrapper": "listings/ch10/lst-step-03-02.tex",
+      "label": "lst:ch10-step-03-02",
+      "sha256": "9e472f2d3490e69d6b4812ad484463b65d0e179888ef40ca2342891ed3e1144d"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "20",
+      "lastline": "31",
+      "wrapper": "listings/ch10/lst-forward-pass-outputs-and-loss-dictionary.tex",
+      "label": "lst:ch10-forward-pass-outputs-and-loss-dictionary",
+      "sha256": "bf20e8d3fc6afa06c10a66f5a94a0bff46eab5083aaa2852feef7e328b900d6f"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "32",
+      "lastline": "39",
+      "wrapper": "listings/ch10/lst-step-03-04.tex",
+      "label": "lst:ch10-step-03-04",
+      "sha256": "fc914eaced860a3daf741444d5343731f8b8eb0d2365ac4bdb12fd881698674d"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "40",
+      "lastline": "46",
+      "wrapper": "listings/ch10/lst-step-03-05.tex",
+      "label": "lst:ch10-step-03-05",
+      "sha256": "f8c236a111865c6db03274a5d047b7af51133b8e7ec4c424e6ae399684feca2e"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "47",
+      "lastline": "59",
+      "wrapper": "listings/ch10/lst-step-03-06.tex",
+      "label": "lst:ch10-step-03-06",
+      "sha256": "7f67c976aecc176af607195182cf03129bdf9139ade56a2511052a8195d357a1"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "60",
+      "lastline": "65",
+      "wrapper": "listings/ch10/lst-step-03-07.tex",
+      "label": "lst:ch10-step-03-07",
+      "sha256": "3520fd4cf3a664a60d73b167238e9907a54c07909242f358ff076703f5c61610"
+    },
+    {
+      "section": "10.3",
+      "source": "step_03_decoder.py",
+      "firstline": "66",
+      "lastline": "75",
+      "wrapper": "listings/ch10/lst-step-03-08.tex",
+      "label": "lst:ch10-step-03-08",
+      "sha256": "a56dadd63ab166c98763bfc39474fdf2a2aaa037f839fb9540d2798baf309584"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "1",
+      "lastline": "13",
+      "wrapper": "listings/ch10/lst-step-04-01.tex",
+      "label": "lst:ch10-step-04-01",
+      "sha256": "143dd2333021d18e85b00297e6bb2a12e50b38ff6da2586938846f93803452dd"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "14",
+      "lastline": "24",
+      "wrapper": "listings/ch10/lst-step-04-02.tex",
+      "label": "lst:ch10-step-04-02",
+      "sha256": "95830a54c7290d594bf8079f11adb304bf328ecf7641d6d89a6a5c7696750a6e"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "25",
+      "lastline": "34",
+      "wrapper": "listings/ch10/lst-step-04-03.tex",
+      "label": "lst:ch10-step-04-03",
+      "sha256": "55d612fdabc7a77d01e132d8d8e0b1476aad90682c9c92d07af9b4ce2f93b516"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "35",
+      "lastline": "49",
+      "wrapper": "listings/ch10/lst-step-04-04.tex",
+      "label": "lst:ch10-step-04-04",
+      "sha256": "15e49d32cf2902767d501aed7b7a68017c6792d600688633d4f2a990da7803c5"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "50",
+      "lastline": "59",
+      "wrapper": "listings/ch10/lst-step-04-05.tex",
+      "label": "lst:ch10-step-04-05",
+      "sha256": "c748dfce987ec2026caa94caeccb033b1ecf4f2f20d00af9421ec8392c5137d5"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "60",
+      "lastline": "78",
+      "wrapper": "listings/ch10/lst-step-04-06.tex",
+      "label": "lst:ch10-step-04-06",
+      "sha256": "c4f7ab9c36c39fea721de21aef5403e4cf9b558fafd3ff554df86c5027ab65ab"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "79",
+      "lastline": "92",
+      "wrapper": "listings/ch10/lst-training-and-sampling-scripts.tex",
+      "label": "lst:ch10-training-and-sampling-scripts",
+      "sha256": "145ee9cf525d928ff11f06ba2093213f1bfb0bd0df59ccec98cc63a118c4b3bd"
+    },
+    {
+      "section": "10.4",
+      "source": "step_04_train.py",
+      "firstline": "93",
+      "lastline": "103",
+      "wrapper": "listings/ch10/lst-step-04-08.tex",
+      "label": "lst:ch10-step-04-08",
+      "sha256": "6ec9ec151136d455ca9cec7cdfc8bc00b9cbdf816d8b272397195da469cc95c5"
+    },
+    {
+      "section": "10.5",
+      "source": "step_05_smoke.py",
+      "firstline": "1",
+      "lastline": "19",
+      "wrapper": "listings/ch10/lst-step-05-01.tex",
+      "label": "lst:ch10-step-05-01",
+      "sha256": "65a0650564c7bd75b2b684fd38f7f43c71edfb6cdf903b055960eaa58537f227"
+    },
+    {
+      "section": "10.5",
+      "source": "step_05_smoke.py",
+      "firstline": "20",
+      "lastline": "26",
+      "wrapper": "listings/ch10/lst-step-05-02.tex",
+      "label": "lst:ch10-step-05-02",
+      "sha256": "073467c30736f9be84e7579e7f7c608df3ab9398b43f9ff99c0bac2a248aeeac"
+    },
+    {
+      "section": "10.5",
+      "source": "step_05_smoke.py",
+      "firstline": "27",
+      "lastline": "36",
+      "wrapper": "listings/ch10/lst-full-model-smoke-tests.tex",
+      "label": "lst:ch10-full-model-smoke-tests",
+      "sha256": "3ac7d54d564ea38de317fa2df2f40fbd6c74c6fae00a2d9088889cfa4dc463f2"
+    },
+    {
+      "section": "10.5",
+      "source": "step_05_smoke.py",
+      "firstline": "37",
+      "lastline": "41",
+      "wrapper": "listings/ch10/lst-step-05-04.tex",
+      "label": "lst:ch10-step-05-04",
+      "sha256": "ef84b6e3210404ad38c653aaccea01b2982a46ab820cda3905e94f08e119de22"
+    },
+    {
+      "section": "10.5",
+      "source": "step_05_smoke.py",
+      "firstline": "42",
+      "lastline": "49",
+      "wrapper": "listings/ch10/lst-step-05-05.tex",
+      "label": "lst:ch10-step-05-05",
+      "sha256": "715b94d9ea7fe1c55b53b7cffe44198cbebb050b4de8e1c0c87472f929f0a8e9"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch10/lst-step-06-01.tex",
+      "label": "lst:ch10-step-06-01",
+      "sha256": "9e1476aa0241df9dce606beba79ba496c77be32010f289bb91afd37e13cbd9b2"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "9",
+      "lastline": "20",
+      "wrapper": "listings/ch10/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch10-chapter-summary-and-handoff",
+      "sha256": "a4aaaf31544912ffbe02fefacf76f767c874973dbd37df3a885059e8fb7017eb"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "21",
+      "lastline": "37",
+      "wrapper": "listings/ch10/lst-step-06-03.tex",
+      "label": "lst:ch10-step-06-03",
+      "sha256": "c33f32f1d8a751082b01ac8364300e65e82f2e95d82068f451ed88502bddc459"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "38",
+      "lastline": "49",
+      "wrapper": "listings/ch10/lst-step-06-04.tex",
+      "label": "lst:ch10-step-06-04",
+      "sha256": "09c800b507e1e14567ad79c5feb0bc09eb98224cc70e6edcae73b56922ecb8ac"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "50",
+      "lastline": "55",
+      "wrapper": "listings/ch10/lst-step-06-05.tex",
+      "label": "lst:ch10-step-06-05",
+      "sha256": "c432af2c053e4e1a7e4c16f3508e9245666239d53c7b8ce3a4e6c50acd3e085a"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "56",
+      "lastline": "66",
+      "wrapper": "listings/ch10/lst-step-06-06.tex",
+      "label": "lst:ch10-step-06-06",
+      "sha256": "0334872398286f1c8493a9c01ad9028f5b8b886973b749d7b8a23c1a9d2d75fc"
+    },
+    {
+      "section": "10.6",
+      "source": "step_06_compare.py",
+      "firstline": "67",
+      "lastline": "73",
+      "wrapper": "listings/ch10/lst-step-06-07.tex",
+      "label": "lst:ch10-step-06-07",
+      "sha256": "38c3074f23f32f772d7a1ed07fd16942b7abc8d8cc3185257b9fc63f62d0068f"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "1",
+      "lastline": "5",
+      "wrapper": "listings/ch11/lst-step-01-01.tex",
+      "label": "lst:ch11-step-01-01",
+      "sha256": "03d8329a6995cf54a78f49d7352b1c010b3781c2af784bf989a6c126310a542a"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "6",
+      "lastline": "15",
+      "wrapper": "listings/ch11/lst-step-01-02.tex",
+      "label": "lst:ch11-step-01-02",
+      "sha256": "111258fd1bd503da987f5b4f8ce2744afefd7e4dad02e6be359817a4c547f00f"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "16",
+      "lastline": "26",
+      "wrapper": "listings/ch11/lst-step-01-03.tex",
+      "label": "lst:ch11-step-01-03",
+      "sha256": "b4dfbbe125f0c09413b7933de0cf429289c10c3dbc73a6f93bad1eb3f6468dd4"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "27",
+      "lastline": "34",
+      "wrapper": "listings/ch11/lst-step-01-04.tex",
+      "label": "lst:ch11-step-01-04",
+      "sha256": "ebb171b9ea29131d51ea5c0cb508ecec6a40975c8fad97fd9c7b9a1e3b5243d5"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "35",
+      "lastline": "45",
+      "wrapper": "listings/ch11/lst-experiment-design-for-a-from-scratch-book.tex",
+      "label": "lst:ch11-experiment-design-for-a-from-scratch-book",
+      "sha256": "8cd0a7be5cb54bb7547f542428db80a001fcc0fce2719390b7a2c9c6a7c6c3d9"
+    },
+    {
+      "section": "11.1",
+      "source": "step_01_plan.py",
+      "firstline": "46",
+      "lastline": "56",
+      "wrapper": "listings/ch11/lst-step-01-06.tex",
+      "label": "lst:ch11-step-01-06",
+      "sha256": "9240ac6342930a0d2db0b74128dff80f6d15e4d8a4c67bedea50ed4e1321885b"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "1",
+      "lastline": "12",
+      "wrapper": "listings/ch11/lst-step-02-01.tex",
+      "label": "lst:ch11-step-02-01",
+      "sha256": "f6cb9429dda846e09b7bcc1d444a8b749e4786ad06cb5e98ff096e21fd0eb5ef"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "13",
+      "lastline": "24",
+      "wrapper": "listings/ch11/lst-dataset-preparation-and-reproducibility.tex",
+      "label": "lst:ch11-dataset-preparation-and-reproducibility",
+      "sha256": "fe8c0df920e2bdf89f3a978d7274d9348d4c58bc7079a4f06fb81e8fb53baf76"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "25",
+      "lastline": "28",
+      "wrapper": "listings/ch11/lst-step-02-03.tex",
+      "label": "lst:ch11-step-02-03",
+      "sha256": "04fca9998d19936e6845db26b670ac81aa2e57591c7675a202bf3dce5a3f3d4b"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "29",
+      "lastline": "39",
+      "wrapper": "listings/ch11/lst-step-02-04.tex",
+      "label": "lst:ch11-step-02-04",
+      "sha256": "9472890b59d3d239c44d29f99b90561c6b5a7e79ed44b93ddc14f20a19aa141a"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "40",
+      "lastline": "51",
+      "wrapper": "listings/ch11/lst-step-02-05.tex",
+      "label": "lst:ch11-step-02-05",
+      "sha256": "bbd6dedd4115b43e3b5a72b4cdedc6d2ccd956b7370fa9a968490124a00acfcf"
+    },
+    {
+      "section": "11.2",
+      "source": "step_02_data.py",
+      "firstline": "52",
+      "lastline": "58",
+      "wrapper": "listings/ch11/lst-step-02-06.tex",
+      "label": "lst:ch11-step-02-06",
+      "sha256": "e3993124f1ee85a03e2d4c98cfa43a7fca949c55edafd43fc6f48a02b639a766"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "1",
+      "lastline": "9",
+      "wrapper": "listings/ch11/lst-step-03-01.tex",
+      "label": "lst:ch11-step-03-01",
+      "sha256": "6bafd399b3429cea549aa7d1aac1dc34384c0a99375918577ddc553db7d1b936"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "10",
+      "lastline": "20",
+      "wrapper": "listings/ch11/lst-step-03-02.tex",
+      "label": "lst:ch11-step-03-02",
+      "sha256": "f9a8aaa8bf4a8b04a17fddbd291fd4ca4131ab6bd13f7c5a7b3d8e36649cbee3"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "21",
+      "lastline": "29",
+      "wrapper": "listings/ch11/lst-loss-curves-and-routing-dashboards.tex",
+      "label": "lst:ch11-loss-curves-and-routing-dashboards",
+      "sha256": "5942b70272b0d86b9ea3c70582f06c406d88f42a8241baaefdcfceeb584beb7f"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "30",
+      "lastline": "43",
+      "wrapper": "listings/ch11/lst-step-03-04.tex",
+      "label": "lst:ch11-step-03-04",
+      "sha256": "05ae6ea542a6fa7f6279976eee2303114686648a607e016008a6e8588098d271"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "44",
+      "lastline": "52",
+      "wrapper": "listings/ch11/lst-step-03-05.tex",
+      "label": "lst:ch11-step-03-05",
+      "sha256": "b723dad4c6d69e9aa73f85c469e1a41e1a2430532be2a1aa89d780237187b9f4"
+    },
+    {
+      "section": "11.3",
+      "source": "step_03_measure.py",
+      "firstline": "53",
+      "lastline": "60",
+      "wrapper": "listings/ch11/lst-step-03-06.tex",
+      "label": "lst:ch11-step-03-06",
+      "sha256": "df75f5de0a9b99c9b9af8ef6b2a6929dba11888e5b49806e7d7181af3e631b62"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch11/lst-step-04-01.tex",
+      "label": "lst:ch11-step-04-01",
+      "sha256": "5330695fb1e6859a2e3c84ff3086a13983cffa7ac6ca00c1ed6473e2a6d950cd"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "9",
+      "lastline": "17",
+      "wrapper": "listings/ch11/lst-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced.tex",
+      "label": "lst:ch11-ablation-matrix-dense-top-1-top-2-shared-and-bias-balanced",
+      "sha256": "0626314e916872e2e1cbd773f1cfa199f33488b345f875522fdd1947fdf2a6c9"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "18",
+      "lastline": "25",
+      "wrapper": "listings/ch11/lst-step-04-03.tex",
+      "label": "lst:ch11-step-04-03",
+      "sha256": "5a44834b6217e81c2b55e2dce5d6c2113750879fa053a05a0c7d70a46df4c717"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "26",
+      "lastline": "32",
+      "wrapper": "listings/ch11/lst-step-04-04.tex",
+      "label": "lst:ch11-step-04-04",
+      "sha256": "bae0f14cf2cd952aa72984d178655ed5d0890eef5deab9108d2f2262a36790a9"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "33",
+      "lastline": "42",
+      "wrapper": "listings/ch11/lst-step-04-05.tex",
+      "label": "lst:ch11-step-04-05",
+      "sha256": "340b991da14aecb4129503b6c088d8c443ab2cd98ec1ceb2a7ce144b001ec682"
+    },
+    {
+      "section": "11.4",
+      "source": "step_04_run.py",
+      "firstline": "43",
+      "lastline": "52",
+      "wrapper": "listings/ch11/lst-step-04-06.tex",
+      "label": "lst:ch11-step-04-06",
+      "sha256": "cd4f5b764c3c6ed3d272725e0f7aff3dbe2044697d3e54f906671205966ac342"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "1",
+      "lastline": "9",
+      "wrapper": "listings/ch11/lst-step-05-01.tex",
+      "label": "lst:ch11-step-05-01",
+      "sha256": "6b56d5adf4a8d7716e0d47698ac61c335d1232c0525fcd8e093610dc67046239"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "10",
+      "lastline": "17",
+      "wrapper": "listings/ch11/lst-step-05-02.tex",
+      "label": "lst:ch11-step-05-02",
+      "sha256": "97d812406cd6320cab105f64336331a6dd46d5a716d98fbd30652c928ddc47d6"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "18",
+      "lastline": "27",
+      "wrapper": "listings/ch11/lst-interpreting-expert-behavior-carefully.tex",
+      "label": "lst:ch11-interpreting-expert-behavior-carefully",
+      "sha256": "85c1057f557907363150d3e6448b98e28835db2ca68193e67f71378cf3fd969e"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "28",
+      "lastline": "32",
+      "wrapper": "listings/ch11/lst-step-05-04.tex",
+      "label": "lst:ch11-step-05-04",
+      "sha256": "cf2bc2b05580bfaf3c3bae9ba58df3ac5ccffb2b7eb4ce0c13aae3a6993af657"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "33",
+      "lastline": "40",
+      "wrapper": "listings/ch11/lst-step-05-05.tex",
+      "label": "lst:ch11-step-05-05",
+      "sha256": "298805487863ba8a4f5667622647425094f5a2533c46107e977754e13276e23e"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "41",
+      "lastline": "52",
+      "wrapper": "listings/ch11/lst-step-05-06.tex",
+      "label": "lst:ch11-step-05-06",
+      "sha256": "d6b2c3ee05a44eff0ddeae38dac094e1d1073da07216f29f51087a95bdc79c39"
+    },
+    {
+      "section": "11.5",
+      "source": "step_05_probe.py",
+      "firstline": "53",
+      "lastline": "60",
+      "wrapper": "listings/ch11/lst-step-05-07.tex",
+      "label": "lst:ch11-step-05-07",
+      "sha256": "68552d52bffc243621c6392d927c47c7727ad67dc0a3086b1fc46b3812db45d0"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch11/lst-step-06-01.tex",
+      "label": "lst:ch11-step-06-01",
+      "sha256": "95253e447c5d69783e7b687ed58374f87de6eddc164de91f3f46782a00d9a327"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "9",
+      "lastline": "22",
+      "wrapper": "listings/ch11/lst-step-06-02.tex",
+      "label": "lst:ch11-step-06-02",
+      "sha256": "b782f941d3dfd8c9caf078169ea890943d274dd3e04be1ad8e9b456ff65eb209"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "23",
+      "lastline": "32",
+      "wrapper": "listings/ch11/lst-chapter-summary-and-handoff.tex",
+      "label": "lst:ch11-chapter-summary-and-handoff",
+      "sha256": "c19ba0470dd4803b3714de46ebacabb05e602bdf2793757f858779b613dd81cd"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "33",
+      "lastline": "41",
+      "wrapper": "listings/ch11/lst-step-06-04.tex",
+      "label": "lst:ch11-step-06-04",
+      "sha256": "9dd166a330fd2b697a6292c2a56e1a497fa718b175264ef8a5338b421c22a83f"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "42",
+      "lastline": "56",
+      "wrapper": "listings/ch11/lst-step-06-05.tex",
+      "label": "lst:ch11-step-06-05",
+      "sha256": "2da666da6202ee046385b6dd56be37aa122fb37b1feab6a62170ca85a131ae95"
+    },
+    {
+      "section": "11.6",
+      "source": "step_06_report.py",
+      "firstline": "57",
+      "lastline": "71",
+      "wrapper": "listings/ch11/lst-step-06-06.tex",
+      "label": "lst:ch11-step-06-06",
+      "sha256": "3865e8f324f1a1968c2b473a1387f0b90fe828d0419bc2f4fbaf6a4a05959ea0"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "1",
+      "lastline": "10",
+      "wrapper": "listings/ch12/lst-step-01-01.tex",
+      "label": "lst:ch12-step-01-01",
+      "sha256": "9f8156997372d8bccae7b56a4125f465a038bd5747f61d6f67b390c1c02a7860"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "11",
+      "lastline": "15",
+      "wrapper": "listings/ch12/lst-step-01-02.tex",
+      "label": "lst:ch12-step-01-02",
+      "sha256": "5f453c69a5fd13edf713e9eb05f20335b7b4e267cf63b50c2db04a615d8bc71a"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "16",
+      "lastline": "26",
+      "wrapper": "listings/ch12/lst-step-01-03.tex",
+      "label": "lst:ch12-step-01-03",
+      "sha256": "da6071309f07e63b3e517f4cd6766548096ea43603251d2b0fdc0dd52a30a9f5"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "27",
+      "lastline": "33",
+      "wrapper": "listings/ch12/lst-step-01-04.tex",
+      "label": "lst:ch12-step-01-04",
+      "sha256": "fb5ab57bcf0018a6a9857da852871da1e176e39ecda53289efca64e65bb894eb"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "34",
+      "lastline": "41",
+      "wrapper": "listings/ch12/lst-autoregressive-inference-with-sparse-ffns.tex",
+      "label": "lst:ch12-autoregressive-inference-with-sparse-ffns",
+      "sha256": "bb14d9d9b9d84fb4d52b9b88602534a7f0925fb08453a3bf6eb0ffd7694a047d"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "42",
+      "lastline": "50",
+      "wrapper": "listings/ch12/lst-step-01-06.tex",
+      "label": "lst:ch12-step-01-06",
+      "sha256": "1da35fbdc5c3da15819de735f922c791bf5140c9b757c9a63d9dd8a3afb3df53"
+    },
+    {
+      "section": "12.1",
+      "source": "step_01_generate.py",
+      "firstline": "51",
+      "lastline": "60",
+      "wrapper": "listings/ch12/lst-step-01-07.tex",
+      "label": "lst:ch12-step-01-07",
+      "sha256": "eb7eb5cd0e7ba5fdc37fe2ddeb37455bbea31ff7a3d269b1eafee48fbbc1439e"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "1",
+      "lastline": "5",
+      "wrapper": "listings/ch12/lst-step-02-01.tex",
+      "label": "lst:ch12-step-02-01",
+      "sha256": "8eb9029b7c11b3456450b2b5ab683470e709596df93b7e8bb67864c9eab79209"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "6",
+      "lastline": "13",
+      "wrapper": "listings/ch12/lst-step-02-02.tex",
+      "label": "lst:ch12-step-02-02",
+      "sha256": "83e31c8cea7def06c3ad5e3c96b51ab712117c98c1c2d6c4e9aa408ea2c7165a"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "14",
+      "lastline": "24",
+      "wrapper": "listings/ch12/lst-batching-routed-tokens-at-inference.tex",
+      "label": "lst:ch12-batching-routed-tokens-at-inference",
+      "sha256": "2cba0095a6a03d655fb4c3bf5d90ff42d1bfe3f1ea15ed3013a49504ac5d05f4"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "25",
+      "lastline": "35",
+      "wrapper": "listings/ch12/lst-step-02-04.tex",
+      "label": "lst:ch12-step-02-04",
+      "sha256": "2e637c25cbadb2ce0a6dcb72ffcdbb2e431a835a1d586cf19195b4db0a9dae09"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "36",
+      "lastline": "46",
+      "wrapper": "listings/ch12/lst-step-02-05.tex",
+      "label": "lst:ch12-step-02-05",
+      "sha256": "56e30de0e4c35d2e7b6602334cc1dbf62896efe6f2baadcb6ccde7600895665f"
+    },
+    {
+      "section": "12.2",
+      "source": "step_02_batch.py",
+      "firstline": "47",
+      "lastline": "51",
+      "wrapper": "listings/ch12/lst-step-02-06.tex",
+      "label": "lst:ch12-step-02-06",
+      "sha256": "fb9395473eb1c4abdf21e5f2d37d99df002fe7119367cce5b2659710e43d66bf"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "1",
+      "lastline": "6",
+      "wrapper": "listings/ch12/lst-step-03-01.tex",
+      "label": "lst:ch12-step-03-01",
+      "sha256": "3370b99939d2355e5b454a895ec864895d5b14b9a8336ad6bae39a08ba3519ae"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "7",
+      "lastline": "15",
+      "wrapper": "listings/ch12/lst-step-03-02.tex",
+      "label": "lst:ch12-step-03-02",
+      "sha256": "b521037a02ce1c9e033b7438beff843cc5fa678af7a0bc51a468b0402600b3fb"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "16",
+      "lastline": "25",
+      "wrapper": "listings/ch12/lst-compute-memory-and-active-parameter-accounting.tex",
+      "label": "lst:ch12-compute-memory-and-active-parameter-accounting",
+      "sha256": "db7cdc642793e008540dddaf4e14a784115b8e335fd1db21d4b314669b83f993"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "26",
+      "lastline": "33",
+      "wrapper": "listings/ch12/lst-step-03-04.tex",
+      "label": "lst:ch12-step-03-04",
+      "sha256": "ac9c849880567153a3ee08298c90a274055787d343236c3d0bf5d530bd8cfe23"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "34",
+      "lastline": "41",
+      "wrapper": "listings/ch12/lst-step-03-05.tex",
+      "label": "lst:ch12-step-03-05",
+      "sha256": "48bd5b00339a79bad18c8f902eca47a35e3d849fd27b8d6930e2d07a124d2b2f"
+    },
+    {
+      "section": "12.3",
+      "source": "step_03_cost.py",
+      "firstline": "42",
+      "lastline": "49",
+      "wrapper": "listings/ch12/lst-step-03-06.tex",
+      "label": "lst:ch12-step-03-06",
+      "sha256": "30bf11ae9478e898aa1410437f327a8f463b687a4648bf3f43d913e8758f12b9"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "1",
+      "lastline": "12",
+      "wrapper": "listings/ch12/lst-step-04-01.tex",
+      "label": "lst:ch12-step-04-01",
+      "sha256": "64c187149e5bd177202d3b8445e2f02eeef689dc971e51f39d386144420efcf3"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "13",
+      "lastline": "24",
+      "wrapper": "listings/ch12/lst-expert-parallelism-and-all-to-all-communication.tex",
+      "label": "lst:ch12-expert-parallelism-and-all-to-all-communication",
+      "sha256": "2f34980a2b984d20baf4cb918b9f3e5c8aa4fc72faafe17ed420809a987a10b9"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "25",
+      "lastline": "33",
+      "wrapper": "listings/ch12/lst-step-04-03.tex",
+      "label": "lst:ch12-step-04-03",
+      "sha256": "c24f6f44747319c05464134c56373c8120f4aac175be9fd0c9ee403a72a47be7"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "34",
+      "lastline": "39",
+      "wrapper": "listings/ch12/lst-step-04-04.tex",
+      "label": "lst:ch12-step-04-04",
+      "sha256": "c5110cebdb853d8dd647b12566eeead793d6bd9b9a552809b0a810ae92e6c139"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "40",
+      "lastline": "48",
+      "wrapper": "listings/ch12/lst-step-04-05.tex",
+      "label": "lst:ch12-step-04-05",
+      "sha256": "4b33695486dbc037d86ee5c40da925c9db757373e9eeecfef361f7b9d4acc64b"
+    },
+    {
+      "section": "12.4",
+      "source": "step_04_traffic.py",
+      "firstline": "49",
+      "lastline": "56",
+      "wrapper": "listings/ch12/lst-step-04-06.tex",
+      "label": "lst:ch12-step-04-06",
+      "sha256": "2b6a291f49800715e5d671c75b03f0b74bac15210d54f4753752c590471f319e"
+    },
+    {
+      "section": "12.5",
+      "source": "step_05_compare.py",
+      "firstline": "1",
+      "lastline": "17",
+      "wrapper": "listings/ch12/lst-step-05-01.tex",
+      "label": "lst:ch12-step-05-01",
+      "sha256": "4c78d7c9013b00d03c8a79c0deab19c761f3c55f670afb3c86eca633b7b2687e"
+    },
+    {
+      "section": "12.5",
+      "source": "step_05_compare.py",
+      "firstline": "18",
+      "lastline": "26",
+      "wrapper": "listings/ch12/lst-step-05-02.tex",
+      "label": "lst:ch12-step-05-02",
+      "sha256": "4e4d099cd0c736d4a23fa2c30207aeb7f7873546b928f6a3b28d0f65ba17aa0c"
+    },
+    {
+      "section": "12.5",
+      "source": "step_05_compare.py",
+      "firstline": "27",
+      "lastline": "32",
+      "wrapper": "listings/ch12/lst-step-05-03.tex",
+      "label": "lst:ch12-step-05-03",
+      "sha256": "22fca5d18b86b51062c6cd8f494371c689f233b0609056e2abdb2c68681b2fea"
+    },
+    {
+      "section": "12.5",
+      "source": "step_05_compare.py",
+      "firstline": "33",
+      "lastline": "39",
+      "wrapper": "listings/ch12/lst-mapping-the-book-model-to-production-moe-families.tex",
+      "label": "lst:ch12-mapping-the-book-model-to-production-moe-families",
+      "sha256": "fa7f3496b02bc01aca6683cd572bf9f016c27b1548e0c816958a4eef9bd43f2b"
+    },
+    {
+      "section": "12.5",
+      "source": "step_05_compare.py",
+      "firstline": "40",
+      "lastline": "44",
+      "wrapper": "listings/ch12/lst-step-05-05.tex",
+      "label": "lst:ch12-step-05-05",
+      "sha256": "99e9333618d20388eeb3c89a78a138064d2ef9dd10b530ac7aeda68e749e5231"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "1",
+      "lastline": "8",
+      "wrapper": "listings/ch12/lst-step-06-01.tex",
+      "label": "lst:ch12-step-06-01",
+      "sha256": "cdf6d87633ec18481dae5f0baf5ff081a4a2aad3a753ca97bb886b5125af1ccf"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "9",
+      "lastline": "13",
+      "wrapper": "listings/ch12/lst-step-06-02.tex",
+      "label": "lst:ch12-step-06-02",
+      "sha256": "eb919f3ad694cdb2e4e028f892c645f61e39a3e6dfe26cd137903e7a3bf14bbd"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "14",
+      "lastline": "26",
+      "wrapper": "listings/ch12/lst-book-summary-and-next-steps.tex",
+      "label": "lst:ch12-book-summary-and-next-steps",
+      "sha256": "1b70f4fc9a314d5360bae2df47574010cd5e1cc436910303319a92e68b3c4d5e"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "27",
+      "lastline": "34",
+      "wrapper": "listings/ch12/lst-step-06-04.tex",
+      "label": "lst:ch12-step-06-04",
+      "sha256": "3cc38a53b96e0e1f65e243c5919b980f4739485b69d76b3f4ab76469be5a649e"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "35",
+      "lastline": "46",
+      "wrapper": "listings/ch12/lst-step-06-05.tex",
+      "label": "lst:ch12-step-06-05",
+      "sha256": "7819231871c713b8d6155f78b1479657fa9105e1f41af3a5780e1da2373db252"
+    },
+    {
+      "section": "12.6",
+      "source": "step_06_benchmark.py",
+      "firstline": "47",
+      "lastline": "53",
+      "wrapper": "listings/ch12/lst-step-06-06.tex",
+      "label": "lst:ch12-step-06-06",
+      "sha256": "01f2f8bb450c70f2a2fdc1a74db17b70232e296cd1ed239016876361bcf87998"
+    }
+  ],
+  "transcripts": [
+    {
+      "name": "shared/outputs/ch01/exercise_solutions.log",
+      "sha256": "058611ea4ddd3cdc803452b6873f136d3972a9cd0b66aecd9a303018b7a1d471",
+      "longest_line": 78,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_01_dense.log",
+      "sha256": "243e3dcae2bc7769fd8fa6681287fb300624ae16d9ac8385908b005b707c6acd",
+      "longest_line": 70,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "{'params': 512, 'macs_per_token': 512, 'macs_batch': 2048}"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_02_experts.log",
+      "sha256": "1c5bbeb4c688df803ac381a7d95e8d3c5694377e32028bd0ba57c644feed1492",
+      "longest_line": 69,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_03_weighted.log",
+      "sha256": "cee087258304ed29c1a36bcf4e5f953d52bb0def4a83d541958a648b805fe7d3",
+      "longest_line": 56,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_04_trace.log",
+      "sha256": "1857981e53ab0719e5bea229eff8b65042e8c6d1c4f08cd8f1844a5d190e1562",
+      "longest_line": 79,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_05_config.log",
+      "sha256": "54f1b6744abcb48e6d455b41f2a3c8da99234e3cdcc4d81a23cefaca659ef398",
+      "longest_line": 46,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch01/step_06_verify.log",
+      "sha256": "46f37a1349e26a099382e330376660147e0e75a4d5b0ccf836602b531afe4621",
+      "longest_line": 36,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/exercise_solutions.log",
+      "sha256": "b7868111deeef3ec3c2c56b3cf66abb602c197350ff77b7f3a5d6cddc79874ad",
+      "longest_line": 29,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_01_data.log",
+      "sha256": "5339cacb8458f65175900587eab46d74884ea31505c148c2f5911137cd7b3c00",
+      "longest_line": 39,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "Input: ' gray do'",
+        "Target: 'gray dog'"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_02_embeddings.log",
+      "sha256": "3873c25a07e2f6cba984c2028484dc14c741ee8aacc8e25eb8e4a075f16ef973",
+      "longest_line": 57,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_03_attention.log",
+      "sha256": "da412449b09ee1953a8d9ec4b12334f73645767b6d32d91f1fb8025a2a0f07df",
+      "longest_line": 58,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_04_model.log",
+      "sha256": "8db03f6eaf5daf3976b1ef6dd2dd3cd6351332795e1528325739c21796763a37",
+      "longest_line": 42,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_05_train.log",
+      "sha256": "0766f8b95b66e2678f596177fbbd813e7d5a8408d46be50ec4a81728128e57cf",
+      "longest_line": 45,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "     sample: 'ada hvgrlttuuwwsxqfqean\\nno.o'",
+        "     sample: 'ada holulueue biray bay nox.'",
+        "     sample: 'ada holds a ue fox.q.\\nrdnox.'",
+        "     sample: 'ada holds a ue birdq.\\nrdnog.'",
+        "     sample: 'ada holds a ue fox.\\nrdog.\\nrd'"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/step_06_diagnostics.log",
+      "sha256": "49197b2a6d8108b13a22285af53da80723e71d897eb005f382651282918a51f8",
+      "longest_line": 30,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch02/window_overlap.log",
+      "sha256": "60fb521daf6d0101a6d00e704172eb3feeb84aff5ac2f8197d117e46a8edc07e",
+      "longest_line": 61,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_1.log",
+      "sha256": "7ef5366658f9cbbafc28ce6523b1dda35bc723b9e45ad37a8fa90afd9c69c14e",
+      "longest_line": 75,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_2.log",
+      "sha256": "bf44c959f28bf3d018b45f097b521b2d2a70f85c05df5091996c1b3dbfd850f3",
+      "longest_line": 67,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_3.log",
+      "sha256": "fa37516a6cf0d54e1566d96938730b8f09033bd6819315330c729819c41237b2",
+      "longest_line": 62,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_4.log",
+      "sha256": "c9c852a525f8e0866ad743a63edb03bf499a7348c270db035194b7783a2b77c2",
+      "longest_line": 52,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_5.log",
+      "sha256": "6ac23f41223903f16220fcd2ef9212f2ac69aaa61cc9448122f66262035464e6",
+      "longest_line": 72,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/check_6.log",
+      "sha256": "41284b4aea58dc40a8f169470c3b886a757fa57fb4dcb175853499462f9eb2bd",
+      "longest_line": 70,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch03/exercise_solutions.log",
+      "sha256": "126b487f7689ef46a04d0075bed56df70e24d0d65135aea951e7d4963cdaaab7",
+      "longest_line": 28,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_1.log",
+      "sha256": "4b74e7aa80d526d5a63a0f0c77ba6773aa49cea8942d82ea3b6a0a46768ddfcc",
+      "longest_line": 62,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_2.log",
+      "sha256": "99707fbf477fb60b85d036c7e087e8860a213d6ebd78073d9f4f763798016fcf",
+      "longest_line": 59,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_3.log",
+      "sha256": "bed93fef3fdd406153bdc971c863584e640e290720e3b751f1614f15ec9a5f04",
+      "longest_line": 41,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_4.log",
+      "sha256": "75504580b52df2ef40bc9c863eaf46fd5c800332a56d7ebfe3c84f265466e4cf",
+      "longest_line": 62,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_5.log",
+      "sha256": "cc88e6a3ee4d23724d7ffa8b78212e4a68d6c25f7f24ee199310a5db78b74e86",
+      "longest_line": 59,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/check_6.log",
+      "sha256": "ecf41d1edb955bb26439461f4b804445a114ffb62bcf21a8141ab73f9a003db5",
+      "longest_line": 67,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/exercise_solutions.log",
+      "sha256": "5b3a806c63398849a5ed3edd7e04f535b21db6d3847035dfbf6decfed9116d2b",
+      "longest_line": 28,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch04/occupancy.log",
+      "sha256": "1442b30aa6f2c7a7eb89e931d983de1e0dca44a3a6c9f22cdf178055b82218d5",
+      "longest_line": 52,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_1.log",
+      "sha256": "33a78c681ff57f29cb05990dc6f4fa80ec23666336280088fc1527e1475bb145",
+      "longest_line": 43,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_2.log",
+      "sha256": "22769807733fadeb0ed3e2012f93b7cdfa47abbd014c2f00526d0943e56a83c1",
+      "longest_line": 72,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_3.log",
+      "sha256": "834c56deb54a46d2f01245185141ba010c98781f5061f293681e821fd2bd118f",
+      "longest_line": 66,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_4.log",
+      "sha256": "3afac5e8ed619d9f0aff420f69916f762cae8e573c911d28b9071354a22e123b",
+      "longest_line": 43,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_5.log",
+      "sha256": "4b3260a3d5c44f624a323e844cd581ec20e8522fb0c509bdd94d44e7b413b036",
+      "longest_line": 47,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/check_6.log",
+      "sha256": "42d5bf09e89228d06e18d5c3bd287e0a79a26375c80638bed558c951f8037504",
+      "longest_line": 66,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/exercise_solutions.log",
+      "sha256": "4492cb39518a81e4229ff8214afe1f03fd82419f6d3ceca8ceeb1e1f12b7a99e",
+      "longest_line": 31,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch05/experiments.log",
+      "sha256": "7043b6b3d71bc1a21b3a066d35a3167082382a56c164b71c3c6b98f27a1ad156",
+      "longest_line": 63,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_1.log",
+      "sha256": "f4649c5deb4a8272af3539897c345f44c4bc55c0d80631c43dcf2e0eddabaa9e",
+      "longest_line": 43,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_2.log",
+      "sha256": "1989039f10043ed5baf68ed98c24b21f6d802e883c554103f007b699ea76fa58",
+      "longest_line": 46,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_3.log",
+      "sha256": "98c8241d4055d51d3fe84b78ed5e6db76b1cffaab3b8006e576d44f88b48653d",
+      "longest_line": 34,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_4.log",
+      "sha256": "68f5f51aec1e07d017fb0778b095374e7bd8df519606b15b3b9aa28e4ce451c1",
+      "longest_line": 48,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_5.log",
+      "sha256": "4dda91e32c808622caba9379ee77fafb0ea10521ee61d517b6a5f854cb6fbaeb",
+      "longest_line": 37,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/check_6.log",
+      "sha256": "2b30f8209739dcb50fb76d0d78c4302fd210592535075293814a0d5e5ce9afcb",
+      "longest_line": 39,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/exercise_solutions.log",
+      "sha256": "6849a35fc6c26be8f63e9761cbaaf5be2d2140dddecce63ef687398de7b6003b",
+      "longest_line": 22,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/experiments.log",
+      "sha256": "6587fa54801347c3e42c79c4dcc7d334bd0bf1082a6393b22e02b2f71a67225a",
+      "longest_line": 50,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch06/frozen.log",
+      "sha256": "6d8696671b4d8700c8d9964276f6323a84fd4000eb7dfcd1b6c055eeb2e06dd3",
+      "longest_line": 46,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_1.log",
+      "sha256": "12e13973193f46734b4d085196c62c29c5a7ec60d68c28180a23beb4583b106b",
+      "longest_line": 43,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_2.log",
+      "sha256": "3c44c3e25ee1fe591e5d13d6e76ab91113f2c26577cf628492cdf3dc5bb597fd",
+      "longest_line": 64,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_3.log",
+      "sha256": "b23a2fa27a21766f0d9f4c12f2739e9e8512fb7d046ed624f2aafec8812231d7",
+      "longest_line": 25,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_4.log",
+      "sha256": "096ae933fc4963af18c291f250fd9e5828fc99041f6f77e41a8cade90e4c722a",
+      "longest_line": 48,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_5.log",
+      "sha256": "6f31cd1f5001277d16f0588ed531698c7e194defce18fc1303a39194367931dd",
+      "longest_line": 49,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/check_6.log",
+      "sha256": "a8d85a874f312ff4319bebde6e697df8a94c4d1188e79cdf9da35637d6851797",
+      "longest_line": 45,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/exercise_solutions.log",
+      "sha256": "80f938953af4514cb62ad839418a2053762708ae892e8b229891fd7abd26dc43",
+      "longest_line": 22,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/experiments.log",
+      "sha256": "7f2c8767c86c956a608077d43e72f943dc0494480ae57d453a087e4b4dfae912",
+      "longest_line": 42,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch07/training.log",
+      "sha256": "baab799ceb33411cded150a4c3bfcab9f3be1b35b6d87cf90b8a6ba7b485e83c",
+      "longest_line": 61,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_1.log",
+      "sha256": "fd66d1ed69bfa65c7d3964844ae93af92e3bf0922d50ee848dc0f47e5ae3e8ef",
+      "longest_line": 70,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_2.log",
+      "sha256": "8c77031e2406369670737d5106658dacf4fb1d9ad215dafdd74e459ba02912cd",
+      "longest_line": 50,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_3.log",
+      "sha256": "5484af05048bf698581824af56b31b1f8173042f98213babc0c840c4e5698059",
+      "longest_line": 48,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_4.log",
+      "sha256": "6db3e33a1c57643fa471887e30d097b8bbaf96a16609a6799f0ded389c551ad3",
+      "longest_line": 36,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_5.log",
+      "sha256": "3a3fb20cddb620b0a4de8647071f2bc57d4f3b76847cbe13e669eb7db97a8af3",
+      "longest_line": 71,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/check_6.log",
+      "sha256": "fd573ce4d8cb6fac2859d2c9b088e6597c715d6db48c0df7cdd18f60650b2ec5",
+      "longest_line": 74,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/exercise_solutions.log",
+      "sha256": "9f6503a08e786b87112a9e18832c55cbcf5261aeba14000ffc78c5bd0ece24b8",
+      "longest_line": 40,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch08/experiments.log",
+      "sha256": "f475120b65a3686184d2bcae5859ea86af3e9f6d5732942190fc2c316e9fdd0d",
+      "longest_line": 60,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_1.log",
+      "sha256": "a69cfc411bc5d696d66311a3d378f7fd0b1cb26e5ce84dd759a627c1f2fddb36",
+      "longest_line": 64,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_2.log",
+      "sha256": "54659c68976c9fabdad7eb22cc32f045a08a9848323f02866faa1fc5044742e9",
+      "longest_line": 39,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_3.log",
+      "sha256": "f33948ef9e4cf52773be2cdc7acbe6dc6fd34e23831d5c42c5729f756bc4484d",
+      "longest_line": 64,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_4.log",
+      "sha256": "8a5e112981687cf0fd2d0b736bba1aca290e5dc5339ad30103b9fbb04ed1cb45",
+      "longest_line": 55,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_5.log",
+      "sha256": "325afae40a57ffcc3e7b433767d86542ff761995951f964a8d4132046c0a97b5",
+      "longest_line": 58,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/check_6.log",
+      "sha256": "e2833981739dd21d26e6a635eb10aa398462b056e1fb1dce211dbeb144ac839b",
+      "longest_line": 50,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/exercise_solutions.log",
+      "sha256": "d4112abc0fc42ea25187075682cab39c1cdf7ed150d490db72b7b05eca1b2bd4",
+      "longest_line": 50,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch09/experiments.log",
+      "sha256": "4cb0f28fcf9956047f2264705e0be8de7922f5eb5a53e90474658de4042b6d57",
+      "longest_line": 41,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_1.log",
+      "sha256": "5741ac05097c05c2bc9aac413366ee87a7aee1368aa75b27288ecf0bc00996aa",
+      "longest_line": 58,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_2.log",
+      "sha256": "00524eb10d27c94d94fe6bba1a422c7b0315c726a150b51598f9596436672d9b",
+      "longest_line": 59,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_3.log",
+      "sha256": "e5110907ef1a2166bfb362e6d63c79eb7a7e2e388ec35da14636610f5f6f588c",
+      "longest_line": 59,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_4.log",
+      "sha256": "0560f9b15ca8d799e8d1b331745517cda738333792f33adb4a97fbe6bea15e73",
+      "longest_line": 49,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_5.log",
+      "sha256": "534c55cea8b250709ba1523189afc5c0e68d3f33dc41ac399487816a43e9a96f",
+      "longest_line": 49,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/check_6.log",
+      "sha256": "da9194db93a676b321c93278ea38c4d5bd7069793e6a106d3a9bbd1ceb5551aa",
+      "longest_line": 41,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/exercise_solutions.log",
+      "sha256": "e1ca9f24c225d684c124bd036a933e9a3894d87f57c71ac229d5e5c99b9f37c5",
+      "longest_line": 55,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch10/experiments.log",
+      "sha256": "5bc9e3103a8eecf0cde2337eca432a6166d7938650266dad3fdf56869512a14c",
+      "longest_line": 47,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "Reload exact  greedy 'ada ssss'"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_1.log",
+      "sha256": "0161260d4797a0d067a7d57a99af37b48fe72aeb85ec4d974f9f0c014aab81a4",
+      "longest_line": 28,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_2.log",
+      "sha256": "776f5e1cb9de731d4761982c435067dd88d53a521dea4122693086b74f276a39",
+      "longest_line": 40,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "First pair 'dia sees fox' 'ia sees fox.'"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_3.log",
+      "sha256": "745adfbce6fb2b68948f3784430b7fd65d7f1556cfcd3e7446924b4d23928d7b",
+      "longest_line": 32,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_4.log",
+      "sha256": "91ae8015307d18fa89d379ae3075c891a6388631dcae43f35e17bf5f3dfeae00",
+      "longest_line": 33,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_5.log",
+      "sha256": "197879950955012f3706b6c3ece98ce3dff0cd4dfe787fb941a0c08a327da944",
+      "longest_line": 29,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/check_6.log",
+      "sha256": "bab183c4949c1661b6c85c9a7b8320bf25b5bdb6d13b4a66dfcf413c3b29b79f",
+      "longest_line": 40,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/exercise_solutions.log",
+      "sha256": "a572e0f367fbf133e8c5d986772d510a1b2b9d894b288783d2ccaaacf1830730",
+      "longest_line": 57,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch11/experiments.log",
+      "sha256": "ea01b8ee825a6c840ece7ad7a87f36852ff7bcafa7c6d02c4a11446e266511b8",
+      "longest_line": 46,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_1.log",
+      "sha256": "28b391ca89bf93df2ebc48c00de96179c3dc7887514a44b1cc54117ed5dbe1bc",
+      "longest_line": 30,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "'ada sees dog.'"
+      ],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_2.log",
+      "sha256": "69322c550b325c7cecced5e1ee315045636444083debefa4842f16f658907912",
+      "longest_line": 26,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_3.log",
+      "sha256": "9b6be41d04e9b160baaca17288dfc12d15667585c63e37fbff7418c20777cfce",
+      "longest_line": 31,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_4.log",
+      "sha256": "02436d34cbfdb943c68e4526fc2d35449961d3cd13ea2403b8c5037c7d7bb43b",
+      "longest_line": 34,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_5.log",
+      "sha256": "0281e784758eed9a30d194b15411a91a5c31b278e0a5e6ec6d01bac202b71d1a",
+      "longest_line": 32,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/check_6.log",
+      "sha256": "d38da9b90a9a69c3c3d454249f73def5a0786dde228b307454c0341d9cc9571d",
+      "longest_line": 25,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/exercise_solutions.log",
+      "sha256": "117ff56962456ad5d6889a4f2022044b600451a8efd2f6c811b191963d662dbb",
+      "longest_line": 60,
+      "complete_in_pdf": true,
+      "quote_folded": true,
+      "missing_lines": [],
+      "long_decimals": []
+    },
+    {
+      "name": "shared/outputs/ch12/experiments.log",
+      "sha256": "e43c039120ef9c1ac140725667e510ccf2bd3876b93f0482c18eb3d2c609c6ac",
+      "longest_line": 31,
+      "complete_in_pdf": false,
+      "quote_folded": true,
+      "missing_lines": [
+        "Retrained 48 'ada sees dog.'"
+      ],
+      "long_decimals": []
+    }
+  ]
+}

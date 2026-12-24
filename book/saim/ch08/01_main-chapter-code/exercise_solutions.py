@@ -1,4 +1,7 @@
 """Numerical checks for the fifteen worked solutions in the appendix."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 from math import exp, isclose, fsum
 from experiments import split_study, usage
 

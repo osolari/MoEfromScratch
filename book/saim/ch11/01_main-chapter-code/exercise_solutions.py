@@ -1,4 +1,7 @@
 """Worked checks for Chapter 11. Use the archived runs and standard Python."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 from math import fsum, isclose
 
 from engine import Scalar, Trial

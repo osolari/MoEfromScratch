@@ -6,7 +6,7 @@ from step_01_data import ALPHABET, batch, decode, documents, encode, windows
 from step_02_embeddings import Embeddings
 from step_03_attention import CausalAttention
 from step_04_model import Config, DenseLM
-from step_05_train import loss_fn, train, evaluate
+from step_05_train import loss_fn, train, evaluate, generate
 
 
 @pytest.mark.parametrize("check", CHECKS, ids=[x.__name__ for x in CHECKS])
@@ -78,6 +78,44 @@ def test_loss_and_backward():
     loss.backward()
     assert all(p.grad is not None and torch.isfinite(p.grad).all()
                for p in m.parameters())
+
+
+@pytest.mark.parametrize("training", [True, False])
+def test_inference_restores_mode_even_on_failure(training, monkeypatch):
+    model = DenseLM().train(training)
+    rows = encode("ada ").reshape(1, -1)
+    rng = torch.Generator().manual_seed(23)
+    assert evaluate(model, rows) > 0
+    assert model.training is training
+    assert generate(model, "ada ", 0, rng) == "ada "
+    assert len(generate(model, "ada ", 1, rng)) == 5
+    assert model.training is training
+    with pytest.raises(KeyError):
+        generate(model, "?", 1, rng)
+    assert model.training is training
+
+    def fail(ids):
+        assert not model.training
+        raise RuntimeError("injected forward failure")
+
+    monkeypatch.setattr(model, "forward", fail)
+    with pytest.raises(RuntimeError, match="injected"):
+        evaluate(model, rows)
+    assert model.training is training
+    with pytest.raises(RuntimeError, match="injected"):
+        generate(model, "ada ", 1, rng)
+    assert model.training is training
+
+
+def test_invalid_sampling_and_empty_evaluation():
+    model = DenseLM()
+    for prompt, count in [("", 1), ("a", -1), ("a", 0.5), ("a", True)]:
+        with pytest.raises(ValueError):
+            generate(model, prompt, count, torch.Generator())
+    for shape in ((0, 4), (4, 1), (4,)):
+        with pytest.raises(ValueError):
+            evaluate(model, torch.empty(shape, dtype=torch.long))
+    assert model.training
 
 
 def test_training_smoke():

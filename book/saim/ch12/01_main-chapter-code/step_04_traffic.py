@@ -4,7 +4,8 @@ from step_02_batch import profile
 
 
 def placement(local):
-    if tuple(local) not in combinations(range(E), 2):
+    local = tuple(local)
+    if local not in combinations(range(E), 2):
         raise ValueError("Place two experts on A")
     return [int(e not in local) for e in range(E)]
 

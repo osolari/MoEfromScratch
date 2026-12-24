@@ -1,4 +1,7 @@
 """Independent worked checks for Chapter 2 exercises, in reading order."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 import math
 import torch
 from torch.nn import functional as F

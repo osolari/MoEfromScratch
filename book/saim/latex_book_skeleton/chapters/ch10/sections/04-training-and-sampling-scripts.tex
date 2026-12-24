@@ -21,7 +21,8 @@ use plain stochastic gradient descent (SGD) with $\eta=0.02$,
 followed by a sign update with $\gamma=0.01$.
 \input{equations/ch10/eq-training-and-sampling-scripts}
 
-Take the gradient with the selection bias fixed. In bias mode,
+Take the gradient with the selection bias fixed. In
+\texttt{bias} and \texttt{both} modes,
 apply the second line once to each routed block. An expert
 above its target gets a smaller bias. At equality the sign is
 zero. Use the same counts even though the weights have changed.
@@ -69,6 +70,11 @@ The configuration determines the layer types and the quota.
 An incorrect quota can change a prediction while leaving every
 weight shape unchanged. Save the configuration together with
 the persistent tensors and the completed step count.
+A temporary quota override must be undone before saving. For a
+permanent change, build a new decoder with
+\texttt{replace(cfg, capacity=7)} and load the original weights.
+Version 2 also records each routed block's live quota for a
+cross-check. Version 1 relies on the saved configuration alone.
 \input{listings/ch10/lst-step-04-03}
 
 Rebuild in double precision before loading. A copy into
@@ -103,6 +109,10 @@ At $\tau=0$ we choose the ID with the largest logit. For
 $\tau>0$, the odds of ID $j$ relative to ID $i$ are
 $\exp((o_j-o_i)/\tau)$. If those odds are three to one at
 $\tau=1$, lowering $\tau$ to $0.5$ makes them nine to one.
+For $\tau\leq1$, subtract the maximum before dividing so the
+largest value stays zero. For $\tau>1$, divide first to limit
+the spread before subtraction. Tied maxima are equally likely
+at positive temperature. Greedy decoding takes the first.
 \input{listings/ch10/lst-step-04-06}
 
 Figure~\ref{fig:ch10-sampling-script-loop} uses $C=4$ to show the

@@ -29,7 +29,6 @@ change. The other four changes sum to a small negative value.
 This calculation measures sensitivity to initialization on one
 fixed split. It cannot estimate variation across corpora.
 \input{tables/ch11/tab-chapter-summary-and-handoff}
-\input{listings/ch11/lst-step-06-05}
 For rejection, all five changes have the same sign. Across five
 equal batches, Shared rejects 406 of 1,920 requests and Bias
 rejects 224. The difference is $-182/1{,}920$, or $-9.48$
@@ -92,6 +91,9 @@ state four times. There is just one routed block, and its requests
 depend only on activations computed before admission. Demand
 therefore stays fixed during this sweep. With another routed block downstream,
 a different admission could change its inputs and requests.
+Apply the same seed check at each quota. At six places the sweep
+must exactly reproduce the final Bias row from the same run.
+\input{listings/ch11/lst-step-06-05}
 \input{listings/ch11/lst-step-06-06}
 \input{listings/ch11/out-check_6}
 Figure~\ref{fig:ch11-chapter-summary-and-handoff} accounts for the rejected requests across all five

@@ -18,6 +18,8 @@ class Router(nn.Module):
         logits = self.proj(z.reshape(b*t, d))
         if not torch.isfinite(logits).all():
             raise ValueError("Nonfinite router logits")
+        if logits.dtype in (torch.float16, torch.bfloat16):
+            logits = logits.float()
         return logits, logits.sigmoid()
 
     @torch.no_grad()

@@ -65,8 +65,13 @@ def render():
         if line.startswith("E="):
             label, fraction = line.split("fraction=")
             line = f"{label}fraction={float(fraction):.2e}"
+        elif name == "K=1 first row":
+            # Recover the winning ID from the archived top-two record.
+            winner = ids[0][0]
+            gate = gates[0][0] / gates[0][0]
+            line = f"K=1 ID {winner} gate {sci(gate, 1)} first row: {sci(value(line), 1)}"
         elif ": " in line and name not in ("paired_permutation", "Reshaped branch"):
-            places = {"local_gradient": 2, "score_scale": 2, "K=1 first row": 1}.get(name, 3)
+            places = {"local_gradient": 2, "score_scale": 2}.get(name, 3)
             line = name + ": " + sci(value(line), places)
         solutions.append(line)
     logs["ch01/exercise_solutions"] = solutions

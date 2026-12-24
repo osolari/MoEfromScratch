@@ -4,9 +4,10 @@ Run from the repo root:
 
     python examples/ch01/section_1_5_build_ladder.py
 
-Prints two illustrative configurations for the supplementary lab, then
-lists a diagnostic for each chapter. See book/saim/ch10 for the decoder
-used in the manuscript.
+This lab counts two projection matrices per expert for two hypothetical
+configurations. The twelve milestones are suggested checks for the book.
+See book/saim/ch01/01_main-chapter-code/step_05_config.py for the printed
+configurations and book/saim/ch10 for the gated decoder.
 """
 
 from __future__ import annotations
@@ -30,12 +31,12 @@ def fmt_cfg(c) -> None:
 
 
 def main() -> None:
-    print("== Configurations ==")
+    print("== Lab configurations with two projections per expert ==")
     fmt_cfg(SMOKE_CONFIG)
     print()
     fmt_cfg(MAIN_CONFIG_16X2)
 
-    # Falsifiable diagnostic: smoke config has the brief's prescribed shape.
+    # Check the smaller lab configuration.
     assert SMOKE_CONFIG.n_layers == 2
     assert SMOKE_CONFIG.n_routed_experts == 4
     assert SMOKE_CONFIG.top_k == 2
@@ -56,7 +57,7 @@ def main() -> None:
                          * 2 * MAIN_CONFIG_16X2.d_model * MAIN_CONFIG_16X2.hidden
 
     print()
-    print("== Build ladder (one milestone per chapter) ==")
+    print("== Suggested checks for the twelve book chapters ==")
     milestones = chapter_milestones()
     assert len(milestones) == 12, f"expected 12 milestones; got {len(milestones)}"
     for m in milestones:

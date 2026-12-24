@@ -5,6 +5,16 @@ import platform
 import sys
 
 
+def version_context(versions):
+    historical = ("3.13.5", "2.10.0", "9.0.2")
+    return {
+        "reader_runtime": "Python 3.12 with the companion requirements",
+        "historical_python_torch_pytest": historical,
+        "reference_versions_match": versions == historical,
+        "version_note": "Historical version comparison only. See cpu_forward_backward for the smoke test.",
+    }
+
+
 def main():
     try:
         import numpy as np
@@ -33,7 +43,7 @@ def main():
         "pytest": versions[2], "numpy": np.__version__, "matplotlib": version("matplotlib"),
         "platform": platform.platform(),
         "machine": platform.machine(), "executable": sys.executable,
-        "reference_versions_match": versions == ("3.13.5", "2.10.0", "9.0.2"),
+        **version_context(versions),
         "cuda_available": torch.cuda.is_available(),
         "mps_available": torch.backends.mps.is_available(),
         "cpu_forward_backward": "PASS",

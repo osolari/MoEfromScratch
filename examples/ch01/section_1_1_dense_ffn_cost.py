@@ -4,9 +4,10 @@ Run from the repo root:
 
     python examples/ch01/section_1_1_dense_ffn_cost.py
 
-The script reproduces the mini-example from the section (N=4, D=8, expansion=4)
-and then sweeps the hidden width H to make the bottleneck visible: every token
-pays for every hidden unit.
+The lab uses GELU. The reader program in
+book/saim/ch01/01_main-chapter-code/step_01_dense.py uses ReLU. Both
+count the two linear projections at N=4, D=8, H=32. Increase H to see
+how the multiply-add count changes.
 """
 
 from __future__ import annotations
@@ -25,13 +26,14 @@ def print_cost_row(cost) -> None:
 
 
 def main() -> None:
-    print("Mini-example: N=4 tokens, D=8, expansion factor 4 (so H=32)")
+    print("GELU lab: N=4 tokens, D=8, expansion factor 4 (so H=32)")
     cost = dense_ffn_cost(n_tokens=4, d_model=8, hidden=32)
     print_cost_row(cost)
 
-    # Sanity: the runnable block matches the cost formula via an explicit forward.
+    # Compare the two projection matrices with the count, then check the output shape.
     torch.manual_seed(0)
     block = DenseFFN(d_model=8, hidden=32)
+    assert sum(p.numel() for p in block.parameters()) == cost.params == 512
     x = torch.randn(1, 4, 8)
     y = block(x)
     assert y.shape == (1, 4, 8), f"shape drift: {y.shape}"

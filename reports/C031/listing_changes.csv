@@ -1,0 +1,75 @@
+listing,section,change,C029_folio,C031_folio,C031_pdf_page,program,lines,label
+1.13,1.4,source,22,22,48,step_04_trace.py,27-44,lst:ch01-step-04-check
+2.16,2.5,source,51,51,77,step_05_train.py,18-32,lst:ch02-step-05-02
+2.17,2.5,source,51,52,78,step_05_train.py,33-52,lst:ch02-step-05-03
+2.18,2.5,line numbers,52,53,79,step_05_train.py,53-65,lst:ch02-step-05-04
+2.19,2.5,line numbers,53,53,79,step_05_train.py,66-84,lst:ch02-training-loop-and-sampling-baseline
+2.20,2.5,line numbers,53,54,80,step_05_train.py,85-98,lst:ch02-step-05-06
+2.21,2.5,line numbers,53,54,80,step_05_train.py,99-106,lst:ch02-step-05-07
+3.5,3.2,source,67,68,94,step_02_router.py,12-24,lst:ch03-router-scores-and-tensor-shapes
+3.6,3.2,line numbers,68,69,95,step_02_router.py,25-36,lst:ch03-step-02-03
+3.7,3.2,line numbers,68,69,95,step_02_router.py,37-46,lst:ch03-step-02-04
+3.8,3.2,line numbers,69,70,96,step_02_router.py,47-52,lst:ch03-step-02-05
+3.10,3.3,source,72,73,99,step_03_select.py,12-28,lst:ch03-step-03-02
+3.11,3.3,source,72,74,100,step_03_select.py,29-46,lst:ch03-top-k-selection-without-dispatch
+3.12,3.3,source,73,74,100,step_03_select.py,47-59,lst:ch03-step-03-04
+3.14,3.4,source,76,77,103,step_04_dispatch.py,20-34,lst:ch03-naive-token-by-token-dispatch
+4.6,4.2,source,101,102,128,step_02_buckets.py,17-32,lst:ch04-step-02-02
+4.7,4.2,source,101,102,128,step_02_buckets.py,33-43,lst:ch04-step-02-03
+6.10,6.3,source,172,173,199,step_03_pack.py,20-41,lst:ch06-capacity-factors-and-overflow-policy
+6.11,6.3,source,172,173,199,step_03_pack.py,42-52,lst:ch06-step-03-03
+6.12,6.3,line numbers,173,174,200,step_03_pack.py,53-65,lst:ch06-step-03-04
+6.14,6.4,source,177,178,204,step_04_combine.py,17-31,lst:ch06-unpacking-and-weighted-combine
+6.15,6.4,line numbers,178,179,205,step_04_combine.py,32-43,lst:ch06-step-04-03
+6.16,6.4,line numbers,178,179,205,step_04_combine.py,44-50,lst:ch06-step-04-04
+7.5,7.2,source,199,200,226,step_02_auxiliary.py,1-13,lst:ch07-step-02-01
+7.6,7.2,source,199,200,226,step_02_auxiliary.py,14-32,lst:ch07-auxiliary-load-balancing-loss
+7.7,7.2,source,200,201,227,step_02_auxiliary.py,33-41,lst:ch07-step-02-03
+7.8,7.2,line numbers,200,201,227,step_02_auxiliary.py,42-58,lst:ch07-step-02-04
+7.16,7.4,source,210,211,237,step_04_zloss.py,1-14,lst:ch07-router-score-scale-and-z-loss
+7.17,7.4,line numbers,210,211,237,step_04_zloss.py,15-23,lst:ch07-step-04-02
+7.18,7.4,line numbers,211,212,238,step_04_zloss.py,24-40,lst:ch07-step-04-03
+7.19,7.4,line numbers,211,213,239,step_04_zloss.py,41-46,lst:ch07-step-04-04
+8.12,8.3,source,236,237,263,step_03_layer.py,17-36,lst:ch08-step-03-02
+8.13,8.3,line numbers,237,238,264,step_03_layer.py,37-44,lst:ch08-step-03-03
+8.14,8.3,line numbers,237,238,264,step_03_layer.py,45-54,lst:ch08-step-03-04
+8.15,8.3,line numbers,238,239,265,step_03_layer.py,55-67,lst:ch08-the-minideepseekmoe-layer-contract
+8.16,8.3,line numbers,239,240,266,step_03_layer.py,68-79,lst:ch08-step-03-06
+8.17,8.3,line numbers,239,240,266,step_03_layer.py,80-85,lst:ch08-step-03-07
+9.30,9.6,source,286,287,313,step_06_resume.py,26-44,lst:ch09-step-06-03
+9.31,9.6,source,286,287,313,step_06_resume.py,45-58,lst:ch09-chapter-summary-and-handoff
+9.32,9.6,line numbers,286,288,314,step_06_resume.py,59-67,lst:ch09-step-06-05
+9.33,9.6,line numbers,288,289,315,step_06_resume.py,68-77,lst:ch09-step-06-06
+10.1,10.1,source,294,296,322,step_01_config.py,1-20,lst:ch10-step-01-01
+10.2,10.1,source,294,296,322,step_01_config.py,21-40,lst:ch10-configuration-objects-and-model-variants
+10.3,10.1,source,295,297,323,step_01_config.py,41-59,lst:ch10-step-01-03
+10.4,10.1,line numbers,295,297,323,step_01_config.py,60-74,lst:ch10-step-01-04
+10.5,10.1,line numbers,296,298,324,step_01_config.py,75-83,lst:ch10-step-01-05
+10.7,10.2,source,298,300,326,step_02_block.py,12-25,lst:ch10-decoder-block-with-dense-prefix-and-moe-layers
+10.16,10.3,source,305,307,333,step_03_decoder.py,40-46,lst:ch10-step-03-05
+10.17,10.3,line numbers,305,307,333,step_03_decoder.py,47-59,lst:ch10-step-03-06
+10.18,10.3,line numbers,306,308,334,step_03_decoder.py,60-65,lst:ch10-step-03-07
+10.19,10.3,line numbers,306,308,334,step_03_decoder.py,66-75,lst:ch10-step-03-08
+10.21,10.4,source,308,310,336,step_04_train.py,14-24,lst:ch10-step-04-02
+10.22,10.4,source,310,312,338,step_04_train.py,25-34,lst:ch10-step-04-03
+10.23,10.4,source,310,312,338,step_04_train.py,35-49,lst:ch10-step-04-04
+10.24,10.4,line numbers,310,313,339,step_04_train.py,50-59,lst:ch10-step-04-05
+10.25,10.4,source,311,313,339,step_04_train.py,60-78,lst:ch10-step-04-06
+10.26,10.4,line numbers,312,314,340,step_04_train.py,79-92,lst:ch10-training-and-sampling-scripts
+10.27,10.4,line numbers,312,314,340,step_04_train.py,93-103,lst:ch10-step-04-08
+10.28,10.5,source,314,317,343,step_05_smoke.py,1-19,lst:ch10-step-05-01
+10.29,10.5,line numbers,314,317,343,step_05_smoke.py,20-26,lst:ch10-step-05-02
+10.30,10.5,line numbers,315,318,344,step_05_smoke.py,27-36,lst:ch10-full-model-smoke-tests
+10.31,10.5,line numbers,315,318,344,step_05_smoke.py,37-41,lst:ch10-step-05-04
+10.32,10.5,line numbers,316,319,345,step_05_smoke.py,42-49,lst:ch10-step-05-05
+11.3,11.1,source,327,330,356,step_01_plan.py,16-26,lst:ch11-step-01-03
+11.36,11.6,source,354,358,384,step_06_report.py,42-56,lst:ch11-step-06-05
+11.37,11.6,source,355,358,384,step_06_report.py,57-71,lst:ch11-step-06-06
+12.8,12.2,source,364,367,393,step_02_batch.py,1-5,lst:ch12-step-02-01
+12.9,12.2,source,364,367,393,step_02_batch.py,6-13,lst:ch12-step-02-02
+12.20,12.4,source,374,377,403,step_04_traffic.py,1-12,lst:ch12-step-04-01
+12.21,12.4,line numbers,375,378,404,step_04_traffic.py,13-24,lst:ch12-expert-parallelism-and-all-to-all-communication
+12.22,12.4,line numbers,375,378,404,step_04_traffic.py,25-33,lst:ch12-step-04-03
+12.23,12.4,line numbers,376,379,405,step_04_traffic.py,34-39,lst:ch12-step-04-04
+12.24,12.4,line numbers,376,379,405,step_04_traffic.py,40-48,lst:ch12-step-04-05
+12.25,12.4,line numbers,377,380,406,step_04_traffic.py,49-56,lst:ch12-step-04-06

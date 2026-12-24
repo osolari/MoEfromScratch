@@ -49,4 +49,4 @@ The archived CSV is in `reference/ch03/slope.csv`. Small differences in floating
 
 ## Validation status
 
-The C018 build executed the arithmetic and exercise programs, checked the numerical claims against the source fixtures and regenerated the plot. The build host lacked Conda, PyTorch and pytest and could not download them. The 55 PyTorch test cases and the dense-to-routed logit comparison await a live run.
+The chapter tests include a live dense-to-routed comparison in CPU double precision. Run them with the chapter command above. For the numerical limits of selection, use `python -m pytest -q tests/test_routes.py` from the code directory. It checks the router gradient at tiny affinities, one rounded zero, a vanishing selected sum and a saturated tie. During training pass the original logits to `select` so that it can normalize tiny affinities in log space.

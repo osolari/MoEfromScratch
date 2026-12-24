@@ -14,5 +14,5 @@ E=8: stored=4096, active=1024, fraction=2.50e-01
 Router=64; inclusive weights=4160, MACs/token=1088
 E=16: stored=8192, active=1024, fraction=1.25e-01
 Router=128; inclusive weights=8320, MACs/token=1152
-K=1 first row: [2.0e+00, 2.0e+00]
+K=1 ID 0 gate 1.0e+00 first row: [2.0e+00, 2.0e+00]
 Reshaped branch: torch.Size([2, 2, 2])

@@ -1,4 +1,4 @@
-"""Dense feed-forward block and its cost accounting (Section 1.1)."""
+"""Supplementary lab 1.1 counts the two projections of a GELU block."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ class DenseFFNCost:
 def dense_ffn_cost(n_tokens: int, d_model: int, hidden: int) -> DenseFFNCost:
     """Parameter and multiply-add count for a dense two-layer FFN.
 
-    The block is y = (x @ W1) @ W2 with W1: (D, H), W2: (H, D), biases ignored.
-    Each token contributes D*H multiply-adds for the up-projection and H*D for
-    the down-projection, so cost is linear in H.
+    The block computes y = GELU(x @ W1) @ W2. Each token contributes
+    D*H multiply-adds for the up-projection and H*D for the down-projection.
+    The count excludes the activation, just as in the book's ReLU example.
     """
     if min(n_tokens, d_model, hidden) <= 0:
         raise ValueError("n_tokens, d_model, hidden must be positive")

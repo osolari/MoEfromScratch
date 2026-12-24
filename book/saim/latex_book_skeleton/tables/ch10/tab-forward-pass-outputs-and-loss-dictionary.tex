@@ -10,7 +10,7 @@ Field & Meaning & Smoke shape or keys \\
 \texttt{logits} & Scores for each next character & $(2,8,29)$ \\
 \texttt{lm\_loss} & Mean over all targets & Scalar \\
 \texttt{router\_metrics} & One record per routed block & $\{1\}$ \\
-\texttt{aux\_loss} & Mean penalty in auxiliary mode only & Scalar \\
+\texttt{aux\_loss} & Mean penalty in \texttt{aux} or \texttt{both} & Scalar \\
 \texttt{total\_loss} & Objective for backpropagation & Scalar \\
 \bottomrule
 \end{tabularx}

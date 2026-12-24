@@ -36,7 +36,7 @@ def test_smoke_override_is_local():
     {"width":0},{"width":127},{"layers":0},{"heads":0},{"heads":True},{"heads":1.0},
     {"hidden":-4},{"context":0},{"prefix":-1},{"prefix":3},{"vocab":0},
     {"experts":1},{"shared":0},{"routed":0},{"shared_width":-1},{"capacity":False},
-    {"capacity":0},{"k":0},{"k":5},{"balance":"both"},{"prefix":2}])
+    {"capacity":0},{"k":0},{"k":5},{"balance":"unknown"},{"prefix":2}])
 def test_invalid_configs(change):
     with pytest.raises(ValueError):
         MiniDeepSeekMoEConfig(**change)
@@ -77,3 +77,12 @@ def test_registered_layer_buffers(tiny):
 def test_capacity_changes_no_parameters(tiny):
     assert parameters(tiny) == parameters(replace(tiny, capacity=7))
     assert parameters(tiny)[0]-parameters(tiny)[1] == 2*2*3*8*4
+
+
+@pytest.mark.parametrize("key", ["alpha", "gamma"])
+@pytest.mark.parametrize("value", [-.1, float("inf"), float("nan"), True, "0"])
+def test_nonnegative_finite_gain(key, value):
+    from reference_model import Design
+    for factory in (MiniDeepSeekMoEConfig, Design):
+        with pytest.raises(ValueError):
+            factory(**{key: value})

@@ -76,7 +76,7 @@ def topk_expert_ids(scores: torch.Tensor, top_k: int) -> torch.Tensor:
     """
     if scores.ndim != 2:
         raise ValueError(f"scores must be (N, E); got shape {tuple(scores.shape)}")
-    if top_k > scores.shape[-1]:
-        raise ValueError(f"top_k={top_k} exceeds E={scores.shape[-1]}")
+    if type(top_k) is not int or not 1 <= top_k <= scores.shape[-1]:
+        raise ValueError(f"expected integer 1 <= top_k <= E, got {top_k!r}")
     _, indices = torch.topk(scores, k=top_k, dim=-1)
     return indices

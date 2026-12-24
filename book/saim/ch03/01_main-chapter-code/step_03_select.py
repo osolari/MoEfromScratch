@@ -10,7 +10,7 @@ class Route(NamedTuple):
     gates: torch.Tensor
 
 
-def select(scores, k):
+def select(scores, k, *, logits=None):
     if scores.ndim != 2 or not scores.numel():
         raise ValueError("Expected nonempty (N,E)")
     if type(k) is not int or not 1 <= k <= scores.size(1):
@@ -26,7 +26,23 @@ def select(scores, k):
     total = values.sum(1, keepdim=True)
     if not (torch.isfinite(total) & (total > 0)).all():
         raise ValueError("Invalid sum of selected scores")
-    return Route(ids, values, values / total)
+    limit = torch.finfo(scores.dtype).tiny ** 0.5
+    small = (values < limit).any(dim=1)
+    if not small.any():
+        return Route(ids, values, values / total)
+
+    if logits is None:
+        if scores.requires_grad and (total < limit).any():
+            raise ValueError("Tiny sum needs router logits")
+        return Route(ids, values, values / total)
+    if not (logits.isfinite().all() and
+            torch.equal(scores, logits.sigmoid())):
+        raise ValueError("Check original router logits")
+    chosen = logits[small].gather(1, ids[small])
+    logs = torch.nn.functional.logsigmoid(chosen)
+    gates = values / total.masked_fill(small[:, None], 1)
+    gates[small] = logs.softmax(dim=1)
+    return Route(ids, values, gates)
 
 
 if __name__ == "__main__":

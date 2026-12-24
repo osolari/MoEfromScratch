@@ -1,9 +1,12 @@
 """Executable appendix solutions. Attempt the exercises first."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 import torch
 from moefs_display import sci
 from step_01_dense import dense_ffn_cost
 from step_03_weighted import story_inputs, story_experts, hand_reference
-from step_04_trace import trace_moe
+from step_04_trace import check_trace, trace_moe
 from extended_exercises import main as extended_main
 
 
@@ -30,10 +33,12 @@ def main():
     x, scores = story_inputs()
     experts = story_experts()
     one = trace_moe(x, scores, experts, k=1)
+    check_trace(x, scores, one, k=1)
     torch.testing.assert_close(one.gates, torch.ones_like(one.gates))
     torch.testing.assert_close(one.branch[0, 0],
                                torch.tensor([2., 2.], dtype=x.dtype))
-    print("K=1 first row:", sci(one.branch[0, 0], 1))
+    print("K=1 ID", one.ids[0, 0].item(), "gate", sci(one.gates[0, 0], 1),
+          "first row:", sci(one.branch[0, 0], 1))
     reshaped = trace_moe(x.reshape(2, 2, 2), scores, experts, k=2)
     torch.testing.assert_close(reshaped.branch.reshape(-1, 2),
                                hand_reference(), rtol=0, atol=1e-12)

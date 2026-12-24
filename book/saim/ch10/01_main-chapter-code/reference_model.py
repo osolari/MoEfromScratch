@@ -7,7 +7,8 @@ objects or saved model weights are used. The two fault switches are negative
 controls for the prefix test only.
 """
 from dataclasses import dataclass
-from math import exp, fsum, log, sqrt, sumprod
+from math import exp, fsum, isfinite, log, log1p, sqrt, sumprod
+from sys import float_info
 from random import Random
 import string
 
@@ -29,9 +30,14 @@ class Design:
     s: int = 256
     r: int = 128
     cap: int = 4
+    alpha: float = .1
+    gamma: float = .01
 
     def __post_init__(self):
-        if (self.mode not in ("dense","aux","bias","none") or
+        for value in (self.alpha, self.gamma):
+            if type(value) not in (int, float) or not isfinite(value) or value < 0:
+                raise ValueError("Expected finite nonnegative gains")
+        if (self.mode not in ("dense","aux","bias","none","both") or
             self.heads<=0 or self.d%self.heads or self.d<=0 or
             self.experts<2 or self.cap<1 or not 0<=self.prefix<=self.layers or
             (self.mode=="dense")!=(self.layers==self.prefix)):
@@ -103,14 +109,31 @@ def softmax(values):
 
 
 def sig(v):
+    # Match the double-precision sigmoid used for ranking, even
+    # when exp(-v) would overflow. The original logit is kept.
+    if v < -log(float_info.max):
+        return 0.
     return 1/(1+exp(-v))
+
+
+def selected_weights(logits, scores, ids):
+    """Normalize unbiased affinities after the discrete choice."""
+    mass = fsum(scores[e] for e in ids)
+    if not isfinite(mass) or mass <= 0:
+        raise ValueError("Need positive finite selected mass")
+    if any(scores[e] < sqrt(float_info.min) for e in ids):
+        # log(sigmoid(z)) = min(z,0) - log(1 + exp(-abs(z))).
+        values = [min(logits[e], 0.) - log1p(exp(-abs(logits[e]))) for e in ids]
+        return dict(zip(ids, softmax(values), strict=True))
+    return {e: scores[e]/mass for e in ids}
 
 
 class Pass:
     def __init__(self,cfg,w,b,fault=None):
         self.cfg,self.w,self.b,self.fault = cfg,w,b,fault
         self.grad,self.metrics,self.aux = {},{},[]
-        self.scale = .1/(cfg.layers-cfg.prefix) if cfg.mode=="aux" else 0.
+        self.use_aux = cfg.mode in ("aux", "both")
+        self.scale = cfg.alpha/(cfg.layers-cfg.prefix) if self.use_aux else 0.
 
     def linear(self,name,x):
         key = name+".weight"
@@ -206,7 +229,7 @@ class Pass:
         m = list(map(len,requests))
         f = [v/(2*n) for v in m]
         self.aux.append(e*fsum(sumprod(f,v) for v in p)/n)
-        gates = [{j:r[j]/(r[u]+r[v]) for j in (u,v)} for r,(u,v) in zip(s,pairs)]
+        gates = [selected_weights(z, r, ids) for z,r,ids in zip(logits,s,pairs,strict=True)]
         shared = [self.expert(name+f".shared.experts.{j}",x) for j in range(cfg.shared)]
         y = add(*(v for v,_ in shared))
         served = [[] for _ in x]
@@ -281,7 +304,7 @@ class Pass:
         prob = [softmax(v) for v in logits]
         n = len(labels)
         self.lm = -fsum(log(p[y]) for p,y in zip(prob,labels,strict=True))/n
-        self.penalty = fsum(self.aux)/len(self.aux) if self.scale else 0.
+        self.penalty = fsum(self.aux)/len(self.aux) if self.use_aux else 0.
         self.total = self.lm+self.scale*fsum(self.aux)
         if backward:
             for row,y in zip(prob,labels):
@@ -306,7 +329,7 @@ def step(record,lr=.02):
     bias = {}
     for l,row in record.b.items():
         m = record.metrics[l]["counts"]
-        gamma = .01 if record.cfg.mode=="bias" else 0.
+        gamma = record.cfg.gamma if record.cfg.mode in ("bias", "both") else 0.
         bias[l] = [x+gamma*((sum(m)>len(m)*v)-(sum(m)<len(m)*v))
                    for x,v in zip(row,m,strict=True)]
     return weights,bias

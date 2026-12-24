@@ -1,4 +1,4 @@
-from math import fsum
+from source import selected_weights
 from source import C, E, checkpoint, prompts, sig
 from step_01_generate import generate
 
@@ -9,8 +9,8 @@ def group(scores, bias, used):
         a = [sig(x) for x in row]
         order = sorted(range(E), key=lambda e: -(a[e]+bias[e]))
         ids = order[:2]
-        den = fsum(a[e] for e in ids)
-        gates = [a[e]/den for e in ids]
+        weights = selected_weights(row, a, ids)
+        gates = [weights[e] for e in ids]
         served = []
         for e, gate in zip(ids, gates):
             if used[i][e] < C:

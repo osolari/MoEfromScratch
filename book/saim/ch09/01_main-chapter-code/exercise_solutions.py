@@ -1,4 +1,7 @@
 """Fifteen regression checks for Chapter 9 using exact arithmetic and saved records."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 from fractions import Fraction as Q
 from check_math import records, route, sign
 

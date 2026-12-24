@@ -6,7 +6,9 @@ Run from the repository root with the supplementary package installed.
 
 The lab uses deliberately abstract model classes to test tensor shapes.
 The checklist then traces a reader program and its printed copy through
-the actual manuscript files for Sections 1.1 and 4.1.
+the actual manuscript files for Sections 1.1 and 4.1. A test entry
+confirms a chapter contains test files. Run the tests to check behavior.
+The book's trace is in book/saim/ch01/01_main-chapter-code/step_04_trace.py.
 """
 
 from __future__ import annotations
@@ -55,7 +57,6 @@ def demo_skeleton() -> None:
               f"hidden={getattr(obj, 'hidden', '-')}  "
               f"E={getattr(obj, 'n_experts', '-')}  K={getattr(obj, 'top_k', '-')}")
 
-    print("  -> forward() raises NotImplementedError on the stubs (good).")
     for stub_name, stub in (("Router", router), ("ExpertMLP", expert),
                             ("MoELayer", moe), ("MiniDeepSeekMoE", mini)):
         try:
@@ -64,6 +65,9 @@ def demo_skeleton() -> None:
             pass
         except Exception as e:
             raise AssertionError(f"{stub_name} raised wrong type: {type(e).__name__}: {e}")
+        else:
+            raise AssertionError(f"{stub_name} unexpectedly produced a result")
+    print("  Each stub raised NotImplementedError.")
 
     # The interface assertion catches shape violations on subclasses.
     identity = IdentityMoE(d_model=d)
@@ -77,6 +81,8 @@ def demo_skeleton() -> None:
         identity(torch.zeros(2, 3, d + 1))
     except ValueError as e:
         print(f"  bad input  -> ValueError: {e}")
+    else:
+        raise AssertionError("identity accepted the wrong feature width")
 
 
 def demo_checklist() -> None:
@@ -85,7 +91,8 @@ def demo_checklist() -> None:
         checklist = checklist_from_index(REPO_ROOT, SECTION_INDEX, section)
         for item, present in checklist.items().items():
             mark = "OK" if present else "MISSING"
-            print(f"  [{mark:>7}] {item}")
+            label = "chapter has test files" if item == "test" else item
+            print(f"  [{mark:>7}] {label}")
         assert checklist.is_complete(), checklist.missing()
 
 

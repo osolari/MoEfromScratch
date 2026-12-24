@@ -185,3 +185,31 @@ def test_bad_ids_rejected(bad):
 def test_bad_admission_mask_rejected(keep):
     with pytest.raises(ValueError):
         summarize(from_logits(example())[0], keep, 4)
+
+
+@pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
+def test_low_precision_router_statistics_use_float32(dtype):
+    x = (example() + 1000.).to(dtype).requires_grad_()
+    ids, _ = from_logits(x)
+    for loss in (z_loss, lambda v: auxiliary(v, ids)):
+        ref = x.detach().float().requires_grad_()
+        actual, expected = loss(x), loss(ref)
+        assert actual.dtype == torch.float32 and actual.isfinite()
+        assert_close(actual, expected, rtol=0, atol=0)
+        g, = torch.autograd.grad(actual, x)
+        want, = torch.autograd.grad(expected, ref)
+        assert g.isfinite().all()
+        assert_close(g, want.to(dtype), rtol=0, atol=0)
+    assert_close(fixed_gradient(x, ids), fixed_gradient(x.float(), ids), rtol=0, atol=0)
+
+    rows = 65_536
+    repeated = torch.zeros(rows, 4, dtype=dtype)
+    pairs = torch.tensor([[0, 1]]).expand(rows, 2)
+    f, mass = shares(repeated, pairs)
+    assert_close(f, torch.tensor([.5, .5, 0., 0.]))
+    assert_close(mass, torch.full((4,), .25))
+
+
+def test_z_loss_rejects_out_of_range_square_even_when_coefficient_is_zero():
+    with pytest.raises(ValueError, match="Nonfinite z-loss"):
+        0. * z_loss(torch.tensor([[1.e30, 0.]]))

@@ -5,13 +5,15 @@ Run from the repo root:
 
     python examples/ch02/section_2_4_dense_ffn_replacement_target.py
 
-Wires DenseFFN from Chapter 1 into the chapter-2 baseline pipeline,
+The published FFN in book/saim/ch02/01_main-chapter-code/step_04_model.py
+has three projections and a SiLU gate. This lab reuses the two-projection
+GELU block from lab 1.1,
 threads the seed-0 anchor batch (B=2, T=8, D=16) through embed -> attention,
 then runs the FFN with H=64. Verifies three things:
 
   1. Output shape is exactly (B, T, D) for the anchor and a second
      configuration (D=32, H=128).
-  2. Parameter count matches the Chapter-1 cost formula: 2*D*H.
+  2. Parameter count matches the lab formula 2*D*H.
   3. The FFN is per-token: dense_ffn(x) is byte-identical to
      unflatten(dense_ffn(flatten(x))). This is the property MoE will
      preserve when it dispatches each flattened token to its experts.
@@ -37,7 +39,7 @@ from moe_from_scratch.ch02 import (
 def main() -> None:
     torch.manual_seed(0)
 
-    # ---- Chapter-2 anchor: B=2, T=8, D=16, H=64 ----
+    # Lab configuration
     B, T, D, H, n_heads = 2, 8, 16, 64, 2
     split = make_split(REFERENCE_CORPUS, val_fraction=0.1)
     embed = TokenPositionEmbedding(vocab_size=split.tokenizer.vocab_size,
@@ -52,7 +54,7 @@ def main() -> None:
         x_mixed = attn(x_embed)
         x_ffn   = ffn(x_mixed)
 
-    print(f"D={D}  H={H}  T={T}  B={B}")
+    print(f"GELU lab: D={D}  H={H}  T={T}  B={B}")
     print(f"embed (B,T,D)     = {tuple(x_embed.shape)}")
     print(f"attn  (B,T,D)     = {tuple(x_mixed.shape)}")
     print(f"ffn   (B,T,D)     = {tuple(x_ffn.shape)}")
@@ -72,7 +74,7 @@ def main() -> None:
         x_via_flat = unflatten_tokens(ffn(flat), bt)
     assert torch.equal(x_ffn, x_via_flat), \
         "the dense FFN must be exactly per-token (no cross-token mixing)"
-    print(f"per-token equivalence: dense_ffn(x) == unflatten(dense_ffn(flatten(x)))  --  byte identical")
+    print("per-token equivalence: dense_ffn(x) == unflatten(dense_ffn(flatten(x)))")
 
     # Second configuration (D=32, H=128) preserves the interface invariant.
     D2, H2 = 32, 128

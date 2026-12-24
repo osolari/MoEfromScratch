@@ -181,10 +181,10 @@ What must the dispatcher remember to make the split invisible?
 \Needspace{114pt}
 \paragraph{Check the chapter.}
 Run \verb|python tools/run_chapter.py 5| from the companion root.
+Read \texttt{compare\_paths.log} for the routing and decoder checks.
 The tests compare outputs and derivatives with the token loop.
-They check that other windows in the batch leave this window
-unchanged. At fixed capacity, changing later positions must
-also leave earlier outputs unchanged.
+At fixed capacity, neither a later token nor another window
+should affect an earlier prediction.
 
 \noindent\textbf{Reproduce the decoder comparison.}
 The following command uses the Python standard library and the

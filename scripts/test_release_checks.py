@@ -248,6 +248,16 @@ with tempfile.TemporaryDirectory() as temp:
     reject("pooled_router_states", reader/"step_04_train.py",
            b"RouterBiasState(model.blocks[i].ffn)", b"RouterBiasState(model.blocks[1].ffn)",
            "chapter 10 per-block feedback")
+    reject("ignored_alpha", reader/"step_03_decoder.py",
+           b"self.cfg.alpha*aux", b".1*aux", "chapter 10 model interface")
+    reject("ignored_gamma", reader/"step_04_train.py",
+           b"model.cfg.gamma", b".01", "chapter 10 per-block feedback")
+    reject("ignore_live_quota", reader/"step_04_train.py",
+           b"c != model.cfg.capacity", b"c < model.cfg.capacity", "chapter 10 live quota")
+    reject("uncentered_temperature", reader/"step_04_train.py",
+           b"z = z - z.amax", b"z = z + z.amax", "chapter 10 causal sampling")
+    reject("lost_temperature_factor", reader/"step_04_train.py",
+           b"max(1., temp)", b"max(1., 1.)", "chapter 10 causal sampling")
     reject("missing_checkpoint_key", reader/"step_04_train.py",
            b'strict=True', b'strict=False', "chapter 10 strict reload")
     reject("stale_prompt_prefix", reader/"step_04_train.py",
@@ -290,6 +300,8 @@ with tempfile.TemporaryDirectory() as temp:
     reject("train_on_validation", code/"step_04_run.py",
            b"model.forward(*shift(valid))", b"model.forward(*shift(valid),train=True)",
            "chapter 11 validation schedule")
+    reject("missing_quota_seed", code/"step_06_report.py",
+           b'endpoints(group, "bias")', b'endpoints(rows, "bias")', "chapter 11 quota coverage")
     reject("ignore_sweep_quota", code/"step_04_run.py",
            b"cap=cap", b"cap=6", "chapter 11 frozen evaluation")
     reject("transpose_probe_groups", code/"step_05_probe.py",
@@ -355,7 +367,7 @@ with tempfile.TemporaryDirectory() as temp:
            b"self.kv[layer][0]", "chapter 12 per-sequence attention")
     reject("skip_context_rebuild", code/"step_01_generate.py", b"state.n == T",
            b"state.n > T", "chapter 12 prefix and crop")
-    reject("offset_in_output_gate", code/"step_02_batch.py", b"[a[e]/den", b"[(a[e]+bias[e])/den",
+    reject("offset_in_output_gate", code/"step_02_batch.py", b"[weights[e] for e in ids]", b"[weights[e]+bias[e] for e in ids]",
            "chapter 12 selection and gates")
     reject("pool_decode_slots", code/"step_02_batch.py", b"used[i][e] < C", b"used[0][e] < C",
            "chapter 12 admit before grouping")
@@ -366,6 +378,8 @@ with tempfile.TemporaryDirectory() as temp:
            "chapter 12 incremental MACs")
     reject("omit_value_cache", code/"step_03_cost.py", b"size*2*L*batch", b"size*L*batch",
            "chapter 12 cache storage")
+    reject("consume_iterator", code/"step_04_traffic.py",
+           b"local = tuple(local)", b"local = iter(local)", "chapter 12 one-shot placement")
     reject("omit_return_traffic", code/"step_04_traffic.py", b"2*D*size*remote", b"D*size*remote",
            "chapter 12 bidirectional traffic")
     reject("return_to_expert_owner", code/"step_04_traffic.py", b"reply[i % 2]", b"reply[owner[e]]",

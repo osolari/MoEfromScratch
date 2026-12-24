@@ -53,7 +53,24 @@ conda activate moefs
 python tools/run_chapter.py 11
 ~~~
 
-For a separate PyTorch experiment run `python ch11/01_main-chapter-code/experiments.py --backend torch --output runs/tensor-study` and `python tools/compare_study.py reference/ch11 runs/tensor-study`. To isolate the tests, run `python -m pytest -q tests` from `ch11/01_main-chapter-code/`. The printed study used the scalar implementation. The PyTorch run and live installer were unverified on the release host.
+For a separate PyTorch experiment run `python ch11/01_main-chapter-code/experiments.py --backend torch --output runs/tensor-study` and `python tools/compare_study.py reference/ch11 runs/tensor-study`. To isolate the tests, run `python -m pytest -q tests` from `ch11/01_main-chapter-code/`. The printed study used the scalar implementation. Both backends reproduce its default records on the C031 review machine.
+
+## Verify the settings before varying them
+
+The original seven-arm protocol keeps the label C026. New runs record the Git HEAD when available, SHA-256 digests of the reader and engine sources relative to the companion root, and digests of both binary inputs relative to the output directory. Local edits may leave HEAD unchanged. The file digests identify the actual inputs. The comparison checks them against the local code and the run's data. The published archive retains its original metadata.
+
+Each new manifest contains the requested rates and the effective rates by arm. Aux uses the auxiliary coefficient. Bias uses the signed feedback step. The other five arms use neither. The following commands change the coefficient to 0.2 and disable feedback. Run these from the companion root with fresh output directories.
+
+~~~bash
+python ch11/01_main-chapter-code/experiments.py --alpha .2 --gamma 0 --output runs/control-scalar
+python ch11/01_main-chapter-code/experiments.py --alpha .2 --gamma 0 --backend torch --output runs/control-tensor
+python tools/compare_study.py runs/control-scalar runs/control-tensor
+python ch11/01_main-chapter-code/verify_controls.py --output runs/check-rates
+~~~
+
+For the first two runs, check that Bias and Shared agree within each seed. Bias must retain zero offsets. For Aux, subtract the language loss from the total loss and divide by the unscaled penalty. The result should be 0.2.
+
+The last command enables the optional joint mode on the Shared architecture at seed 17. It crosses auxiliary coefficients 0 and 0.1 with feedback steps 0 and 0.01, then runs two additional checks at (0.2, 0) and (0.2, 0.02). For all 48 updates and five validation visits, it checks losses, logits, gates, requests, admissions and bias. Each update also compares gradients and weights. Discrete decisions must agree exactly. Absolute floating-point differences must stay below 1e-10. See `controls.json` for the recorded differences and trajectories. These checks leave the seven-arm study and its saved results unchanged.
 
 ## Interpret the result
 

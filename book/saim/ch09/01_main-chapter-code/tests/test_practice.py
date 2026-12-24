@@ -9,7 +9,7 @@ from step_02_state import RouterBiasState, build
 from step_03_ranking import example
 from step_04_feedback import direction, update_router_bias
 from step_05_compare import experiment, measure, walk
-from step_06_resume import checkpoint, restore
+from step_06_resume import checkpoint, decisions, restore
 
 
 @pytest.fixture(scope="module")
@@ -149,7 +149,14 @@ def test_09_15_quota():
     model = build()
     walk(model, "bias", train, valid, stop=10)
     other, _ = restore(checkpoint(model,10))
+    old = decisions(model.train(), train)
+    assert old[0][0].tolist() == [3, 1]
+    assert_close(decisions(other.train(), train), old, atol=0, rtol=0)
     other.blocks[-1].ffn.c = 16
+    changed = decisions(other, train)
+    assert_close(changed[:2], old[:2], atol=0, rtol=0)
+    assert (changed[2] != old[2]).sum().item() == 21
+
     def observe(model):
         block = model.blocks[-1]
         h = model.blocks[0](model.embed(train[:,:-1]))
@@ -162,4 +169,4 @@ def test_09_15_quota():
     j, b, e, h = observe(other)
     assert torch.equal(i,j) and torch.equal(a,b)
     assert d == 21 and e == 0
-    assert not torch.allclose(g,h)
+    assert (0.1 * (g - h)).norm().item() == pytest.approx(8.26116e-4, abs=5e-10)

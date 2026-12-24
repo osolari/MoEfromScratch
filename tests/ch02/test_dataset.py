@@ -15,6 +15,12 @@ from moe_from_scratch.ch02 import (
 
 # ---------- CharTokenizer ----------
 
+def test_lab_corpus_size_and_split():
+    split = make_split(REFERENCE_CORPUS)
+    assert split.tokenizer.vocab_size == 19
+    assert (split.train.numel(), split.val.numel()) == (162, 18)
+
+
 def test_tokenizer_round_trips():
     tok = CharTokenizer.from_text(REFERENCE_CORPUS)
     sample = "the cat sat"

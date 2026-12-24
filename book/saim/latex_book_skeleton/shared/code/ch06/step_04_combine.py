@@ -15,6 +15,9 @@ def execute(packed, bank):
 
 
 def unpack(values, w, plan):
+    b, _, experts, c = plan.layout
+    if values.ndim != 4 or values.shape[:3] != (b, experts, c):
+        raise ValueError("Output layout disagrees with the plan")
     if w.shape != plan.keep.shape:
         raise ValueError("One gate required per request")
     n, k = w.shape

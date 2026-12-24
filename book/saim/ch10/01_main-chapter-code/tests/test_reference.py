@@ -37,10 +37,12 @@ def check_routes(model, x, expected):
             assert_close(actual.gates[j],actual.gates.new_tensor(gates),atol=1e-12,rtol=0)
 
 
-@pytest.mark.parametrize("mode", ["dense","none","aux","bias"])
+@pytest.mark.parametrize("mode", ["dense","none","aux","bias","both"])
 def test_full_gradient_and_step(mode,tiny,xy):
     c = replace(tiny,prefix=3,balance="none") if mode=="dense" else replace(tiny,balance=mode)
-    ref = Design(mode=mode,d=c.width,heads=c.heads,context=c.context,layers=c.layers,
+    if mode == "both":
+        c = replace(c, alpha=.2, gamma=.03)
+    ref = Design(mode=mode,alpha=c.alpha,gamma=c.gamma,d=c.width,heads=c.heads,context=c.context,layers=c.layers,
                  prefix=c.prefix,hidden=c.hidden,experts=c.experts,shared=c.shared,
                  s=c.shared_width,r=c.routed,cap=c.capacity)
     w,b = initial(ref)

@@ -131,8 +131,9 @@ def test_quota_sweep_at_fixed_parameters(trained,xy):
         table = list(csv.DictReader(src))
     assert len(table)==10
     for r in table:
-        model = deepcopy(trained)
-        model.blocks[1].ffn.c = int(r["capacity"])
+        model = initialize(replace(trained.cfg, capacity=int(r["capacity"])))
+        model.load_state_dict(trained.state_dict())
+        model.eval()
         out = model(*xy)
         row = out["router_metrics"][1]
         assert row["counts"].tolist()==[8,11,7,6]
@@ -213,3 +214,85 @@ def test_bad_checkpoint(trained,defect):
     corrupted.seek(0)
     with pytest.raises(ValueError if defect=="version" else RuntimeError):
         restore(corrupted)
+
+
+def test_quota_metadata_and_legacy_checkpoint(tiny, xy):
+    cfg = replace(tiny, capacity=7, balance="both", alpha=.2, gamma=0.)
+    model = initialize(cfg)
+    bad = BytesIO()
+    model.blocks[-1].ffn.c = 2
+    with pytest.raises(ValueError, match="quota"):
+        save(model, 0, bad)
+    assert bad.getvalue() == b""
+    model.blocks[-1].ffn.c = 7
+    buf = BytesIO()
+    save(model, 0, buf)
+    buf.seek(0)
+    other, _ = restore(buf)
+    assert other.cfg == cfg
+    assert torch.equal(other(xy[0]), model(xy[0]))
+    for a, b in zip(other.blocks, model.blocks, strict=True):
+        if b.sparse:
+            assert a.ffn.c == b.ffn.c == 7
+            z = model.embed(xy[0])
+            assert torch.equal(a.ffn.parts(z).keep, b.ffn.parts(z).keep)
+    buf.seek(0)
+    record = torch.load(buf, weights_only=True)
+    record["config"]["capacity"] = 2
+    mismatch = BytesIO()
+    torch.save(record, mismatch)
+    mismatch.seek(0)
+    with pytest.raises(ValueError, match="quotas"):
+        restore(mismatch)
+    record["version"] = 1
+    record.pop("quotas")
+    record["config"]["balance"] = "bias"
+    for key in ("alpha", "gamma"):
+        record["config"].pop(key)
+    old = BytesIO()
+    torch.save(record, old)
+    old.seek(0)
+    restored, _ = restore(old)
+    assert restored.cfg == tiny
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_center_before_scaling(tiny, monkeypatch, dtype):
+    model = initialize(tiny).to(dtype)
+    logits = torch.tensor([[[2., 2., 1.]]], dtype=dtype)
+    monkeypatch.setattr(model, "forward", lambda ids: logits)
+    observed = []
+    def capture(prob, count, generator):
+        observed.append(prob)
+        return prob.argmax(-1, keepdim=True)
+    monkeypatch.setattr(torch, "multinomial", capture)
+    sample(model, count=1, temp=1e-310)
+    assert observed.pop().tolist() == [[.5, .5, 0.]]
+    sample(model, count=1, temp=.5)
+    assert_close(observed.pop(), (logits[:, -1].double()/.5).softmax(-1))
+    assert model.training
+    logits[0, 0, 1] = float("inf")
+    with pytest.raises(ValueError, match="Nonfinite"):
+        sample(model, count=1, temp=.5)
+    assert model.training
+
+
+def test_scale_before_centering_extreme_spread(tiny, monkeypatch):
+    model = initialize(tiny)
+    logits = torch.tensor([[[-1e308, 1e308]]], dtype=torch.double)
+    monkeypatch.setattr(model, "forward", lambda ids: logits)
+    observed = []
+
+    def capture(prob, *args, **kwargs):
+        observed.append(prob)
+        return prob.argmax(-1, keepdim=True)
+
+    monkeypatch.setattr(torch, "multinomial", capture)
+    sample(model, count=1, temp=1e308)
+    expected = torch.tensor([[-1., 1.]], dtype=torch.double).softmax(-1)
+    assert_close(observed.pop(), expected)
+    assert model.training
+
+
+def test_positive_tiny_temperature(trained):
+    assert sample(trained, temp=1e-310) == sample(trained)

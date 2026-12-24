@@ -101,10 +101,9 @@ The groups differ in content as well as overlap, so the difference
 alone cannot establish a causal effect of repetition. The aggregate
 loss describes this grammar and windowing rule.
 
-Run \verb|python tools/verify_dense_reference.py| from the repository
-root in \texttt{moefs}. The script reloads the supplied weights into
-the PyTorch decoder and evaluates both groups in double precision. Weight them by $411/643$ and $232/643$ to recover the overall
-NLL. Each window contributes exactly 16 targets.
+From \texttt{book/saim/} with \texttt{moefs} active, run\\
+\verb|python tools/verify_dense_reference.py|\\
+to reload the weights and evaluate both groups in double precision.
 
 \paragraph{Specify the comparison.}
 Table~\ref{tab:ch02-baseline-diagnostics-and-comparison-slots}

@@ -79,8 +79,8 @@ def check_trace(x, scores, trace, k):
     assert (trace.ids.sort(-1).values.diff(dim=-1) != 0).all()
     selected = scores.gather(1, trace.ids)
     # Sorted score multiset avoids assuming a particular tie order.
-    torch.testing.assert_close(selected.sort(-1).values,
-                               scores.topk(k, dim=-1).values.sort(-1).values)
+    best = scores.sort(dim=-1, descending=True).values[:, :k]
+    assert torch.equal(selected.sort(dim=-1, descending=True).values, best)
     assert torch.isfinite(trace.gates).all() and (trace.gates >= 0).all()
     assert (selected.sum(-1) > 0).all()
     torch.testing.assert_close(trace.gates, selected / selected.sum(-1, keepdim=True))

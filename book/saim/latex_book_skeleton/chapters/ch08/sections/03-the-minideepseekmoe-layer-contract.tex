@@ -54,8 +54,15 @@ adjustment is measured in affinity units. Adding it directly
 to a raw logit changes the rule. Even at zero adjustment, two
 distinct logits can round to the same sigmoid value. The code
 promotes half-precision logits to single precision and rejects
-a zero or nonfinite selected sum. It cannot recover a distinction
-already lost to rounding. Use moderate logits for this experiment.
+a zero or nonfinite selected sum.
+
+Even a positive sum can hide a lost numerator. With logits
+$[-88,-89,-90]$ in single precision and zero bias, direct
+division can give $[1,0]$ for IDs $[0,1]$. As in Chapter~3,
+switch to log-sigmoids for tiny selected affinities. Gathering
+the \emph{original logits} at those IDs before the slot softmax
+gives approximately $[0.73106,0.26894]$. This fixes weighting.
+It cannot distinguish experts already tied by rounded scores.
 
 \paragraph{Retain the decisions for inspection.}
 The output must fit the existing decoder call

@@ -60,7 +60,11 @@ balance. Exercise~7.3 even gives an imbalanced example below one.
 Open \texttt{step\_02\_auxiliary.py}. For this calculation
 all positions are valid. With padding, exclude invalid
 positions from the request counts, probability sums and
-both denominators.
+both denominators. We use double precision for the measured
+runs. For half or bfloat16 logits, use single precision for
+the softmax, count conversion and averages. A count of
+$65{,}536$ already exceeds the largest finite binary16 value,
+even when the resulting request fraction is only $1/2$.
 
 \input{listings/ch07/lst-step-02-01}
 

@@ -1,10 +1,12 @@
-"""Section 2.2 diagnostic: embeddings produce (B, T, D) and both tables learn.
+"""Lab 2.2 checks the embedding shape and gradients on both tables.
 
 Run from the repo root:
 
     python examples/ch02/section_2_2_token_and_position_embeddings.py
 
-Builds the chapter-2 anchor batch (B=2, T=8) from Section 2.1, feeds it
+The book uses the same lookup rule at different dimensions in
+book/saim/ch02/01_main-chapter-code/step_02_embeddings.py.
+This script builds the lab batch (B=2, T=8) from lab 2.1, feeds it
 through a TokenPositionEmbedding with the corpus vocabulary (V=19,
 D=16, T_max=8), and verifies:
   1. output shape is exactly (B, T, D),

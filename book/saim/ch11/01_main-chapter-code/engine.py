@@ -1,22 +1,40 @@
 """Scalar control. Reuse Chapter 10 and vary the number of routed and shared paths."""
-from math import fsum, sqrt, sumprod
+from dataclasses import dataclass
+from math import fsum, isfinite, sqrt, sumprod
 from pathlib import Path
 from random import Random
 import sys
-from step_01_plan import D, E, H, T, C, ALPHA, LR
+from step_01_plan import D, E, H, T, C, ALPHA, GAMMA, LR
 
 BASE = Path(__file__).resolve().parents[2]/"ch10/01_main-chapter-code"
 sys.path.insert(0,str(BASE))
 try:
-    from reference_model import Design, Pass, sig, softmax, shapes, step
+    from reference_model import Design, Pass, sig, softmax, shapes, step, selected_weights
 finally:
     del sys.path[0]
 
 
-def config(a,cap=C):
+@dataclass(frozen=True)
+class Rates:
+    """One pair of settings shared by both engines and the study manifest."""
+    alpha: float = ALPHA
+    gamma: float = GAMMA
+
+    def __post_init__(self):
+        for rate in (self.alpha, self.gamma):
+            if type(rate) not in (float, int) or not isfinite(rate) or rate < 0:
+                raise ValueError("Expected finite nonnegative study rates")
+
+    def effective(self, arm):
+        return Rates(self.alpha if arm.mode in ("aux", "both") else 0.,
+                     self.gamma if arm.mode in ("bias", "both") else 0.)
+
+
+def config(a,cap=C,rates=Rates()):
+    active = rates.effective(a)
     return Design(mode=a.mode if a.k else "dense",d=D,heads=2,context=T,layers=2,
                   prefix=1 if a.k else 2,hidden=H,experts=E,shared=int(a.s>0),
-                  s=a.s,r=a.r,cap=cap)
+                  s=a.s,r=a.r,cap=cap,alpha=active.alpha,gamma=active.gamma)
 
 
 def initial(a,seed):
@@ -33,10 +51,9 @@ def initial(a,seed):
 
 
 class Trial(Pass):
-    def __init__(self,a,w,b,cap=C):
-        super().__init__(config(a,cap),w,b)
+    def __init__(self,a,w,b,cap=C,rates=Rates()):
+        super().__init__(config(a,cap,rates),w,b)
         self.k = a.k
-        self.scale = ALPHA if a.mode=="aux" else 0.
 
     def mixture(self,l,name,x,t):
         n,k = len(x),self.k
@@ -50,8 +67,7 @@ class Trial(Pass):
                 used = [0]*E
             row = sorted(range(E),key=lambda j:-(s[j]+self.b[l][j]))[:k]
             ids.append(row)
-            den = fsum(s[e] for e in row)
-            gates.append({e:s[e]/den for e in row})
+            gates.append(selected_weights(q[i],s,row))
             served.append([])
             for e in row:
                 counts[e] += 1
@@ -96,14 +112,23 @@ class Trial(Pass):
 
 
 class Scalar:
-    def __init__(self,arm,seed):
+    def __init__(self,arm,seed,rates=Rates()):
         self.a = arm
+        self.rates = rates
+        self.pending = None
         self.w,self.b = initial(arm,seed)
 
     def forward(self,x,y,train=False,cap=C):
-        return Trial(self.a,self.w,self.b,cap).run(x,y,train)
+        self.pending = None
+        p = Trial(self.a,self.w,self.b,cap,self.rates).run(x,y,train)
+        if train:
+            self.pending = p
+        return p
 
     def update(self,p):
+        if p is None or p is not self.pending:
+            raise RuntimeError("Expected the latest unused training result")
+        self.pending = None
         self.w,self.b = step(p,lr=LR)
 
     def state(self):

@@ -1,13 +1,13 @@
-"""Section 2.6 diagnostic: produce the first row of the experiment comparison
-table for the chapter-2 dense baseline.
+"""Lab 2.6 measures the supplementary dense model after 200 training steps.
 
 Run from the repo root:
 
     python examples/ch02/section_2_6_baseline_diagnostics.py
 
-Trains the chapter-2 anchor for 200 steps (same recipe as 2.5), then fills
-out the six fields of ``BaselineMetrics`` and prints the comparison table.
-The lab uses its own corpus. See book/saim/ch11 for the published study.
+The table separates all stored parameters from the logical count for
+a one-token input. The CPU timer covers only the forward loop. For the
+published model's counts and losses, see
+book/saim/ch02/01_main-chapter-code/step_06_diagnostics.py.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from moe_from_scratch.ch02 import (
 def main() -> None:
     torch.manual_seed(0)
 
-    # Chapter-2 anchor: B=2, T=8, D=16, H=64, n_heads=2, n_layers=2
+    # Lab configuration
     B, T, D, H, n_heads, n_layers = 2, 8, 16, 64, 2, 2
     split = make_split(REFERENCE_CORPUS, val_fraction=0.1)
     V = split.tokenizer.vocab_size
@@ -42,14 +42,13 @@ def main() -> None:
         hidden=H, n_layers=n_layers, context_length=T,
     )
 
-    # Same 200-step recipe as Section 2.5.
+    # Same 200-step recipe as lab 2.5.
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-2)
     gen = torch.Generator().manual_seed(1)
     for _ in range(200):
         x, y = get_batch(split.train, batch_size=B, block_size=T, generator=gen)
         train_step(model, x, y, optimizer, grad_clip=1.0)
 
-    # Fill the six fields of BaselineMetrics.
     total = count_parameters(model)
     active = estimate_active_parameters(model)
     train_loss = estimate_loss(model, split.train, batch_size=B, block_size=T,
@@ -77,8 +76,7 @@ def main() -> None:
 
     # Falsifiable diagnostics on the deterministic fields.
     assert row.total_params == 7040
-    assert row.active_params_per_token == row.total_params, \
-        "for a dense model, every parameter is active per token"
+    assert row.active_params_per_token == total - ((V - 1) + (T - 1)) * D == 6640
     assert abs(row.train_loss - 1.0076) < 0.02, f"train_loss drifted: {row.train_loss:.4f}"
     assert abs(row.val_loss   - 1.0547) < 0.02, f"val_loss drifted:   {row.val_loss:.4f}"
     assert row.sample_prefix.startswith("the the"), f"sample drifted: {row.sample_prefix!r}"
@@ -88,8 +86,8 @@ def main() -> None:
 
     print(format_metrics_table([row]))
     print()
-    print(f"OK: first row of the comparison table is locked in. "
-          f"Chapter 3 will add the MoE rows.")
+    print("One token uses all dense parameters and one row from each embedding table.")
+    print("The CPU timer covers 30 forward passes after batch preparation and one warmup.")
 
 
 if __name__ == "__main__":

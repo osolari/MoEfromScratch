@@ -74,8 +74,8 @@ summing over experts and multiplying by $E$. The softmax in
 that diagnostic uses all router logits. The gates that weight
 the expert outputs still use the selected sigmoid values.
 
-In auxiliary mode there are $L-P>0$ routed blocks. Give their
-penalties equal weight in $\bar A$. Set $\alpha=0.1$ and
+In \texttt{aux} and \texttt{both} modes there are $L-P>0$ routed blocks. Give their
+penalties equal weight in $\bar A$. Use the default $\alpha=0.1$ and
 backpropagate the objective $J$. The other modes skip the
 mean, so even the all-dense model with $P=L$ is well defined.
 \input{equations/ch10/eq-mean}

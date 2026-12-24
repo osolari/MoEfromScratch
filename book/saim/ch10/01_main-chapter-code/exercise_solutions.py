@@ -1,4 +1,7 @@
 """Run the fifteen worked examples in the order of the appendix."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 from math import log, isclose
 from check_math import SEQUENCE, admit, signs, size
 

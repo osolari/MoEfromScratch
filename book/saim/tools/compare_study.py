@@ -3,7 +3,16 @@ from pathlib import Path
 import argparse
 import gzip
 import json
+import re
+import sys
 from math import isfinite, log, fsum
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ch11/01_main-chapter-code"))
+try:
+    from study_sources import sources
+finally:
+    del sys.path[0]
 
 
 def require(ok,label):
@@ -32,11 +41,13 @@ def close(a,b,label="value"):
     return 0.
 
 
-def metrics(r,k):
+def metrics(r,k,alpha=0.):
     n = r["targets"]
     require(n in (48,192) and r["lm"]>=0,"Target count or loss")
-    close(r["lm"]+.1*r["aux"],r["total"],"Objective")
-    if r["arm"]!="aux":
+    close(r["lm"]+alpha*r["aux"],r["total"],"Objective")
+    if r["arm"]=="aux":
+        require(r["aux"]>0,"Missing penalty")
+    else:
         require(r["aux"]==0,"Unexpected penalty")
     if not k:
         require("counts" not in r and "rejected" not in r,"Dense routing")
@@ -53,6 +64,34 @@ def metrics(r,k):
     require(r["uncovered"]-1e-10<=r["lost"]<=1+1e-10,"Lost gate mass")
 
 
+def check_manifest(m,folder):
+    expected = json.loads((ROOT/"reference/ch11/manifest.json").read_text())
+    for key in ("version","quota","batch","context","updates","seeds","arms"):
+        require(m[key]==expected[key],f"Unexpected {key}")
+    require(m["backend"] in ("scalar","torch"),"Backend")
+    for key in ("alpha","gamma"):
+        value = m[key]
+        require(type(value) in (int,float) and isfinite(value) and value>=0,key)
+
+    if m["sources"]==expected["sources"]:
+        # The original CPU release predates run-specific provenance.
+        require(m==expected,"Invalid legacy manifest")
+        return
+    effective = {a["name"]:dict(alpha=m["alpha"] if a["mode"]=="aux" else 0.,
+                                gamma=m["gamma"] if a["mode"]=="bias" else 0.)
+                 for a in m["arms"]}
+    require(m.get("effective_rates")==effective,"Effective rates")
+    saved = m["sources"]
+    require(isinstance(saved,dict) and "git_head" in saved,"Sources")
+    revision = saved["git_head"]
+    require(revision is None or re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}",revision),
+            "Source revision")
+    # The same code can be checked out at a later revision. Compare content.
+    current = sources(folder)
+    for key in ("input_sha256","source_sha256"):
+        require(saved.get(key)==current[key],f"Wrong {key}")
+
+
 def check(folder):
     m = json.loads((folder/"manifest.json").read_text())
     records = read(folder,"runs")
@@ -62,6 +101,8 @@ def check(folder):
     key = [(r["seed"],r["arm"],r["step"]) for r in probes]
     require(len(set(key))==60,"Duplicate trace")
     traces = dict(zip(key,probes))
+    check_manifest(m,folder)
+    final = {}
     j = 0
     for s in m["seeds"]:
         for a in m["arms"]:
@@ -74,13 +115,15 @@ def check(folder):
                             (s,a["name"],t,part),"Step order")
                     require(r["targets"]==(192 if part=="valid" else 48),"Batch size")
                     k = a["k"]
-                    metrics(r,k)
+                    metrics(r,k,m["alpha"])
+                    if a["name"]=="bias" and part=="valid" and t==48:
+                        final[s] = r
                     if not k:
                         continue
                     close(b,r["bias"],"Feedback timing")
                     if part=="train" and a["mode"]=="bias":
                         target = 48*k/4
-                        b = [v+.01*((z<target)-(z>target)) for v,z in zip(b,r["counts"])]
+                        b = [v+m["gamma"]*((z<target)-(z>target)) for v,z in zip(b,r["counts"])]
                     if part=="valid" and t in (0,48):
                         trace = traces[s,a["name"],t]
                         n = [0]*4
@@ -105,24 +148,41 @@ def check(folder):
                                 "Trace counts")
                         close(fsum(lost)/192,r["lost"],"Gate weight lost")
     require(j==1855,"Coverage")
-    for i,r in enumerate(sweep):
+    by_key = {(r["seed"],r["capacity"]):r for r in sweep}
+    keys = [(s,c) for s in m["seeds"] for c in (3,6,9,12)]
+    require(set(by_key)==set(keys),"Duplicate or missing quota")
+    for seed,cap in keys:
+        r = by_key[seed,cap]
         metrics(r,2)
-        require((r["seed"],r["capacity"])==(m["seeds"][i//4],(3,6,9,12)[i%4]),"Sweep order")
-    return m,records,probes,sweep
+        require((r["arm"],r["split"],r["step"],r["targets"])==
+                ("bias","valid",48,192),"Quota row identity")
+        require(all(r[k]==final[seed][k] for k in ("counts","bias")),"Frozen sweep")
+        if cap==m["quota"]:
+            require(r==dict(final[seed],capacity=cap),"Quota six must replay Bias")
+    return m,records,probes,[by_key[key] for key in keys]
 
 
 def compare(ref,trial):
     left,right = check(ref),check(trial)
     for m in (left[0],right[0]):
-        require(m.pop("backend") in ("scalar","torch"),"Backend")
+        m.pop("backend")
+        m.pop("sources")
+        m.pop("effective_rates",None)
     gap = max(close(a,b) for a,b in zip(left,right))
     for name in ("train.bin","valid.bin"):
         require((ref/name).read_bytes()==(trial/name).read_bytes(),name)
     states = sorted((ref/"states").glob("*.json.gz"))
-    require(len(states)==len(list((trial/"states").glob("*.json.gz")))==35,"State count")
+    expected = {f"{s}_{a['name']}.json.gz":(s,a)
+                for s in left[0]["seeds"] for a in left[0]["arms"]}
+    for folder in (ref,trial):
+        require({p.name for p in (folder/"states").glob("*.json.gz")}==expected.keys(),
+                "State coverage")
     for p in states:
         with gzip.open(p,"rt") as f, gzip.open(trial/"states"/p.name,"rt") as g:
-            gap = max(gap,close(json.load(f),json.load(g),p.name))
+            first,second = json.load(f),json.load(g)
+        require(first["step"]==48 and (first["seed"],first["arm"])==expected[p.name],
+                "State identity")
+        gap = max(gap,close(first,second,p.name))
     return gap
 
 

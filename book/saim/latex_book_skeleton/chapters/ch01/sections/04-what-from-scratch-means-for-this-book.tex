@@ -62,8 +62,8 @@ then calls the functions from Section~1.3.
 
 Listing~\ref{lst:ch01-step-04-check} verifies the shapes and checks
 that each row contains distinct, valid IDs. It gathers their affinities
-and compares the sorted values with the top-$K$ values. This permits
-any valid ordering of tied IDs. The checker then normalizes the gathered
+and requires exact agreement with the sorted top-$K$ values. This permits
+ties but rejects a near miss. The checker then normalizes the gathered
 values in the original slot order and compares them with the recorded
 gates. The separate hand calculation checks the branch arithmetic.
 

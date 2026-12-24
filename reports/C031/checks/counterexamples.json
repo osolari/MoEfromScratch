@@ -1,0 +1,182 @@
+{
+  "C029": {
+    "1": {
+      "0.0": {
+        "step_04_trace": true,
+        "chapter_contract": true
+      },
+      "1e-09": {
+        "step_04_trace": true,
+        "chapter_contract": true
+      }
+    },
+    "8": {
+      "torch.float32": {
+        "ids": [
+          2,
+          3
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ],
+        "gradient": [
+          0.0,
+          0.0,
+          "nan",
+          "-inf"
+        ]
+      },
+      "torch.float64": {
+        "ids": [
+          2,
+          3
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ],
+        "gradient": [
+          0.0,
+          0.0,
+          "nan",
+          "-inf"
+        ]
+      },
+      "one_zero": {
+        "ids": [
+          0,
+          1
+        ],
+        "gates": [
+          1.0,
+          0.0
+        ]
+      },
+      "saturated": {
+        "ids": [
+          0,
+          1
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ]
+      },
+      "all_zero": "Invalid selected sum"
+    },
+    "10": {
+      "0.0": "ada .xxe",
+      "1e-310": "probability tensor contains either `inf`, `nan` or element < 0",
+      "large_spread": [
+        0.11920292202211755,
+        0.8807970779778823
+      ],
+      "live_1_restored_as": 4
+    },
+    "12": {
+      "list": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "iterator": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "C031": {
+    "1": {
+      "0.0": {
+        "step_04_trace": true,
+        "chapter_contract": true
+      },
+      "1e-09": {
+        "step_04_trace": false,
+        "chapter_contract": false
+      }
+    },
+    "8": {
+      "torch.float32": {
+        "ids": [
+          2,
+          3
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ],
+        "gradient": [
+          0.0,
+          0.0,
+          2.5,
+          -2.5
+        ]
+      },
+      "torch.float64": {
+        "ids": [
+          2,
+          3
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ],
+        "gradient": [
+          0.0,
+          0.0,
+          2.5,
+          -2.5
+        ]
+      },
+      "one_zero": {
+        "ids": [
+          0,
+          1
+        ],
+        "gates": [
+          0.7310585975646973,
+          0.2689414322376251
+        ]
+      },
+      "saturated": {
+        "ids": [
+          0,
+          1
+        ],
+        "gates": [
+          0.5,
+          0.5
+        ]
+      },
+      "all_zero": "Invalid selected sum"
+    },
+    "10": {
+      "0.0": "ada .xxe",
+      "1e-310": "ada .xxe",
+      "large_spread": [
+        0.11920292202211755,
+        0.8807970779778823
+      ],
+      "live_1_rejected": "Restore quota before saving"
+    },
+    "12": {
+      "list": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "iterator": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  }
+}

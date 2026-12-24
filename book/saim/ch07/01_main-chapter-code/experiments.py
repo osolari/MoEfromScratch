@@ -1,20 +1,20 @@
 """Trace the shift, and isolate the decision change during update 11."""
 import argparse
 import csv
-from math import exp, fsum, log, sumprod
+from math import fsum, log, sumprod
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"tools"))
 from audit_training import (SCALES, evaluate, initial, prediction, prepare,
-                            softmax, weights)
+                            softmax, weights, sigmoid, selected_weights)
 sys.path.pop(0)
 
 
 def gates(logits, ids):
-    values = [1/(1+exp(-logits[e])) for e in ids]
-    return [a/fsum(values) for a in values]
+    scores = [sigmoid(v) for v in logits]
+    return selected_weights(logits, scores, ids, require_mass=False)
 
 
 def sweep():

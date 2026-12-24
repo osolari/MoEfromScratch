@@ -74,7 +74,7 @@ def copy(tmp_path_factory):
     [
         ("main.tex", lambda t: t.replace(r"\input{chapters/ch12/chapter}", "")),
         ("main.tex", lambda t: t.replace(r"\mainmatter", r"\mainmatter\iffalse")),
-        ("project.tex", lambda t: t.replace("C029", "C025")),
+        ("project.tex", lambda t: t.replace("C031", "C025")),
         ("saim-book.sty", lambda t: t + "% changed\n"),
         ("chapters/ch11/chapter.tex", lambda t: t.replace(r"\input", "% disabled")),
         (

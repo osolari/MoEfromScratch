@@ -12,7 +12,8 @@ The dense FFN is the replacement point for a mixture of experts.
 
 from __future__ import annotations
 
-from typing import Optional
+from contextlib import contextmanager
+from typing import Iterator, Optional
 
 import torch
 import torch.nn as nn
@@ -22,6 +23,19 @@ from .attention import CausalSelfAttention
 from .dataset import get_batch
 from .embedding import TokenPositionEmbedding
 from .ffn import DenseFFN
+
+
+@contextmanager
+def _evaluating(model: nn.Module) -> Iterator[None]:
+    """Temporarily disable training and gradients, preserving mixed submodule modes."""
+    modes = [(module, module.training) for module in model.modules()]
+    try:
+        model.eval()
+        with torch.no_grad():
+            yield
+    finally:
+        for module, training in modes:
+            module.training = training
 
 
 class DenseDecoderBlock(nn.Module):
@@ -93,7 +107,6 @@ class DenseLM(nn.Module):
             target_ids.reshape(-1),                                      # (B*T,)
         )
 
-    @torch.no_grad()
     def sample(
         self,
         prompt_ids: torch.Tensor,
@@ -105,15 +118,15 @@ class DenseLM(nn.Module):
             raise ValueError(f"prompt_ids must be (1, T_p); got {tuple(prompt_ids.shape)}")
         if max_new_tokens <= 0:
             raise ValueError("max_new_tokens must be positive")
-        self.eval()
-        ids = prompt_ids.clone()
-        for _ in range(max_new_tokens):
-            ids_cond = ids[:, -self.context_length:]                     # crop to context
-            logits = self(ids_cond)                                      # (1, T, V)
-            probs = F.softmax(logits[:, -1, :], dim=-1)                  # (1, V)
-            next_id = torch.multinomial(probs, num_samples=1, generator=generator)
-            ids = torch.cat([ids, next_id], dim=1)
-        return ids
+        with _evaluating(self):
+            ids = prompt_ids.clone()
+            for _ in range(max_new_tokens):
+                ids_cond = ids[:, -self.context_length:]                 # crop to context
+                logits = self(ids_cond)                                  # (1, T, V)
+                probs = F.softmax(logits[:, -1, :], dim=-1)              # (1, V)
+                next_id = torch.multinomial(probs, num_samples=1, generator=generator)
+                ids = torch.cat([ids, next_id], dim=1)
+            return ids
 
 
 def train_step(
@@ -134,7 +147,6 @@ def train_step(
     return float(loss.detach())
 
 
-@torch.no_grad()
 def estimate_loss(
     model: DenseLM,
     tokens: torch.Tensor,
@@ -147,14 +159,11 @@ def estimate_loss(
     """Average next-token loss over ``n_iters`` random batches."""
     if n_iters <= 0:
         raise ValueError("n_iters must be positive")
-    was_training = model.training
-    model.eval()
-    total = 0.0
-    for _ in range(n_iters):
-        x, y = get_batch(
-            tokens, batch_size=batch_size, block_size=block_size, generator=generator,
-        )
-        total += float(model.loss(x, y))
-    if was_training:
-        model.train()
-    return total / n_iters
+    with _evaluating(model):
+        total = 0.0
+        for _ in range(n_iters):
+            x, y = get_batch(
+                tokens, batch_size=batch_size, block_size=block_size, generator=generator,
+            )
+            total += float(model.loss(x, y))
+        return total / n_iters

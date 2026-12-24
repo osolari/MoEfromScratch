@@ -40,17 +40,19 @@ Call \texttt{eval()} to select evaluation behavior.
 Use \texttt{no\_grad()} to stop gradient recording. Neither
 prevents every in-place change to a tensor. To catch a
 stray bias update, compare the live adjustment after prediction
-with a copy made before the call.
+with a copy made before the call. To inspect the next training
+batch, trace the same two blocks down to the routed layer and
+return its ordered IDs, gates and admission mask.
 \input{listings/ch09/lst-step-06-03}
 
 \paragraph{Replay the second half.}
-Compare the uninterrupted run with two segments. The first
-records states 0 through 10. The second records states 10
-through 20. Each includes two records at the join, one for
-each split. Keep the two rows from the restored model at
-state 10 and drop their counterparts from the first segment.
-Comparing all 42 rows with the uninterrupted run now tests
-the restored model at the join itself.
+At state 10, compare all routing decisions on the training
+batch before another update. The first pair should be $[3,1]$
+on both sides. A wrong quota can preserve every ID and gate
+while changing admissions. Then join the runs over states
+0 through 10 and 10 through 20. At the join, keep just the two
+restored rows, one per split. Compare all 42 records with the
+uninterrupted run.
 \input{listings/ch09/lst-chapter-summary-and-handoff}
 
 Compare every saved tensor and the final validation logits.

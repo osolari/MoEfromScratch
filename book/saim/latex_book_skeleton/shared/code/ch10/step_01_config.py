@@ -1,4 +1,5 @@
 from dataclasses import dataclass, replace
+from math import isfinite
 from pathlib import Path
 import sys
 
@@ -35,10 +36,16 @@ class MiniDeepSeekMoEConfig:
     shared_width: int = 256
     capacity: int = 32
     balance: str = "bias"
+    alpha: float = .1
+    gamma: float = .01
 
     def __post_init__(self):
         for key, v in vars(self).items():
-            if key != "balance":
+            if key in ("alpha", "gamma"):
+                if (type(v) not in (int, float) or
+                        not isfinite(v) or v < 0):
+                    raise ValueError(key)
+            elif key != "balance":
                 minimum = 0 if key == "prefix" else 1
                 if type(v) is not int or v < minimum:
                     raise ValueError(key)
@@ -46,7 +53,7 @@ class MiniDeepSeekMoEConfig:
             raise ValueError("Check heads and dense prefix")
         if self.k > self.experts:
             raise ValueError("Too many routed choices")
-        if self.balance not in ("none", "aux", "bias"):
+        if self.balance not in ("none", "aux", "bias", "both"):
             raise ValueError("Unknown balancing method")
         if self.prefix == self.layers and self.balance != "none":
             raise ValueError("No routers to balance")

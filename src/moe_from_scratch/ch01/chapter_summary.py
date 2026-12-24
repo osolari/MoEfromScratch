@@ -1,16 +1,7 @@
-"""Chapter 1 vocabulary, signature sanity-check, and reader checkpoint (1.6).
+"""Supplementary lab 1.6 reviews the lab's vocabulary and constructor signatures.
 
-This module closes Chapter 1 with three deliverables every later chapter
-relies on:
-
-  1. ``chapter1_glossary()``: the first-use vocabulary the rest of the book
-     will reuse without re-defining (B, T, D, N, E, K, S, scores, gates,
-     active fraction, MoE invariant).
-  2. ``required_signatures()`` + ``check_signatures()``: assertions that
-     the skeleton classes still expose the constructor signatures the rest
-     of the book is allowed to assume.
-  3. ``decoder_replacement_plan()``: the reader-checkpoint table that
-     identifies which path of a dense decoder block is replaced by MoE.
+The replacement plan identifies the path a mixture of experts can replace
+inside a dense decoder block. The book's programs have their own interfaces.
 """
 
 from __future__ import annotations
@@ -36,7 +27,7 @@ class GlossaryEntry:
 
 
 def chapter1_glossary() -> Sequence[GlossaryEntry]:
-    """The vocabulary Chapter 1 leaves on the table for the rest of the book."""
+    """Symbols and code objects used in the supplementary labs."""
     return (
         GlossaryEntry("B",     "batch size",           "scalar",     "x.shape[0]",                "1.1"),
         GlossaryEntry("T",     "sequence length",      "scalar",     "x.shape[1]",                "1.1"),
@@ -103,20 +94,18 @@ def decoder_replacement_plan() -> Sequence[DecoderPathReplacement]:
         DecoderPathReplacement(
             path="residual",
             replaced_by_moe=False,
-            rationale="The residual carries the unmodified token through every block.",
+            rationale="The residual adds the branch input back to its output.",
         ),
         DecoderPathReplacement(
             path="self-attention",
             replaced_by_moe=False,
-            rationale="Attention mixes context across positions; nothing token-conditional "
-                      "happens here. MoE only changes how each token is transformed locally.",
+            rationale="Attention still mixes information across positions.",
         ),
         DecoderPathReplacement(
             path="FFN",
             replaced_by_moe=True,
-            rationale="The dense FFN is the always-on token-local block. Section 1.1 "
-                      "showed its cost scales with 2*N*D*H. Replacing it with a top-K "
-                      "routed expert bank turns that into N*K*2*D*H activated compute.",
+            rationale="The lab's dense block uses 2*N*D*H projection multiply-adds. "
+                      "Running K such experts per token multiplies this count by K.",
         ),
     )
 

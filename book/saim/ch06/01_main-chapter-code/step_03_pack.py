@@ -21,6 +21,7 @@ class Plan(NamedTuple):
     r: torch.Tensor
     addr: torch.Tensor
     keep: torch.Tensor
+    layout: tuple[int, int, int, int]  # B, T, E, c
 
 
 def plan(ids, batch, experts, c):
@@ -29,19 +30,20 @@ def plan(ids, batch, experts, c):
     order, counts, rank = group(ids, batch, experts)
     valid = rank < c
     r = order[valid]
-    b = (r // ids.size(1)) // (ids.size(0) // batch)
+    t = ids.size(0) // batch
+    b = (r // ids.size(1)) // t
     g = b * experts + ids.flatten()[r]
     addr = g * c + rank[valid]
     keep = torch.zeros_like(ids.flatten(), dtype=torch.bool)
     keep[r] = True
-    return Plan(r, addr, keep.reshape_as(ids))
+    return Plan(r, addr, keep.reshape_as(ids), (batch, t, experts, c))
 
 
 def pack(z, plan, experts, c):
     b, t, d = z.shape
+    if (b, t, experts, c) != plan.layout:
+        raise ValueError("Input layout disagrees with the plan")
     n = plan.r // plan.keep.size(1)
-    if plan.keep.size(0) != b*t:
-        raise ValueError("Token counts disagree")
     selected = z.reshape(b*t, d).index_select(0, n)
     slots = z.new_zeros((b*experts*c, d))
     slots = slots.index_copy(0, plan.addr, selected)

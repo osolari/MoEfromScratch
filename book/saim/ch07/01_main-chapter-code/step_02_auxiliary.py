@@ -8,10 +8,13 @@ def check_logits(logits):
     if (not logits.is_floating_point()
             or not logits.isfinite().all()):
         raise ValueError("Expected finite floating-point logits")
+    if logits.dtype in (torch.float16, torch.bfloat16):
+        return logits.float()
+    return logits
 
 
 def shares(logits, ids):
-    check_logits(logits)
+    logits = check_logits(logits)
     n, experts = logits.shape
     if ids.ndim != 2 or ids.size(0) != n:
         raise ValueError("Expected one ID row per token")
@@ -23,11 +26,15 @@ def shares(logits, ids):
 
 def auxiliary(logits, ids):
     f, mass = shares(logits, ids)
-    return logits.size(1) * f.dot(mass)
+    result = logits.size(1) * f.dot(mass)
+    if not result.isfinite():
+        raise ValueError("Nonfinite auxiliary loss")
+    return result
 
 
 def fixed_gradient(logits, ids):
     f, _ = shares(logits, ids)
+    logits = logits.to(f)
     n, experts = logits.shape
     p = logits.softmax(dim=1)
     center = (p * f).sum(dim=1, keepdim=True)

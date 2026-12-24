@@ -4,11 +4,10 @@ Run from the repo root:
 
     python examples/ch01/section_1_3_a_tiny_routing_story.py
 
-The script walks tokens [cat, sat, code, runs] through a hand-built (N=4, E=4)
-router-score matrix, picks the top-2 experts per token, softmax-normalises the
-selected scores to gates, and runs the weighted combine. The check is that
-every row of the gate matrix sums to one and that the combined output reads
-out exactly that gate matrix in the chosen columns.
+This lab uses a softmax over the selected logits and basis-vector experts.
+Each output displays the two gate values in the selected columns. The
+reader program in book/saim/ch01/01_main-chapter-code/step_03_weighted.py
+normalizes positive affinities by their sum and runs two-dimensional FFNs.
 """
 
 from __future__ import annotations
@@ -24,6 +23,7 @@ def fmt_row(values, width=7, prec=3):
 
 def main() -> None:
     story = tiny_routing_story()
+    print("Lab gates use selected logits. The book's first pair is 9/17 and 8/17.")
     print("Tokens:                ", story.tokens)
     print("Router scores (N x E):")
     for tok, row in zip(story.tokens, story.scores):

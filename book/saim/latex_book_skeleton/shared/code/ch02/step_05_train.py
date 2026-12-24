@@ -17,27 +17,37 @@ def loss_fn(logits, targets, reduction="mean"):
 
 @torch.no_grad()
 def evaluate(model, rows):
+    if rows.ndim != 2 or len(rows) == 0 or rows.size(1) < 2:
+        raise ValueError("Expected windows with at least one target")
     was_training = model.training
     model.eval()
-    total = 0.0
-    for r in rows.split(64):
-        total += loss_fn(model(r[:, :-1]), r[:, 1:], "sum").item()
-    model.train(was_training)
-    return total / (len(rows) * (rows.size(1) - 1))
+    try:
+        total = 0.0
+        for r in rows.split(64):
+            total += loss_fn(model(r[:, :-1]), r[:, 1:], "sum").item()
+        return total / (len(rows) * (rows.size(1) - 1))
+    finally:
+        model.train(was_training)
 
 
 @torch.no_grad()
 def generate(model, prompt, count, generator):
+    if not isinstance(prompt, str) or not prompt:
+        raise ValueError("Expected a nonempty prompt")
+    if type(count) is not int or count < 0:
+        raise ValueError("Expected a nonnegative integer count")
+    ids = encode(prompt).reshape(1, -1)
     was_training = model.training
     model.eval()
-    ids = encode(prompt).reshape(1, -1)
-    for _ in range(count):
-        logits = model(ids[:, -model.cfg.context:])[:, -1]
-        next_id = torch.multinomial(logits.softmax(-1), 1,
-                                    generator=generator)
-        ids = torch.cat([ids, next_id], dim=1)
-    model.train(was_training)
-    return decode(ids[0])
+    try:
+        for _ in range(count):
+            logits = model(ids[:, -model.cfg.context:])[:, -1]
+            next_id = torch.multinomial(logits.softmax(-1), 1,
+                                        generator=generator)
+            ids = torch.cat([ids, next_id], dim=1)
+        return decode(ids[0])
+    finally:
+        model.train(was_training)
 
 
 def train(steps=200):

@@ -6,15 +6,15 @@ Run from the repo root:
 
     python examples/ch02/section_2_5_training_loop_and_sampling.py
 
-Wires the chapter-2 stack (embeddings, attention, dense FFN) into a small
-DenseLM, trains it for 200 steps with AdamW on the reference corpus, and
-verifies:
+The book trains its gated decoder in
+book/saim/ch02/01_main-chapter-code/step_05_train.py.
+This lab trains the smaller GELU model on its own 19-symbol corpus
+for 200 steps with AdamW and checks these results:
 
   1. initial cross-entropy loss is close to ln(V) (uniform-random output);
   2. final train loss is substantially below the initial loss;
-  3. validation loss is finite and not catastrophically diverged;
-  4. sampling from prompt "the " produces a string of length 32 made of
-     characters that all live in the training vocabulary.
+  3. validation loss is finite.
+  4. sampling appends 32 characters from the vocabulary to the prompt "the ".
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from moe_from_scratch.ch02 import (
 def main() -> None:
     torch.manual_seed(0)
 
-    # Chapter-2 anchor: B=2, T=8, D=16, H=64, n_heads=2, n_layers=2
+    # Lab configuration
     B, T, D, H, n_heads, n_layers = 2, 8, 16, 64, 2, 2
     split = make_split(REFERENCE_CORPUS, val_fraction=0.1)
     V = split.tokenizer.vocab_size

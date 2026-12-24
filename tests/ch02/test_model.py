@@ -14,6 +14,7 @@ from moe_from_scratch.ch02 import (
     estimate_loss,
     get_batch,
     make_split,
+    measure_tokens_per_sec,
     train_step,
 )
 
@@ -111,6 +112,40 @@ def test_dense_lm_loss_rejects_mismatched_shapes():
 
 
 # ---------- Sampling ----------
+
+@pytest.mark.parametrize("operation", ["sample", "estimate", "time"])
+@pytest.mark.parametrize("training", [True, False])
+@pytest.mark.parametrize("fail", [True, False])
+def test_eval_utilities_restore_all_modes(operation, training, fail):
+    model = DenseLM(19, 16, 2, 64, 2, 8).train(training)
+    model.blocks[0].train(not training)
+    original = [m.training for m in model.modules()]
+    calls = []
+
+    def check_eval(module, args):
+        calls.append(True)
+        assert not any(m.training for m in module.modules())
+        assert not torch.is_grad_enabled()
+        if fail:
+            raise RuntimeError("interrupted forward")
+
+    model.register_forward_pre_hook(check_eval)
+
+    def run():
+        if operation == "sample":
+            return model.sample(torch.tensor([[3]]), 1)
+        measure = estimate_loss if operation == "estimate" else measure_tokens_per_sec
+        return measure(model, torch.arange(10), batch_size=2, block_size=8, n_iters=2)
+
+    if fail:
+        with pytest.raises(RuntimeError, match="interrupted forward"):
+            run()
+    else:
+        run()
+    assert calls
+    assert [m.training for m in model.modules()] == original
+    assert torch.is_grad_enabled()
+
 
 def test_sample_extends_prompt_by_exact_count():
     torch.manual_seed(0)

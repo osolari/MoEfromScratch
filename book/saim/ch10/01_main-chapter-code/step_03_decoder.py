@@ -41,7 +41,8 @@ class MiniDeepSeekMoE(nn.Module):
                    router_metrics=metrics)
         if terms:
             aux = torch.stack(terms).mean()
-            out.update(aux_loss=aux, total_loss=lm + .1*aux)
+            out.update(aux_loss=aux,
+                       total_loss=lm + self.cfg.alpha*aux)
         return out
 
 

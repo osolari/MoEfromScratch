@@ -25,7 +25,9 @@ The sort is stable. Starting from increasing IDs therefore resolves
 a tie in favor of the smaller ID. At the end of prefill, sequence
 zero ranks expert 3 ahead of 2 but gives them gates of about
 $0.499$ and $0.501$. The larger offset for expert 3 explains the
-apparent reversal.
+apparent reversal. The helper \texttt{selected\_weights} uses
+the original logits for a stable ratio when one score is tiny.
+It rejects zero total selected mass before assigning slots.
 \input{listings/ch12/lst-step-02-02}
 Let $c_{ie}$ count slots used \emph{before} this input. Form the
 batch $\mathcal B_e$ of rows that expert $e$ will actually see.

@@ -157,25 +157,18 @@ def test_causal_mask_is_buffer_not_parameter():
 
 # ---------- Numerical sanity ----------
 
-def test_scaling_uses_sqrt_d_head():
-    """A small unit test that the 1/sqrt(d_head) scaling factor is present.
-    Construct Q == K so that scores[i, i] = ||q_i||^2 / sqrt(d_head); verify
-    that doubling d_head while keeping the per-row norm fixed yields a smaller
-    score (because sqrt grows)."""
-    torch.manual_seed(0)
-    D_small = 8
-    attn_small = CausalSelfAttention(d_model=D_small, n_heads=1, context_length=2)
-    # zero out the out_proj so we can read scores via attention_weights; the
-    # diagonal weight for the second row will be softmax over (s, s') where
-    # s' >= 0; just check that softmax did not collapse to a single position
-    # in a degenerate way -- this is a smoke test for the scale.
-    x = torch.zeros(1, 2, D_small)
-    x[0, 1, :] = 1.0
-    w = attn_small.attention_weights(x)
-    # row 1 must put some mass on both positions 0 and 1 (since position-0 q
-    # is the same length as position-1 q in this setup); upper-triangle entry
-    # is impossible by mask, so the rule is row sums to 1 and both entries
-    # of row 1 are positive.
-    row1 = w[0, 0, 1, :]
-    assert row1.sum().item() == pytest.approx(1.0, abs=1e-5)
-    assert (row1 > 0).sum().item() == 2
+@pytest.mark.parametrize("head_width", [4, 16])
+@torch.no_grad()
+def test_scaling_uses_sqrt_d_head(head_width):
+    """With identity projections, the second query has dot products (0, 1)."""
+    width = 2 * head_width
+    attn = CausalSelfAttention(width, n_heads=2, context_length=2).double()
+    eye = torch.eye(width, dtype=torch.float64)
+    attn.qkv.weight.copy_(eye.repeat(3, 1))
+    attn.out_proj.weight.copy_(eye)
+    x = torch.zeros(1, 2, width, dtype=torch.float64)
+    x[0, 1, 0] = 1.
+    p, q = attn.attention_weights(x)[0, 0, 1].tolist()
+    log_odds = 1. / math.sqrt(head_width)
+    assert math.log(q / p) == pytest.approx(log_odds)
+    assert attn(x)[0, 1, 0].item() == pytest.approx(1. / (1. + math.exp(-log_odds)))

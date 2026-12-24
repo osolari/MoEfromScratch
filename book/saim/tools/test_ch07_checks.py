@@ -27,6 +27,24 @@ def rows(name):
         return list(csv.DictReader(stream))
 
 
+class ScalarGateTests(unittest.TestCase):
+    def test_tiny_and_zero_selected_mass(self):
+        # Large negative values occur in both selected and unselected slots.
+        for v in (-709., -740., -1000.):
+            logits = [v, v-1, -1200.]
+            scores = [audit.sigmoid(x) for x in logits]
+            self.assertEqual(scores[1:], [0., 0.])
+            gate = audit.selected_weights(logits, scores, [0, 1], require_mass=False)
+            self.assertAlmostEqual(gate[0], 1 / (1 + exp(-1)))
+            self.assertEqual(fsum(gate), 1.)
+            if v < -709.:
+                with self.assertRaisesRegex(ValueError, 'sum'):
+                    audit.selected_weights(logits, scores, [0, 1], require_mass=True)
+            else:
+                selected = audit.selected_weights(logits, scores, [1, 0], require_mass=True)
+                self.assertEqual(selected, gate[::-1])
+
+
 class ArithmeticTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

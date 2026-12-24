@@ -58,4 +58,4 @@ From `ch04/01_main-chapter-code/`, run `python -m pytest -q tests` to check the 
 
 ## Validation status
 
-The C019 build executed the scalar checks, exhaustive assignment enumeration and exercise calculations. Conda, PyTorch and pytest were unavailable on the build host. The tensor programs, decoder losses and PyTorch tests await a live run. The arithmetic output of Section 4.6 describes the six-row example and the saved model dimensions. It contains no measured decoder loss.
+The C019 build executed the scalar checks, exhaustive assignment enumeration and exercise calculations. Conda, PyTorch and pytest were unavailable on the build host. For current PyTorch checks, run `python tools/run_chapter.py 4` from `book/saim/` and inspect the new run summary. The C019 record covers the earlier arithmetic checks only. The arithmetic output of Section 4.6 describes the six-row example and the saved model dimensions. It contains no measured decoder loss.

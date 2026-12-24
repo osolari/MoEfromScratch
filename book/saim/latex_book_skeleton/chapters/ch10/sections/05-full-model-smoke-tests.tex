@@ -35,7 +35,8 @@ the largest of those differences over the unchanged prefix.
 
 Set $q=4$. Replace every ID from position 4 onward with the
 next ID modulo 29. Compare all $2(4)(29)=232$ prefix logits
-with absolute tolerance $10^{-10}$ in double precision. Also run both windows separately. A counter that spills
+with absolute tolerance $10^{-10}$ in double precision. Run each window alone, then batch them in both orders. Undo the
+reversal before comparing. A counter that spills
 from the first window into the second could leave the entire
 first window correct. Figure~\ref{fig:ch10-full-model-smoke-matrix}
 pairs each fault with a comparison that can expose it.

@@ -1,4 +1,7 @@
 """Recalculate the fifteen solutions with scalar Python, from the code directory."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 from fractions import Fraction
 from math import ceil, isclose
 import csv

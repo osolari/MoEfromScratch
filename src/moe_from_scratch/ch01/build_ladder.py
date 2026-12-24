@@ -6,7 +6,7 @@ See book/saim/ch10 for the gated decoder and its experimental settings.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Sequence
 
 
@@ -14,7 +14,7 @@ from typing import Sequence
 class MiniDeepSeekMoEConfig:
     """Lab configuration for counting weights.
 
-    Decoder interface stays $(B, T, D) \\to (B, T, D)$ regardless of these.
+    The expert branch preserves (B, T, D) for both designs.
     """
 
     name: str
@@ -109,7 +109,7 @@ _MILESTONES: tuple[Milestone, ...] = (
     Milestone( 2, "A dense Transformer baseline",
                "Generation runs; loss decreases on tiny dataset."),
     Milestone( 3, "Experts, routers, and the first MoE layer",
-               "Naive MoE forward matches a hand-built routing-story tensor."),
+               "Compare a routed layer with a direct weighted sum of expert outputs."),
     Milestone( 4, "Top-1 routing and Switch-style dispatch",
                "Load histogram and dropped-token count are reported."),
     Milestone( 5, "Top-2 routing and weighted combine",
@@ -119,13 +119,13 @@ _MILESTONES: tuple[Milestone, ...] = (
     Milestone( 7, "Router training and load-balancing losses",
                "Compare task loss and peak expert load with and without penalties."),
     Milestone( 8, "Shared and fine-grained routed experts",
-               "Shared-only column ablates against routed-only; both contribute."),
+               "Compare the shared and routed contributions separately."),
     Milestone( 9, "Auxiliary-loss-free balancing",
                "Bias affects selection only; combine weights stay unbiased."),
     Milestone(10, "Assembling MiniDeepSeekMoE end-to-end",
-               "Full forward shape (B,T,D)->(B,T,D); loss-dict keys stable."),
+               "Check token IDs (B,T) produce vocabulary logits (B,T,V)."),
     Milestone(11, "Training, diagnostics, controlled experiments",
-               "Ablation matrix produces consistent loss-curve dashboard."),
+               "Compare validation loss across paired runs with the same seeds."),
     Milestone(12, "Inference, performance, and scaling",
                "Compare selected weights, matrix operations and measured time."),
 )

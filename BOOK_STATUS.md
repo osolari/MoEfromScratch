@@ -1,9 +1,9 @@
 # Book status
 
-**C029 · Local review, 23 December 2026.** The reading edition includes the introduction, all 12 chapters and 72 sections, 180 exercises, their 180 solutions and the bibliography. The separate 26-page guide groups 52 figures into worked comparisons.
+**C031 · Local review.** The reading edition includes the introduction, 12 chapters and 72 sections, 180 exercises, their 180 solutions and the bibliography. The separate 26-page guide groups 52 figures into worked comparisons.
 
-C027 is the accepted source baseline at repository commit `9c3d24e45a014f5e439e24775cf236b4dc24da97`. The last verified Overleaf publication is `e7a0d0c77b70d104fb76997d3889b1d25949939b`. The project’s root document is `main.tex`. The local mirror remains at that C027 commit.
+C031 implements the correctness repairs in the [C030 plan](reports/C030/C030_10_MASTER_IMPROVEMENT_PLAN.md). See the [review package](reports/C031/README.md) for the evidence and remaining work. The changes are uncommitted. Author review precedes any commit or publication.
 
-The original C028 sources were unavailable. C029 implements the documented improvements on C027. The historical [C028 review](book/saim/C028_REVIEW.md) describes a different build. The [C029 ledger](reports/C029/reconstruction.md) identifies the revised pages and calculations in this checkout. The status column in the section ledger records the C027 checkpoint history.
+The last verified publication was C029. The GitHub commit was `188f512cbe82d44ce37878a6a14f0907520f2a29` and the Overleaf commit was `38d34ff52e2eef26795eaaa574f25fab6cac3d45`. Overleaf uses `main.tex` at the project root.
 
-The next decision belongs to the author after review of the local PDFs, the changes to the repository and the Overleaf dependency list. The consolidation remains uncommitted and unpublished. See the [verification report](reports/C029/README.md).
+C027 is the recovery baseline. The original C028 sources were unavailable. The [C029 ledger](reports/C029/reconstruction.md) documents how the recorded improvements were reconstructed. The section ledger preserves the C027 checkpoint history.

@@ -1,14 +1,8 @@
-"""Skeleton classes that define the from-scratch contract (Section 1.4).
+"""Supplementary lab 1.4 explores the shape of a decoder's FFN branch.
 
-These are the four objects every later chapter will fill in. They live here
-in Chapter 1 so the (B, T, D) -> (B, T, D) decoder interface is locked in
-before any expert or router is implemented.
-
-Concrete implementations land here:
-    Router         -> Chapter 3.2
-    ExpertMLP      -> Chapter 3.1
-    MoELayer       -> Chapters 3-6 (naive then vectorized then capacitated)
-    MiniDeepSeekMoE-> Chapter 10 (full assembly)
+The lab package implements an ExpertMLP subclass in ch03. The router,
+MoE layer and MiniDeepSeekMoE classes here are stubs. The manuscript
+uses separate programs in book/saim/ch03 through book/saim/ch10.
 """
 
 from __future__ import annotations
@@ -20,7 +14,7 @@ import torch.nn as nn
 
 
 class MoEInterface(nn.Module, ABC):
-    """Every MoE block in this book honours the decoder interface.
+    """Enforce the lab's branch interface.
 
     forward maps ``x`` of shape ``(B, T, D)`` to ``y`` of the same shape.
     The base class wraps subclass output in a shape assertion so the
@@ -61,7 +55,7 @@ class Router(nn.Module):
         self.n_experts = n_experts
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # noqa: ARG002
-        raise NotImplementedError("Router is implemented in Chapter 3.2.")
+        raise NotImplementedError("Router stub. For routing, see book/saim/ch03.")
 
 
 class ExpertMLP(nn.Module):
@@ -76,7 +70,7 @@ class ExpertMLP(nn.Module):
         self.hidden = hidden
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # noqa: ARG002
-        raise NotImplementedError("ExpertMLP is implemented in Chapter 3.1.")
+        raise NotImplementedError("Use moe_from_scratch.ch03.ExpertMLP for the lab.")
 
 
 class MoELayer(MoEInterface):
@@ -91,14 +85,11 @@ class MoELayer(MoEInterface):
         self.top_k = top_k
 
     def _forward(self, x: torch.Tensor) -> torch.Tensor:  # noqa: ARG002
-        raise NotImplementedError(
-            "MoELayer is built incrementally across Chapters 3-6 "
-            "(naive dispatch -> vectorized dispatch -> capacity)."
-        )
+        raise NotImplementedError("MoELayer stub. For dispatch, see book/saim/ch03.")
 
 
 class MiniDeepSeekMoE(MoEInterface):
-    """Reference model assembled end-to-end in Chapter 10.
+    """Sketch of the expert branch inside the Chapter 10 decoder.
 
     Layer = sum of shared expert outputs + top-K of routed experts using
     auxiliary-loss-free bias-balanced selection (Chapter 9). The router bias
@@ -124,8 +115,4 @@ class MiniDeepSeekMoE(MoEInterface):
         self.n_shared = n_shared
 
     def _forward(self, x: torch.Tensor) -> torch.Tensor:  # noqa: ARG002
-        raise NotImplementedError(
-            "MiniDeepSeekMoE is assembled in Chapter 10. Selection uses the "
-            "router bias (Chapter 9); combine weights are computed from the "
-            "unbiased selected scores."
-        )
+        raise NotImplementedError("Branch stub. For the decoder, see book/saim/ch10.")

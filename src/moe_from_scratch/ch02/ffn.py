@@ -1,21 +1,12 @@
-"""Dense feed-forward block as the replacement target (Section 2.4).
+"""Supplementary lab 2.4 reuses the two-projection GELU block from lab 1.1.
 
-Section 1.1 declared ``DenseFFN`` with the locked-in signature
-``DenseFFN(d_model, hidden)`` and counted its cost. Chapter 2 puts that
-exact module into the baseline; Chapter 3 will swap it for ``MoELayer``.
-Nothing in the signature, shape contract, or per-token semantics changes
-when MoE arrives -- the only thing that changes is which expert FFN runs
-for which token.
-
-This module re-exports ``DenseFFN`` from Chapter 1 and adds a
-``flatten_tokens`` / ``unflatten_tokens`` helper pair. The dense FFN
-applies the same MLP to every token, so the two reshapes are inverses:
+The dense FFN applies the same MLP to every token, so flattening the
+batch and time axes leaves its result unchanged after reshaping:
 
     apply(DenseFFN, x)  ==  unflatten(apply(DenseFFN, flatten(x)))
 
-The MoE layer in Chapter 3 dispatches each of those flattened tokens to
-a different expert; the (B, T, D) -> (N, D) -> (B, T, D) view is the
-mental model the rest of the book uses for dispatch.
+The published model in book/saim/ch02/01_main-chapter-code/step_04_model.py
+uses a gated FFN with three projections.
 """
 
 from __future__ import annotations
@@ -24,8 +15,6 @@ from typing import Tuple
 
 import torch
 
-# Re-export the locked-in Chapter-1 module. Same class, same constructor
-# signature; this is what Chapter 3's MoELayer must drop-in replace.
 from moe_from_scratch.ch01 import DenseFFN, dense_ffn_cost
 
 __all__ = [
@@ -40,8 +29,7 @@ def flatten_tokens(x: torch.Tensor) -> Tuple[torch.Tensor, Tuple[int, int]]:
     """``(B, T, D)`` -> ``(B*T, D)``; returns the flat view and ``(B, T)``.
 
     Use the returned ``(B, T)`` pair with :func:`unflatten_tokens` to
-    restore the original shape. Chapter 6's vectorized dispatch will
-    flatten tokens this way before routing.
+    restore the original shape.
 
     Raises:
         ValueError if ``x`` is not 3-D.

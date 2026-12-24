@@ -6,9 +6,12 @@ from step_03_objective import coefficient, forward
 
 
 def z_loss(logits):
-    check_logits(logits)
+    logits = check_logits(logits)
     h = torch.logsumexp(logits, dim=1)
-    return h.square().mean()
+    result = h.square().mean()
+    if not result.isfinite():
+        raise ValueError("Nonfinite z-loss")
+    return result
 
 
 def objective(model, rows, alpha, beta):

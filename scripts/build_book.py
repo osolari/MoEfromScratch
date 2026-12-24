@@ -15,7 +15,7 @@ import check_pdfs as proof
 ROOT = book.ROOT
 SOURCE = book.L
 PROJECT = "6b2c3c58323f9be3dbaff176"
-EDITION = "Chapters 1--12 review / C029"
+EDITION = "Chapters 1--12 review / C031"
 RENDERER = "3e018c783fcfea734e85d8f8d4d970d88f67344274b04457034cc74b4c4b1389"
 RESOURCES = {"latexmkrc", "shared/bibliography/references.bib"}
 ROOT_FILES = {"main.tex", "schematics.tex", "project.tex", "people.tex", "saim-book.sty"}
@@ -140,7 +140,7 @@ def preflight():
     require(
         report["counts"] == expected
         and report["reader_files"] == report["sections"] == 72
-        and report["reader_lines"] == 4347,
+        and report["reader_lines"] == 4457,
         "Unapproved publication totals",
     )
     subprocess.run([sys.executable, book.A / "tools/sync_listings.py"], check=True)

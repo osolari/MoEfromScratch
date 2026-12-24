@@ -130,3 +130,36 @@ def test_selection_requires_nonempty_floating_matrix():
                 torch.ones(1, 4, dtype=torch.long)):
         with pytest.raises(ValueError):
             select(bad, 2)
+
+
+@pytest.mark.parametrize("dtype,v", [(torch.float64, -709.), (torch.float32, -88.),
+                                      (torch.float16, -14.), (torch.bfloat16, -88.)])
+def test_extreme_router_backward_through_layer(dtype, v):
+    layer = NaiveMoELayer(1, 1, experts=2, k=2).to(dtype)
+    with torch.no_grad():
+        layer.router.proj.weight.fill_(v)
+    _, route = layer(torch.ones(1, 1, 1, dtype=dtype))
+    assert route.ids.tolist() == [[0, 1]]
+    assert route.gates.tolist() == [[.5, .5]]
+    gradient, = torch.autograd.grad(10 * route.gates[0, 0], layer.router.proj.weight)
+    assert torch.equal(gradient, gradient.new_tensor([[2.5], [-2.5]]))
+
+
+def test_score_only_gradient_guard_and_partial_underflow():
+    x = torch.tensor([[-88., -89., -90.]], requires_grad=True)
+    with pytest.raises(ValueError, match="logits"):
+        select(x.sigmoid(), 2)
+    with pytest.raises(ValueError, match="original"):
+        select(x.sigmoid(), 2, logits=x+1)
+    route = select(x.sigmoid(), 2, logits=x)
+    assert route.ids.tolist() == [[0, 1]]
+    torch.testing.assert_close(route.gates, x[:, :2].softmax(1))
+    z = x.new_full((1, 2), -1000.)
+    with pytest.raises(ValueError, match="sum"):
+        select(z.sigmoid(), 2, logits=z)
+
+
+def test_saturated_scores_keep_lower_id_rule():
+    logits = torch.tensor([[42., 43., 44.]], dtype=torch.float64)
+    route = select(logits.sigmoid(), 2, logits=logits)
+    assert route.ids.tolist() == [[0, 1]] and route.gates.tolist() == [[.5, .5]]

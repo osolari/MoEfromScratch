@@ -57,7 +57,12 @@ Start \texttt{step\_04\_zloss.py}. PyTorch's
 \texttt{logsumexp} implements the stable reduction. Reduce
 the expert axis first. The vector $h$ has length $N$.
 Square each entry before averaging. Otherwise large positive
-and negative log partitions could cancel.
+and negative log partitions could cancel. At $h\approx1002$
+the square overflows binary16. Promote before computing $h$
+and reject a nonfinite penalty, even at zero weight. Multiplying
+infinity by zero would produce a NaN. The log partition, its
+square and the reduction must fit the working precision.
+Promotion cannot restore distinctions lost in the input.
 
 \input{listings/ch07/lst-router-score-scale-and-z-loss}
 

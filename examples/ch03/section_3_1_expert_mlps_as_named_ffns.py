@@ -1,18 +1,17 @@
-"""Section 3.1 diagnostic: run every expert on the same token and check shapes.
+"""Lab 3.1 runs every expert on the same input and checks the output shapes.
 
 Run from the repo root:
 
     python examples/ch03/section_3_1_expert_mlps_as_named_ffns.py
 
-Builds a bank of E=4 ExpertMLPs at the chapter-2 anchor shape (D=16, H=64),
-runs a single (B=2, T=8, D=16) batch through every expert, and verifies:
+The book uses gated experts in book/saim/ch03/01_main-chapter-code/step_01_experts.py.
+This lab builds four two-projection GELU experts at the lab 2.4 dimensions
+(D=16, H=64). It gives each expert the same batch (B=2, T=8) and checks:
 
-  1. every expert preserves the (B, T, D) shape;
-  2. the bank total parameter count is exactly E * 2 * D * H = 4096;
-  3. each ExpertMLP has the locked Chapter-1 constructor signature
-     (positional: d_model, hidden) and isinstance the Ch.1 skeleton;
-  4. different experts produce different outputs on the same input
-     (sanity that random init actually distinguished them).
+  1. Every expert preserves the (B, T, D) shape.
+  2. The bank holds E * 2 * D * H = 8192 parameters.
+  3. Each ExpertMLP extends the lab 1.4 stub with the same constructor.
+  4. Different experts produce different outputs on this batch.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ def main() -> None:
     B, T, D, H, E = 2, 8, 16, 64, 4
 
     bank = ExpertBank(n_experts=E, d_model=D, hidden=H)
-    print(f"E={E}  D={D}  H={H}  T={T}  B={B}")
+    print(f"GELU bank: E={E}  D={D}  H={H}  T={T}  B={B}")
     print(f"bank parameters: counted = {sum(p.numel() for p in bank.parameters())}    "
           f"formula = E * 2 * D * H = {E * 2 * D * H}")
     assert bank.num_parameters == E * 2 * D * H == 8192
@@ -53,8 +52,7 @@ def main() -> None:
     for i, slab in enumerate(slabs):
         assert slab.shape == (B, T, D), f"expert {i} drifted: {slab.shape}"
 
-    # Different experts must not collapse to identical outputs (random init
-    # has to actually distinguish them; if it doesn't, dispatch is moot).
+    # Compare the initialized experts on the same batch.
     distinct = sum(
         not torch.allclose(slabs[i], slabs[j])
         for i in range(E) for j in range(i + 1, E)
@@ -64,8 +62,7 @@ def main() -> None:
     assert distinct == total_pairs, "every expert pair must produce different outputs"
 
     print()
-    print("OK: bank holds E independent experts; each preserves (B, T, D); "
-          "no two collapse onto the same function.")
+    print("OK: every expert preserves (B, T, D) and the outputs differ on this batch.")
 
 
 if __name__ == "__main__":

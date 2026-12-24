@@ -1,9 +1,7 @@
-"""Expert MLPs as named FFNs (Section 3.1).
+"""Supplementary lab 3.1 builds a bank of independent GELU experts.
 
-The dense FFN from Section 2.4 is one ``DenseFFN(d_model, hidden)`` module
-that every token visits. The MoE replacement keeps the per-token shape
-contract but holds a bank of ``E`` independent FFNs; the router (Section 3.2)
-decides which subset of them runs for each token. This module ships the bank.
+The lab evaluates every expert on the same input. For a gated expert
+and a routed decoder, see the separate programs in book/saim/ch03.
 
 The concrete ``ExpertMLP`` here is a subclass of the Chapter 1 skeleton, so
 ``isinstance(expert, moe_from_scratch.ch01.ExpertMLP)`` is true and the
@@ -48,9 +46,7 @@ class ExpertMLP(_ExpertMLPSkeleton):
 class ExpertBank(nn.Module):
     """A bank of ``n_experts`` independent ``ExpertMLP`` instances.
 
-    Experts are identified by their integer index ``0..n_experts-1``. Section
-    3.2's router will produce a ``(N, E)`` score tensor whose columns are
-    indexed the same way.
+    Experts are identified by their integer index ``0..n_experts-1``.
     """
 
     def __init__(self, n_experts: int, d_model: int, hidden: int) -> None:

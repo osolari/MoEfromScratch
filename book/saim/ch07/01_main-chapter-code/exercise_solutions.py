@@ -1,4 +1,7 @@
 """Numerical checks for Exercises 7.1–7.15. No tensor package required."""
+if __name__ == "__main__" and not __debug__:
+    raise SystemExit("Run without -O so the arithmetic checks are active.")
+
 import csv
 from fractions import Fraction as Q
 from math import exp, isclose, log

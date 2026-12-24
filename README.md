@@ -2,7 +2,7 @@
 
 Follow a token from its first dense feed-forward layer through routing, expert capacity, training and cached generation. The book has twelve chapters. Each chapter has six runnable reader programs, a guide, exercises and tests. The models run on a CPU. The corpus, frozen weights and reference measurements are included.
 
-**C029 is a local review edition.** It builds on C027 and reconstructs the changes documented in the C028 review. [Read the report](reports/C029/README.md) or [start with the illustrated changes](reports/C029/reconstruction.md).
+**C031 is ready for local review.** [Read the validation report](reports/C031/README.md) for the corrections to the experiments, numerical methods and reader programs. [C029](reports/C029/README.md) remains the last published edition.
 
 ## Run a chapter
 
@@ -47,6 +47,6 @@ The PDF build requires TeX Live with pdfLaTeX, BibTeX, TikZ and the SAIM package
 | [book/saim/section_data](book/saim/section_data) | Section paths, listing ranges, historical approvals and schematic register. |
 | [scripts](scripts) | Repository-wide builds, verification, experiment reproduction and publication. |
 | [src/moe_from_scratch](src/moe_from_scratch), [examples](examples), [tests](tests) | Supplementary labs for Chapters 1–3, lab tests and repository checks. The labs use their own teaching models and corpus. Use the companion for published numbers. |
-| [history](history), [reports](reports/C029/README.md) | Preserved draft patches, review evidence and change inventories. |
+| [history](history), [reports](reports/C031/README.md) | Preserved draft patches, review evidence and change inventories. |
 
 Read [AGENTS.md](AGENTS.md) for the editing sequence, [experiments](docs/guides/experiments.md) for reproducibility and [the publication guide](docs/guides/overleaf_runbook.md) for Overleaf. [Book status](BOOK_STATUS.md) records the current review boundary.

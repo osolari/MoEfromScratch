@@ -1,4 +1,4 @@
-"""Compare the frozen decoder audit with the Chapter 6 PyTorch run.
+"""Compare the frozen decoder audit with the Chapter 5 or 6 PyTorch run.
 
 From the directory containing this project's tools folder, run
     python tools/compare_dispatch.py runs/ch06/NAME/experiments/decoder.csv runs/ch06/NAME/decoder.json
@@ -29,7 +29,12 @@ def number(value, field):
     return value
 
 
-def compare(oracle, decoder):
+def compare(oracle, decoder, *, chapter=6):
+    if chapter not in (5, 6):
+        raise ValueError("Expected Chapter 5 or 6")
+    fields = {"targets", "dropped", "empty", "nll", "lost"}
+    if chapter == 6:
+        fields.update(("partial", "max_abs_error"))
     with Path(oracle).open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     audit = unique_pairs((r["case"], r) for r in rows if r["case"] in CASES)
@@ -41,11 +46,16 @@ def compare(oracle, decoder):
     differences = {}
     for capacity, key in CASES.items():
         expected, actual = audit[capacity], model[key]
-        if not isinstance(actual, dict) or int(expected["targets"]) != 10288:
+        if (not isinstance(actual, dict) or set(actual) != fields
+                or int(expected["targets"]) != 10288):
             raise ValueError(f"{key} requires the complete evaluation record")
         for field in COUNTS:
+            if chapter == 5 and field == "partial":
+                continue
             if type(actual[field]) is not int or actual[field] != int(expected[field]):
                 raise ValueError(f"{key} {field} differs from the independent count")
+        if chapter == 5 and actual["dropped"] - 2*actual["empty"] != int(expected["partial"]):
+            raise ValueError(f"{key} implied partial count differs from the audit")
         errors = {}
         for field in ("nll", "lost"):
             want = number(float(expected[field]), field)
@@ -53,8 +63,10 @@ def compare(oracle, decoder):
             errors[field] = abs(got-want)
             if errors[field] > 1e-9:
                 raise ValueError(f"{key} {field} absolute error {errors[field]:.3e} exceeds 1e-9")
-        for label, error in [("audit", float(expected["packed_max_error"])),
-                             ("PyTorch", actual["max_abs_error"])]:
+        bounds = [("audit", float(expected["packed_max_error"]))]
+        if chapter == 6:
+            bounds.append(("PyTorch", actual["max_abs_error"]))
+        for label, error in bounds:
             if not 0 <= number(error, label) <= 1e-10:
                 raise ValueError(f"{key} invalid {label} logit error {error:.3e}")
         differences[key] = errors

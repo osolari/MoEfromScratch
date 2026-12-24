@@ -35,6 +35,15 @@ def predict(model, valid):
     return predictions
 
 
+@torch.no_grad()
+def decisions(model, rows):
+    h = model.blocks[0](model.embed(rows[:, :-1]))
+    block = model.blocks[1]
+    u = h + block.attn(block.norm1(h))
+    p = block.ffn.parts(block.norm2(u))
+    return p.ids, p.gates, p.keep
+
+
 def resume():
     train, valid = batches()
     full, first = build(), build()
@@ -42,6 +51,9 @@ def resume():
     left = walk(first, "bias", train, valid, stop=10)
     saved = checkpoint(first, 10)
     last, step = restore(saved)
+    original = decisions(first.train(), train)
+    restored = decisions(last.train(), train)
+    assert_close(restored, original, rtol=0, atol=0)
     right = walk(last, "bias", train, valid, start=step)
     assert left[:-2] + right == baseline
 

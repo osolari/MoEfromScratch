@@ -8,7 +8,8 @@ import argparse
 import csv
 import json
 from hashlib import sha256
-from math import exp, log, sqrt, fsum, sumprod
+from math import exp, log, log1p, sqrt, fsum, sumprod, isfinite
+from sys import float_info
 from pathlib import Path
 import string
 
@@ -46,6 +47,28 @@ def softmax(scores):
     q = [exp(v-m) for v in scores]
     s = fsum(q)
     return [v/s for v in q], m + log(s)
+
+
+def sigmoid(v):
+    if not isfinite(v):
+        raise ValueError("Nonfinite router logit")
+    # Match rounded tensor rankings even when exp(-v) would overflow.
+    if v < -log(float_info.max):
+        return 0.
+    return 1 / (1 + exp(-v))
+
+
+def selected_weights(logits, scores, ids, *, require_mass):
+    """Ch. 7 sorts logits directly. Ch. 8 onward requires positive selected mass."""
+    values = [scores[e] for e in ids]
+    total = fsum(values)
+    if require_mass and not total:
+        raise ValueError("Invalid selected sum")
+    if min(values) >= sqrt(float_info.min):
+        return [v / total for v in values]
+    chosen = [logits[e] for e in ids]
+    logs = [min(v, 0.) - log1p(exp(-abs(v))) for v in chosen]
+    return softmax(logs)[0]
 
 
 def prediction(u, f, scale, y, w, backward):
@@ -88,8 +111,9 @@ def evaluate(router, panel, w, alpha, beta, backward=True, capacity=8):
         squares.append(h*h)
         entropies.append(h-sumprod(p,logits))
         ids = sorted(range(4),key=lambda e:-logits[e])[:2]
-        sig = [1/(1+exp(-logits[e])) for e in ids]
-        gates = [v/fsum(sig) for v in sig]
+        scores = [sigmoid(v) for v in logits]
+        sig = [scores[e] for e in ids]
+        gates = selected_weights(logits, scores, ids, require_mass=False)
         factors = []
         for e in ids:
             keep = local[e] < capacity
@@ -105,6 +129,8 @@ def evaluate(router, panel, w, alpha, beta, backward=True, capacity=8):
     fractions = [m/(2*n) for m in counts]
     prob = [fsum(r[0][e] for r in records)/n for e in range(4)]
     lm, aux, z = fsum(task)/n, 4*sumprod(fractions,prob), fsum(squares)/n
+    if not (isfinite(z) and isfinite(aux)):
+        raise ValueError("Nonfinite router penalty")
     metrics = dict(lm=lm,aux=aux,z=z,total=lm+alpha*aux+beta*z,
                    peak=max(counts)/(n/2),empty=counts.count(0),dropped=dropped,
                    entropy=fsum(entropies)/n,max_abs=peak)

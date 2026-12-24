@@ -24,7 +24,16 @@ def choose(logits, bias, k):
     total = selected.sum(1, keepdim=True)
     if not (torch.isfinite(total) & (total > 0)).all():
         raise ValueError("Invalid selected sum")
-    return ids, selected / total
+    limit = torch.finfo(score.dtype).tiny ** 0.5
+    small = (selected < limit).any(dim=1)
+    if not small.any():
+        return ids, selected / total
+
+    chosen = logits[small].gather(1, ids[small])
+    logs = torch.nn.functional.logsigmoid(chosen)
+    gates = selected / total.masked_fill(small[:, None], 1)
+    gates[small] = logs.softmax(dim=1)
+    return ids, gates
 
 
 class Parts(NamedTuple):

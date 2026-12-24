@@ -1,0 +1,856 @@
+{
+  "milestone": "C031",
+  "status": "PASS, local review only",
+  "base": "188f512cbe82d44ce37878a6a14f0907520f2a29",
+  "overleaf_local_mirror": "38d34ff52e2eef26795eaaa574f25fab6cac3d45",
+  "staged_files": 0,
+  "commit_or_push": false,
+  "environment": {
+    "python": "3.12.16",
+    "pytorch": "2.12.0",
+    "pytest": "9.0.3",
+    "numpy": "2.4.4",
+    "matplotlib": "3.10.8",
+    "platform": "macOS-26.7.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "executable": "/Users/Omid.Solari/miniconda3/envs/moefs/bin/python",
+    "reader_runtime": "Python 3.12 with the companion requirements",
+    "historical_python_torch_pytest": [
+      "3.13.5",
+      "2.10.0",
+      "9.0.2"
+    ],
+    "reference_versions_match": false,
+    "version_note": "Historical version comparison only. See cpu_forward_backward for the smoke test.",
+    "cuda_available": false,
+    "mps_available": false,
+    "cpu_forward_backward": "PASS",
+    "loss": 0.2708333333333333,
+    "gradient_norm": 1.4240006242195884,
+    "max_gradient_error": 0.0
+  },
+  "tests": {
+    "repository": 278,
+    "repository_warnings": "5 SWIG binding deprecations reported by pytest",
+    "chapter_total": 883,
+    "chapters": {
+      "1": 104,
+      "2": 29,
+      "3": 61,
+      "4": 75,
+      "5": 87,
+      "6": 92,
+      "7": 90,
+      "8": 96,
+      "9": 85,
+      "10": 94,
+      "11": 40,
+      "12": 30
+    },
+    "tool": 156,
+    "supplementary_examples": 13,
+    "numerical_programs": 20,
+    "rejected_mutations": 170,
+    "optimized_exercise_drivers_reject_disabled_assertions": 12
+  },
+  "manuscript": {
+    "schematics": 227,
+    "equations": 151,
+    "reader_listings": 364,
+    "transcripts": 96,
+    "tables": 79,
+    "plots": 29,
+    "exercises": 180,
+    "solutions": 180,
+    "references": 13,
+    "chapters": 12,
+    "sections": 72,
+    "reader_files": 72,
+    "reader_lines": 4457,
+    "reproduced_transcripts": 96,
+    "PDF_transcripts_after_whitespace_normalization": 89,
+    "PDF_transcripts_after_quote_folding": 96
+  },
+  "proof": {
+    "main": {
+      "pages": 455,
+      "matched_rendering_and_text": true,
+      "matched_word_positions": true,
+      "matched_links_and_bookmarks": true,
+      "matched_destination_tree": true,
+      "render_dpi": 72,
+      "typesetting_warnings": [],
+      "internal_links": 1306,
+      "external_links": 17,
+      "bookmarks": 101,
+      "named_destinations": 7015,
+      "sha256": "fce8ff78744ca01216b5568ce0225c72df1437c3c1412d0a1cdac702b33ed72d",
+      "clean_sha256": "28d185f2a8c4138e3270706f77295fcef477cf4527e01c8d505e1a22db0b2a76"
+    },
+    "exercise_pairs": 180,
+    "index": {
+      "figure": 256,
+      "table": 79,
+      "section_1_4_page": 46,
+      "anchors_checked": 72,
+      "max_heading_offset_pt": 13.90594482421875
+    },
+    "sections": 72,
+    "chapter_ranges": {
+      "1": [
+        "1",
+        "32",
+        "392",
+        "394"
+      ],
+      "2": [
+        "33",
+        "60",
+        "395",
+        "397"
+      ],
+      "3": [
+        "61",
+        "92",
+        "398",
+        "400"
+      ],
+      "4": [
+        "93",
+        "126",
+        "401",
+        "403"
+      ],
+      "5": [
+        "127",
+        "160",
+        "404",
+        "406"
+      ],
+      "6": [
+        "161",
+        "192",
+        "407",
+        "409"
+      ],
+      "7": [
+        "193",
+        "225",
+        "410",
+        "412"
+      ],
+      "8": [
+        "226",
+        "258",
+        "413",
+        "415"
+      ],
+      "9": [
+        "259",
+        "292",
+        "416",
+        "418"
+      ],
+      "10": [
+        "293",
+        "327",
+        "419",
+        "421"
+      ],
+      "11": [
+        "328",
+        "360",
+        "422",
+        "424"
+      ],
+      "12": [
+        "361",
+        "391",
+        "425",
+        "427"
+      ]
+    },
+    "references": 13,
+    "schematics": {
+      "pages": 26,
+      "matched_rendering_and_text": true,
+      "matched_word_positions": true,
+      "matched_links_and_bookmarks": true,
+      "matched_destination_tree": true,
+      "render_dpi": 72,
+      "typesetting_warnings": [],
+      "internal_links": 0,
+      "external_links": 0,
+      "bookmarks": 26,
+      "named_destinations": 131,
+      "sha256": "ffec9dc0b8f68b71a2c5977b083df4e3cfa249c958d78114955f5ef468efcccb",
+      "clean_sha256": "cca207089f1cb747e14fe9c935393f4af2e88c6db577796f3ca807d695408c26"
+    },
+    "guide_figures": 52,
+    "files": 1256,
+    "seconds": 212.6108301668428,
+    "edition": "Chapters 1--12 review / C031",
+    "compiler": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2024)"
+  },
+  "proof_changes": {
+    "C029_pages": 452,
+    "C031_pages": 455,
+    "guide_pages_changed_at_72dpi": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "listing_changes": 74,
+    "source_changes": 36,
+    "last_pass_pages_changed": [
+      339
+    ],
+    "guide_text_after_edition_substitution_identical": true,
+    "guide_pixel_difference_bounds_72dpi": [
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ],
+      [
+        158,
+        793,
+        165,
+        798
+      ]
+    ]
+  },
+  "publication_preview": {
+    "local_only": true,
+    "matched_inputs": 1256,
+    "changes": 119,
+    "new": 0,
+    "deleted": 0
+  },
+  "training": {
+    "protocol": "C026",
+    "seed": 17,
+    "threshold": 1e-10,
+    "cases": [
+      {
+        "matches_released_arm": "shared",
+        "max_abs_error": {
+          "effective_alpha": 0.0,
+          "gate": 3.885780586188048e-16,
+          "gradient": 2.8033131371785203e-15,
+          "logits": 1.0685896612017132e-14,
+          "loss": 8.881784197001252e-16,
+          "released_weight": 2.220446049250313e-16,
+          "weight": 4.440892098500626e-16
+        },
+        "rates": {
+          "alpha": 0.0,
+          "gamma": 0.0
+        },
+        "updates": 48
+      },
+      {
+        "matches_released_arm": "aux",
+        "max_abs_error": {
+          "effective_alpha": 1.942890293094024e-16,
+          "gate": 4.440892098500626e-16,
+          "gradient": 3.552713678800501e-15,
+          "logits": 1.8096635301390052e-14,
+          "loss": 8.881784197001252e-16,
+          "released_weight": 4.440892098500626e-16,
+          "weight": 4.440892098500626e-16
+        },
+        "rates": {
+          "alpha": 0.1,
+          "gamma": 0.0
+        },
+        "updates": 48
+      },
+      {
+        "matches_released_arm": "bias",
+        "max_abs_error": {
+          "effective_alpha": 0.0,
+          "gate": 4.440892098500626e-16,
+          "gradient": 3.885780586188048e-15,
+          "logits": 1.1102230246251565e-14,
+          "loss": 1.3322676295501878e-15,
+          "released_weight": 4.440892098500626e-16,
+          "weight": 4.440892098500626e-16
+        },
+        "rates": {
+          "alpha": 0.0,
+          "gamma": 0.01
+        },
+        "updates": 48
+      },
+      {
+        "matches_released_arm": null,
+        "max_abs_error": {
+          "effective_alpha": 2.220446049250313e-16,
+          "gate": 6.106226635438361e-16,
+          "gradient": 4.274358644806853e-15,
+          "logits": 9.658940314238862e-15,
+          "loss": 8.881784197001252e-16,
+          "weight": 4.440892098500626e-16
+        },
+        "rates": {
+          "alpha": 0.1,
+          "gamma": 0.01
+        },
+        "updates": 48
+      },
+      {
+        "matches_released_arm": null,
+        "max_abs_error": {
+          "effective_alpha": 2.220446049250313e-16,
+          "gate": 3.885780586188048e-16,
+          "gradient": 1.8318679906315083e-15,
+          "logits": 5.495603971894525e-15,
+          "loss": 8.881784197001252e-16,
+          "weight": 4.440892098500626e-16
+        },
+        "rates": {
+          "alpha": 0.2,
+          "gamma": 0.0
+        },
+        "updates": 48
+      },
+      {
+        "matches_released_arm": null,
+        "max_abs_error": {
+          "effective_alpha": 2.220446049250313e-16,
+          "gate": 3.3306690738754696e-16,
+          "gradient": 1.609823385706477e-15,
+          "logits": 5.551115123125783e-15,
+          "loss": 8.881784197001252e-16,
+          "weight": 3.3306690738754696e-16
+        },
+        "rates": {
+          "alpha": 0.2,
+          "gamma": 0.02
+        },
+        "updates": 48
+      }
+    ],
+    "run_matrices": {
+      "default_scalar": {
+        "arms": 7,
+        "seeds": [
+          17,
+          29,
+          43,
+          61,
+          83
+        ],
+        "runs": 35,
+        "unique_rows": 1855,
+        "alpha_min": 0.09999999999999978,
+        "alpha_max": 0.10000000000000021,
+        "auxiliary_rows": 265,
+        "effective_rates": {
+          "aux": {
+            "alpha": 0.1,
+            "gamma": 0.0
+          },
+          "bias": {
+            "alpha": 0.0,
+            "gamma": 0.01
+          },
+          "dense": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "one": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "shared": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "thin": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "two": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          }
+        }
+      },
+      "default_torch": {
+        "arms": 7,
+        "seeds": [
+          17,
+          29,
+          43,
+          61,
+          83
+        ],
+        "runs": 35,
+        "unique_rows": 1855,
+        "alpha_min": 0.09999999999999978,
+        "alpha_max": 0.10000000000000021,
+        "auxiliary_rows": 265,
+        "effective_rates": {
+          "aux": {
+            "alpha": 0.1,
+            "gamma": 0.0
+          },
+          "bias": {
+            "alpha": 0.0,
+            "gamma": 0.01
+          },
+          "dense": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "one": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "shared": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "thin": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "two": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          }
+        }
+      },
+      "stress_scalar": {
+        "arms": 7,
+        "seeds": [
+          17,
+          29,
+          43,
+          61,
+          83
+        ],
+        "runs": 35,
+        "unique_rows": 1855,
+        "alpha_min": 0.1999999999999998,
+        "alpha_max": 0.2000000000000002,
+        "auxiliary_rows": 265,
+        "effective_rates": {
+          "aux": {
+            "alpha": 0.2,
+            "gamma": 0.0
+          },
+          "bias": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "dense": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "one": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "shared": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "thin": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "two": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          }
+        },
+        "unchanged_offsets": 265,
+        "exact_shared_rows": 265,
+        "exact_shared_final_states": 5
+      },
+      "stress_torch": {
+        "arms": 7,
+        "seeds": [
+          17,
+          29,
+          43,
+          61,
+          83
+        ],
+        "runs": 35,
+        "unique_rows": 1855,
+        "alpha_min": 0.1999999999999998,
+        "alpha_max": 0.2000000000000002,
+        "auxiliary_rows": 265,
+        "effective_rates": {
+          "aux": {
+            "alpha": 0.2,
+            "gamma": 0.0
+          },
+          "bias": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "dense": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "one": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "shared": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "thin": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          },
+          "two": {
+            "alpha": 0.0,
+            "gamma": 0.0
+          }
+        },
+        "unchanged_offsets": 265,
+        "exact_shared_rows": 265,
+        "exact_shared_final_states": 5
+      }
+    },
+    "source_files_verified": 75,
+    "split_hashes": {
+      "train.bin": "8c4bd04c1eac2ebb4850aac9a2d462b705408f15dfdc2969179dafbf9048efa8",
+      "valid.bin": "16c74edd643d0d1a150d8b6d155736aa6f0c94f997ccfe4e131fd79b379b4218"
+    },
+    "comparison_logs": {
+      "build/c031/finalreaders/ch11/compare_reference.log": "35 matched runs  maximum gap 8.882e-16",
+      "build/c031/finalreaders/ch11/compare_study.log": "35 matched runs  maximum gap 5.551e-15",
+      "build/c031/logs/defaultcheck.txt": "35 matched runs  maximum gap 4.663e-15",
+      "build/c031/logs/compareab.txt": "35 matched runs  maximum gap 5.551e-15"
+    }
+  },
+  "replay": {
+    "files": 65,
+    "max_abs_error": 8.881784197001252e-16,
+    "decisions": 480,
+    "logits": 13920,
+    "published_plots_identical": 29,
+    "fresh_changed_pixels": {
+      "ch02/dense-baseline-loss.pdf": 9,
+      "ch12/timing.pdf": 20763
+    },
+    "dense_max_nll_delta": 7.119186173909497e-08,
+    "sample_matches": 5
+  },
+  "review_files": {
+    "MoE_Chapters_01_12_C031_SAIM_local.pdf": "fce8ff78744ca01216b5568ce0225c72df1437c3c1412d0a1cdac702b33ed72d",
+    "MoE_Schematics_C031_local.pdf": "ffec9dc0b8f68b71a2c5977b083df4e3cfa249c958d78114955f5ef468efcccb",
+    "C031_source.patch": "df1a661aecd0b473ffc950224890e482b1dd2ae64ba1fa42b104d1b3206b5fe9",
+    "C031_proof_comparison.pdf": "56cf41242b0d3d86e5756ccdd799f44dbf3cc9dded882081d2f5511d59f1a8d9"
+  },
+  "patch_reconstruction": {
+    "modified": 242,
+    "added": 7,
+    "matched_paths": 249,
+    "matched_typesetting_inputs": 1256
+  },
+  "run_logs": [
+    {
+      "label": "env",
+      "command": "python book/saim/tools/check_environment.py",
+      "log": "build/c031/logs/env.txt",
+      "start": "2026-12-23T23:57:14.439024+00:00",
+      "exit": 0,
+      "elapsed_s": 1.242,
+      "sha256": "173559fb60c190123430fcbfc031377e61af1b6b66baae7fdd97a16c19c63c0c"
+    },
+    {
+      "label": "bookfinal",
+      "command": "python scripts/check_book.py",
+      "log": "build/c031/logs/bookfinal.txt",
+      "start": "2026-12-24T00:00:19.366578+00:00",
+      "exit": 0,
+      "elapsed_s": 16.715,
+      "sha256": "f15faf0b2f7c4c7c823c3b4477b845ca681424598408f9eac4e515e351828e7f"
+    },
+    {
+      "label": "root",
+      "command": "python -m pytest -q",
+      "log": "build/c031/logs/root.txt",
+      "start": "2026-12-24T00:00:29.344391+00:00",
+      "exit": 0,
+      "elapsed_s": 13.34,
+      "sha256": "d16a7e334d921dba001cc78bf6ed3faea018405e4232b350a2410021717d9396"
+    },
+    {
+      "label": "finalreaders",
+      "command": "python scripts/verify_chapters.py --jobs 3 --output-dir build/c031/finalreaders",
+      "log": "build/c031/logs/finalreaders.txt",
+      "start": "2026-12-24T00:00:42.720467+00:00",
+      "exit": 0,
+      "elapsed_s": 77.177,
+      "sha256": "4fb395e8d7d76f09199830da74e6198f4155da84c5cdb5d199b624d2f09bbdad"
+    },
+    {
+      "label": "finalnumeric",
+      "command": "python scripts/verify_numerics.py --mutations --output build/c031/finalnumeric",
+      "log": "build/c031/logs/finalnumeric.txt",
+      "start": "2026-12-24T00:01:59.936811+00:00",
+      "exit": 0,
+      "elapsed_s": 45.578,
+      "sha256": "f9bf71851389654709464f76507c59a242fb57c6d6876e9d112ccc3f7ea533e6"
+    },
+    {
+      "label": "finalexperiments",
+      "command": "python scripts/reproduce_experiments.py --output build/c031/finalexp",
+      "log": "build/c031/logs/finalexperiments.txt",
+      "start": "2026-12-24T00:00:38.124106+00:00",
+      "exit": 0,
+      "elapsed_s": 56.594,
+      "sha256": "6907249ea399ae503d220ce587d6014f4ffef6c644d378f92bc408eb05c6de0e"
+    },
+    {
+      "label": "finalcontrols",
+      "command": "python book/saim/ch11/01_main-chapter-code/verify_controls.py --output build/c031/finalcontrols",
+      "log": "build/c031/logs/finalcontrols.txt",
+      "start": "2026-12-24T00:01:34.756762+00:00",
+      "exit": 0,
+      "elapsed_s": 7.437,
+      "sha256": "fd62da7c1550f80c60af4b2e92109a1e146261297483ce393745955604b79b9d"
+    },
+    {
+      "label": "nondefault1",
+      "command": "python book/saim/ch11/01_main-chapter-code/experiments.py --output build/c031/ab-scalar --jobs 3 --alpha .2 --gamma 0",
+      "log": "build/c031/logs/nondefault1.txt",
+      "start": "2026-12-24T00:00:57.143980+00:00",
+      "exit": 0,
+      "elapsed_s": 11.373,
+      "sha256": "3ab5169dc7d2976e08864290fb38cfb0828151a0696ad5a3a694332dafccda86"
+    },
+    {
+      "label": "nondefault2",
+      "command": "python book/saim/ch11/01_main-chapter-code/experiments.py --backend torch --output build/c031/ab-torch --alpha .2 --gamma 0",
+      "log": "build/c031/logs/nondefault2.txt",
+      "start": "2026-12-24T00:01:08.564210+00:00",
+      "exit": 0,
+      "elapsed_s": 5.212,
+      "sha256": "3ab5169dc7d2976e08864290fb38cfb0828151a0696ad5a3a694332dafccda86"
+    },
+    {
+      "label": "compareab",
+      "command": "python book/saim/tools/compare_study.py build/c031/ab-scalar build/c031/ab-torch",
+      "log": "build/c031/logs/compareab.txt",
+      "start": "2026-12-24T00:01:13.823245+00:00",
+      "exit": 0,
+      "elapsed_s": 0.418,
+      "sha256": "525bc19f110b42d3ce0c3d89adfef0249ad509f710b846c1ec221bc3c7424c3f"
+    },
+    {
+      "label": "defaultcheck",
+      "command": "python book/saim/tools/compare_study.py book/saim/reference/ch11 build/c031/finalreaders/ch11/pytorch",
+      "log": "build/c031/logs/defaultcheck.txt",
+      "start": "2026-12-24T00:02:14.629178+00:00",
+      "exit": 0,
+      "elapsed_s": 0.414,
+      "sha256": "86c7dd12b3ddb2e6e51608f62974f982f31b1efbf41fd919a17cdeaf3cf78f23"
+    },
+    {
+      "label": "finalproof",
+      "command": "python scripts/build_book.py --verify --output build/c031/finalproof",
+      "log": "build/c031/logs/finalproof.txt",
+      "start": "2026-12-24T00:00:11.934916+00:00",
+      "exit": 0,
+      "elapsed_s": 212.759,
+      "sha256": "bb1bc0521c16e3e2bce2f595bba47ce75ede45fc4b65ec5b6a7b3fd6dbb79c17"
+    },
+    {
+      "label": "finallistings",
+      "command": "python build/c031/listings.py",
+      "log": "build/c031/logs/finallistings.txt",
+      "start": "2026-12-24T00:02:13.466387+00:00",
+      "exit": 0,
+      "elapsed_s": 1.123,
+      "sha256": "49c80bc2981d70ae9d71aee0f12cf394c4e9b15f5bf8c8d033297201e130c939"
+    },
+    {
+      "label": "finalpreview",
+      "command": "scripts/overleaf_sync.sh push saim --dry-run",
+      "log": "build/c031/logs/finalpreview.txt",
+      "start": "2026-12-24T00:00:36.123612+00:00",
+      "exit": 0,
+      "elapsed_s": 123.65,
+      "sha256": "a8e59c84d9a0ece2148cc46537472971d86906545c52d3ae224a17cf14346c8f"
+    }
+  ]
+}

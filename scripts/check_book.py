@@ -600,7 +600,7 @@ def verify_chapter_seven():
             and spec['scales']==list(scales) and spec['indices']==indices
             and spec['runs']=={k:list(v) for k,v in arms.items()}, 'chapter 7 settings')
     files = sorted(code.glob('step_*.py'))
-    require(len(files)==6 and sum(len(read(f).splitlines()) for f in files)==360
+    require(len(files)==6 and sum(len(read(f).splitlines()) for f in files)==370
             and len(csv_rows('ch07_listing_index.csv'))==29, 'chapter 7 reader coverage')
     sources = [scalar]+files
     trees = [ast.parse(read(f)) for f in sources]
@@ -628,7 +628,8 @@ def verify_chapter_seven():
     expressions(1,'example',['torch.tensor([4,2,1,1],dtype=torch.float64).log()',
                             'row.roll(i)','row.repeat(4,1)'],'router fixture')
     expressions(1,'summarize',['demand(ids,experts).tolist()','(~keep).sum().item()'],'count before capacity')
-    expressions(2,'shares',['counts.to(logits)/ids.numel()','logits.softmax(dim=1)',
+    expressions(2,'check_logits',['logits.float()'],'low precision promotion')
+    expressions(2,'shares',['check_logits(logits)','counts.to(logits)/ids.numel()','logits.softmax(dim=1)',
                             'f.detach()','p.mean(dim=0)'],'auxiliary shares')
     expressions(2,'auxiliary',['logits.size(1)*f.dot(mass)'],'auxiliary normalization')
     expressions(3,'batches',['[11*i for i in range(8)]','documents(seed=17)',
@@ -643,7 +644,7 @@ def verify_chapter_seven():
     require('handle.remove()' in cleanup and 'branch.record = None' in cleanup,'chapter 7 hook cleanup')
     expressions(3,'forward',['rows[:,1:].reshape(-1)','F.cross_entropy(predictions.flatten(0,1),targets)',
                               'auxiliary(logits,ids)','lm+coefficient(alpha)*aux'],'training objective')
-    expressions(4,'z_loss',['torch.logsumexp(logits,dim=1)','h.square().mean()'],'z reduction')
+    expressions(4,'z_loss',['check_logits(logits)','torch.logsumexp(logits,dim=1)','h.square().mean()'],'z reduction')
     expressions(4,'objective',['before+coefficient(beta)*z'],'z coefficient')
     expressions(5,'optimizer',['torch.optim.SGD([weight],lr=.1)'],'router optimizer')
     expressions(5,'snapshot',['torch.special.entr(p).sum(dim=1).mean()','logits.abs().max().item()'],
@@ -783,7 +784,7 @@ def verify_chapter_eight():
             and [cfg[k] for k in ('B','T','capacity','routed_down_scale','seed','shuffles')]==[8,16,16,2,23,999]
             and cfg['indices']==list(range(0,88,11)) and cfg['slices']==[0,32,48,64]
             and cfg['copies']==[[0,1],[2,3]] and cfg['grid']==[-1,1,.125], 'chapter 8 settings')
-    check = reader_checks(8,code,373,34)
+    check = reader_checks(8,code,382,34)
     check(1,'SharedExpertMLP.forward',['return sum(expert(z) for expert in self.experts)'],'shared sum')
     check(1,'fixture',['shared.experts[0].set_example(0)',
                        'torch.tensor([[[1.,0.],[0.,1.],[1.,1.]]],dtype=torch.float64)'],'shared fixture')
@@ -802,7 +803,9 @@ def verify_chapter_eight():
     check(3,'choose',['score=logits.sigmoid()','rank=score+bias',
                       'ids=rank.argsort(dim=1,descending=True,stable=True)[:,:k]',
                       'selected=score.gather(1,ids)','total=selected.sum(1,keepdim=True)',
-                      'return ids, selected/total'],'unbiased gates')
+                      'return ids, selected/total','chosen=logits[small].gather(1,ids[small])',
+                      'logs=torch.nn.functional.logsigmoid(chosen)',
+                      'gates[small]=logs.softmax(dim=1)'],'unbiased gates')
     check(3,'MiniDeepSeekMoELayer.__init__',['self.register_buffer("bias",torch.zeros(cfg.e))',
                                              'self.bank=ExpertBank(cfg)'],'fixed bias')
     check(3,'MiniDeepSeekMoELayer.parts',['ids,gates=choose(logits,self.bias,self.cfg.k)',
@@ -953,7 +956,7 @@ def verify_chapter_nine():
     require(all(cfg.get(key)==value for key,value in expected.items()) and
             isinstance(cfg.get('convention'),str) and cfg['convention'].strip(),'chapter 9 settings')
 
-    check = reader_checks(9,code,358,33)
+    check = reader_checks(9,code,370,33)
     check(1,'toy',['penalty = auxiliary(logits,ids)','local = .4-.02*(x-math.log(3))',
                    'return local,penalty,local+alpha*penalty'],'scalar objective')
     check(2,'RouterBiasState.__init__',['layer.named_buffers(recurse=False)',
@@ -988,6 +991,8 @@ def verify_chapter_nine():
                        'model.blocks[-1].ffn.c = saved["capacity"]'],'restore quota')
     check(6,'predict',['assert torch.equal(bias,before)'],'frozen evaluation')
     check(6,'resume',['saved = checkpoint(first,10)','assert left[:-2]+right==baseline',
+                      'original=decisions(first.train(),train)','restored=decisions(last.train(),train)',
+                      'assert_close(restored,original,rtol=0,atol=0)',
                       'assert torch.equal(value,last.state_dict()[key])',
                       'assert_close(y,predict(full,valid),rtol=0,atol=0)',
                       'last.blocks[-1].ffn.bias.zero_()','assert not torch.equal(y,reset)'],
@@ -1152,7 +1157,7 @@ def verify_chapter_ten():
     require([list(col) for col in zip(*variants)]==[cfg[k] for k in ('stored','active','touched')],
             'chapter 10 stored and active parameters')
 
-    check = reader_checks(10,code,414,39)
+    check = reader_checks(10,code,439,39)
     check(1,'MiniDeepSeekMoEConfig.__post_init__',['self.width % self.heads',
              'self.prefix > self.layers','self.k > self.experts',
              'self.prefix == self.layers and self.balance != "none"'],'configuration')
@@ -1166,24 +1171,30 @@ def verify_chapter_ten():
             'dispatch(z,f.bank,ids,gates,f.c)','y = u+(f.shared(z)+r)'],'block outputs')
     check(3,'MiniDeepSeekMoE.forward',['metrics[i] = row','self.head(self.norm(x))',
             'return logits','cross_entropy(logits.flatten(0,1),targets.reshape(-1))',
-            'aux = torch.stack(terms).mean()','lm + .1*aux'],'model interface')
+            'aux = torch.stack(terms).mean()','lm + self.cfg.alpha*aux'],'model interface')
     check(3,'initialize',['Random(17)','sorted(model.named_parameters())',
                            '(2*rng.random()-1)/scale'],'initial weights')
     check(3,'example',['texts = ("ada sees ","ben sees ")','return rows[:,:-1],rows[:,1:]'],
           'shifted examples')
     check(4,'smoke',['replace(MiniDeepSeekMoESmokeConfig(),capacity=4)'],'short quota')
     check(4,'train_step',['update(out,opt)','RouterBiasState(model.blocks[i].ffn)',
-                           'update_router_bias(state,row["counts"],.01)'],'per-block feedback')
-    check(4,'restore',['MiniDeepSeekMoEConfig(**data["config"])',
+                           'update_router_bias(state,row["counts"],model.cfg.gamma)'],'per-block feedback')
+    check(4,'save',['quotas=[b.ffn.c for b in model.blocks if b.sparse]',
+                     'any(c!=model.cfg.capacity for c in quotas)'],'live quota')
+    check(4,'restore',['data.get("quotas")!=expected','MiniDeepSeekMoEConfig(**data["config"])',
                        'model.load_state_dict(data["weights"],strict=True)'],'strict reload')
     check(4,'sample',['torch.no_grad()','model.eval()','ids[:,-model.cfg.context:]',
                       'model(window)[:,-1]','torch.cat([ids,token],dim=1)',
+                      'z=last.double()/max(1.,temp)','z=z-z.amax(dim=-1,keepdim=True)',
+                      '(z/min(1.,temp)).softmax(dim=-1)',
                       'model.train(was_training)'],'causal sampling')
     check(4,'train',['torch.optim.SGD(model.parameters(),lr=.02)','train_step(model,opt,out)',
                      'save(model,steps,stream)'],'whole-model training')
     check(5,'causal_check',['altered[:,4:] = (x[:,4:]+1)%model.cfg.vocab',
              'assert_close(prefix,logits[:,:4],atol=1e-10,rtol=0)',
-             'alone = torch.cat([model(row) for row in x.split(1)])','assert_close(alone,logits,atol=1e-10,rtol=0)'],'prefix invariance')
+             'alone = torch.cat([model(row) for row in x.split(1)])','assert_close(alone,logits,atol=1e-10,rtol=0)',
+             'reverse=model(x.flip(0)).flip(0)','assert_close(reverse,logits,atol=1e-10,rtol=0)'],
+          'prefix invariance')
     check(5,'smoke_test',['assert torch.equal(model(x),other(x))',
             'assert sample(other)==sample(model)','assert torch.equal(p,other.state_dict()[key])'],
           'checkpoint comparison')
@@ -1582,7 +1593,7 @@ def verify_study_replay(split,runs,probes,sweep):
 def verify_chapter_eleven():
     code = A/'ch11/01_main-chapter-code'
     logs = L/'shared/outputs/ch11'
-    check = reader_checks(11,code,342,37)
+    check = reader_checks(11,code,357,37)
     check(1,'Arm.costs',['3*D*(self.s + E*self.r)','3*D*(self.s + self.k*self.r)','D*E'],
           'requested projection costs')
     check(2,'split',['k == (i+j) % 4','len(set(train + valid)) == 64'],'held-out triples')
@@ -1596,6 +1607,8 @@ def verify_chapter_eleven():
     check(5,'grid',['trace["ids"][i*T+t]','result[j][k]=frozenset(pair)'],'probe grouping')
     check(5,'reference',['[list(permutations(row)) for row in g[1:]]','tail += score >= observed'],
           'permutation reference')
+    check(6,'quotas',['by_seed=endpoints(group,"bias")','by_seed[s]!=dict(ref[s],capacity=c)'],
+          'quota coverage')
     check(6,'paired',['[a[s][key]-b[s][key] for s in SEEDS]'],'paired signs')
     tests = [n.name[:10] for n in ast.parse(read(code/'tests/test_practice.py')).body
              if isinstance(n,ast.FunctionDef) and n.name.startswith('test_11_')]
@@ -1635,14 +1648,14 @@ def verify_study_offsets():
 def check_inference_source():
     """Catch edits to queue lifetime, cache boundaries, accounting and clocks."""
     code = A/'ch12/01_main-chapter-code'
-    check = reader_checks(12,code,312,36)
+    check = reader_checks(12,code,313,36)
     check(1,'Cache.attend',['history = self.kv[layer][i]','history.append((k,v))',
                            'sumprod(query,a[j:j+h])/sqrt(h)'],'per-sequence attention')
     check(1,'generate',['not reuse or state is None or state.n==T',
                        'min(T,len(texts[0])) if rebuild else 1','r.index(max(r))'],
           'prefix and crop')
-    check(2,'group',['-(a[e]+bias[e])','order[:2]','fsum(a[e] for e in ids)',
-                    '[a[e]/den for e in ids]'],'selection and gates')
+    check(2,'group',['-(a[e]+bias[e])','order[:2]','weights=selected_weights(row,a,ids)',
+                    '[weights[e] for e in ids]'],'selection and gates')
     check(2,'group',['used[i][e]<C','used[i][e]+=1','bins[e].append((i,gate))'],
           'admit before grouping')
     check(2,'combine',['out[i]=[x+g*y for x,y in zip(out[i],v,strict=True)]'],'expert return')
@@ -1650,6 +1663,7 @@ def check_inference_source():
     check(3,'macs',['4*L*D*D+3*D*(H+S+m*R)+D*E+V*D','projections+2*L*n*D'],
           'incremental MACs')
     check(3,'memory',['size*counts(K)[0]','size*2*L*batch*n*D'],'cache storage')
+    check(4,'placement',['local=tuple(local)'],'one-shot placement')
     check(4,'exchange',['matrix[i%2][owner[e]]+=1','matrix[0][1]+matrix[1][0]',
                        '2*D*size*remote'],'bidirectional traffic')
     check(4,'simulate',['incoming[owner[e]].append((e,i,gate,z[i]))',

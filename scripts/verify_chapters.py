@@ -129,6 +129,7 @@ def compare(out):
     # Keep raw differences, never parse rounded values from the printed logs.
     sys.path.insert(0, str(TOOLS))
     import compare_dispatch
+    import compare_paths
     import compare_study
     import compare_training
     import compare_split
@@ -140,6 +141,7 @@ def compare(out):
     manifest = read(study / "manifest.json")
     results = {
         "ch02": dense(out / "ch02"),
+        "ch05": compare_paths.compare(out / "ch05", out / "ch06/experiments/decoder.csv"),
         "ch06": compare_dispatch.compare(out / "ch06/experiments/decoder.csv",
                                          out / "ch06/decoder.json"),
         "ch11": {"training_runs": len(manifest["arms"]) * len(manifest["seeds"]),

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import subprocess
 import shutil
 import run_chapter_02 as runner
-from compare_study import check, close, metrics
+from compare_study import check, check_manifest, close, metrics, sources
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +53,40 @@ class Records(unittest.TestCase):
         for x in (float("nan"), float("inf")):
             with self.assertRaises(ValueError):
                 close([1.], [x])
+
+    def test_manifest_checks_rate_and_input_digests(self):
+        active = {a["name"]: dict(alpha=.2 if a["mode"]=="aux" else 0., gamma=0.)
+                  for a in self.manifest["arms"]}
+        m = dict(self.manifest,alpha=.2,gamma=0.,sources=sources(DATA),effective_rates=active)
+        check_manifest(m,DATA)
+        for edit in (dict(alpha=.1),dict(gamma=.01),dict(seeds=[17]*5),dict(quota=9)):
+            with self.assertRaises(ValueError):
+                check_manifest(dict(m,**edit),DATA)
+        for key in ("source_sha256","input_sha256"):
+            with self.assertRaisesRegex(ValueError,key):
+                check_manifest(dict(m,sources=dict(m["sources"],**{key:{}})),DATA)
+
+    def test_changed_auxiliary_weight(self):
+        x = next(r for r in self.rows if r["arm"]=="aux")
+        metrics(x,2,self.manifest["alpha"])
+        with self.assertRaisesRegex(ValueError,"Objective"):
+            metrics(x,2,.2)
+
+    def test_invalid_and_reordered_quota_rows(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for name in ("runs.jsonl","manifest.json","probes.jsonl"):
+                shutil.copyfile(DATA/name,path/name)
+            def apply(rows):
+                (path/"capacity.jsonl").write_text("\n".join(map(json.dumps,rows)))
+                return check(path)[-1]
+            self.assertEqual(apply(reversed(self.sweep)), self.sweep)
+            for changes in (dict(seed=83), dict(arm="shared"), dict(targets=48),
+                            dict(step=36), dict(split="train"), dict(lm=0.,total=0.)):
+                rows = list(self.sweep)
+                rows[1] = dict(rows[1],**changes)
+                with self.assertRaises(ValueError):
+                    apply(rows)
 
     def test_duplicate_trace(self):
         with TemporaryDirectory() as tmp:

@@ -39,6 +39,22 @@ def read(name):
     return list(map(json.loads, path.read_text().splitlines()))
 
 
+def quotas(rows, sweep):
+    ref = endpoints(rows, "bias")
+    caps = (3, 6, 9, 12)
+    if len(sweep) != len(caps)*len(ref):
+        raise ValueError("Check quota row count")
+    groups = {}
+    for c in caps:
+        group = [r for r in sweep if r["capacity"] == c]
+        by_seed = endpoints(group, "bias")
+        if c == 6 and any(by_seed[s] != dict(ref[s], capacity=c)
+                          for s in SEEDS):
+            raise ValueError("Quota six must replay Bias")
+        groups[c] = list(by_seed.values())
+    return groups
+
+
 if __name__ == "__main__":
     rows = read("runs")
     for key in ("lm", "drop"):
@@ -49,8 +65,7 @@ if __name__ == "__main__":
         print(f"Delete one {min(avgs):+.4e} to {max(avgs):+.4e}")
 
     sweep = read("capacity")
-    for c in (3, 6, 9, 12):
-        r = [x for x in sweep if x["capacity"] == c]
+    for c, r in quotas(rows, sweep).items():
         lost = sum(x["rejected"] for x in r)
         mean = fsum(x["lm"] for x in r)/len(r)
         print(f"Quota {c:2}  rejected {lost:3}  LM {mean:.5e}")

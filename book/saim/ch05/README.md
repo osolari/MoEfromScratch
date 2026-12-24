@@ -56,6 +56,8 @@ For focused PyTorch checks, run `python -m pytest -q tests` from `ch05/01_main-c
 
 ## Check the loss values in Table 5.6
 
+The runner checks all eight routing records in the two fresh JSON files. It also compares all three cases in `decoder.json` against `reference/ch06/decoder.csv`. Open `compare_paths.log` for the absolute errors. Counts must agree exactly, with tolerances of 1e−13 for routing metrics and 1e−9 for mean loss and lost mass. To repeat this check, run `python tools/compare_paths.py runs/ch05/NAME` from the companion root, replacing `NAME` with your run directory. Use `--oracle runs/ch06/NAME/experiments/decoder.csv` to compare with a fresh Chapter 6 calculation.
+
 The original C020 records cover the scalar examples, exercises and plots. C021 adds an independent double-precision evaluation of the saved decoder. Run `python tools/audit_frozen.py` from the companion root with Python 3.12 or later. This calculation uses the standard library and evaluates copied FFNs by scaling the dense branch with the surviving gate mass. It also evaluates the accepted requests separately at the three capacities in Table 5.6.
 
 The [complete sweep](../reference/ch06/README.md) uses case 16 for unlimited admission. At most one request per position can reach a particular expert in a 16-position window. The audit prints mean losses of `3.0195930e-01`, `3.1611757e-01` and `3.7200206e-01` for capacities 16, 8 and 4. To compare your PyTorch run, read the corresponding `nll` values under `full`, `8` and `4` in your Chapter 5 `decoder.json`. Chapter 6 adds a direct test of the batched implementation against this window loop.

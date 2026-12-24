@@ -30,7 +30,7 @@ BOOK = ROOT / "book/saim"
 REF = BOOK / "reference"
 PUBLISHED = BOOK / "latex_book_skeleton/figures/generated"
 sys.path.insert(0, str(BOOK / "tools"))
-from compare_study import close, require  # noqa: E402
+from compare_study import check_manifest, close, require  # noqa: E402
 
 DPI = 144
 DATA_TOL = 1e-12
@@ -76,7 +76,17 @@ def compare_data(folder):
     results = {}
     for path in sorted(paths):
         old, new = REF / path, folder / path
-        gap = close(read(old), read(new), str(path))
+        previous, current = read(old), read(new)
+        if path == Path("ch11/manifest.json"):
+            # Validate historical and current provenance independently.
+            # Compare every protocol and treatment field without modification.
+            check_manifest(previous, old.parent)
+            check_manifest(current, new.parent)
+            require(isinstance(current["sources"], dict), "Missing replay provenance")
+            previous.pop("sources")
+            current.pop("sources")
+            current.pop("effective_rates")  # derived rates checked above
+        gap = close(previous, current, str(path))
         require(gap < DATA_TOL, f"{path} maximum absolute discrepancy {gap:.4e}")
         results[str(path)] = dict(
             reference_sha256=digest(old), replay_sha256=digest(new), max_abs_error=gap
@@ -216,7 +226,7 @@ def main():
         parser.error("Reader programs need Python assertions enabled.")
     started = datetime.now(timezone.utc)
     output = (
-        args.output or ROOT / "build/c029/experiments" / started.strftime("%Y%m%dT%H%M%SZ")
+        args.output or ROOT / "build/c031/experiments" / started.strftime("%Y%m%dT%H%M%SZ")
     ).resolve()
     if output.exists() or output.is_relative_to(BOOK) or args.jobs < 1:
         parser.error("Use a new output path outside book/saim and at least one worker.")

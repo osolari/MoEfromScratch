@@ -4,12 +4,12 @@ Run from the repo root:
 
     python examples/ch02/section_2_3_causal_self_attention.py
 
-Builds a multi-head causal self-attention block with the chapter-2 anchor
+Builds a multi-head causal self-attention block with the supplementary lab
 shape (B=2, T=8, D=16, n_heads=2 so d_head=8), runs the seed-0 embedded
 batch through it, then verifies the central property of causal attention:
 **perturbing the input at position t cannot change the output at any
-position s < t**. If the mask is broken or applied on the wrong axis, the
-diagnostic fires immediately.
+position s < t**. The book checks causality in
+book/saim/ch02/01_main-chapter-code/step_03_attention.py.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def main() -> None:
     assert torch.allclose(row_sums, torch.ones_like(row_sums), atol=1e-5)
     upper = torch.triu(weights, diagonal=1)
     assert float(upper.abs().sum()) == 0.0, "non-zero attention weight in upper triangle"
-    print(f"row sums (B, nh, T) == 1.0 everywhere; strict-upper-triangle weight = 0.0")
+    print("Each row sums to one within tolerance. All future positions have zero weight.")
 
     # Falsifiable diagnostic: perturb only position T-1 of the input; outputs
     # at positions 0..T-2 must be byte-for-byte identical.

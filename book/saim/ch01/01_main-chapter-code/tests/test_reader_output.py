@@ -35,6 +35,21 @@ def test_selection_bias_uses_original_scores():
     assert not torch.allclose(gates, wrong)
 
 
+def test_top_one_exercise_checks_trace_and_prints_gate(monkeypatch, capsys):
+    import exercise_solutions as solutions
+    calls = []
+    check = solutions.check_trace
+
+    def record(x, scores, trace, k):
+        calls.append(k)
+        check(x, scores, trace, k)
+
+    monkeypatch.setattr(solutions, "check_trace", record)
+    solutions.main()
+    assert calls == [1]
+    assert "K=1 ID 0 gate 1.0e+00 first row: [2.0e+00, 2.0e+00]" in capsys.readouterr().out
+
+
 def test_mixture_slope_away_from_tie():
     s = torch.tensor([.6, .2], dtype=torch.float64, requires_grad=True)
     outputs = s.new_tensor([2., 6.])

@@ -1,0 +1,31 @@
+{
+  "examples": {
+    "examples/ch01/section_1_1_dense_ffn_cost.py": 0,
+    "examples/ch01/section_1_2_conditional_compute.py": 0,
+    "examples/ch01/section_1_3_a_tiny_routing_story.py": 0,
+    "examples/ch01/section_1_4_from_scratch_contract.py": 0,
+    "examples/ch01/section_1_5_build_ladder.py": 0,
+    "examples/ch01/section_1_6_chapter_summary.py": 0,
+    "examples/ch02/section_2_1_dataset_and_token_batches.py": 0,
+    "examples/ch02/section_2_2_token_and_position_embeddings.py": 0,
+    "examples/ch02/section_2_3_causal_self_attention.py": 0,
+    "examples/ch02/section_2_4_dense_ffn_replacement_target.py": 0,
+    "examples/ch02/section_2_5_training_loop_and_sampling.py": 0,
+    "examples/ch02/section_2_6_baseline_diagnostics.py": 0,
+    "examples/ch03/section_3_1_expert_mlps_as_named_ffns.py": 0
+  },
+  "vocab": 19,
+  "total": 7040,
+  "one_token_input_embedding_rows": {
+    "embed.token_embed": [
+      3
+    ],
+    "embed.position_embed": [
+      0
+    ]
+  },
+  "element_count_excluding_other_lookup_rows": 6640,
+  "reported": 6640,
+  "training_after_sample": true,
+  "k_zero_value_error": "expected integer 1 <= top_k <= E, got 0"
+}

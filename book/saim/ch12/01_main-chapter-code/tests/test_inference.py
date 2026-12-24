@@ -15,6 +15,27 @@ from step_06_benchmark import measure
 from torch_check import check_event, frontier
 
 
+class RoutingLimits(unittest.TestCase):
+    def test_placement_consumes_input_once(self):
+        for pair in combinations(range(E), 2):
+            self.assertEqual(placement(iter(pair)), placement(pair))
+        with self.assertRaises(ValueError):
+            placement(iter([0, 0]))
+
+    def test_extreme_score_and_unbiased_weights(self):
+        # The last two scores round to zero. Ranking still uses the bias.
+        used = [[0]*E]
+        _, routes = group([[-709., -710., -800., -810.]], [.2, .1, 0., 0.], used)
+        self.assertEqual(routes[0]["ids"], [0, 1])
+        self.assertAlmostEqual(routes[0]["gates"][0], .7310585786300049)
+        self.assertEqual(used, [[1, 1, 0, 0]])
+        with self.assertRaisesRegex(ValueError, "mass"):
+            group([[-800.]*E], [0.]*E, used)
+        self.assertEqual(used, [[1, 1, 0, 0]])
+        _, rows = group([[0., 1., 2., -800.]], [0.]*E, [[0]*E])
+        self.assertEqual(rows[0]["ids"], [2, 1])
+
+
 class Generation(unittest.TestCase):
     def setUp(self):
         self.state = checkpoint()

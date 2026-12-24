@@ -50,6 +50,11 @@ A count of 24 leaves the bias unchanged. The underlying affinity
 may change in either case when the weights change. Apply the adjustment once per training
 batch and freeze it throughout validation. Both updates use the
 same forward pass.
+In each engine, only the latest unused training pass may update
+the model. A validation call invalidates any pending update.
+To check the rates, compare $J_a-\ell_a$ with \texttt{ALPHA}
+times the penalty and inspect the signed changes in the offsets.
+Setting \texttt{GAMMA} to zero must leave every offset unchanged.
 
 \paragraph{Run the loop.}
 The outer loop makes five passes. Index zero skips training and

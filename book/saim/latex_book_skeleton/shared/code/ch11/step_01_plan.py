@@ -16,7 +16,7 @@ class Arm:
     def __post_init__(self):
         if self.k not in (0, 1, 2):
             raise ValueError("Check fanout")
-        if self.mode not in ("none", "aux", "bias"):
+        if self.mode not in ("none", "aux", "bias", "both"):
             raise ValueError("Check objective")
         if self.k == 0:
             if self.r or self.s or self.mode != "none":

@@ -15,22 +15,19 @@ import torch
 import torch.nn as nn
 
 from .dataset import get_batch
+from .model import DenseLM, _evaluating
 
 
 @dataclass(frozen=True)
 class BaselineMetrics:
-    """One row of the experiment comparison table.
-
-    Every variant (dense, top-1, top-2, shared, bias-balanced, ...) fills
-    in the same six fields, so a later table just stacks rows.
-    """
+    """One row of supplementary lab results, including a single-token count."""
     name: str                          # e.g. "DenseLM-anchor"
     total_params: int                  # all learnable parameters
-    active_params_per_token: int       # the cost the model actually pays per token
+    active_params_per_token: int       # logical count for a single-token input
     train_loss: float                  # nats; estimate_loss over N_eval_iters
     val_loss: float                    # nats; estimate_loss over N_eval_iters
     tokens_per_sec: float              # forward-only throughput estimate
-    sample_prefix: str                 # first ~32 characters of a sampled continuation
+    sample_prefix: str                 # prompt and sampled continuation
 
     def __post_init__(self) -> None:
         if self.total_params <= 0:
@@ -51,14 +48,28 @@ def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
-def estimate_active_parameters(model: nn.Module) -> int:
-    """How many parameters one forward pass over one token actually touches.
+def estimate_active_parameters(model: DenseLM, input_ids: torch.Tensor | None = None) -> int:
+    """Count distinct parameter elements used by this lab's untied dense model.
 
-    For a dense model every parameter is touched per token, so the answer is
-    ``count_parameters(model)``. Chapters 3-10 will provide MoE-aware overrides
-    that subtract the dormant expert columns.
+    A single token uses one row from each embedding table and all dense
+    parameters, including the full vocabulary projection. For an explicit
+    (B, T) batch, count each distinct token and position row once across the
+    batch. This logical count gives no estimate of memory traffic or runtime.
     """
-    return count_parameters(model)
+    token = model.embed.token_embed
+    position = model.embed.position_embed
+    token_rows = position_rows = 1
+    if input_ids is not None:
+        if input_ids.ndim != 2 or not input_ids.numel() or input_ids.dtype != torch.long:
+            raise ValueError("expected a nonempty (B, T) tensor of long token IDs")
+        position_rows = input_ids.shape[1]
+        if position_rows > position.num_embeddings:
+            raise ValueError("input exceeds the context length")
+        if (input_ids < 0).any() or (input_ids >= token.num_embeddings).any():
+            raise ValueError("token ID outside the vocabulary")
+        token_rows = input_ids.unique().numel()
+    dense = count_parameters(model) - token.weight.numel() - position.weight.numel()
+    return dense + token_rows * token.embedding_dim + position_rows * position.embedding_dim
 
 
 def measure_tokens_per_sec(
@@ -70,27 +81,26 @@ def measure_tokens_per_sec(
     n_iters: int,
     generator: Optional[torch.Generator] = None,
 ) -> float:
-    """Forward-only throughput in tokens / second over ``n_iters`` random batches.
+    """Estimate CPU tokens per second over ``n_iters`` random batches.
 
-    No backward, no optimizer step --- this is the wall-clock cost of inference
-    on the configured shapes. Reported by the same harness that produces the
-    train/val loss numbers.
+    Prepare all batches and warm up once before timing the forward loop.
+    This short wall-clock sample depends on the machine and system load.
     """
     if n_iters <= 0:
         raise ValueError("n_iters must be positive")
-    was_training = model.training
-    model.eval()
+    if tokens.device.type != "cpu":
+        raise ValueError("this wall-clock timer requires CPU tokens")
+    batches = [
+        get_batch(tokens, batch_size=batch_size, block_size=block_size, generator=generator)[0]
+        for _ in range(n_iters)
+    ]
     tokens_per_batch = batch_size * block_size
-    start = time.perf_counter()
-    with torch.no_grad():
-        for _ in range(n_iters):
-            x, _ = get_batch(
-                tokens, batch_size=batch_size, block_size=block_size, generator=generator,
-            )
+    with _evaluating(model):
+        model(batches[0])  # untimed warmup
+        start = time.perf_counter()
+        for x in batches:
             model(x)
-    elapsed = time.perf_counter() - start
-    if was_training:
-        model.train()
+        elapsed = time.perf_counter() - start
     if elapsed <= 0.0:
         raise RuntimeError("measure_tokens_per_sec saw zero elapsed time; raise n_iters")
     return n_iters * tokens_per_batch / elapsed
@@ -102,7 +112,7 @@ def format_metrics_table(rows: Iterable[BaselineMetrics]) -> str:
     if not rows:
         return "(no rows)"
     header = (
-        f"{'name':<22}{'total':>10}{'active/tok':>12}{'train':>9}{'val':>8}"
+        f"{'name':<22}{'stored':>10}{'1 token':>12}{'train':>9}{'val':>8}"
         f"{'tok/s':>10}  sample"
     )
     sep = "-" * len(header)

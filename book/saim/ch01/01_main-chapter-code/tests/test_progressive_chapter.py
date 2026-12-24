@@ -8,7 +8,7 @@ import step_04_trace as tracing
 import step_05_config as config
 from conditional_compute import conditional_ffn
 from tiny_routing_story import weighted_ffn
-from chapter_contract import config_summary as legacy_summary
+from chapter_contract import check_trace as independent_check, config_summary as legacy_summary
 
 
 def test_dense_explicit_projection_matches_module_and_cost():
@@ -126,6 +126,33 @@ def test_trace_gate_permutation_and_residual():
         tracing.check_trace(x, s, trace._replace(gates=trace.gates.flip(-1)), 2)
     torch.testing.assert_close((x+trace.branch)[0, 0],
                                torch.tensor([100/17,43/17], dtype=x.dtype))
+
+
+@pytest.mark.parametrize("check", [tracing.check_trace, independent_check])
+@pytest.mark.parametrize("gap", [0., 1e-11, 1e-9, 1e-4])
+def test_selected_values_are_exact_even_for_a_near_tie(check, gap):
+    x = weighted.story_inputs()[0][:, :1]
+    scores = x.new_tensor([[.5, .5-gap, .2, .1]])
+    experts = weighted.story_experts()
+    trace = tracing.trace_moe(x, scores, experts, 1)
+    check(x, scores, trace, 1)
+    alternate = 1 - trace.ids
+    changed = trace._replace(ids=alternate, branch=weighted.weighted_mix(
+        x, experts, alternate, trace.gates))
+    assert not torch.equal(trace.branch, changed.branch)
+    if gap == 0:
+        check(x, scores, changed, 1)
+    else:
+        with pytest.raises(AssertionError):
+            check(x, scores, changed, 1)
+
+
+@pytest.mark.parametrize("check", [tracing.check_trace, independent_check])
+def test_score_multiset_accepts_a_joint_permutation(check):
+    x, scores = weighted.story_inputs()
+    trace = tracing.trace_moe(x, scores, weighted.story_experts(), 2)
+    swapped = trace._replace(ids=trace.ids.flip(1), gates=trace.gates.flip(1))
+    check(x, scores, swapped, 2)
 
 
 def test_top_one_and_reshape():

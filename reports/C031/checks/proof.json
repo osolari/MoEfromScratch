@@ -1,0 +1,121 @@
+{
+  "main": {
+    "pages": 455,
+    "matched_rendering_and_text": true,
+    "matched_word_positions": true,
+    "matched_links_and_bookmarks": true,
+    "matched_destination_tree": true,
+    "render_dpi": 72,
+    "typesetting_warnings": [],
+    "internal_links": 1306,
+    "external_links": 17,
+    "bookmarks": 101,
+    "named_destinations": 7015,
+    "sha256": "fce8ff78744ca01216b5568ce0225c72df1437c3c1412d0a1cdac702b33ed72d",
+    "clean_sha256": "28d185f2a8c4138e3270706f77295fcef477cf4527e01c8d505e1a22db0b2a76"
+  },
+  "exercise_pairs": 180,
+  "index": {
+    "figure": 256,
+    "table": 79,
+    "section_1_4_page": 46,
+    "anchors_checked": 72,
+    "max_heading_offset_pt": 13.90594482421875
+  },
+  "sections": 72,
+  "chapter_ranges": {
+    "1": [
+      "1",
+      "32",
+      "392",
+      "394"
+    ],
+    "2": [
+      "33",
+      "60",
+      "395",
+      "397"
+    ],
+    "3": [
+      "61",
+      "92",
+      "398",
+      "400"
+    ],
+    "4": [
+      "93",
+      "126",
+      "401",
+      "403"
+    ],
+    "5": [
+      "127",
+      "160",
+      "404",
+      "406"
+    ],
+    "6": [
+      "161",
+      "192",
+      "407",
+      "409"
+    ],
+    "7": [
+      "193",
+      "225",
+      "410",
+      "412"
+    ],
+    "8": [
+      "226",
+      "258",
+      "413",
+      "415"
+    ],
+    "9": [
+      "259",
+      "292",
+      "416",
+      "418"
+    ],
+    "10": [
+      "293",
+      "327",
+      "419",
+      "421"
+    ],
+    "11": [
+      "328",
+      "360",
+      "422",
+      "424"
+    ],
+    "12": [
+      "361",
+      "391",
+      "425",
+      "427"
+    ]
+  },
+  "references": 13,
+  "schematics": {
+    "pages": 26,
+    "matched_rendering_and_text": true,
+    "matched_word_positions": true,
+    "matched_links_and_bookmarks": true,
+    "matched_destination_tree": true,
+    "render_dpi": 72,
+    "typesetting_warnings": [],
+    "internal_links": 0,
+    "external_links": 0,
+    "bookmarks": 26,
+    "named_destinations": 131,
+    "sha256": "ffec9dc0b8f68b71a2c5977b083df4e3cfa249c958d78114955f5ef468efcccb",
+    "clean_sha256": "cca207089f1cb747e14fe9c935393f4af2e88c6db577796f3ca807d695408c26"
+  },
+  "guide_figures": 52,
+  "files": 1256,
+  "seconds": 212.6108301668428,
+  "edition": "Chapters 1--12 review / C031",
+  "compiler": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2024)"
+}

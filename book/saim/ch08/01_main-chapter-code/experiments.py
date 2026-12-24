@@ -14,6 +14,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"tools"))
 from audit_frozen import weights, ffn, head, before_last, validation
+from audit_training import sigmoid, selected_weights
 sys.path.pop(0)
 
 FIELDS = "window position category first second gate baseline equal both shared routed neither swapped".split()
@@ -55,10 +56,11 @@ def split_study():
             shared = part(x,w,0,32)
             a, b = part(x,w,32,48), part(x,w,48,64)
             dense = ffn(x,*w[17:20])
-            scores = [1/(1+exp(-v)) for v in (x[0],-x[0],x[1],-x[1])]
+            logits = (x[0],-x[0],x[1],-x[1])
+            scores = [sigmoid(v) for v in logits]
             i,j = sorted(range(4),key=lambda e:-scores[e])[:2]
             assert i//2 != j//2
-            gate = scores[i]/(scores[i]+scores[j])
+            gate, _ = selected_weights(logits, scores, (i,j), require_mass=True)
             g = gate if i < 2 else 1-gate
             zero = [0.]*len(x)
             equal, both = mix(shared,a,b,.5), mix(shared,a,b,g)

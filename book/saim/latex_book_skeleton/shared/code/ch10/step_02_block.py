@@ -18,7 +18,7 @@ class DecoderBlock(nn.Module):
         self.attn = CausalAttention(c.width, c.heads, c.context)
         self.norm2 = nn.LayerNorm(c.width)
         self.sparse = index >= c.prefix
-        self.use_aux = c.balance == "aux"
+        self.use_aux = c.balance in ("aux", "both")
         if self.sparse:
             self.ffn = MiniDeepSeekMoELayer(spec(c), c.capacity)
         else:

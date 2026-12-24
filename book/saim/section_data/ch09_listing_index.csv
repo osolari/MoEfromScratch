@@ -28,7 +28,7 @@ section,source,firstline,lastline,wrapper,label
 9.5,step_05_compare.py,91,106,listings/ch09/lst-step-05-10.tex,lst:ch09-step-05-10
 9.6,step_06_resume.py,1,16,listings/ch09/lst-step-06-01.tex,lst:ch09-step-06-01
 9.6,step_06_resume.py,17,25,listings/ch09/lst-step-06-02.tex,lst:ch09-step-06-02
-9.6,step_06_resume.py,26,35,listings/ch09/lst-step-06-03.tex,lst:ch09-step-06-03
-9.6,step_06_resume.py,36,46,listings/ch09/lst-chapter-summary-and-handoff.tex,lst:ch09-chapter-summary-and-handoff
-9.6,step_06_resume.py,47,55,listings/ch09/lst-step-06-05.tex,lst:ch09-step-06-05
-9.6,step_06_resume.py,56,65,listings/ch09/lst-step-06-06.tex,lst:ch09-step-06-06
+9.6,step_06_resume.py,26,44,listings/ch09/lst-step-06-03.tex,lst:ch09-step-06-03
+9.6,step_06_resume.py,45,58,listings/ch09/lst-chapter-summary-and-handoff.tex,lst:ch09-chapter-summary-and-handoff
+9.6,step_06_resume.py,59,67,listings/ch09/lst-step-06-05.tex,lst:ch09-step-06-05
+9.6,step_06_resume.py,68,77,listings/ch09/lst-step-06-06.tex,lst:ch09-step-06-06

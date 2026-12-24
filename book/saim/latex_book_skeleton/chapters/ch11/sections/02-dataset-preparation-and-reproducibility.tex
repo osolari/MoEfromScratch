@@ -71,6 +71,9 @@ The shuffle in Figure~\ref{fig:ch11-seed-run-artifacts} starts from
 the same ordered list each epoch. Its seeds run from 101 through
 104. Initializing the weights with seed 83 instead of 17 has no
 effect on the first batch or on any later batch.
+For a fresh run, \texttt{manifest.json} records the study version
+separately from the source revision. Check the source and split
+digests too. A local edit can leave the revision unchanged.
 \input{figures/ch11/fig-seed-run-artifacts}
 \input{listings/ch11/lst-step-02-05}
 Use the training and validation lists in their original order for

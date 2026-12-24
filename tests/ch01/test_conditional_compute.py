@@ -93,6 +93,7 @@ def test_topk_expert_ids_rejects_bad_shape():
         topk_expert_ids(torch.zeros(4), top_k=2)
 
 
-def test_topk_expert_ids_rejects_topk_above_e():
+@pytest.mark.parametrize("top_k", [0, -1, 4, True, 1.5])
+def test_topk_expert_ids_rejects_invalid_k(top_k):
     with pytest.raises(ValueError):
-        topk_expert_ids(torch.zeros(4, 3), top_k=4)
+        topk_expert_ids(torch.zeros(4, 3), top_k=top_k)

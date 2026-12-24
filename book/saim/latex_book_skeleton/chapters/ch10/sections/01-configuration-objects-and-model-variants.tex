@@ -73,6 +73,9 @@ dense preset the expert fields allocate no matrices, and
 \texttt{balance} must be \texttt{none}. In a sparse model choose
 \texttt{none} for the task alone, \texttt{aux} for a balancing
 penalty or \texttt{bias} for a separate adjustment to selection.
+Use \texttt{both} to test the two effects together. The nonnegative
+settings $\alpha$ and $\gamma$ control the penalty and the bias
+step, respectively. Setting either to zero disables its effect.
 \input{listings/ch10/lst-step-01-04}
 
 \paragraph{Check the larger bank by hand.}

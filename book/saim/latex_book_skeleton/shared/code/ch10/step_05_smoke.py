@@ -15,6 +15,8 @@ def causal_check(model):
     assert_close(prefix, logits[:, :4], atol=1e-10, rtol=0)
     alone = torch.cat([model(row) for row in x.split(1)])
     assert_close(alone, logits, atol=1e-10, rtol=0)
+    reverse = model(x.flip(0)).flip(0)
+    assert_close(reverse, logits, atol=1e-10, rtol=0)
 
     out = model(x, y)
     assert_close(out["logits"], logits, atol=1e-10, rtol=0)

@@ -84,7 +84,8 @@ between the block and the routed branch.
 The two outputs let us examine the projection and its activation
 separately. We reject empty axes and nonfinite logits. The call to
 \verb|reshape| preserves logical row order, copying data if the
-underlying tensor layout requires it. No scores have been removed.
+underlying tensor layout requires it. For half and bfloat16 inputs
+to the sigmoid, first promote the logits to single precision.
 
 \input{listings/ch03/lst-step-02-03}
 

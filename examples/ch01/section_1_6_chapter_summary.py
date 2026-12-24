@@ -4,11 +4,10 @@ Run from the repo root:
 
     python examples/ch01/section_1_6_chapter_summary.py
 
-The script revisits the four-token routing story from Section 1.3 and tags
-every object with its future tensor name from the chapter-1 glossary. It then
-verifies the four skeleton classes still expose the constructors the rest of
-the book is allowed to assume, and runs the reader checkpoint that confirms
-MoE replaces only the FFN path of a dense decoder block.
+The lab revisits the softmax gates and basis vectors from lab 1.3,
+checks the lab's four stub signatures and identifies the FFN branch
+as the replacement target. For the book's numerical checks, see
+book/saim/ch01/01_main-chapter-code/step_06_verify.py.
 """
 
 from __future__ import annotations
@@ -23,7 +22,7 @@ from moe_from_scratch.ch01 import (
 
 
 def main() -> None:
-    print("== Chapter-1 glossary (first-use vocabulary) ==")
+    print("== Lab glossary ==")
     glossary = chapter1_glossary()
     print(f"  {'sym':<7}{'name':<26}{'shape':<14}{'code object':<32}{'intro'}")
     for g in glossary:
@@ -32,7 +31,7 @@ def main() -> None:
                                             "alpha", "x", "s", "T_t", "g", "y"}
 
     print()
-    print("== Revisit the four-token routing story with every object labelled ==")
+    print("== Lab 1.3 with selected-logit softmax and basis vectors ==")
     story = tiny_routing_story()
     print(f"  tokens             : {story.tokens}                        (N = {len(story.tokens)})")
     print(f"  s  : router scores : shape = {tuple(story.scores.shape)}  (N x E)")
@@ -44,7 +43,7 @@ def main() -> None:
     print("== Skeleton signature sanity-check ==")
     check_signatures()
     print("  Router.__init__, ExpertMLP.__init__, MoELayer.__init__,")
-    print("  MiniDeepSeekMoE.__init__ all match the locked-in chapter-1 signatures.")
+    print("  MiniDeepSeekMoE.__init__ all match the lab signatures.")
 
     print()
     print("== Reader checkpoint: which dense-decoder path does MoE replace? ==")
